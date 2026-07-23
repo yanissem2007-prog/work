@@ -8,7 +8,9 @@ import { api } from '@/lib/api';
 import type { Community } from '@work/types';
 import { cn } from '@/lib/utils';
 
-interface Props { onCreate: () => void }
+interface Props {
+  onCreate: () => void;
+}
 
 export function ServerRail({ onCreate }: Props) {
   const path = usePathname();
@@ -20,10 +22,12 @@ export function ServerRail({ onCreate }: Props) {
   return (
     <nav className="hidden md:flex w-16 shrink-0 flex-col items-center gap-2 py-3 border-r border-border bg-bg-elev/40">
       <Link href="/communities" className="relative group">
-        <div className={cn(
-          'size-11 rounded-2xl bg-surface grid place-items-center transition',
-          path === '/communities' && 'bg-grad-accent text-accent-fg shadow-glow'
-        )}>
+        <div
+          className={cn(
+            'size-11 rounded-2xl bg-surface grid place-items-center transition',
+            path === '/communities' && 'bg-grad-accent text-accent-fg shadow-glow'
+          )}
+        >
           <Compass size={18} />
         </div>
       </Link>
@@ -42,14 +46,18 @@ export function ServerRail({ onCreate }: Props) {
               )}
               style={{ background: c.accent ?? 'var(--surface-2)' }}
             >
-              {c.icon
+              {c.icon ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={c.icon} alt="" className="size-full object-cover" />
-                : <span className="text-white drop-shadow">{c.name.slice(0, 1).toUpperCase()}</span>}
+                <img src={c.icon} alt="" className="size-full object-cover" />
+              ) : (
+                <span className="text-white drop-shadow">{c.name.slice(0, 1).toUpperCase()}</span>
+              )}
             </motion.div>
             {active && (
-              <motion.span layoutId="server-active"
-                className="absolute -left-3 top-1/2 -translate-y-1/2 w-1 h-7 bg-fg rounded-r" />
+              <motion.span
+                layoutId="server-active"
+                className="absolute -left-3 top-1/2 -translate-y-1/2 w-1 h-7 bg-fg rounded-r"
+              />
             )}
             <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2 py-1 rounded-md text-xs bg-bg-elev border border-border opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap z-50">
               {c.name}
@@ -58,9 +66,11 @@ export function ServerRail({ onCreate }: Props) {
         );
       })}
 
-      <button onClick={onCreate}
+      <button
+        onClick={onCreate}
         className="size-11 rounded-2xl border border-dashed border-border text-muted hover:border-accent hover:text-accent transition grid place-items-center"
-        aria-label="Create community">
+        aria-label="Create community"
+      >
         <Plus size={16} />
       </button>
     </nav>

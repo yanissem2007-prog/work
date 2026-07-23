@@ -78,7 +78,12 @@ module.exports = {
         inset: 'var(--shadow-inset)'
       },
       backdropBlur: {
-        xs: '6px', sm: '12px', md: '20px', lg: '40px', xl: '80px', '2xl': '140px'
+        xs: '6px',
+        sm: '12px',
+        md: '20px',
+        lg: '40px',
+        xl: '80px',
+        '2xl': '140px'
       },
       transitionTimingFunction: {
         'out-expo': 'var(--ease-out-expo)',
@@ -87,8 +92,11 @@ module.exports = {
         spring: 'var(--ease-spring)'
       },
       transitionDuration: {
-        instant: '80ms', fast: '160ms', normal: '260ms',
-        slow: '480ms', cinematic: '1200ms'
+        instant: '80ms',
+        fast: '160ms',
+        normal: '260ms',
+        slow: '480ms',
+        cinematic: '1200ms'
       },
       backgroundImage: {
         'grad-accent': 'var(--grad-accent)',

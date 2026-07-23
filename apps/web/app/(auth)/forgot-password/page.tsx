@@ -18,7 +18,9 @@ export default function ForgotPasswordPage() {
     try {
       await api.post('/auth/forgot-password', { email });
       setSent(true);
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -34,8 +36,15 @@ export default function ForgotPasswordPage() {
             <h1 className="font-display text-3xl tracking-tighter">Forgot password?</h1>
             <p className="mt-2 text-sm text-muted">Enter your email and we'll send a reset link.</p>
             <form onSubmit={submit} className="mt-6 space-y-4">
-              <Input label="Email" type="email" leading={<Mail size={16} />}
-                value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+              <Input
+                label="Email"
+                type="email"
+                leading={<Mail size={16} />}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoFocus
+              />
               <Button type="submit" variant="accent" size="lg" magnetic loading={loading} className="w-full">
                 Send reset link <ArrowRight size={16} />
               </Button>
@@ -48,12 +57,15 @@ export default function ForgotPasswordPage() {
             </div>
             <h2 className="mt-6 font-display text-2xl tracking-tighter">Check your inbox.</h2>
             <p className="mt-2 text-sm text-muted">
-              If <span className="text-fg">{email}</span> has an account, a reset link is on its way. Expires in 30 minutes.
+              If <span className="text-fg">{email}</span> has an account, a reset link is on its way. Expires in 30
+              minutes.
             </p>
           </div>
         )}
         <p className="mt-7 text-center text-xs text-muted">
-          <Link href="/login" className="text-fg underline-offset-4 hover:underline">Back to sign in</Link>
+          <Link href="/login" className="text-fg underline-offset-4 hover:underline">
+            Back to sign in
+          </Link>
         </p>
       </div>
     </motion.div>

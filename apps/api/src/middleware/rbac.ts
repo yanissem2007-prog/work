@@ -11,14 +11,15 @@ export const PERMISSIONS = {
   admin: ['*']
 } as const satisfies Record<Role, readonly string[]>;
 
-type Permission = typeof PERMISSIONS[keyof typeof PERMISSIONS][number];
+type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS][number];
 
 export function hasPermission(role: Role, perm: string): boolean {
   const perms = PERMISSIONS[role] as readonly string[];
   return perms.includes('*') || perms.includes(perm);
 }
 
-export const requirePermission = (...perms: string[]) =>
+export const requirePermission =
+  (...perms: string[]) =>
   (req: Request, _res: Response, next: NextFunction) => {
     if (!req.user) return next(new HttpError(401, 'UNAUTHORIZED', 'Login required'));
     const role = req.user.role as Role;

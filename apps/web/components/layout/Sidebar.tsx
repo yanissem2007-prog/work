@@ -2,9 +2,30 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Home, Briefcase, MessageSquare, Users, Sparkles, User, Settings, FileText,
-  PlayCircle, Bookmark, UserPlus, Gauge, Mic, Target, Trophy, Zap, Flame,
-  ShoppingBag, Calendar, Map, TrendingUp, Compass, Rocket, type LucideIcon
+  Home,
+  Briefcase,
+  MessageSquare,
+  Users,
+  Sparkles,
+  User,
+  Settings,
+  FileText,
+  PlayCircle,
+  Bookmark,
+  UserPlus,
+  Gauge,
+  Mic,
+  Target,
+  Trophy,
+  Zap,
+  Flame,
+  ShoppingBag,
+  Calendar,
+  Map,
+  TrendingUp,
+  Compass,
+  Rocket,
+  type LucideIcon
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
@@ -65,7 +86,10 @@ export function Sidebar() {
   const replay = useOnboardingStore((s) => s.reset);
   const authed = useAuthStore((s) => !!s.accessToken);
 
-  const me = useQuery<{ profile: { totalXp: number; streak: { current: number } }; level: { level: number; progress: number } }>({
+  const me = useQuery<{
+    profile: { totalXp: number; streak: { current: number } };
+    level: { level: number; progress: number };
+  }>({
     queryKey: ['gamification', 'me'],
     enabled: authed,
     queryFn: async () => (await api.get('/gamification/me')).data.data
@@ -99,7 +123,8 @@ export function Sidebar() {
                 </div>
                 <div className="mt-1 h-1 bg-surface-2 rounded overflow-hidden">
                   <motion.div
-                    initial={{ scaleX: 0 }} animate={{ scaleX: me.data.level.progress }}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: me.data.level.progress }}
                     transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
                     className="h-full origin-left bg-grad-accent shadow-glow"
                   />
@@ -173,12 +198,16 @@ export function Sidebar() {
 
       {/* Footer */}
       <div className="p-5 pt-3 border-t border-border flex flex-col gap-0.5">
-        <button onClick={replay}
-          className="flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-muted hover:text-fg hover:bg-surface transition-colors text-left">
+        <button
+          onClick={replay}
+          className="flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-muted hover:text-fg hover:bg-surface transition-colors text-left"
+        >
           <PlayCircle size={17} /> Replay tour
         </button>
-        <Link href="/settings"
-          className="flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-muted hover:text-fg hover:bg-surface transition-colors">
+        <Link
+          href="/settings"
+          className="flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-muted hover:text-fg hover:bg-surface transition-colors"
+        >
           <Settings size={17} /> {t('settings')}
         </Link>
       </div>

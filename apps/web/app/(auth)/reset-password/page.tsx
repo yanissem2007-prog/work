@@ -28,7 +28,9 @@ function ResetForm() {
       router.push('/login');
     } catch (e: any) {
       toast.error(e?.response?.data?.error?.message ?? 'Invalid or expired link');
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -42,16 +44,30 @@ function ResetForm() {
         <h1 className="font-display text-3xl tracking-tighter">Set a new password</h1>
         <p className="mt-2 text-sm text-muted">Choose something strong and memorable.</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
-          <Input label="New password" type="password" leading={<Lock size={16} />}
-            value={password} onChange={(e) => setPassword(e.target.value)} required />
-          <Input label="Confirm password" type="password" leading={<Lock size={16} />}
-            value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+          <Input
+            label="New password"
+            type="password"
+            leading={<Lock size={16} />}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <Input
+            label="Confirm password"
+            type="password"
+            leading={<Lock size={16} />}
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            required
+          />
           <Button type="submit" variant="accent" size="lg" magnetic loading={loading} className="w-full">
             Reset password <ArrowRight size={16} />
           </Button>
         </form>
         <p className="mt-6 text-center text-xs text-muted">
-          <Link href="/login" className="text-fg underline-offset-4 hover:underline">Back to sign in</Link>
+          <Link href="/login" className="text-fg underline-offset-4 hover:underline">
+            Back to sign in
+          </Link>
         </p>
       </div>
     </motion.div>
@@ -59,5 +75,9 @@ function ResetForm() {
 }
 
 export default function ResetPasswordPage() {
-  return <Suspense><ResetForm /></Suspense>;
+  return (
+    <Suspense>
+      <ResetForm />
+    </Suspense>
+  );
 }

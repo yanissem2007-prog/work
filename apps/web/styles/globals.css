@@ -4,8 +4,12 @@
 
 @import './tokens.css';
 
-html { scroll-behavior: smooth; }
-body { min-height: 100dvh; }
+html {
+  scroll-behavior: smooth;
+}
+body {
+  min-height: 100dvh;
+}
 
 /* Awwwards-grade focus ring — visible only on keyboard nav */
 :focus-visible {
@@ -16,7 +20,10 @@ body { min-height: 100dvh; }
 }
 
 /* Premium scrollbar */
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
 ::-webkit-scrollbar-thumb {
   background: color-mix(in oklch, var(--muted) 30%, transparent);
   border-radius: 999px;
@@ -29,7 +36,11 @@ body { min-height: 100dvh; }
 }
 
 /* Image rendering polish */
-img, video { max-width: 100%; height: auto; }
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
 
 /* Reduce motion: disable heavy animation but keep micro-interactions */
 @media (prefers-reduced-motion: reduce) {
@@ -41,18 +52,32 @@ img, video { max-width: 100%; height: auto; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .animate-aurora, .animate-pulse-glow, .animate-shimmer, .animate-float { animation: none !important; }
+  .animate-aurora,
+  .animate-pulse-glow,
+  .animate-shimmer,
+  .animate-float {
+    animation: none !important;
+  }
 }
 
 /* Used by typing dots / chat composer */
 @keyframes dot-bounce {
-  0%, 100% { transform: translateY(0); opacity: 0.5; }
-  50% { transform: translateY(-3px); opacity: 1; }
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
 }
 
 /* Premium hover lift utility */
 .hover-lift {
-  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 350ms ease;
+  transition:
+    transform 350ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 350ms ease;
   will-change: transform;
 }
 .hover-lift:hover {
@@ -64,9 +89,15 @@ img, video { max-width: 100%; height: auto; }
 @media print {
   .no-print,
   .cursor-follower,
-  [data-cursor="hide"] { display: none !important; }
+  [data-cursor='hide'] {
+    display: none !important;
+  }
 }
 
 /* iOS safe-area utility */
-.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
-.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}

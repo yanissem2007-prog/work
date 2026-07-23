@@ -8,11 +8,7 @@ export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const dark = theme === 'dark';
   return (
-    <Button
-      size="icon" variant="glass"
-      onClick={() => setTheme(dark ? 'light' : 'dark')}
-      aria-label="Toggle theme"
-    >
+    <Button size="icon" variant="glass" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label="Toggle theme">
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={dark ? 'sun' : 'moon'}

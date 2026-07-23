@@ -41,12 +41,14 @@ const ApplicationSchema = new Schema(
     cvUrl: String,
     coverLetter: String,
     status: { type: String, enum: APPLICATION_STATUSES, default: 'submitted', index: true },
-    timeline: [{
-      status: { type: String, enum: APPLICATION_STATUSES },
-      at: { type: Date, default: Date.now },
-      note: String,
-      byUserId: { type: Schema.Types.ObjectId, ref: 'User' }
-    }],
+    timeline: [
+      {
+        status: { type: String, enum: APPLICATION_STATUSES },
+        at: { type: Date, default: Date.now },
+        note: String,
+        byUserId: { type: Schema.Types.ObjectId, ref: 'User' }
+      }
+    ],
     withdrawnAt: Date
   },
   { timestamps: true }
@@ -54,10 +56,13 @@ const ApplicationSchema = new Schema(
 ApplicationSchema.index({ jobId: 1, userId: 1 }, { unique: true });
 ApplicationSchema.index({ userId: 1, createdAt: -1 });
 
-const SavedJobSchema = new Schema({
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-  jobId: { type: Schema.Types.ObjectId, ref: 'Job', required: true, index: true }
-}, { timestamps: true });
+const SavedJobSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    jobId: { type: Schema.Types.ObjectId, ref: 'Job', required: true, index: true }
+  },
+  { timestamps: true }
+);
 SavedJobSchema.index({ userId: 1, jobId: 1 }, { unique: true });
 
 export type Job = InferSchemaType<typeof JobSchema> & { _id: import('mongoose').Types.ObjectId };

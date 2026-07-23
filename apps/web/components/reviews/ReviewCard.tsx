@@ -9,12 +9,18 @@ import { api } from '@/lib/api';
 import { cn, formatRelative } from '@/lib/utils';
 
 interface Review {
-  _id: string; rating: number;
+  _id: string;
+  rating: number;
   breakdown: { culture: number; comp: number; worklife: number; management: number; growth: number };
-  title: string; pros?: string; cons?: string; advice?: string;
+  title: string;
+  pros?: string;
+  cons?: string;
+  advice?: string;
   recommend: boolean;
   employmentStatus: string;
-  tenureYears?: number; role?: string; location?: string;
+  tenureYears?: number;
+  role?: string;
+  location?: string;
   anonymous: boolean;
   helpfulCount: number;
   createdAt: string;
@@ -66,13 +72,19 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
           <Stars value={review.rating} size={14} />
           <Badge
             variant={review.recommend ? 'success' : 'soft'}
-            dot dotColor={review.recommend ? 'oklch(78% 0.22 142)' : 'oklch(70% 0.22 25)'}
+            dot
+            dotColor={review.recommend ? 'oklch(78% 0.22 142)' : 'oklch(70% 0.22 25)'}
             className="mt-1 text-2xs"
           >
-            {review.recommend
-              ? <><CheckCircle2 size={10} /> Recommends</>
-              : <><XCircle size={10} /> Doesn't recommend</>
-            }
+            {review.recommend ? (
+              <>
+                <CheckCircle2 size={10} /> Recommends
+              </>
+            ) : (
+              <>
+                <XCircle size={10} /> Doesn't recommend
+              </>
+            )}
           </Badge>
         </div>
       </header>
@@ -80,14 +92,15 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
       <h3 className="font-display text-lg tracking-tight leading-snug">"{review.title}"</h3>
 
       <div className="mt-3 grid sm:grid-cols-2 gap-3">
-        {review.pros && (
-          <Section title="Pros" tone="oklch(78% 0.22 142)" text={review.pros} />
-        )}
-        {review.cons && (
-          <Section title="Cons" tone="oklch(70% 0.22 25)" text={review.cons} />
-        )}
+        {review.pros && <Section title="Pros" tone="oklch(78% 0.22 142)" text={review.pros} />}
+        {review.cons && <Section title="Cons" tone="oklch(70% 0.22 25)" text={review.cons} />}
         {review.advice && (
-          <Section title="Advice to management" tone="oklch(72% 0.2 264)" text={review.advice} className="sm:col-span-2" />
+          <Section
+            title="Advice to management"
+            tone="oklch(72% 0.2 264)"
+            text={review.advice}
+            className="sm:col-span-2"
+          />
         )}
       </div>
 
@@ -95,22 +108,28 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
       <div className="mt-4 grid grid-cols-5 gap-2">
         {Object.entries(review.breakdown).map(([k, v]) => (
           <div key={k} className="rounded-lg bg-surface p-1.5 text-center">
-            <p className="font-display text-sm tabular-nums" style={{ color: v >= 4 ? 'oklch(78% 0.22 142)' : v >= 3 ? 'oklch(78% 0.18 200)' : 'oklch(78% 0.18 70)' }}>{v}</p>
+            <p
+              className="font-display text-sm tabular-nums"
+              style={{ color: v >= 4 ? 'oklch(78% 0.22 142)' : v >= 3 ? 'oklch(78% 0.18 200)' : 'oklch(78% 0.18 70)' }}
+            >
+              {v}
+            </p>
             <p className="text-[10px] uppercase tracking-caps text-muted truncate">{k}</p>
           </div>
         ))}
       </div>
 
       <footer className="mt-4 flex items-center gap-2 pt-3 border-t border-border">
-        <button onClick={toggleHelpful}
+        <button
+          onClick={toggleHelpful}
           className={cn(
             'inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-xs transition',
             voted ? 'bg-accent/10 text-accent' : 'text-muted hover:text-fg hover:bg-surface'
-          )}>
+          )}
+        >
           <ThumbsUp size={12} className={cn(voted && 'fill-current')} /> Helpful · {helpful}
         </button>
-        <button onClick={flag}
-          className="ml-auto text-2xs text-muted hover:text-danger inline-flex items-center gap-1">
+        <button onClick={flag} className="ml-auto text-2xs text-muted hover:text-danger inline-flex items-center gap-1">
           <Flag size={11} /> Flag
         </button>
       </footer>
@@ -118,11 +137,12 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
   );
 }
 
-function Section({ title, tone, text, className }:
-  { title: string; tone: string; text: string; className?: string }) {
+function Section({ title, tone, text, className }: { title: string; tone: string; text: string; className?: string }) {
   return (
     <div className={cn('rounded-xl border border-border bg-surface p-3', className)}>
-      <p className="text-2xs uppercase tracking-caps font-medium mb-1" style={{ color: tone }}>{title}</p>
+      <p className="text-2xs uppercase tracking-caps font-medium mb-1" style={{ color: tone }}>
+        {title}
+      </p>
       <p className="text-sm text-fg-soft whitespace-pre-wrap leading-relaxed">{text}</p>
     </div>
   );

@@ -17,11 +17,15 @@ const Report = z.object({
   score: z.number().min(0).max(100),
   summary: z.string(),
   breakdown: Breakdown,
-  weaknesses: z.array(z.object({
-    severity: z.enum(['low', 'medium', 'high']),
-    title: z.string(),
-    detail: z.string()
-  })).max(8),
+  weaknesses: z
+    .array(
+      z.object({
+        severity: z.enum(['low', 'medium', 'high']),
+        title: z.string(),
+        detail: z.string()
+      })
+    )
+    .max(8),
   suggestions: z.object({
     titles: z.array(z.string()).max(5),
     summary: z.string(),
@@ -100,7 +104,9 @@ Return JSON matching this TypeScript type:
 /* ─── Stub (deterministic) ─── */
 function stubReport(text: string, h: Heuristics): AnalysisReport {
   const detected = uniqueLower([
-    ...text.match(/\b(TypeScript|JavaScript|React|Next\.js|Node\.js|Python|Go|Rust|Swift|Kotlin|Figma|AWS|Docker|Kubernetes|PostgreSQL|MongoDB|GraphQL|Tailwind|PyTorch)\b/gi) ?? []
+    ...(text.match(
+      /\b(TypeScript|JavaScript|React|Next\.js|Node\.js|Python|Go|Rust|Swift|Kotlin|Figma|AWS|Docker|Kubernetes|PostgreSQL|MongoDB|GraphQL|Tailwind|PyTorch)\b/gi
+    ) ?? [])
   ]);
   const score = (() => {
     let s = 50;
@@ -115,8 +121,10 @@ function stubReport(text: string, h: Heuristics): AnalysisReport {
   return {
     score,
     summary:
-      score >= 80 ? 'Strong CV. Quantified results, clear structure, and parsable formatting put you ahead of most applicants.'
-        : score >= 60 ? 'Solid foundation. A few measurable outcomes and stronger verbs would push this into the top tier.'
+      score >= 80
+        ? 'Strong CV. Quantified results, clear structure, and parsable formatting put you ahead of most applicants.'
+        : score >= 60
+          ? 'Solid foundation. A few measurable outcomes and stronger verbs would push this into the top tier.'
           : 'Rough draft — restructure for impact and quantify your wins to compete at top companies.',
     breakdown: {
       structure: Math.min(100, 40 + h.sectionsFound.length * 9),
@@ -128,21 +136,65 @@ function stubReport(text: string, h: Heuristics): AnalysisReport {
       portfolio: h.contacts.github || h.contacts.linkedin ? 70 : 35
     },
     weaknesses: [
-      ...(h.weakPhraseCount > 0 ? [{ severity: 'high' as const, title: 'Weak phrasing detected', detail: `Phrases like "responsible for" appear ${h.weakPhraseCount}× — replace with action-led verbs.` }] : []),
-      ...(h.quantifierCount < 3 ? [{ severity: 'high' as const, title: 'Not enough numbers', detail: 'Strong CVs quantify outcomes. Aim for 3–5 measurable wins (%, $, time saved).' }] : []),
-      ...(!h.contacts.linkedin ? [{ severity: 'medium' as const, title: 'No LinkedIn link', detail: 'Add a LinkedIn URL — recruiters expect it within reach.' }] : []),
-      ...(!h.contacts.github && detected.length > 4 ? [{ severity: 'medium' as const, title: 'No GitHub link', detail: 'For technical roles, a public GitHub or portfolio dramatically increases callbacks.' }] : []),
-      ...(h.signals.readableSentenceLength > 28 ? [{ severity: 'low' as const, title: 'Long sentences', detail: 'Average sentence length is high. Shorter sentences read faster on recruiter scans.' }] : [])
+      ...(h.weakPhraseCount > 0
+        ? [
+            {
+              severity: 'high' as const,
+              title: 'Weak phrasing detected',
+              detail: `Phrases like "responsible for" appear ${h.weakPhraseCount}× — replace with action-led verbs.`
+            }
+          ]
+        : []),
+      ...(h.quantifierCount < 3
+        ? [
+            {
+              severity: 'high' as const,
+              title: 'Not enough numbers',
+              detail: 'Strong CVs quantify outcomes. Aim for 3–5 measurable wins (%, $, time saved).'
+            }
+          ]
+        : []),
+      ...(!h.contacts.linkedin
+        ? [
+            {
+              severity: 'medium' as const,
+              title: 'No LinkedIn link',
+              detail: 'Add a LinkedIn URL — recruiters expect it within reach.'
+            }
+          ]
+        : []),
+      ...(!h.contacts.github && detected.length > 4
+        ? [
+            {
+              severity: 'medium' as const,
+              title: 'No GitHub link',
+              detail: 'For technical roles, a public GitHub or portfolio dramatically increases callbacks.'
+            }
+          ]
+        : []),
+      ...(h.signals.readableSentenceLength > 28
+        ? [
+            {
+              severity: 'low' as const,
+              title: 'Long sentences',
+              detail: 'Average sentence length is high. Shorter sentences read faster on recruiter scans.'
+            }
+          ]
+        : [])
     ],
     suggestions: {
       titles: ['Senior Product Engineer', 'Staff Software Engineer', 'Full-stack Tech Lead'],
-      summary: 'Senior engineer with 5+ years building consumer products. Shipped revenue-driving features at scale; mentored teams of 4–6.',
+      summary:
+        'Senior engineer with 5+ years building consumer products. Shipped revenue-driving features at scale; mentored teams of 4–6.',
       bullets: [
         'Led migration to Next.js App Router, cutting LCP 38% and engineering build times 62%.',
         'Shipped onboarding redesign — increased activation +24% (1.2M MAU).',
         'Mentored 4 mid-level engineers; 2 promoted within 12 months.'
       ],
-      portfolio: ['Open-source UI library used by 5k+ devs', 'Side project: a job-matching AI that hit 12k signups in 2 weeks']
+      portfolio: [
+        'Open-source UI library used by 5k+ devs',
+        'Side project: a job-matching AI that hit 12k signups in 2 weeks'
+      ]
     },
     recommendations: {
       missingSkills: ['System design', 'Performance profiling', 'A/B testing', 'Accessibility (WCAG 2.2)'],
@@ -159,7 +211,10 @@ function uniqueLower(arr: string[]): string[] {
   const out: string[] = [];
   for (const s of arr) {
     const k = s.toLowerCase();
-    if (!seen.has(k)) { seen.add(k); out.push(s); }
+    if (!seen.has(k)) {
+      seen.add(k);
+      out.push(s);
+    }
   }
   return out;
 }

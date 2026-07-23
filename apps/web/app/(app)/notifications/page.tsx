@@ -37,9 +37,12 @@ export default function NotificationsPage() {
 
   const list = useQuery<NotificationRowData[]>({
     queryKey: ['notifications', category, unreadOnly],
-    queryFn: async () => (await api.get('/notifications', {
-      params: { category: category === 'all' ? undefined : category, unread: unreadOnly ? 'true' : undefined }
-    })).data.data
+    queryFn: async () =>
+      (
+        await api.get('/notifications', {
+          params: { category: category === 'all' ? undefined : category, unread: unreadOnly ? 'true' : undefined }
+        })
+      ).data.data
   });
 
   // Live updates
@@ -50,12 +53,17 @@ export default function NotificationsPage() {
       qc.invalidateQueries({ queryKey: ['notif-counts'] });
     };
     socket.on('notif:push', onPush);
-    return () => { socket.off('notif:push', onPush); };
+    return () => {
+      socket.off('notif:push', onPush);
+    };
   }, [socket, qc]);
 
   const markRead = useMutation({
-    mutationFn: async (id?: string) => api.patch(id ? `/notifications/${id}` : '/notifications/read',
-      id ? { read: true } : { ids: list.data?.filter((n) => !n.read).map((n) => n._id) }),
+    mutationFn: async (id?: string) =>
+      api.patch(
+        id ? `/notifications/${id}` : '/notifications/read',
+        id ? { read: true } : { ids: list.data?.filter((n) => !n.read).map((n) => n._id) }
+      ),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['notifications'] });
       qc.invalidateQueries({ queryKey: ['notif-counts'] });
@@ -82,16 +90,16 @@ export default function NotificationsPage() {
           </h1>
         </div>
         <div className="flex gap-2">
-          <Button variant="glass" size="sm"
-            onClick={() => markRead.mutate(undefined)} loading={markRead.isPending}>
+          <Button variant="glass" size="sm" onClick={() => markRead.mutate(undefined)} loading={markRead.isPending}>
             <CheckCheck size={13} /> Mark all read
           </Button>
-          <Button variant="glass" size="sm"
-            onClick={() => archiveAll.mutate()} loading={archiveAll.isPending}>
+          <Button variant="glass" size="sm" onClick={() => archiveAll.mutate()} loading={archiveAll.isPending}>
             <Archive size={13} /> Archive all
           </Button>
           <Link href="/settings/notifications">
-            <Button variant="ghost" size="sm"><SettingsIcon size={13} /> Settings</Button>
+            <Button variant="ghost" size="sm">
+              <SettingsIcon size={13} /> Settings
+            </Button>
           </Link>
         </div>
       </header>
@@ -102,11 +110,16 @@ export default function NotificationsPage() {
           const active = category === t.id;
           const count = t.id === 'all' ? counts.data?.total : counts.data?.byCategory[t.id];
           return (
-            <button key={t.id} onClick={() => setCategory(t.id)}
+            <button
+              key={t.id}
+              onClick={() => setCategory(t.id)}
               className={cn(
                 'relative rounded-pill px-3 py-1.5 text-xs border transition flex items-center gap-1.5 shrink-0',
-                active ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-surface hover:border-border-strong'
-              )}>
+                active
+                  ? 'border-accent bg-accent/10 text-accent'
+                  : 'border-border bg-surface hover:border-border-strong'
+              )}
+            >
               {t.label}
               {count !== undefined && count > 0 && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-accent/20 text-accent tabular-nums">
@@ -116,17 +129,25 @@ export default function NotificationsPage() {
             </button>
           );
         })}
-        <button onClick={() => setUnreadOnly((v) => !v)}
+        <button
+          onClick={() => setUnreadOnly((v) => !v)}
           className={cn(
             'ml-auto rounded-pill px-3 py-1.5 text-xs border transition shrink-0',
-            unreadOnly ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-surface hover:border-border-strong'
-          )}>
+            unreadOnly
+              ? 'border-accent bg-accent/10 text-accent'
+              : 'border-border bg-surface hover:border-border-strong'
+          )}
+        >
           Unread only
         </button>
       </div>
 
       {/* List */}
-      {list.isLoading && <div className="grid place-items-center py-10"><Spinner /></div>}
+      {list.isLoading && (
+        <div className="grid place-items-center py-10">
+          <Spinner />
+        </div>
+      )}
       {!list.isLoading && (list.data?.length ?? 0) === 0 && (
         <Card variant="glass" className="text-center py-16">
           <Bell size={26} className="mx-auto text-muted" />
@@ -138,7 +159,8 @@ export default function NotificationsPage() {
       <div className="space-y-2">
         <AnimatePresence initial={false}>
           {list.data?.map((n, i) => (
-            <motion.div key={n._id}
+            <motion.div
+              key={n._id}
               layout
               initial={{ opacity: 0, y: 12, filter: 'blur(6px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}

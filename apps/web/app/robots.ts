@@ -4,9 +4,7 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://work.app';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      { userAgent: '*', allow: '/', disallow: ['/api/', '/settings', '/messages', '/oauth/'] }
-    ],
+    rules: [{ userAgent: '*', allow: '/', disallow: ['/api/', '/settings', '/messages', '/oauth/'] }],
     sitemap: `${BASE}/sitemap.xml`,
     host: BASE
   };

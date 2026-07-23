@@ -4,8 +4,8 @@ import { redis } from '../config/redis';
 type Purpose = 'verify' | 'reset';
 
 const ttl: Record<Purpose, number> = {
-  verify: 60 * 60 * 24,   // 24h
-  reset: 60 * 30          // 30min
+  verify: 60 * 60 * 24, // 24h
+  reset: 60 * 30 // 30min
 };
 
 const key = (purpose: Purpose, token: string) => `tok:${purpose}:${token}`;

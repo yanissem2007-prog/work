@@ -11,7 +11,10 @@ for (const candidate of [
   path.resolve(__dirname, '../../../../.env'),
   path.resolve(__dirname, '../../.env')
 ]) {
-  if (existsSync(candidate)) { loadEnv({ path: candidate }); break; }
+  if (existsSync(candidate)) {
+    loadEnv({ path: candidate });
+    break;
+  }
 }
 
 const Env = z.object({

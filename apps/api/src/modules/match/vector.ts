@@ -4,17 +4,11 @@ import { embedText, cosine } from '../ai/services/embeddings';
 import { logger } from '../../config/logger';
 
 function userBlurb(u: any): string {
-  return [
-    u.name, u.headline, u.bio, u.location,
-    (u.skills ?? []).join(', ')
-  ].filter(Boolean).join('\n');
+  return [u.name, u.headline, u.bio, u.location, (u.skills ?? []).join(', ')].filter(Boolean).join('\n');
 }
 
 function jobBlurb(j: any): string {
-  return [
-    j.title, j.description, j.location,
-    (j.skills ?? []).join(', ')
-  ].filter(Boolean).join('\n');
+  return [j.title, j.description, j.location, (j.skills ?? []).join(', ')].filter(Boolean).join('\n');
 }
 
 /** Lazily compute + cache an embedding on a Job document. */
@@ -44,7 +38,9 @@ export async function vectorRerank(userId: string, jobIds: string[]): Promise<Ma
     if (!uVec) return new Map();
     const out = new Map<string, number>();
     // Pull embeddings (compute on the fly when missing)
-    const jobs = await JobModel.find({ _id: { $in: jobIds } }).select('+embedding title description location skills').lean();
+    const jobs = await JobModel.find({ _id: { $in: jobIds } })
+      .select('+embedding title description location skills')
+      .lean();
     await Promise.all(
       jobs.map(async (j) => {
         let v = j.embedding as number[] | undefined;

@@ -21,9 +21,7 @@ const badgeVariants = cva(
   }
 );
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof badgeVariants> {
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {
   dotColor?: string;
 }
 
@@ -31,10 +29,7 @@ export function Badge({ className, variant, dot, dotColor, children, ...p }: Bad
   return (
     <span className={cn(badgeVariants({ variant }), className)} {...p}>
       {dot && (
-        <span
-          className="size-1.5 rounded-full animate-pulse-glow"
-          style={{ background: dotColor ?? 'currentColor' }}
-        />
+        <span className="size-1.5 rounded-full animate-pulse-glow" style={{ background: dotColor ?? 'currentColor' }} />
       )}
       {children}
     </span>

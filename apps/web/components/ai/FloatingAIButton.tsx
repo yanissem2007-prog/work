@@ -37,7 +37,9 @@ export function FloatingAIButton() {
         <span className="relative flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-grad-accent text-accent-fg font-medium text-sm shadow-glow hover:scale-105 active:scale-95 transition">
           <Sparkles size={15} />
           <span className="hidden sm:inline">Ask AI</span>
-          <kbd className="hidden md:inline-flex text-[10px] px-1.5 py-0.5 rounded-md bg-black/20 text-accent-fg/80">⌘ I</kbd>
+          <kbd className="hidden md:inline-flex text-[10px] px-1.5 py-0.5 rounded-md bg-black/20 text-accent-fg/80">
+            ⌘ I
+          </kbd>
         </span>
       </motion.button>
 

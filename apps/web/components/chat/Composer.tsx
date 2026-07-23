@@ -8,8 +8,11 @@ import { useSocket } from '@/providers/SocketProvider';
 import { cn } from '@/lib/utils';
 
 interface Attachment {
-  url: string; type: 'image' | 'video' | 'file';
-  name?: string; size?: number; mime?: string;
+  url: string;
+  type: 'image' | 'video' | 'file';
+  name?: string;
+  size?: number;
+  mime?: string;
 }
 
 interface Props {
@@ -36,9 +39,11 @@ export function Composer({ roomId, onSend }: Props) {
   }, [content]);
 
   // Typing indicator broadcasting
-  useEffect(() => { return () => {
-    if (typingRef.current.active) socket?.emit('chat:typing', { roomId, typing: false });
-  }; }, [roomId, socket]);
+  useEffect(() => {
+    return () => {
+      if (typingRef.current.active) socket?.emit('chat:typing', { roomId, typing: false });
+    };
+  }, [roomId, socket]);
 
   function onChange(v: string) {
     setContent(v);
@@ -72,16 +77,28 @@ export function Composer({ roomId, onSend }: Props) {
         const j = await r.json();
         if (!j.secure_url) continue;
         const type: Attachment['type'] = asImage
-          ? (file.type.startsWith('video') ? 'video' : 'image')
-          : file.type.startsWith('image') ? 'image' : file.type.startsWith('video') ? 'video' : 'file';
+          ? file.type.startsWith('video')
+            ? 'video'
+            : 'image'
+          : file.type.startsWith('image')
+            ? 'image'
+            : file.type.startsWith('video')
+              ? 'video'
+              : 'file';
         next.push({
-          url: j.secure_url, type,
-          name: file.name, size: file.size, mime: file.type
+          url: j.secure_url,
+          type,
+          name: file.name,
+          size: file.size,
+          mime: file.type
         });
       }
       setAttachments((a) => [...a, ...next]);
-    } catch { toast.error('Upload failed'); }
-    finally { setUploading(false); }
+    } catch {
+      toast.error('Upload failed');
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function send() {
@@ -89,13 +106,16 @@ export function Composer({ roomId, onSend }: Props) {
     if (!text && attachments.length === 0) return;
     try {
       await api.post(`/chat/rooms/${roomId}/messages`, { content: text, attachments });
-      setContent(''); setAttachments([]);
+      setContent('');
+      setAttachments([]);
       if (typingRef.current.active) {
         typingRef.current.active = false;
         socket?.emit('chat:typing', { roomId, typing: false });
       }
       onSend();
-    } catch { toast.error('Send failed'); }
+    } catch {
+      toast.error('Send failed');
+    }
   }
 
   return (
@@ -103,7 +123,9 @@ export function Composer({ roomId, onSend }: Props) {
       <AnimatePresence>
         {attachments.length > 0 && (
           <motion.div
-            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
             className="mb-2 flex gap-2 flex-wrap"
           >
             {attachments.map((a, i) => (
@@ -119,7 +141,9 @@ export function Composer({ roomId, onSend }: Props) {
                 <button
                   onClick={() => setAttachments((arr) => arr.filter((_, idx) => idx !== i))}
                   className="absolute -top-1 -right-1 size-5 grid place-items-center rounded-full bg-black/70 text-white"
-                ><X size={10} /></button>
+                >
+                  <X size={10} />
+                </button>
               </div>
             ))}
           </motion.div>
@@ -127,13 +151,23 @@ export function Composer({ roomId, onSend }: Props) {
       </AnimatePresence>
 
       <div className="flex items-end gap-2">
-        <input ref={imgRef} type="file" multiple accept="image/*,video/*" className="hidden"
-          onChange={(e) => uploadFiles(e.target.files, true)} />
-        <input ref={fileRef} type="file" multiple className="hidden"
-          onChange={(e) => uploadFiles(e.target.files, false)} />
+        <input
+          ref={imgRef}
+          type="file"
+          multiple
+          accept="image/*,video/*"
+          className="hidden"
+          onChange={(e) => uploadFiles(e.target.files, true)}
+        />
+        <input
+          ref={fileRef}
+          type="file"
+          multiple
+          className="hidden"
+          onChange={(e) => uploadFiles(e.target.files, false)}
+        />
 
-        <IconBtn onClick={() => imgRef.current?.click()} disabled={uploading}
-          aria-label="Attach image">
+        <IconBtn onClick={() => imgRef.current?.click()} disabled={uploading} aria-label="Attach image">
           {uploading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
         </IconBtn>
         <IconBtn onClick={() => fileRef.current?.click()} disabled={uploading} aria-label="Attach file">
@@ -145,7 +179,12 @@ export function Composer({ roomId, onSend }: Props) {
             ref={taRef}
             value={content}
             onChange={(e) => onChange(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                send();
+              }
+            }}
             rows={1}
             placeholder="Write a message…"
             className="flex-1 bg-transparent resize-none outline-none text-sm py-1.5 max-h-40"
@@ -163,7 +202,9 @@ export function Composer({ roomId, onSend }: Props) {
             'hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100'
           )}
           aria-label="Send"
-        ><Send size={16} /></button>
+        >
+          <Send size={16} />
+        </button>
       </div>
     </div>
   );
@@ -171,7 +212,9 @@ export function Composer({ roomId, onSend }: Props) {
 
 function IconBtn(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...props}
-      className="size-10 grid place-items-center rounded-full text-muted hover:text-accent hover:bg-surface disabled:opacity-40 transition" />
+    <button
+      {...props}
+      className="size-10 grid place-items-center rounded-full text-muted hover:text-accent hover:bg-surface disabled:opacity-40 transition"
+    />
   );
 }

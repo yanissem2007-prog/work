@@ -40,20 +40,29 @@ export default function ApplicationsPage() {
         <p className="text-sm text-muted mt-1">Track every role you applied to.</p>
       </header>
 
-      {isLoading && <div className="grid place-items-center py-10"><Spinner /></div>}
+      {isLoading && (
+        <div className="grid place-items-center py-10">
+          <Spinner />
+        </div>
+      )}
       {!isLoading && apps.length === 0 && (
         <Card variant="glass" className="text-center py-16">
           <Briefcase size={28} className="mx-auto text-muted" />
           <p className="mt-3 font-medium">No applications yet.</p>
-          <Link href="/jobs" className="text-sm text-accent hover:underline">Browse jobs →</Link>
+          <Link href="/jobs" className="text-sm text-accent hover:underline">
+            Browse jobs →
+          </Link>
         </Card>
       )}
 
       <div className="space-y-3">
         {apps.map((a) => (
-          <motion.div key={a._id}
-            initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-            className="glass rounded-2xl p-5">
+          <motion.div
+            key={a._id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="glass rounded-2xl p-5"
+          >
             <div className="flex items-start gap-4 flex-wrap">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
@@ -65,7 +74,15 @@ export default function ApplicationsPage() {
                 <p className="text-sm text-muted">{a.job?.company?.name ?? '—'}</p>
                 <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
                   <span className="flex items-center gap-1">
-                    {a.job?.remote ? <><Globe2 size={11} /> Remote</> : <><MapPin size={11} /> {a.job?.location ?? '—'}</>}
+                    {a.job?.remote ? (
+                      <>
+                        <Globe2 size={11} /> Remote
+                      </>
+                    ) : (
+                      <>
+                        <MapPin size={11} /> {a.job?.location ?? '—'}
+                      </>
+                    )}
                   </span>
                   <span>Applied {formatRelative(a.createdAt)}</span>
                 </div>
@@ -89,14 +106,20 @@ export default function ApplicationsPage() {
                   const reached = FLOW.indexOf(a.status) >= i;
                   return (
                     <div key={stage} className="flex-1 flex items-center gap-1">
-                      <div className={cn(
-                        'flex-1 h-1 rounded-full transition-colors',
-                        reached ? 'bg-grad-accent' : 'bg-border'
-                      )} />
-                      <span className={cn(
-                        'text-[10px] uppercase tracking-caps shrink-0',
-                        reached ? 'text-fg' : 'text-muted'
-                      )}>{stage}</span>
+                      <div
+                        className={cn(
+                          'flex-1 h-1 rounded-full transition-colors',
+                          reached ? 'bg-grad-accent' : 'bg-border'
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          'text-[10px] uppercase tracking-caps shrink-0',
+                          reached ? 'text-fg' : 'text-muted'
+                        )}
+                      >
+                        {stage}
+                      </span>
                     </div>
                   );
                 })}

@@ -9,7 +9,10 @@ import { can } from '@/lib/communityPermissions';
 import { cn } from '@/lib/utils';
 
 const ICONS: Record<ChannelType, LucideIcon> = {
-  text: Hash, announcement: Megaphone, resource: BookOpen, event: Calendar
+  text: Hash,
+  announcement: Megaphone,
+  resource: BookOpen,
+  event: Calendar
 };
 
 interface Props {
@@ -21,7 +24,12 @@ interface Props {
 }
 
 export function ChannelSidebar({ community, activeChannelId, onSelect, onCreateChannel, onSettings }: Props) {
-  const [open, setOpen] = useState<Record<ChannelType, boolean>>({ announcement: true, text: true, resource: true, event: true });
+  const [open, setOpen] = useState<Record<ChannelType, boolean>>({
+    announcement: true,
+    text: true,
+    resource: true,
+    event: true
+  });
   const role = community.viewer?.role;
   const groups: ChannelType[] = ['announcement', 'text', 'resource', 'event'];
   const canManage = can(role, 'channel.manage');
@@ -52,30 +60,40 @@ export function ChannelSidebar({ community, activeChannelId, onSelect, onCreateC
                   {type}
                 </span>
                 {canManage && type === 'text' && (
-                  <span onClick={(e) => { e.stopPropagation(); onCreateChannel(); }}
-                    className="cursor-pointer hover:text-accent"><Plus size={12} /></span>
+                  <span
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onCreateChannel();
+                    }}
+                    className="cursor-pointer hover:text-accent"
+                  >
+                    <Plus size={12} />
+                  </span>
                 )}
               </button>
-              {isOpen && channels.map((ch) => {
-                const active = ch._id === activeChannelId;
-                return (
-                  <button
-                    key={ch._id}
-                    onClick={() => onSelect(ch)}
-                    className={cn(
-                      'relative w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm transition',
-                      active ? 'text-fg' : 'text-muted hover:text-fg hover:bg-surface'
-                    )}
-                  >
-                    {active && (
-                      <motion.span layoutId="ch-active"
-                        className="absolute inset-0 rounded-lg bg-surface-2 border border-border" />
-                    )}
-                    <Icon size={14} className="relative z-10 shrink-0" />
-                    <span className="relative z-10 truncate">{ch.name}</span>
-                  </button>
-                );
-              })}
+              {isOpen &&
+                channels.map((ch) => {
+                  const active = ch._id === activeChannelId;
+                  return (
+                    <button
+                      key={ch._id}
+                      onClick={() => onSelect(ch)}
+                      className={cn(
+                        'relative w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-sm transition',
+                        active ? 'text-fg' : 'text-muted hover:text-fg hover:bg-surface'
+                      )}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="ch-active"
+                          className="absolute inset-0 rounded-lg bg-surface-2 border border-border"
+                        />
+                      )}
+                      <Icon size={14} className="relative z-10 shrink-0" />
+                      <span className="relative z-10 truncate">{ch.name}</span>
+                    </button>
+                  );
+                })}
             </div>
           );
         })}
@@ -83,7 +101,9 @@ export function ChannelSidebar({ community, activeChannelId, onSelect, onCreateC
 
       {role && (
         <footer className="p-2 border-t border-border">
-          <Badge variant="soft" className="text-2xs">Your role: {role}</Badge>
+          <Badge variant="soft" className="text-2xs">
+            Your role: {role}
+          </Badge>
         </footer>
       )}
     </aside>

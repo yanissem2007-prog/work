@@ -1,5 +1,5 @@
 'use client';
-import {  } from 'react';
+import {} from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,7 +13,9 @@ import { Spinner } from '@/components/ui/Spinner';
 import { TimelineNode } from '@/components/roadmap/TimelineNode';
 
 interface Step {
-  id: string; title: string; description?: string;
+  id: string;
+  title: string;
+  description?: string;
   kind?: 'skill' | 'project' | 'resource' | 'milestone';
   durationWeeks?: number;
   resources?: { title: string; url?: string }[];
@@ -21,14 +23,20 @@ interface Step {
 }
 
 interface Phase {
-  id: string; title: string; summary?: string; weeks: number;
-  skills: string[]; steps: Step[];
+  id: string;
+  title: string;
+  summary?: string;
+  weeks: number;
+  skills: string[];
+  steps: Step[];
 }
 
 interface Roadmap {
   _id: string;
-  goal: string; level: string;
-  title?: string; summary?: string;
+  goal: string;
+  level: string;
+  title?: string;
+  summary?: string;
   totalWeeks: number;
   phases: Phase[];
   finalProject?: string;
@@ -53,8 +61,7 @@ export default function RoadmapPage() {
       qc.setQueryData<Roadmap>(['roadmap', id], (old) => {
         if (!old) return old;
         const phases = old.phases.map((p) =>
-          p.id !== phaseId ? p :
-          { ...p, steps: p.steps.map((s) => s.id === stepId ? { ...s, done } : s) }
+          p.id !== phaseId ? p : { ...p, steps: p.steps.map((s) => (s.id === stepId ? { ...s, done } : s)) }
         );
         const stepsDone = phases.reduce((n, p) => n + p.steps.filter((s) => s.done).length, 0);
         return { ...old, phases, progress: { ...old.progress, stepsDone } };
@@ -62,7 +69,12 @@ export default function RoadmapPage() {
     }
   });
 
-  if (isLoading || !rm) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (isLoading || !rm)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
 
   const pct = rm.progress.stepsTotal ? Math.round((rm.progress.stepsDone / rm.progress.stepsTotal) * 100) : 0;
   const isComplete = rm.progress.stepsTotal > 0 && rm.progress.stepsDone === rm.progress.stepsTotal;
@@ -75,17 +87,28 @@ export default function RoadmapPage() {
 
       {/* Hero */}
       <motion.section
-        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-10"
       >
         <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-50" />
         <div className="absolute inset-0 -z-10 noise opacity-40" />
 
         <div className="flex items-center gap-2 flex-wrap mb-3">
-          <Badge variant="soft" dot dotColor="var(--accent)"><Map size={11} /> Roadmap</Badge>
-          <Badge variant="soft" className="capitalize">{rm.level}</Badge>
-          <Badge variant="soft" dot><Calendar size={11} /> {rm.totalWeeks} weeks</Badge>
-          {isComplete && <Badge variant="success" dot><Trophy size={11} /> Complete</Badge>}
+          <Badge variant="soft" dot dotColor="var(--accent)">
+            <Map size={11} /> Roadmap
+          </Badge>
+          <Badge variant="soft" className="capitalize">
+            {rm.level}
+          </Badge>
+          <Badge variant="soft" dot>
+            <Calendar size={11} /> {rm.totalWeeks} weeks
+          </Badge>
+          {isComplete && (
+            <Badge variant="success" dot>
+              <Trophy size={11} /> Complete
+            </Badge>
+          )}
         </div>
 
         <h1 className="font-display text-3xl sm:text-4xl tracking-tightest leading-tight">{rm.title ?? rm.goal}</h1>
@@ -95,7 +118,9 @@ export default function RoadmapPage() {
         <div className="mt-6">
           <div className="flex items-center justify-between mb-2 text-2xs text-muted">
             <span>Progress</span>
-            <span className="tabular-nums font-medium text-fg">{rm.progress.stepsDone} / {rm.progress.stepsTotal} steps · {pct}%</span>
+            <span className="tabular-nums font-medium text-fg">
+              {rm.progress.stepsDone} / {rm.progress.stepsTotal} steps · {pct}%
+            </span>
           </div>
           <div className="h-2 rounded-full bg-surface-2 overflow-hidden">
             <motion.div
@@ -113,7 +138,11 @@ export default function RoadmapPage() {
               <Briefcase size={11} /> Career paths this opens
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {rm.careerPaths.map((c) => <Badge key={c} variant="accent">{c}</Badge>)}
+              {rm.careerPaths.map((c) => (
+                <Badge key={c} variant="accent">
+                  {c}
+                </Badge>
+              ))}
             </div>
           </div>
         )}
@@ -135,8 +164,13 @@ export default function RoadmapPage() {
   );
 }
 
-function Timeline({ rm, onToggle }:
-  { rm: Roadmap; onToggle: (phaseId: string, stepId: string, done: boolean) => void }) {
+function Timeline({
+  rm,
+  onToggle
+}: {
+  rm: Roadmap;
+  onToggle: (phaseId: string, stepId: string, done: boolean) => void;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const lineHeight = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
@@ -158,7 +192,8 @@ function Timeline({ rm, onToggle }:
           <section key={phase.id}>
             {/* Phase header */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="relative mb-6 flex items-center gap-3"
@@ -167,13 +202,17 @@ function Timeline({ rm, onToggle }:
                 {pi + 1}
               </div>
               <div>
-                <p className="text-2xs uppercase tracking-caps text-muted">Phase {pi + 1} · {phase.weeks} weeks</p>
+                <p className="text-2xs uppercase tracking-caps text-muted">
+                  Phase {pi + 1} · {phase.weeks} weeks
+                </p>
                 <h2 className="font-display text-2xl tracking-tighter leading-tight">{phase.title}</h2>
                 {phase.summary && <p className="text-sm text-muted mt-1 max-w-2xl">{phase.summary}</p>}
                 {phase.skills.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {phase.skills.map((s) => (
-                      <span key={s} className="text-2xs px-1.5 py-0.5 rounded bg-surface text-muted">{s}</span>
+                      <span key={s} className="text-2xs px-1.5 py-0.5 rounded bg-surface text-muted">
+                        {s}
+                      </span>
                     ))}
                   </div>
                 )}

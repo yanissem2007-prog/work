@@ -5,8 +5,18 @@ import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
-  ArrowLeft, Building2, MapPin, Globe, Users2, Calendar, CheckCircle2, Star, MessageSquarePlus,
-  ThumbsUp, Sparkles, Briefcase
+  ArrowLeft,
+  Building2,
+  MapPin,
+  Globe,
+  Users2,
+  Calendar,
+  CheckCircle2,
+  Star,
+  MessageSquarePlus,
+  ThumbsUp,
+  Sparkles,
+  Briefcase
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Card } from '@/components/ui/Card';
@@ -22,24 +32,46 @@ import { useAnimatedCounter } from '@/hooks/useAnimatedCounter';
 import { cn } from '@/lib/utils';
 
 interface Company {
-  _id: string; slug: string; name: string; description?: string;
-  logo?: string; banner?: string; website?: string;
-  industry?: string; size?: string; location?: string; foundedYear?: number;
-  followersCount?: number; jobsCount?: number; verified?: boolean;
+  _id: string;
+  slug: string;
+  name: string;
+  description?: string;
+  logo?: string;
+  banner?: string;
+  website?: string;
+  industry?: string;
+  size?: string;
+  location?: string;
+  foundedYear?: number;
+  followersCount?: number;
+  jobsCount?: number;
+  verified?: boolean;
   jobs?: any[];
 }
 
 interface Analytics {
-  count: number; avg: number;
+  count: number;
+  avg: number;
   breakdown: { culture: number; comp: number; worklife: number; management: number; growth: number };
   recommendPct: number;
   distribution: Record<number, number>;
 }
 
 interface Review {
-  _id: string; rating: number; title: string; pros?: string; cons?: string; advice?: string;
-  recommend: boolean; anonymous: boolean; createdAt: string; helpfulCount: number;
-  employmentStatus: string; role?: string; tenureYears?: number; location?: string;
+  _id: string;
+  rating: number;
+  title: string;
+  pros?: string;
+  cons?: string;
+  advice?: string;
+  recommend: boolean;
+  anonymous: boolean;
+  createdAt: string;
+  helpfulCount: number;
+  employmentStatus: string;
+  role?: string;
+  tenureYears?: number;
+  location?: string;
   breakdown: any;
   author?: any;
 }
@@ -71,7 +103,12 @@ export default function CompanyPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['company', slug] })
   });
 
-  if (company.isLoading || !company.data) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (company.isLoading || !company.data)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
   const c = company.data;
   const a = analytics.data;
 
@@ -83,25 +120,32 @@ export default function CompanyPage() {
 
       {/* Hero */}
       <motion.section
-        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
         className="rounded-3xl overflow-hidden glass-strong"
       >
         <div className="relative h-32 sm:h-44 overflow-hidden">
-          {c.banner
+          {c.banner ? (
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={c.banner} alt="" className="size-full object-cover" />
-            : <div className="size-full bg-grad-aurora animate-aurora" />}
+            <img src={c.banner} alt="" className="size-full object-cover" />
+          ) : (
+            <div className="size-full bg-grad-aurora animate-aurora" />
+          )}
         </div>
         <div className="relative px-6 sm:px-8 pb-6">
           <div className="-mt-10 flex items-end justify-between flex-wrap gap-3">
             <div className="size-20 rounded-2xl border-4 border-bg-elev bg-bg overflow-hidden grid place-items-center">
-              {c.logo
+              {c.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={c.logo} alt={c.name} className="size-full object-cover" />
-                : <Building2 size={28} className="text-muted" />}
+                <img src={c.logo} alt={c.name} className="size-full object-cover" />
+              ) : (
+                <Building2 size={28} className="text-muted" />
+              )}
             </div>
             <div className="flex gap-2">
-              <Button variant="glass" size="sm" onClick={() => follow.mutate()}>Follow</Button>
+              <Button variant="glass" size="sm" onClick={() => follow.mutate()}>
+                Follow
+              </Button>
               <Link href={`/companies/${slug}/review`}>
                 <Button variant="accent" size="sm" magnetic>
                   <MessageSquarePlus size={13} /> Write a review
@@ -117,12 +161,31 @@ export default function CompanyPage() {
             </h1>
             <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
               {c.industry && <span>{c.industry}</span>}
-              {c.size && <span className="flex items-center gap-1"><Users2 size={11} /> {c.size} employees</span>}
-              {c.location && <span className="flex items-center gap-1"><MapPin size={11} /> {c.location}</span>}
-              {c.foundedYear && <span className="flex items-center gap-1"><Calendar size={11} /> Founded {c.foundedYear}</span>}
-              {c.website && <a href={c.website} target="_blank" rel="noopener" className="text-accent hover:underline inline-flex items-center gap-1">
-                <Globe size={11} /> Website
-              </a>}
+              {c.size && (
+                <span className="flex items-center gap-1">
+                  <Users2 size={11} /> {c.size} employees
+                </span>
+              )}
+              {c.location && (
+                <span className="flex items-center gap-1">
+                  <MapPin size={11} /> {c.location}
+                </span>
+              )}
+              {c.foundedYear && (
+                <span className="flex items-center gap-1">
+                  <Calendar size={11} /> Founded {c.foundedYear}
+                </span>
+              )}
+              {c.website && (
+                <a
+                  href={c.website}
+                  target="_blank"
+                  rel="noopener"
+                  className="text-accent hover:underline inline-flex items-center gap-1"
+                >
+                  <Globe size={11} /> Website
+                </a>
+              )}
             </div>
 
             {/* At-a-glance ratings */}
@@ -150,18 +213,20 @@ export default function CompanyPage() {
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-border">
-        {([
-          { id: 'overview', label: 'Overview' },
-          { id: 'jobs', label: `Jobs ${c.jobs?.length ? `(${c.jobs.length})` : ''}` },
-          { id: 'reviews', label: `Reviews ${a?.count ? `(${a.count})` : ''}` }
-        ] as { id: Tab; label: string }[]).map((t) => {
+        {(
+          [
+            { id: 'overview', label: 'Overview' },
+            { id: 'jobs', label: `Jobs ${c.jobs?.length ? `(${c.jobs.length})` : ''}` },
+            { id: 'reviews', label: `Reviews ${a?.count ? `(${a.count})` : ''}` }
+          ] as { id: Tab; label: string }[]
+        ).map((t) => {
           const active = tab === t.id;
           return (
-            <button key={t.id} onClick={() => setTab(t.id)}
-              className={cn(
-                'relative px-4 py-2.5 text-sm transition',
-                active ? 'text-fg' : 'text-muted hover:text-fg'
-              )}>
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={cn('relative px-4 py-2.5 text-sm transition', active ? 'text-fg' : 'text-muted hover:text-fg')}
+            >
               {t.label}
               {active && <motion.span layoutId="company-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-fg" />}
             </button>
@@ -173,7 +238,9 @@ export default function CompanyPage() {
         <div className="grid lg:grid-cols-[1fr_320px] gap-6">
           <Card variant="glass">
             <h2 className="font-display text-xl tracking-tighter mb-3">About</h2>
-            <p className="text-sm text-fg-soft whitespace-pre-wrap leading-relaxed">{c.description ?? 'No description yet.'}</p>
+            <p className="text-sm text-fg-soft whitespace-pre-wrap leading-relaxed">
+              {c.description ?? 'No description yet.'}
+            </p>
           </Card>
           {a && a.count > 0 && (
             <aside className="space-y-3">
@@ -204,7 +271,9 @@ export default function CompanyPage() {
                 <Briefcase size={14} className="text-accent shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium leading-tight">{j.title}</p>
-                  <p className="text-2xs text-muted">{j.location ?? (j.remote ? 'Remote' : '—')} · {j.type}</p>
+                  <p className="text-2xs text-muted">
+                    {j.location ?? (j.remote ? 'Remote' : '—')} · {j.type}
+                  </p>
                 </div>
                 {(j.salaryMin || j.salaryMax) && (
                   <Badge variant="soft">{fmtSalary(j.salaryMin, j.salaryMax, j.currency)}</Badge>
@@ -215,9 +284,7 @@ export default function CompanyPage() {
         </div>
       )}
 
-      {tab === 'reviews' && (
-        <ReviewsTab slug={slug} reviews={reviews.data ?? []} analytics={a} />
-      )}
+      {tab === 'reviews' && <ReviewsTab slug={slug} reviews={reviews.data ?? []} analytics={a} />}
     </div>
   );
 }
@@ -229,10 +296,10 @@ function ReviewsTab({ slug, reviews, analytics }: { slug: string; reviews: Revie
       <aside className="space-y-3 lg:sticky lg:top-4 h-fit">
         <Card variant="glass" className="text-center">
           <p className="text-eyebrow">Overall</p>
-          <p className="mt-2 font-display text-6xl tracking-tightest tabular-nums">
-            {(avgDisplay / 10).toFixed(1)}
-          </p>
-          <div className="mt-1 flex justify-center"><Stars value={Math.round((analytics?.avg ?? 0))} size={14} /></div>
+          <p className="mt-2 font-display text-6xl tracking-tightest tabular-nums">{(avgDisplay / 10).toFixed(1)}</p>
+          <div className="mt-1 flex justify-center">
+            <Stars value={Math.round(analytics?.avg ?? 0)} size={14} />
+          </div>
           <p className="text-2xs text-muted mt-1">{analytics?.count ?? 0} reviews</p>
           {analytics && analytics.count > 0 && (
             <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill bg-success/10 text-success text-xs">
@@ -267,10 +334,14 @@ function ReviewsTab({ slug, reviews, analytics }: { slug: string; reviews: Revie
           <Card variant="glass" className="text-center py-16">
             <Star size={26} className="mx-auto text-muted" />
             <p className="mt-3 font-medium">Be the first to share your experience.</p>
-            <Link href={`/companies/${slug}/review`} className="text-sm text-accent hover:underline">Write a review →</Link>
+            <Link href={`/companies/${slug}/review`} className="text-sm text-accent hover:underline">
+              Write a review →
+            </Link>
           </Card>
         )}
-        {reviews.map((r) => <ReviewCard key={r._id} review={r} slug={slug} />)}
+        {reviews.map((r) => (
+          <ReviewCard key={r._id} review={r} slug={slug} />
+        ))}
       </div>
     </div>
   );

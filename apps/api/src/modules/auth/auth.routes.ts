@@ -41,17 +41,19 @@ const oauthRedirect = async (res: any, user: any) => {
 };
 
 if (env.GOOGLE_CLIENT_ID) {
-  authRouter.get('/oauth/google',
-    passport.authenticate('google', { session: false, scope: ['profile', 'email'] }));
-  authRouter.get('/oauth/google/callback',
+  authRouter.get('/oauth/google', passport.authenticate('google', { session: false, scope: ['profile', 'email'] }));
+  authRouter.get(
+    '/oauth/google/callback',
     passport.authenticate('google', { session: false, failureRedirect: '/login?oauth=failed' }),
-    asyncHandler(async (req, res) => oauthRedirect(res, req.user)));
+    asyncHandler(async (req, res) => oauthRedirect(res, req.user))
+  );
 }
 
 if (env.GITHUB_CLIENT_ID) {
-  authRouter.get('/oauth/github',
-    passport.authenticate('github', { session: false, scope: ['user:email'] }));
-  authRouter.get('/oauth/github/callback',
+  authRouter.get('/oauth/github', passport.authenticate('github', { session: false, scope: ['user:email'] }));
+  authRouter.get(
+    '/oauth/github/callback',
     passport.authenticate('github', { session: false, failureRedirect: '/login?oauth=failed' }),
-    asyncHandler(async (req, res) => oauthRedirect(res, req.user)));
+    asyncHandler(async (req, res) => oauthRedirect(res, req.user))
+  );
 }

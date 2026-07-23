@@ -17,8 +17,16 @@ const TYPES: { id: ChannelType; label: string; desc: string; icon: LucideIcon }[
   { id: 'event', label: 'Event', desc: 'Schedule + RSVP', icon: Calendar }
 ];
 
-export function CreateChannelModal({ open, onOpenChange, slug, onCreated }: {
-  open: boolean; onOpenChange: (v: boolean) => void; slug: string; onCreated: () => void;
+export function CreateChannelModal({
+  open,
+  onOpenChange,
+  slug,
+  onCreated
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  slug: string;
+  onCreated: () => void;
 }) {
   const [type, setType] = useState<ChannelType>('text');
   const [name, setName] = useState('');
@@ -30,9 +38,16 @@ export function CreateChannelModal({ open, onOpenChange, slug, onCreated }: {
     setBusy(true);
     try {
       await api.post(`/communities/${slug}/channels`, { name, type, topic });
-      onCreated(); onOpenChange(false); setName(''); setTopic(''); setType('text');
-    } catch (e: any) { toast.error(e?.response?.data?.error?.message ?? 'Failed'); }
-    finally { setBusy(false); }
+      onCreated();
+      onOpenChange(false);
+      setName('');
+      setTopic('');
+      setType('text');
+    } catch (e: any) {
+      toast.error(e?.response?.data?.error?.message ?? 'Failed');
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -44,11 +59,14 @@ export function CreateChannelModal({ open, onOpenChange, slug, onCreated }: {
             {TYPES.map((t) => {
               const active = type === t.id;
               return (
-                <button key={t.id} onClick={() => setType(t.id)}
+                <button
+                  key={t.id}
+                  onClick={() => setType(t.id)}
                   className={cn(
                     'flex items-start gap-3 p-3 rounded-xl border text-left transition',
                     active ? 'border-accent bg-surface-2 shadow-glow' : 'border-border bg-surface'
-                  )}>
+                  )}
+                >
                   <t.icon size={16} />
                   <div>
                     <p className="font-medium text-sm">{t.label}</p>

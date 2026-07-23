@@ -87,7 +87,9 @@ export const authService = {
     try {
       const claims = jwt.verify(token, env.JWT_REFRESH_SECRET) as { sub: string; jti: string };
       await redis.del(`refresh:${claims.sub}:${claims.jti}`);
-    } catch { /* noop */ }
+    } catch {
+      /* noop */
+    }
   },
 
   async revokeAll(userId: string) {
@@ -143,7 +145,11 @@ export const authService = {
   async changePassword(userId: string, currentPassword: string, newPassword: string) {
     const user = await UserModel.findById(userId);
     if (!user?.passwordHash) {
-      throw new HttpError(400, 'NO_PASSWORD', 'This account has no password (social login). Use password reset instead.');
+      throw new HttpError(
+        400,
+        'NO_PASSWORD',
+        'This account has no password (social login). Use password reset instead.'
+      );
     }
     const ok = await bcrypt.compare(currentPassword, user.passwordHash);
     if (!ok) throw new HttpError(401, 'INVALID', 'Current password is incorrect');
@@ -168,9 +174,7 @@ export const authService = {
     if (match) {
       match.oauth = match.oauth ?? ({} as any);
       (match.oauth as any)[p.provider] =
-        p.provider === 'google'
-          ? { id: p.providerId, email: p.email }
-          : { id: p.providerId, username: p.username };
+        p.provider === 'google' ? { id: p.providerId, email: p.email } : { id: p.providerId, username: p.username };
       if (!match.emailVerified) {
         match.emailVerified = true;
         match.emailVerifiedAt = new Date();

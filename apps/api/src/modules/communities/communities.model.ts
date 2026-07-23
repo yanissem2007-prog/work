@@ -1,20 +1,23 @@
 import { Schema, model } from 'mongoose';
 
 export const CHANNEL_TYPES = ['text', 'announcement', 'resource', 'event'] as const;
-export type ChannelType = typeof CHANNEL_TYPES[number];
+export type ChannelType = (typeof CHANNEL_TYPES)[number];
 
 export const COMMUNITY_ROLES = ['owner', 'admin', 'moderator', 'member'] as const;
-export type CommunityRole = typeof COMMUNITY_ROLES[number];
+export type CommunityRole = (typeof COMMUNITY_ROLES)[number];
 
-const ChannelSubSchema = new Schema({
-  name: { type: String, required: true, trim: true },
-  slug: { type: String, required: true, lowercase: true, trim: true },
-  type: { type: String, enum: CHANNEL_TYPES, default: 'text' },
-  topic: String,
-  position: { type: Number, default: 0 },
-  readOnlyFor: { type: [String], enum: COMMUNITY_ROLES, default: [] }, // e.g. ['member'] for announcements
-  createdAt: { type: Date, default: Date.now }
-}, { _id: true });
+const ChannelSubSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    slug: { type: String, required: true, lowercase: true, trim: true },
+    type: { type: String, enum: CHANNEL_TYPES, default: 'text' },
+    topic: String,
+    position: { type: Number, default: 0 },
+    readOnlyFor: { type: [String], enum: COMMUNITY_ROLES, default: [] }, // e.g. ['member'] for announcements
+    createdAt: { type: Date, default: Date.now }
+  },
+  { _id: true }
+);
 
 const CommunitySchema = new Schema(
   {
@@ -55,7 +58,15 @@ const ChannelMessageSchema = new Schema(
     channelId: { type: Schema.Types.ObjectId, required: true, index: true },
     authorId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     content: { type: String, default: '' },
-    attachments: [{ url: String, type: { type: String, enum: ['image', 'video', 'file'] }, name: String, size: Number, mime: String }],
+    attachments: [
+      {
+        url: String,
+        type: { type: String, enum: ['image', 'video', 'file'] },
+        name: String,
+        size: Number,
+        mime: String
+      }
+    ],
     reactions: [{ emoji: String, userId: { type: Schema.Types.ObjectId, ref: 'User' } }],
     replyTo: { type: Schema.Types.ObjectId },
     pinned: { type: Boolean, default: false },

@@ -33,7 +33,7 @@ export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
   const list = (friends ?? []).filter((u) => !q || u.name.toLowerCase().includes(q.toLowerCase()));
 
   function toggle(u: User) {
-    setSelected((arr) => arr.find((x) => x.id === u.id) ? arr.filter((x) => x.id !== u.id) : [...arr, u]);
+    setSelected((arr) => (arr.find((x) => x.id === u.id) ? arr.filter((x) => x.id !== u.id) : [...arr, u]));
   }
 
   async function create() {
@@ -44,28 +44,49 @@ export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
       onCreated(r.data.data.id);
       reset();
       onOpenChange(false);
-    } catch { toast.error('Could not create group'); }
-    finally { setBusy(false); }
+    } catch {
+      toast.error('Could not create group');
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function reset() { setStep('members'); setSelected([]); setName(''); setQ(''); }
+  function reset() {
+    setStep('members');
+    setSelected([]);
+    setName('');
+    setQ('');
+  }
 
   return (
-    <Modal open={open} onOpenChange={(v) => { if (!v) reset(); onOpenChange(v); }}
+    <Modal
+      open={open}
+      onOpenChange={(v) => {
+        if (!v) reset();
+        onOpenChange(v);
+      }}
       title={step === 'members' ? 'New group' : 'Name your group'}
       description={step === 'members' ? `${selected.length} selected` : undefined}
       size="md"
     >
       {step === 'members' ? (
         <>
-          <Input variant="glass" leading={<Search size={14} />}
-            placeholder="Search friends…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input
+            variant="glass"
+            leading={<Search size={14} />}
+            placeholder="Search friends…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
 
           {selected.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {selected.map((u) => (
-                <button key={u.id} onClick={() => toggle(u)}
-                  className="glass rounded-pill px-2 py-1 text-xs flex items-center gap-1.5">
+                <button
+                  key={u.id}
+                  onClick={() => toggle(u)}
+                  className="glass rounded-pill px-2 py-1 text-xs flex items-center gap-1.5"
+                >
                   <Avatar src={u.avatar} name={u.name} size="xs" /> {u.name}
                 </button>
               ))}
@@ -90,10 +111,12 @@ export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
                       <p className="text-sm font-medium">{u.name}</p>
                       <p className="text-2xs text-muted">@{u.handle}</p>
                     </div>
-                    <span className={cn(
-                      'size-5 rounded-full border grid place-items-center transition',
-                      checked ? 'bg-accent border-accent text-accent-fg' : 'border-border'
-                    )}>
+                    <span
+                      className={cn(
+                        'size-5 rounded-full border grid place-items-center transition',
+                        checked ? 'bg-accent border-accent text-accent-fg' : 'border-border'
+                      )}
+                    >
                       {checked && <Check size={12} />}
                     </span>
                   </button>
@@ -103,17 +126,23 @@ export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
           </ul>
 
           <Button
-            variant="accent" magnetic className="w-full mt-5"
+            variant="accent"
+            magnetic
+            className="w-full mt-5"
             disabled={selected.length === 0}
             onClick={() => setStep('meta')}
-          >Next</Button>
+          >
+            Next
+          </Button>
         </>
       ) : (
         <>
           <Input label="Group name" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
           <p className="mt-3 text-xs text-muted">{selected.length} members will be invited.</p>
           <div className="mt-5 flex gap-2">
-            <Button variant="glass" onClick={() => setStep('members')}>Back</Button>
+            <Button variant="glass" onClick={() => setStep('members')}>
+              Back
+            </Button>
             <Button variant="accent" magnetic loading={busy} className="flex-1" onClick={create}>
               Create group
             </Button>

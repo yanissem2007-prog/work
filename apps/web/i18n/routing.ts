@@ -48,5 +48,4 @@ export const routing = defineRouting({
  * Use these instead of `next/link` / `next/navigation` in pages you migrate
  * into `app/[locale]/...`.
  */
-export const { Link, redirect, usePathname, useRouter, getPathname } =
-  createNavigation(routing);
+export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing);

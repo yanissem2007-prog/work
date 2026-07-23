@@ -14,7 +14,11 @@ export const companyRouter = Router();
 companyRouter.use('/:slug/reviews', companyReviewsRouter);
 
 const CreateDto = z.object({
-  slug: z.string().min(2).max(40).regex(/^[a-z0-9-]+$/),
+  slug: z
+    .string()
+    .min(2)
+    .max(40)
+    .regex(/^[a-z0-9-]+$/),
   name: z.string().min(2).max(80),
   description: z.string().max(2000).optional(),
   logo: z.string().url().optional(),
@@ -27,40 +31,56 @@ const CreateDto = z.object({
   tags: z.array(z.string()).max(15).optional()
 });
 
-companyRouter.get('/', asyncHandler(async (req, res) => {
-  const q = String(req.query.q ?? '').trim();
-  const filter: Record<string, unknown> = {};
-  if (q) filter.$text = { $search: q };
-  const items = await CompanyModel.find(filter).sort({ followersCount: -1, jobsCount: -1 }).limit(40).lean();
-  return ok(res, items);
-}));
+companyRouter.get(
+  '/',
+  asyncHandler(async (req, res) => {
+    const q = String(req.query.q ?? '').trim();
+    const filter: Record<string, unknown> = {};
+    if (q) filter.$text = { $search: q };
+    const items = await CompanyModel.find(filter).sort({ followersCount: -1, jobsCount: -1 }).limit(40).lean();
+    return ok(res, items);
+  })
+);
 
-companyRouter.get('/mine', authRequired, requirePermission('company.manage', 'job.create'),
+companyRouter.get(
+  '/mine',
+  authRequired,
+  requirePermission('company.manage', 'job.create'),
   asyncHandler(async (req, res) => {
     const items = await CompanyModel.find({
       $or: [{ ownerId: req.user!.sub }, { members: req.user!.sub }]
     }).lean();
     return ok(res, items);
-  }));
+  })
+);
 
-companyRouter.get('/:slug', asyncHandler(async (req, res) => {
-  const c = await CompanyModel.findOne({ slug: req.params.slug }).lean();
-  if (!c) throw new HttpError(404, 'NOT_FOUND', 'Company');
-  const jobs = await JobModel.find({ companyId: c._id, status: 'open' })
-    .sort({ createdAt: -1 }).limit(20).lean();
-  return ok(res, { ...c, jobs });
-}));
+companyRouter.get(
+  '/:slug',
+  asyncHandler(async (req, res) => {
+    const c = await CompanyModel.findOne({ slug: req.params.slug }).lean();
+    if (!c) throw new HttpError(404, 'NOT_FOUND', 'Company');
+    const jobs = await JobModel.find({ companyId: c._id, status: 'open' }).sort({ createdAt: -1 }).limit(20).lean();
+    return ok(res, { ...c, jobs });
+  })
+);
 
-companyRouter.post('/', authRequired, requirePermission('job.create', 'company.manage'),
+companyRouter.post(
+  '/',
+  authRequired,
+  requirePermission('job.create', 'company.manage'),
   asyncHandler(async (req, res) => {
     const data = CreateDto.parse(req.body);
     const exists = await CompanyModel.exists({ slug: data.slug });
     if (exists) throw new HttpError(409, 'CONFLICT', 'Slug taken');
     const c = await CompanyModel.create({ ...data, ownerId: req.user!.sub });
     return created(res, c);
-  }));
+  })
+);
 
-companyRouter.patch('/:slug', authRequired, requirePermission('company.manage'),
+companyRouter.patch(
+  '/:slug',
+  authRequired,
+  requirePermission('company.manage'),
   asyncHandler(async (req, res) => {
     const c = await CompanyModel.findOneAndUpdate(
       { slug: req.params.slug, ownerId: req.user!.sub },
@@ -69,17 +89,22 @@ companyRouter.patch('/:slug', authRequired, requirePermission('company.manage'),
     );
     if (!c) throw new HttpError(404, 'NOT_FOUND', 'Company');
     return ok(res, c);
-  }));
+  })
+);
 
-companyRouter.post('/:slug/follow', authRequired, asyncHandler(async (req, res) => {
-  const c = await CompanyModel.findOne({ slug: req.params.slug }).select('_id').lean();
-  if (!c) throw new HttpError(404, 'NOT_FOUND', 'Company');
-  const existing = await CompanyFollowModel.findOneAndDelete({ companyId: c._id, userId: req.user!.sub });
-  if (existing) {
-    await CompanyModel.updateOne({ _id: c._id }, { $inc: { followersCount: -1 } });
-    return ok(res, { following: false });
-  }
-  await CompanyFollowModel.create({ companyId: c._id, userId: req.user!.sub });
-  await CompanyModel.updateOne({ _id: c._id }, { $inc: { followersCount: 1 } });
-  return ok(res, { following: true });
-}));
+companyRouter.post(
+  '/:slug/follow',
+  authRequired,
+  asyncHandler(async (req, res) => {
+    const c = await CompanyModel.findOne({ slug: req.params.slug }).select('_id').lean();
+    if (!c) throw new HttpError(404, 'NOT_FOUND', 'Company');
+    const existing = await CompanyFollowModel.findOneAndDelete({ companyId: c._id, userId: req.user!.sub });
+    if (existing) {
+      await CompanyModel.updateOne({ _id: c._id }, { $inc: { followersCount: -1 } });
+      return ok(res, { following: false });
+    }
+    await CompanyFollowModel.create({ companyId: c._id, userId: req.user!.sub });
+    await CompanyModel.updateOne({ _id: c._id }, { $inc: { followersCount: 1 } });
+    return ok(res, { following: true });
+  })
+);

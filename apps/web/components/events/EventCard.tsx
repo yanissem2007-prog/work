@@ -43,22 +43,31 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
       viewport={{ once: true, margin: '-80px' }}
       transition={{ delay: index * 0.04, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
     >
-      <Link href={`/events/${event.slug}`}
-        className="group block rounded-3xl overflow-hidden border border-border bg-bg-elev/60 hover:border-border-strong hover:shadow-glow transition">
+      <Link
+        href={`/events/${event.slug}`}
+        className="group block rounded-3xl overflow-hidden border border-border bg-bg-elev/60 hover:border-border-strong hover:shadow-glow transition"
+      >
         <div className="relative aspect-[16/9] overflow-hidden">
           {event.banner ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={event.banner} alt={event.title}
-              className="size-full object-cover transition duration-700 group-hover:scale-105" />
+            <img
+              src={event.banner}
+              alt={event.title}
+              className="size-full object-cover transition duration-700 group-hover:scale-105"
+            />
           ) : (
-            <div className="size-full"
-              style={{ background: `linear-gradient(135deg, ${event.accent ?? tone}, var(--accent))` }} />
+            <div
+              className="size-full"
+              style={{ background: `linear-gradient(135deg, ${event.accent ?? tone}, var(--accent))` }}
+            />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
           {/* Type + live state */}
           <div className="absolute top-3 left-3 flex items-center gap-1.5">
-            <Badge variant="soft" className="capitalize backdrop-blur" dot dotColor={tone}>{event.type}</Badge>
+            <Badge variant="soft" className="capitalize backdrop-blur" dot dotColor={tone}>
+              {event.type}
+            </Badge>
             {c.status === 'live' && (
               <Badge variant="accent" dot>
                 <span className="size-1.5 rounded-full bg-white animate-pulse" /> Live
@@ -88,7 +97,8 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
                 { l: 's', v: c.seconds }
               ].map((x) => (
                 <span key={x.l} className="text-2xs px-1.5 py-0.5 rounded bg-surface-2 tabular-nums font-medium">
-                  {String(x.v).padStart(2, '0')}{x.l}
+                  {String(x.v).padStart(2, '0')}
+                  {x.l}
                 </span>
               ))}
             </div>
@@ -96,7 +106,15 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
 
           <div className="flex items-center justify-between text-2xs text-muted">
             <span className="flex items-center gap-1">
-              {event.online ? <><Globe2 size={11} /> Online</> : <><MapPin size={11} /> {event.location ?? '—'}</>}
+              {event.online ? (
+                <>
+                  <Globe2 size={11} /> Online
+                </>
+              ) : (
+                <>
+                  <MapPin size={11} /> {event.location ?? '—'}
+                </>
+              )}
             </span>
             <span className="flex items-center gap-1">
               <Users2 size={11} /> {event.counts.going.toLocaleString()}
@@ -109,8 +127,10 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
               // eslint-disable-next-line @next/next/no-img-element
               <img src={event.host.icon} alt="" className="size-6 rounded" />
             ) : (
-              <div className="size-6 rounded grid place-items-center text-2xs font-medium"
-                style={{ background: event.host?.accent ?? 'var(--surface-2)' }}>
+              <div
+                className="size-6 rounded grid place-items-center text-2xs font-medium"
+                style={{ background: event.host?.accent ?? 'var(--surface-2)' }}
+              >
                 {(event.host?.name ?? '?').slice(0, 1)}
               </div>
             )}

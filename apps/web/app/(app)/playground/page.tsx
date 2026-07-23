@@ -2,8 +2,18 @@
 import { motion } from 'framer-motion';
 import { Sparkles, Heart, ArrowRight } from 'lucide-react';
 import {
-  TiltCard, SpotlightCard, LiquidButton, Marquee, AnimatedNumber,
-  Reveal, Stagger, StaggerItem, Parallax, GlowEdge, MagneticLink, AnimatedGradient
+  TiltCard,
+  SpotlightCard,
+  LiquidButton,
+  Marquee,
+  AnimatedNumber,
+  Reveal,
+  Stagger,
+  StaggerItem,
+  Parallax,
+  GlowEdge,
+  MagneticLink,
+  AnimatedGradient
 } from '@/components/micro';
 import { Card } from '@/components/ui/Card';
 
@@ -52,9 +62,7 @@ export default function PlaygroundPage() {
             </LiquidButton>
           </MagneticLink>
           <MagneticLink strength={0.5}>
-            <LiquidButton className="!bg-fg !text-bg shadow-none">
-              Strong pull
-            </LiquidButton>
+            <LiquidButton className="!bg-fg !text-bg shadow-none">Strong pull</LiquidButton>
           </MagneticLink>
         </div>
       </Section>
@@ -84,9 +92,13 @@ export default function PlaygroundPage() {
 
       <Section title="Marquee">
         <Marquee
-          items={['Stripe', 'Linear', 'Vercel', 'Notion', 'Figma', 'Arc', 'Anthropic', 'OpenAI', 'Apple', 'Framer'].map((s) => (
-            <span className="font-display text-3xl tracking-tighter text-fg-soft/60">{s}</span>
-          ))}
+          items={['Stripe', 'Linear', 'Vercel', 'Notion', 'Figma', 'Arc', 'Anthropic', 'OpenAI', 'Apple', 'Framer'].map(
+            (s) => (
+              <span key={s} className="font-display text-3xl tracking-tighter text-fg-soft/60">
+                {s}
+              </span>
+            )
+          )}
           speed={70}
         />
       </Section>
@@ -96,13 +108,17 @@ export default function PlaygroundPage() {
           <GlowEdge className="rounded-2xl">
             <Card variant="glass" className="!p-6 w-64">
               <p className="text-eyebrow">Pro</p>
-              <p className="mt-2 font-display text-3xl tracking-tightest">$24<span className="text-base text-muted">/mo</span></p>
+              <p className="mt-2 font-display text-3xl tracking-tightest">
+                $24<span className="text-base text-muted">/mo</span>
+              </p>
             </Card>
           </GlowEdge>
           <GlowEdge className="rounded-2xl" color="oklch(78% 0.22 142)">
             <Card variant="glass" className="!p-6 w-64">
               <p className="text-eyebrow text-success">Recommended</p>
-              <p className="mt-2 font-display text-3xl tracking-tightest">$48<span className="text-base text-muted">/mo</span></p>
+              <p className="mt-2 font-display text-3xl tracking-tightest">
+                $48<span className="text-base text-muted">/mo</span>
+              </p>
             </Card>
           </GlowEdge>
         </div>

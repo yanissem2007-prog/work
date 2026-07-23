@@ -7,11 +7,11 @@ interface Props {
 }
 
 const ROWS = [
-  { key: 'culture',    label: 'Culture & values' },
-  { key: 'worklife',   label: 'Work-life balance' },
-  { key: 'comp',       label: 'Compensation' },
+  { key: 'culture', label: 'Culture & values' },
+  { key: 'worklife', label: 'Work-life balance' },
+  { key: 'comp', label: 'Compensation' },
   { key: 'management', label: 'Management' },
-  { key: 'growth',     label: 'Career growth' }
+  { key: 'growth', label: 'Career growth' }
 ] as const;
 
 export function BreakdownBars({ breakdown }: Props) {
@@ -22,16 +22,20 @@ export function BreakdownBars({ breakdown }: Props) {
         const pct = (v / 5) * 100;
         const tone = v >= 4 ? 'oklch(78% 0.22 142)' : v >= 3 ? 'oklch(78% 0.18 200)' : 'oklch(78% 0.18 70)';
         return (
-          <motion.div key={r.key}
+          <motion.div
+            key={r.key}
             initial={{ opacity: 0, x: -8 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: i * 0.04, duration: 0.5 }}>
+            transition={{ delay: i * 0.04, duration: 0.5 }}
+          >
             <div className="flex items-center justify-between mb-1">
               <p className="text-sm">{r.label}</p>
               <div className="flex items-center gap-2">
                 <Stars value={Math.round(v)} size={11} />
-                <span className="text-xs tabular-nums font-medium" style={{ color: tone }}>{v.toFixed(1)}</span>
+                <span className="text-xs tabular-nums font-medium" style={{ color: tone }}>
+                  {v.toFixed(1)}
+                </span>
               </div>
             </div>
             <div className="h-1.5 rounded-full bg-surface-2 overflow-hidden">

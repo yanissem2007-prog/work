@@ -33,4 +33,7 @@ async function main() {
   process.on('SIGTERM', shutdown);
 }
 
-main().catch((e) => { logger.error(e); process.exit(1); });
+main().catch((e) => {
+  logger.error(e);
+  process.exit(1);
+});

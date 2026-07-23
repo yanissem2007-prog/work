@@ -45,14 +45,19 @@ export function TopNav() {
         </Link>
         <div className="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href}
-              className="relative px-3 py-1.5 text-sm text-muted hover:text-fg transition rounded-pill hover:bg-surface">
+            <Link
+              key={l.href}
+              href={l.href}
+              className="relative px-3 py-1.5 text-sm text-muted hover:text-fg transition rounded-pill hover:bg-surface"
+            >
               {l.label}
             </Link>
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <Button size="icon" variant="ghost" aria-label="Search" onClick={openSearch}><Search size={18} /></Button>
+          <Button size="icon" variant="ghost" aria-label="Search" onClick={openSearch}>
+            <Search size={18} />
+          </Button>
           <LanguageSwitcher />
           <NotificationsDropdown />
           <Button size="sm" variant="accent" magnetic className="hidden sm:inline-flex">

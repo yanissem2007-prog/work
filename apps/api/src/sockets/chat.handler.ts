@@ -5,9 +5,12 @@ export function registerChat(io: Server, socket: Socket) {
   const uid = socket.data.userId as string;
 
   // Auto-join all the user's rooms — fan-out on connection.
-  RoomModel.find({ members: uid }).select('_id').lean().then((rooms) => {
-    rooms.forEach((r) => socket.join(`room:${String(r._id)}`));
-  });
+  RoomModel.find({ members: uid })
+    .select('_id')
+    .lean()
+    .then((rooms) => {
+      rooms.forEach((r) => socket.join(`room:${String(r._id)}`));
+    });
 
   socket.on('chat:join', async (roomId: string) => {
     const room = await RoomModel.findOne({ _id: roomId, members: uid }).select('_id').lean();

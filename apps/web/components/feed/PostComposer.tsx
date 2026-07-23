@@ -10,7 +10,10 @@ import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
 
-interface Media { url: string; type: 'image' | 'video' }
+interface Media {
+  url: string;
+  type: 'image' | 'video';
+}
 
 const MAX = 4000;
 const NEAR_LIMIT = MAX - 200;
@@ -101,7 +104,10 @@ export function PostComposer() {
           <textarea
             ref={taRef}
             value={content}
-            onChange={(e) => { setContent(e.target.value); autoGrow(); }}
+            onChange={(e) => {
+              setContent(e.target.value);
+              autoGrow();
+            }}
             onKeyDown={onKeyDown}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
@@ -121,15 +127,19 @@ export function PostComposer() {
                     exit={{ opacity: 0, scale: 0.92 }}
                     className="relative rounded-xl overflow-hidden"
                   >
-                    {m.type === 'image'
+                    {m.type === 'image' ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={m.url} alt="" className="w-full h-32 object-cover" />
-                      : <video src={m.url} className="w-full h-32 object-cover" />}
+                      <img src={m.url} alt="" className="w-full h-32 object-cover" />
+                    ) : (
+                      <video src={m.url} className="w-full h-32 object-cover" />
+                    )}
                     <button
                       onClick={() => setMedia((arr) => arr.filter((_, idx) => idx !== i))}
                       className="absolute top-1 right-1 size-6 grid place-items-center rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
                       aria-label="Remove media"
-                    ><X size={12} /></button>
+                    >
+                      <X size={12} />
+                    </button>
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -138,8 +148,14 @@ export function PostComposer() {
 
           <div className="mt-3 flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-1">
-              <input ref={fileRef} type="file" multiple accept="image/*,video/*"
-                className="hidden" onChange={(e) => onFiles(e.target.files)} />
+              <input
+                ref={fileRef}
+                type="file"
+                multiple
+                accept="image/*,video/*"
+                className="hidden"
+                onChange={(e) => onFiles(e.target.files)}
+              />
               <IconBtn
                 aria-label="Add photo or video"
                 disabled={uploading || media.length >= 4}
@@ -159,11 +175,15 @@ export function PostComposer() {
             <div className="flex items-center gap-3">
               {content.length > 0 && <CharRing pct={pct} over={over} remaining={MAX - content.length} />}
               <Button
-                size="sm" variant="accent" magnetic
+                size="sm"
+                variant="accent"
+                magnetic
                 loading={send.isPending}
                 disabled={!canPost}
                 onClick={() => send.mutate()}
-              >Post</Button>
+              >
+                Post
+              </Button>
             </div>
           </div>
 
@@ -189,15 +209,20 @@ function CharRing({ pct, over, remaining }: { pct: number; over: boolean; remain
       <svg width="24" height="24" viewBox="0 0 24 24" className="-rotate-90">
         <circle cx="12" cy="12" r={r} fill="none" stroke="var(--border)" strokeWidth="2.5" />
         <circle
-          cx="12" cy="12" r={r} fill="none" stroke={stroke} strokeWidth="2.5" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(pct, 1))}
+          cx="12"
+          cy="12"
+          r={r}
+          fill="none"
+          stroke={stroke}
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - Math.min(pct, 1))}
           style={{ transition: 'stroke-dashoffset 200ms ease, stroke 200ms ease' }}
         />
       </svg>
       {showCount && (
-        <span className={cn('text-2xs tabular-nums', over ? 'text-danger' : 'text-warning')}>
-          {remaining}
-        </span>
+        <span className={cn('text-2xs tabular-nums', over ? 'text-danger' : 'text-warning')}>{remaining}</span>
       )}
     </span>
   );
@@ -205,7 +230,10 @@ function CharRing({ pct, over, remaining }: { pct: number; over: boolean; remain
 
 function IconBtn({ children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...p} className="p-2 rounded-lg text-muted hover:text-accent hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+    <button
+      {...p}
+      className="p-2 rounded-lg text-muted hover:text-accent hover:bg-surface disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+    >
       {children}
     </button>
   );

@@ -2,8 +2,12 @@
 import { useEffect, useState } from 'react';
 
 export interface Countdown {
-  days: number; hours: number; minutes: number; seconds: number;
-  totalMs: number; status: 'upcoming' | 'live' | 'past';
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  totalMs: number;
+  status: 'upcoming' | 'live' | 'past';
 }
 
 export function useCountdown(target: string | Date | undefined, endsAt?: string | Date): Countdown {
@@ -14,8 +18,13 @@ export function useCountdown(target: string | Date | undefined, endsAt?: string 
     const end = endsAt ? new Date(endsAt).getTime() : start;
     let status: Countdown['status'] = 'upcoming';
     let totalMs = start - now;
-    if (now >= start && now <= end) { status = 'live'; totalMs = end - now; }
-    else if (now > end) { status = 'past'; totalMs = 0; }
+    if (now >= start && now <= end) {
+      status = 'live';
+      totalMs = end - now;
+    } else if (now > end) {
+      status = 'past';
+      totalMs = 0;
+    }
     const abs = Math.max(0, totalMs);
     const days = Math.floor(abs / 86_400_000);
     const hours = Math.floor((abs % 86_400_000) / 3_600_000);
@@ -29,7 +38,7 @@ export function useCountdown(target: string | Date | undefined, endsAt?: string 
     setC(compute());
     const id = setInterval(() => setC(compute()), 1000);
     return () => clearInterval(id);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, endsAt]);
   return c;
 }

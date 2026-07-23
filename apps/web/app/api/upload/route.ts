@@ -22,10 +22,7 @@ async function uploadToCloudinary(file: File): Promise<string> {
   const timestamp = Math.floor(Date.now() / 1000);
   const folder = 'work/uploads';
   // Cloudinary signs the params sorted alphabetically, then the api_secret.
-  const signature = crypto
-    .createHash('sha1')
-    .update(`folder=${folder}&timestamp=${timestamp}${SECRET}`)
-    .digest('hex');
+  const signature = crypto.createHash('sha1').update(`folder=${folder}&timestamp=${timestamp}${SECRET}`).digest('hex');
 
   const body = new FormData();
   body.append('file', file);

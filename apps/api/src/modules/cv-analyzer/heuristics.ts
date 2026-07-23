@@ -3,7 +3,22 @@
  * when no API key is configured. Pure functions, no I/O.
  */
 
-const ACTION_VERBS = ['led', 'built', 'shipped', 'scaled', 'launched', 'drove', 'reduced', 'increased', 'cut', 'designed', 'architected', 'mentored', 'owned', 'delivered'];
+const ACTION_VERBS = [
+  'led',
+  'built',
+  'shipped',
+  'scaled',
+  'launched',
+  'drove',
+  'reduced',
+  'increased',
+  'cut',
+  'designed',
+  'architected',
+  'mentored',
+  'owned',
+  'delivered'
+];
 const QUANTIFIERS = /(\d+\s?%|\d+(\.\d+)?[mkb]|\$\s?\d|\bx[0-9]+\b)/gi;
 const WEAK_WORDS = ['responsible for', 'worked on', 'helped', 'assisted', 'duties included'];
 const CONTACT = {
@@ -28,9 +43,7 @@ export function computeHeuristics(text: string): Heuristics {
   const lower = text.toLowerCase();
   const tokens = text.split(/\s+/).filter(Boolean);
   const sentences = text.split(/[.!?]+\s/).filter((s) => s.length > 5);
-  const avgSentence = sentences.length
-    ? Math.round(tokens.length / sentences.length)
-    : 0;
+  const avgSentence = sentences.length ? Math.round(tokens.length / sentences.length) : 0;
   return {
     wordCount: tokens.length,
     actionVerbCount: ACTION_VERBS.reduce((n, v) => n + (lower.split(v).length - 1), 0),

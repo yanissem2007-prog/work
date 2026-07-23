@@ -7,16 +7,34 @@ import { logger } from '../../config/logger';
 
 export const trendingRouter = Router();
 
-trendingRouter.get('/', asyncHandler(async (_req, res) => {
-  const overview = await trendingService.getOverview();
-  return ok(res, overview);
-}));
+trendingRouter.get(
+  '/',
+  asyncHandler(async (_req, res) => {
+    const overview = await trendingService.getOverview();
+    return ok(res, overview);
+  })
+);
 
-trendingRouter.get('/posts', asyncHandler(async (_req, res) => ok(res, (await trendingService.getOverview()).posts)));
-trendingRouter.get('/jobs', asyncHandler(async (_req, res) => ok(res, (await trendingService.getOverview()).jobs)));
-trendingRouter.get('/skills', asyncHandler(async (_req, res) => ok(res, (await trendingService.getOverview()).skills)));
-trendingRouter.get('/technologies', asyncHandler(async (_req, res) => ok(res, (await trendingService.getOverview()).technologies)));
-trendingRouter.get('/communities', asyncHandler(async (_req, res) => ok(res, (await trendingService.getOverview()).communities)));
+trendingRouter.get(
+  '/posts',
+  asyncHandler(async (_req, res) => ok(res, (await trendingService.getOverview()).posts))
+);
+trendingRouter.get(
+  '/jobs',
+  asyncHandler(async (_req, res) => ok(res, (await trendingService.getOverview()).jobs))
+);
+trendingRouter.get(
+  '/skills',
+  asyncHandler(async (_req, res) => ok(res, (await trendingService.getOverview()).skills))
+);
+trendingRouter.get(
+  '/technologies',
+  asyncHandler(async (_req, res) => ok(res, (await trendingService.getOverview()).technologies))
+);
+trendingRouter.get(
+  '/communities',
+  asyncHandler(async (_req, res) => ok(res, (await trendingService.getOverview()).communities))
+);
 
 /* ─── Broadcast tick ─── */
 
@@ -34,7 +52,9 @@ export async function broadcastTrending(): Promise<void> {
 export function startTrendingLoop(): void {
   if (timer) return;
   void broadcastTrending();
-  timer = setInterval(() => { void broadcastTrending(); }, 60_000);
+  timer = setInterval(() => {
+    void broadcastTrending();
+  }, 60_000);
   logger.info('trending loop started (every 60s)');
 }
 

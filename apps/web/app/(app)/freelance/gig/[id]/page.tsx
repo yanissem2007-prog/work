@@ -19,17 +19,39 @@ import { Stars } from '@/components/freelance/Stars';
 import { useAuthStore } from '@/stores/authStore';
 import { formatRelative } from '@/lib/utils';
 
-interface Pkg { tier: 'basic'|'standard'|'premium'; title: string; description?: string; price: number; currency?: string; deliveryDays: number; revisions: number; features?: string[] }
+interface Pkg {
+  tier: 'basic' | 'standard' | 'premium';
+  title: string;
+  description?: string;
+  price: number;
+  currency?: string;
+  deliveryDays: number;
+  revisions: number;
+  features?: string[];
+}
 
 interface Gig {
-  _id: string; slug: string; title: string; description: string;
-  category: string; cover?: string; gallery?: string[]; tags?: string[]; skills?: string[];
+  _id: string;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  cover?: string;
+  gallery?: string[];
+  tags?: string[];
+  skills?: string[];
   packages: Pkg[];
   rating: { avg: number; count: number };
   stats: { views: number; orders: number };
   createdAt: string;
   seller: { handle: string; name: string; avatar?: string; headline?: string; createdAt: string; skills?: string[] };
-  reviews: { _id: string; rating: number; comment?: string; createdAt: string; buyer?: { name?: string; avatar?: string; handle?: string } }[];
+  reviews: {
+    _id: string;
+    rating: number;
+    comment?: string;
+    createdAt: string;
+    buyer?: { name?: string; avatar?: string; handle?: string };
+  }[];
 }
 
 export default function GigDetailPage() {
@@ -55,10 +77,17 @@ export default function GigDetailPage() {
       router.push(`/messages?room=${r.data.data.chatRoomId}`);
     } catch (e: any) {
       toast.error(e?.response?.data?.error?.message ?? 'Failed');
-    } finally { setSubmitting(false); }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  if (isLoading || !gig) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (isLoading || !gig)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
 
   const isOwn = me?.handle === gig.seller.handle;
   const selectedPkg = gig.packages.find((p) => p.tier === selectedTier) ?? gig.packages[0];
@@ -71,29 +100,37 @@ export default function GigDetailPage() {
 
       {/* Hero */}
       <motion.div
-        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
         className="grid lg:grid-cols-[1.4fr_1fr] gap-6"
       >
         <div>
           <div className="rounded-2xl overflow-hidden border border-border aspect-video">
-            {gig.cover
+            {gig.cover ? (
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={gig.cover} alt={gig.title} className="size-full object-cover" />
-              : <div className="size-full bg-grad-aurora animate-aurora" />}
+              <img src={gig.cover} alt={gig.title} className="size-full object-cover" />
+            ) : (
+              <div className="size-full bg-grad-aurora animate-aurora" />
+            )}
           </div>
           {gig.gallery && gig.gallery.length > 0 && (
             <div className="mt-3 grid grid-cols-4 gap-2">
               {gig.gallery.slice(0, 4).map((url, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={url} alt="" className="aspect-video w-full object-cover rounded-lg border border-border" />
+                <img
+                  key={i}
+                  src={url}
+                  alt=""
+                  className="aspect-video w-full object-cover rounded-lg border border-border"
+                />
               ))}
             </div>
           )}
 
-          <Badge variant="soft" className="capitalize mt-5">{gig.category}</Badge>
-          <h1 className="mt-3 font-display text-3xl md:text-4xl tracking-tightest leading-tight">
-            {gig.title}
-          </h1>
+          <Badge variant="soft" className="capitalize mt-5">
+            {gig.category}
+          </Badge>
+          <h1 className="mt-3 font-display text-3xl md:text-4xl tracking-tightest leading-tight">{gig.title}</h1>
 
           <div className="mt-3 flex items-center gap-3 flex-wrap text-sm">
             <Link href={`/profile/${gig.seller.handle}`} className="flex items-center gap-2 hover:underline">
@@ -104,9 +141,15 @@ export default function GigDetailPage() {
               </div>
             </Link>
             <div className="flex items-center gap-3 ml-auto text-xs text-muted">
-              <span className="flex items-center gap-1"><Stars value={gig.rating.avg} size={13} /> {gig.rating.avg.toFixed(1)} ({gig.rating.count})</span>
-              <span className="flex items-center gap-1"><Eye size={12} /> {gig.stats.views}</span>
-              <span className="flex items-center gap-1"><ShoppingBag size={12} /> {gig.stats.orders}</span>
+              <span className="flex items-center gap-1">
+                <Stars value={gig.rating.avg} size={13} /> {gig.rating.avg.toFixed(1)} ({gig.rating.count})
+              </span>
+              <span className="flex items-center gap-1">
+                <Eye size={12} /> {gig.stats.views}
+              </span>
+              <span className="flex items-center gap-1">
+                <ShoppingBag size={12} /> {gig.stats.orders}
+              </span>
             </div>
           </div>
 
@@ -115,7 +158,11 @@ export default function GigDetailPage() {
             <p className="text-sm text-fg-soft whitespace-pre-wrap leading-relaxed">{gig.description}</p>
             {gig.skills && gig.skills.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {gig.skills.map((s) => <Badge key={s} variant="soft">{s}</Badge>)}
+                {gig.skills.map((s) => (
+                  <Badge key={s} variant="soft">
+                    {s}
+                  </Badge>
+                ))}
               </div>
             )}
           </Card>
@@ -133,9 +180,13 @@ export default function GigDetailPage() {
                 </Card>
               )}
               {gig.reviews.map((r, i) => (
-                <motion.div key={r._id}
-                  initial={{ opacity: 0, y: 6 }} whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }} transition={{ delay: i * 0.04 }}>
+                <motion.div
+                  key={r._id}
+                  initial={{ opacity: 0, y: 6 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.04 }}
+                >
                   <Card variant="glass">
                     <div className="flex items-center gap-3">
                       <Avatar src={r.buyer?.avatar} name={r.buyer?.name ?? '—'} size="sm" />
@@ -163,7 +214,11 @@ export default function GigDetailPage() {
               pkg={p}
               selected={selectedTier === p.tier}
               onSelect={() => setSelectedTier(p.tier)}
-              onBuy={() => { setSelectedTier(p.tier); if (!isOwn) setOrderOpen(true); else toast.info('Sellers cannot order their own gig.'); }}
+              onBuy={() => {
+                setSelectedTier(p.tier);
+                if (!isOwn) setOrderOpen(true);
+                else toast.info('Sellers cannot order their own gig.');
+              }}
               busy={submitting}
             />
           ))}
@@ -173,7 +228,9 @@ export default function GigDetailPage() {
                 <p className="text-xs text-muted">Need clarifications first?</p>
                 <p className="text-sm font-medium">Message the seller</p>
               </div>
-              <Button size="sm" variant="glass"><MessageCircle size={13} /> Contact</Button>
+              <Button size="sm" variant="glass">
+                <MessageCircle size={13} /> Contact
+              </Button>
             </Card>
           )}
         </aside>
@@ -185,7 +242,9 @@ export default function GigDetailPage() {
           <Card variant="glass">
             <p className="text-eyebrow mb-2">Package</p>
             <p className="font-medium">{selectedPkg.title}</p>
-            <p className="text-2xs text-muted">{selectedPkg.deliveryDays} day delivery · {selectedPkg.revisions} revisions</p>
+            <p className="text-2xs text-muted">
+              {selectedPkg.deliveryDays} day delivery · {selectedPkg.revisions} revisions
+            </p>
             <p className="mt-2 font-display text-2xl tracking-tightest tabular-nums">
               ${selectedPkg.price} {selectedPkg.currency ?? 'USD'}
             </p>
@@ -196,19 +255,17 @@ export default function GigDetailPage() {
               <Sparkles size={11} className="text-accent" /> Brief (optional)
             </p>
             <Textarea
-              value={brief} onChange={(e) => setBrief(e.target.value)}
+              value={brief}
+              onChange={(e) => setBrief(e.target.value)}
               placeholder="Share your project goals, references, deadlines…"
               className="min-h-40"
             />
           </div>
 
-          <Button variant="accent" size="lg" magnetic loading={submitting}
-            onClick={placeOrder} className="w-full">
+          <Button variant="accent" size="lg" magnetic loading={submitting} onClick={placeOrder} className="w-full">
             Confirm order
           </Button>
-          <p className="text-2xs text-muted text-center">
-            A chat room with the seller opens automatically.
-          </p>
+          <p className="text-2xs text-muted text-center">A chat room with the seller opens automatically.</p>
         </div>
       </Sheet>
     </div>

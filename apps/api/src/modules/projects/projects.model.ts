@@ -3,7 +3,7 @@ import { Schema, model } from 'mongoose';
 export const PROJECT_KINDS = ['portfolio', 'github', 'startup', 'challenge', 'realworld'] as const;
 export const PROJECT_DIFFICULTIES = ['easy', 'medium', 'hard', 'extreme'] as const;
 export const PROJECT_STATUSES = ['suggested', 'saved', 'in_progress', 'built'] as const;
-export type ProjectKind = typeof PROJECT_KINDS[number];
+export type ProjectKind = (typeof PROJECT_KINDS)[number];
 
 const ProjectIdeaSchema = new Schema(
   {

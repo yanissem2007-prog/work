@@ -7,5 +7,7 @@ export type ApiRequest = Omit<Request, 'params'> & { params: Record<string, stri
 
 type AsyncFn = (req: ApiRequest, res: Response, next: NextFunction) => Promise<unknown>;
 
-export const asyncHandler = (fn: AsyncFn): RequestHandler =>
-  (req, res, next) => Promise.resolve(fn(req as ApiRequest, res, next)).catch(next);
+export const asyncHandler =
+  (fn: AsyncFn): RequestHandler =>
+  (req, res, next) =>
+    Promise.resolve(fn(req as ApiRequest, res, next)).catch(next);

@@ -10,11 +10,15 @@ const StepZ = z.object({
   description: z.string().optional(),
   kind: z.enum(['skill', 'project', 'resource', 'milestone']).default('skill'),
   durationWeeks: z.number().int().min(1).max(26).default(1),
-  resources: z.array(z.object({
-    title: z.string(),
-    url: z.string().optional(),
-    type: z.string().optional()
-  })).optional()
+  resources: z
+    .array(
+      z.object({
+        title: z.string(),
+        url: z.string().optional(),
+        type: z.string().optional()
+      })
+    )
+    .optional()
 });
 
 const PhaseZ = z.object({
@@ -139,9 +143,27 @@ function stub(input: { goal: string; level: string }): Roadmap {
         weeks: 4,
         skills: ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'Git'],
         steps: [
-          { id: crypto.randomUUID(), title: 'TypeScript fundamentals', description: 'Generics, narrowing, utility types.', kind: 'skill', durationWeeks: 2 },
-          { id: crypto.randomUUID(), title: 'Modern CSS', description: 'Grid, Flexbox, container queries, CSS variables.', kind: 'skill', durationWeeks: 1 },
-          { id: crypto.randomUUID(), title: 'Personal landing page', description: 'Static site deployed to Vercel.', kind: 'project', durationWeeks: 1 }
+          {
+            id: crypto.randomUUID(),
+            title: 'TypeScript fundamentals',
+            description: 'Generics, narrowing, utility types.',
+            kind: 'skill',
+            durationWeeks: 2
+          },
+          {
+            id: crypto.randomUUID(),
+            title: 'Modern CSS',
+            description: 'Grid, Flexbox, container queries, CSS variables.',
+            kind: 'skill',
+            durationWeeks: 1
+          },
+          {
+            id: crypto.randomUUID(),
+            title: 'Personal landing page',
+            description: 'Static site deployed to Vercel.',
+            kind: 'project',
+            durationWeeks: 1
+          }
         ]
       },
       {
@@ -151,9 +173,27 @@ function stub(input: { goal: string; level: string }): Roadmap {
         weeks: 6,
         skills: ['React', 'Next.js', 'Tailwind', 'Web Vitals'],
         steps: [
-          { id: crypto.randomUUID(), title: 'Next.js App Router', description: 'Server components, routing, data fetching.', kind: 'skill', durationWeeks: 3 },
-          { id: crypto.randomUUID(), title: 'Build a feed clone', description: 'Twitter-style feed with optimistic updates.', kind: 'project', durationWeeks: 2 },
-          { id: crypto.randomUUID(), title: 'A11y + perf audit', description: 'Lighthouse > 95 across the board.', kind: 'milestone', durationWeeks: 1 }
+          {
+            id: crypto.randomUUID(),
+            title: 'Next.js App Router',
+            description: 'Server components, routing, data fetching.',
+            kind: 'skill',
+            durationWeeks: 3
+          },
+          {
+            id: crypto.randomUUID(),
+            title: 'Build a feed clone',
+            description: 'Twitter-style feed with optimistic updates.',
+            kind: 'project',
+            durationWeeks: 2
+          },
+          {
+            id: crypto.randomUUID(),
+            title: 'A11y + perf audit',
+            description: 'Lighthouse > 95 across the board.',
+            kind: 'milestone',
+            durationWeeks: 1
+          }
         ]
       },
       {
@@ -163,9 +203,27 @@ function stub(input: { goal: string; level: string }): Roadmap {
         weeks: 6,
         skills: ['Node.js', 'Express', 'PostgreSQL', 'REST', 'JWT'],
         steps: [
-          { id: crypto.randomUUID(), title: 'Design a REST API', description: 'Routing, validation, error envelopes.', kind: 'skill', durationWeeks: 2 },
-          { id: crypto.randomUUID(), title: 'Auth: JWT + OAuth', description: 'Refresh rotation, secure cookies.', kind: 'skill', durationWeeks: 2 },
-          { id: crypto.randomUUID(), title: 'Build a SaaS backend', description: 'Multi-tenant, billing-ready.', kind: 'project', durationWeeks: 2 }
+          {
+            id: crypto.randomUUID(),
+            title: 'Design a REST API',
+            description: 'Routing, validation, error envelopes.',
+            kind: 'skill',
+            durationWeeks: 2
+          },
+          {
+            id: crypto.randomUUID(),
+            title: 'Auth: JWT + OAuth',
+            description: 'Refresh rotation, secure cookies.',
+            kind: 'skill',
+            durationWeeks: 2
+          },
+          {
+            id: crypto.randomUUID(),
+            title: 'Build a SaaS backend',
+            description: 'Multi-tenant, billing-ready.',
+            kind: 'project',
+            durationWeeks: 2
+          }
         ]
       },
       {
@@ -175,7 +233,13 @@ function stub(input: { goal: string; level: string }): Roadmap {
         weeks: 4,
         skills: ['Docker', 'CI/CD', 'Playwright', 'OpenTelemetry'],
         steps: [
-          { id: crypto.randomUUID(), title: 'Containerize an app', description: 'Multi-stage Dockerfile + docker-compose.', kind: 'skill', durationWeeks: 1 },
+          {
+            id: crypto.randomUUID(),
+            title: 'Containerize an app',
+            description: 'Multi-stage Dockerfile + docker-compose.',
+            kind: 'skill',
+            durationWeeks: 1
+          },
           { id: crypto.randomUUID(), title: 'E2E tests with Playwright', kind: 'skill', durationWeeks: 1 },
           { id: crypto.randomUUID(), title: 'Ship CI/CD pipeline', kind: 'project', durationWeeks: 2 }
         ]
@@ -188,7 +252,13 @@ function stub(input: { goal: string; level: string }): Roadmap {
         skills: ['System design', 'Interviewing', 'Portfolio'],
         steps: [
           { id: crypto.randomUUID(), title: 'System design study', kind: 'skill', durationWeeks: 2 },
-          { id: crypto.randomUUID(), title: 'Capstone project', description: 'Production-ready, deployed, with docs.', kind: 'project', durationWeeks: 2 },
+          {
+            id: crypto.randomUUID(),
+            title: 'Capstone project',
+            description: 'Production-ready, deployed, with docs.',
+            kind: 'project',
+            durationWeeks: 2
+          },
           { id: crypto.randomUUID(), title: 'Apply to 30 roles', kind: 'milestone', durationWeeks: 1 }
         ]
       }
@@ -217,10 +287,12 @@ function stub(input: { goal: string; level: string }): Roadmap {
 }
 
 export function progressOf(roadmap: any): { stepsTotal: number; stepsDone: number } {
-  let total = 0; let done = 0;
+  let total = 0;
+  let done = 0;
   for (const p of roadmap.phases ?? []) {
     for (const s of p.steps ?? []) {
-      total++; if (s.done) done++;
+      total++;
+      if (s.done) done++;
     }
   }
   return { stepsTotal: total, stepsDone: done };

@@ -1,30 +1,39 @@
 import { Schema, model } from 'mongoose';
 
-const ExperienceSchema = new Schema({
-  company: String,
-  role: String,
-  start: Date,
-  end: Date,
-  current: Boolean,
-  description: String,
-  location: String
-}, { _id: true });
+const ExperienceSchema = new Schema(
+  {
+    company: String,
+    role: String,
+    start: Date,
+    end: Date,
+    current: Boolean,
+    description: String,
+    location: String
+  },
+  { _id: true }
+);
 
-const EducationSchema = new Schema({
-  school: String,
-  degree: String,
-  field: String,
-  start: Date,
-  end: Date,
-  description: String
-}, { _id: true });
+const EducationSchema = new Schema(
+  {
+    school: String,
+    degree: String,
+    field: String,
+    start: Date,
+    end: Date,
+    description: String
+  },
+  { _id: true }
+);
 
-const PortfolioItemSchema = new Schema({
-  title: String,
-  url: String,
-  image: String,
-  description: String
-}, { _id: true });
+const PortfolioItemSchema = new Schema(
+  {
+    title: String,
+    url: String,
+    image: String,
+    description: String
+  },
+  { _id: true }
+);
 
 const ProfileSchema = new Schema(
   {
@@ -36,7 +45,11 @@ const ProfileSchema = new Schema(
     portfolio: [PortfolioItemSchema],
     cvId: { type: Schema.Types.ObjectId, ref: 'Cv' },
     socials: {
-      twitter: String, github: String, linkedin: String, website: String, dribbble: String
+      twitter: String,
+      github: String,
+      linkedin: String,
+      website: String,
+      dribbble: String
     },
     openToWork: { type: Boolean, default: false },
     hiring: { type: Boolean, default: false }

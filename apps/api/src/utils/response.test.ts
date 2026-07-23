@@ -3,8 +3,14 @@ import { ok, created } from './response';
 
 function mockRes() {
   const res: any = { statusCode: 200 };
-  res.status = vi.fn((c: number) => { res.statusCode = c; return res; });
-  res.json = vi.fn((b: unknown) => { res.body = b; return res; });
+  res.status = vi.fn((c: number) => {
+    res.statusCode = c;
+    return res;
+  });
+  res.json = vi.fn((b: unknown) => {
+    res.body = b;
+    return res;
+  });
   return res;
 }
 

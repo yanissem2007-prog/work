@@ -20,20 +20,26 @@ const RoomSchema = new Schema(
 );
 RoomSchema.index({ members: 1, lastMessageAt: -1 });
 
-const ReactionSubSchema = new Schema({
-  emoji: { type: String, required: true },
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true }
-}, { _id: false });
+const ReactionSubSchema = new Schema(
+  {
+    emoji: { type: String, required: true },
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+  },
+  { _id: false }
+);
 
-const AttachmentSchema = new Schema({
-  url: { type: String, required: true },
-  type: { type: String, enum: ['image', 'video', 'file'], required: true },
-  name: String,
-  size: Number,
-  mime: String,
-  width: Number,
-  height: Number
-}, { _id: false });
+const AttachmentSchema = new Schema(
+  {
+    url: { type: String, required: true },
+    type: { type: String, enum: ['image', 'video', 'file'], required: true },
+    name: String,
+    size: Number,
+    mime: String,
+    width: Number,
+    height: Number
+  },
+  { _id: false }
+);
 
 const MessageSchema = new Schema(
   {

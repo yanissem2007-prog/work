@@ -1,14 +1,14 @@
 export const LOCALES = ['en', 'fr', 'ar', 'es', 'de'] as const;
-export type Locale = typeof LOCALES[number];
+export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
 export const LOCALE_META: Record<Locale, { label: string; flag: string; dir: 'ltr' | 'rtl' }> = {
-  en: { label: 'English',  flag: '🇬🇧', dir: 'ltr' },
+  en: { label: 'English', flag: '🇬🇧', dir: 'ltr' },
   fr: { label: 'Français', flag: '🇫🇷', dir: 'ltr' },
-  ar: { label: 'العربية',   flag: '🇸🇦', dir: 'rtl' },
-  es: { label: 'Español',  flag: '🇪🇸', dir: 'ltr' },
-  de: { label: 'Deutsch',  flag: '🇩🇪', dir: 'ltr' }
+  ar: { label: 'العربية', flag: '🇸🇦', dir: 'rtl' },
+  es: { label: 'Español', flag: '🇪🇸', dir: 'ltr' },
+  de: { label: 'Deutsch', flag: '🇩🇪', dir: 'ltr' }
 };
 
 /**

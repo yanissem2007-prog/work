@@ -47,4 +47,7 @@ Next steps:
        /ar/jobs           (RTL Arabic)
 `);
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

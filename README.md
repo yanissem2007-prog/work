@@ -33,7 +33,7 @@ npm install
 npm run dev
 ```
 
-Web: http://localhost:3000  ·  API: http://localhost:4000
+Web: http://localhost:3000 · API: http://localhost:4000
 
 Seed demo data: `npm run seed` → log in with **demo@work.app / password123**.
 
@@ -54,7 +54,21 @@ OneDrive corrupts `node_modules` / `.next` (it virtualizes build files into trun
 - `npm run build` — build all (production)
 - `npm run typecheck` — typecheck all
 - `npm run test` — run unit tests (Vitest, web + api)
+- `npm run lint` / `npm run lint:fix` — ESLint (web + api)
+- `npm run format` / `npm run format:check` — Prettier across the repo
 - `npm run seed` / `npm run seed:reset` — populate demo data
+
+## Contributing
+
+See **[CONTRIBUTING.md](CONTRIBUTING.md)** for branch naming, commit conventions
+(Conventional Commits), the PR process and how reviews work.
+
+Git hooks are installed automatically by `npm install` (husky, via the `prepare` script):
+
+- **pre-commit** — lint-staged runs ESLint `--fix` + Prettier on staged files only.
+- **pre-push** — runs `npm run typecheck` so broken types never reach CI.
+
+Use `git commit --no-verify` to bypass in an emergency.
 
 ## API surface
 
@@ -63,6 +77,7 @@ See `apps/api/src/routes.ts` + module routers. Versioned under `/api/v1`.
 ## Sockets
 
 JWT-authenticated WS. Namespaces handled via rooms:
+
 - `user:{id}` — personal notifications
 - `room:{id}` — chat
 - presence broadcast

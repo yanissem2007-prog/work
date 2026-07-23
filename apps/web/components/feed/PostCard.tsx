@@ -13,7 +13,9 @@ import { cn, formatRelative, formatFull, formatCompact } from '@/lib/utils';
 import { RichText } from './RichText';
 import { CommentThread } from './CommentThread';
 
-interface Props { post: Post }
+interface Props {
+  post: Post;
+}
 
 // Roles that earn the verified mark.
 const VERIFIED_ROLES = new Set(['recruiter', 'company', 'university', 'admin']);
@@ -149,10 +151,7 @@ export function PostCard({ post }: Props) {
         </button>
       </header>
 
-      <RichText
-        text={post.content}
-        className="mt-3 text-[15px] leading-relaxed whitespace-pre-wrap break-words"
-      />
+      <RichText text={post.content} className="mt-3 text-[15px] leading-relaxed whitespace-pre-wrap break-words" />
 
       {post.media && post.media.length > 0 && <MediaGrid media={post.media} />}
 
@@ -162,7 +161,8 @@ export function PostCard({ post }: Props) {
             <div className="flex items-center gap-2 mb-1.5">
               <Avatar src={post.repostOf.author.avatar} name={post.repostOf.author.name} size="xs" />
               <p className="text-xs text-muted">
-                <span className="text-fg font-medium">{post.repostOf.author.name}</span> · {formatRelative(post.repostOf.createdAt)}
+                <span className="text-fg font-medium">{post.repostOf.author.name}</span> ·{' '}
+                {formatRelative(post.repostOf.createdAt)}
               </p>
             </div>
             <p className="text-sm line-clamp-3">{post.repostOf.content}</p>
@@ -256,7 +256,13 @@ const TONE_TEXT: Record<string, string> = {
 };
 
 function Action({
-  icon, label, onClick, active, pressed, ariaLabel, tone = 'accent'
+  icon,
+  label,
+  onClick,
+  active,
+  pressed,
+  ariaLabel,
+  tone = 'accent'
 }: {
   icon: React.ReactNode;
   label?: number | string;
@@ -333,19 +339,14 @@ function patchCaches(qc: QueryClient, id: string, fn: (p: Post) => Post) {
     };
   });
 
-  qc.setQueriesData<{ pages: { items: { kind: string; data: Post }[] }[] }>(
-    { queryKey: ['home-feed'] },
-    (old) => {
-      if (!old?.pages) return old;
-      return {
-        ...old,
-        pages: old.pages.map((pg) => ({
-          ...pg,
-          items: pg.items.map((it) =>
-            it.kind === 'post' && it.data?.id === id ? { ...it, data: fn(it.data) } : it
-          )
-        }))
-      };
-    }
-  );
+  qc.setQueriesData<{ pages: { items: { kind: string; data: Post }[] }[] }>({ queryKey: ['home-feed'] }, (old) => {
+    if (!old?.pages) return old;
+    return {
+      ...old,
+      pages: old.pages.map((pg) => ({
+        ...pg,
+        items: pg.items.map((it) => (it.kind === 'post' && it.data?.id === id ? { ...it, data: fn(it.data) } : it))
+      }))
+    };
+  });
 }

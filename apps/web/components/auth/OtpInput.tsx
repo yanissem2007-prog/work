@@ -18,10 +18,12 @@ interface Props {
 export function OtpInput({ value, onChange, length = 6, state = 'idle', autoSubmit }: Props) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
 
-  useEffect(() => { refs.current[0]?.focus(); }, []);
+  useEffect(() => {
+    refs.current[0]?.focus();
+  }, []);
   useEffect(() => {
     if (value.length === length) autoSubmit?.();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
   function setDigit(i: number, d: string) {
@@ -54,15 +56,20 @@ export function OtpInput({ value, onChange, length = 6, state = 'idle', autoSubm
         const v = value[i] ?? '';
         const active = i === Math.min(value.length, length - 1);
         return (
-          <motion.div key={i}
+          <motion.div
+            key={i}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="relative"
           >
             <input
-              ref={(el) => { refs.current[i] = el; }}
-              type="text" inputMode="numeric" maxLength={1}
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
+              type="text"
+              inputMode="numeric"
+              maxLength={1}
               value={v}
               onChange={(e) => setDigit(i, e.target.value)}
               onKeyDown={(e) => onKey(i, e)}

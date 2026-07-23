@@ -1,17 +1,41 @@
 'use client';
 import { motion } from 'framer-motion';
-import { Sparkles, FileText, Gauge, Briefcase, Mic, Users, Crown, Award, Trophy, Flame, Zap, UserPlus } from 'lucide-react';
+import {
+  Sparkles,
+  FileText,
+  Gauge,
+  Briefcase,
+  Mic,
+  Users,
+  Crown,
+  Award,
+  Trophy,
+  Flame,
+  Zap,
+  UserPlus
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const ICONS: Record<string, LucideIcon> = {
-  Sparkles, FileText, Gauge, Briefcase, Mic, Users, Crown, Award, Trophy, Flame, Zap, UserPlus
+  Sparkles,
+  FileText,
+  Gauge,
+  Briefcase,
+  Mic,
+  Users,
+  Crown,
+  Award,
+  Trophy,
+  Flame,
+  Zap,
+  UserPlus
 };
 
 const TONE = {
-  common:    'oklch(78% 0.18 200)',
-  rare:      'oklch(72% 0.2 264)',
-  epic:      'oklch(70% 0.24 340)',
+  common: 'oklch(78% 0.18 200)',
+  rare: 'oklch(72% 0.2 264)',
+  epic: 'oklch(70% 0.24 340)',
   legendary: 'oklch(75% 0.22 50)'
 } as const;
 
@@ -33,17 +57,17 @@ export function Badge3D({ name, description, icon, rarity, owned }: Props) {
       transition={{ type: 'spring', stiffness: 220, damping: 22 }}
       className={cn(
         'group relative rounded-2xl border overflow-hidden p-4 text-center transition-colors',
-        owned
-          ? 'border-border bg-bg-elev/60'
-          : 'border-dashed border-border/60 bg-surface opacity-55 grayscale'
+        owned ? 'border-border bg-bg-elev/60' : 'border-dashed border-border/60 bg-surface opacity-55 grayscale'
       )}
       style={{ perspective: 800 }}
     >
       {/* Animated background only when owned */}
       {owned && (
         <>
-          <div className="absolute inset-0 -z-10 opacity-50 blur-2xl"
-            style={{ background: `radial-gradient(circle at 50% 30%, ${tone}, transparent 60%)` }} />
+          <div
+            className="absolute inset-0 -z-10 opacity-50 blur-2xl"
+            style={{ background: `radial-gradient(circle at 50% 30%, ${tone}, transparent 60%)` }}
+          />
           <motion.div
             className="absolute inset-0 -z-10 mix-blend-overlay"
             style={{ background: `conic-gradient(from 0deg, ${tone}33, transparent 30%, ${tone}33)` }}
@@ -64,8 +88,7 @@ export function Badge3D({ name, description, icon, rarity, owned }: Props) {
 
       <p className="mt-3 text-sm font-medium">{name}</p>
       <p className="mt-0.5 text-2xs text-muted line-clamp-2 min-h-[1.6em]">{description}</p>
-      <p className="mt-2 text-[10px] uppercase tracking-caps"
-        style={{ color: owned ? tone : 'var(--muted)' }}>
+      <p className="mt-2 text-[10px] uppercase tracking-caps" style={{ color: owned ? tone : 'var(--muted)' }}>
         {rarity}
       </p>
     </motion.div>

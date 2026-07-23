@@ -17,9 +17,7 @@ export function buildHreflangAlternates(path: string, currentLocale: Locale): Me
   }
   languages['x-default'] = `${SITE}${trim}`;
 
-  const canonical = currentLocale === DEFAULT_LOCALE
-    ? `${SITE}${trim}`
-    : `${SITE}/${currentLocale}${trim}`;
+  const canonical = currentLocale === DEFAULT_LOCALE ? `${SITE}${trim}` : `${SITE}/${currentLocale}${trim}`;
 
   return { canonical, languages };
 }

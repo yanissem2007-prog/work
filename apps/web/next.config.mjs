@@ -2,7 +2,13 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 // Derive allowed origins for the CSP from env (API + realtime socket).
-const originOf = (url, fallback) => { try { return new URL(url ?? fallback).origin; } catch { return fallback; } };
+const originOf = (url, fallback) => {
+  try {
+    return new URL(url ?? fallback).origin;
+  } catch {
+    return fallback;
+  }
+};
 const apiOrigin = originOf(process.env.NEXT_PUBLIC_API_URL, 'http://localhost:4000/api/v1');
 const socketOrigin = originOf(process.env.NEXT_PUBLIC_SOCKET_URL, 'http://localhost:4000');
 const wsOrigin = socketOrigin.replace(/^http/, 'ws');

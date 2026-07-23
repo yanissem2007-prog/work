@@ -17,8 +17,7 @@ export function HeroOrb() {
         style={{
           width: '70%',
           height: '70%',
-          background:
-            'radial-gradient(circle at 50% 50%, oklch(70% 0.24 264 / 0.55), transparent 60%)'
+          background: 'radial-gradient(circle at 50% 50%, oklch(70% 0.24 264 / 0.55), transparent 60%)'
         }}
         animate={{ scale: [1, 1.12, 1], opacity: [0.5, 0.8, 0.5] }}
         transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
@@ -30,8 +29,7 @@ export function HeroOrb() {
         style={{
           width: 'min(56vmin, 420px)',
           height: 'min(56vmin, 420px)',
-          background:
-            'radial-gradient(circle at 32% 28%, #aab6ff 0%, #6b7cff 38%, #4a3fb0 72%, #241a5e 100%)',
+          background: 'radial-gradient(circle at 32% 28%, #aab6ff 0%, #6b7cff 38%, #4a3fb0 72%, #241a5e 100%)',
           boxShadow:
             '0 0 80px -10px rgba(107,124,255,0.7), inset -30px -30px 80px rgba(20,10,60,0.65), inset 24px 24px 70px rgba(180,190,255,0.45)'
         }}
@@ -53,8 +51,7 @@ export function HeroOrb() {
         <motion.span
           className="absolute inset-0 rounded-full mix-blend-overlay"
           style={{
-            background:
-              'conic-gradient(from 0deg, transparent, rgba(255,255,255,0.25), transparent 40%)'
+            background: 'conic-gradient(from 0deg, transparent, rgba(255,255,255,0.25), transparent 40%)'
           }}
           animate={{ rotate: 360 }}
           transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}

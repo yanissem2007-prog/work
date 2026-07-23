@@ -11,7 +11,7 @@ import { embedText, cosine } from '../ai/services/embeddings';
 import { logger } from '../../config/logger';
 
 export const SEARCH_TYPES = ['jobs', 'users', 'companies', 'communities', 'posts', 'events', 'gigs'] as const;
-export type SearchType = typeof SEARCH_TYPES[number];
+export type SearchType = (typeof SEARCH_TYPES)[number];
 
 export interface SearchHit<T = unknown> {
   type: SearchType;
@@ -55,23 +55,23 @@ export async function universalSearch(q: string, types?: SearchType[]): Promise<
   const re = new RegExp(escapeRegExp(q), 'i');
 
   const promises: Promise<SearchHit[]>[] = [];
-  if (targets.includes('jobs'))        promises.push(searchJobs(q, re));
-  if (targets.includes('users'))       promises.push(searchUsers(q, re));
-  if (targets.includes('companies'))   promises.push(searchCompanies(q, re));
+  if (targets.includes('jobs')) promises.push(searchJobs(q, re));
+  if (targets.includes('users')) promises.push(searchUsers(q, re));
+  if (targets.includes('companies')) promises.push(searchCompanies(q, re));
   if (targets.includes('communities')) promises.push(searchCommunities(q, re));
-  if (targets.includes('posts'))       promises.push(searchPosts(q, re));
-  if (targets.includes('events'))      promises.push(searchEvents(q, re));
-  if (targets.includes('gigs'))        promises.push(searchGigs(q, re));
+  if (targets.includes('posts')) promises.push(searchPosts(q, re));
+  if (targets.includes('events')) promises.push(searchEvents(q, re));
+  if (targets.includes('gigs')) promises.push(searchGigs(q, re));
 
   const resolved = await Promise.all(promises);
   let i = 0;
-  if (targets.includes('jobs'))        groups.jobs        = resolved[i++];
-  if (targets.includes('users'))       groups.users       = resolved[i++];
-  if (targets.includes('companies'))   groups.companies   = resolved[i++];
+  if (targets.includes('jobs')) groups.jobs = resolved[i++];
+  if (targets.includes('users')) groups.users = resolved[i++];
+  if (targets.includes('companies')) groups.companies = resolved[i++];
   if (targets.includes('communities')) groups.communities = resolved[i++];
-  if (targets.includes('posts'))       groups.posts       = resolved[i++];
-  if (targets.includes('events'))      groups.events      = resolved[i++];
-  if (targets.includes('gigs'))        groups.gigs        = resolved[i++];
+  if (targets.includes('posts')) groups.posts = resolved[i++];
+  if (targets.includes('events')) groups.events = resolved[i++];
+  if (targets.includes('gigs')) groups.gigs = resolved[i++];
 
   // Optional vector rerank for posts and jobs when AI is enabled.
   if (isAIEnabled() && q.length > 8) {
@@ -80,13 +80,15 @@ export async function universalSearch(q: string, types?: SearchType[]): Promise<
       if (qVec) {
         for (const type of ['jobs', 'posts'] as const) {
           if (!groups[type]?.length) continue;
-          const rescored = await Promise.all(groups[type].map(async (h) => {
-            // We don't store post embeddings, but jobs do — only rerank jobs.
-            if (type === 'jobs' && h.raw && (h.raw as any).embedding) {
-              h.score = h.score + cosine(qVec, (h.raw as any).embedding) * 5;
-            }
-            return h;
-          }));
+          const rescored = await Promise.all(
+            groups[type].map(async (h) => {
+              // We don't store post embeddings, but jobs do — only rerank jobs.
+              if (type === 'jobs' && h.raw && (h.raw as any).embedding) {
+                h.score = h.score + cosine(qVec, (h.raw as any).embedding) * 5;
+              }
+              return h;
+            })
+          );
           groups[type] = rescored.sort((a, b) => b.score - a.score);
         }
       }
@@ -105,9 +107,12 @@ async function searchJobs(q: string, re: RegExp): Promise<SearchHit[]> {
   const rows = await JobModel.find({
     status: 'open',
     $or: [{ title: re }, { skills: re }]
-  }).limit(LIMIT_PER_TYPE).lean();
+  })
+    .limit(LIMIT_PER_TYPE)
+    .lean();
   const companies = await CompanyModel.find({ _id: { $in: rows.map((j) => j.companyId) } })
-    .select('name slug logo').lean();
+    .select('name slug logo')
+    .lean();
   const byCompany = new Map(companies.map((c) => [String(c._id), c]));
   return rows.map((j, i) => ({
     type: 'jobs' as const,
@@ -125,7 +130,10 @@ async function searchJobs(q: string, re: RegExp): Promise<SearchHit[]> {
 async function searchUsers(q: string, re: RegExp): Promise<SearchHit[]> {
   const rows = await UserModel.find({
     $or: [{ name: re }, { handle: re }, { headline: re }, { skills: re }]
-  }).select('handle name avatar headline').limit(LIMIT_PER_TYPE).lean();
+  })
+    .select('handle name avatar headline')
+    .limit(LIMIT_PER_TYPE)
+    .lean();
   return rows.map((u, i) => ({
     type: 'users' as const,
     id: String(u._id),
@@ -140,7 +148,9 @@ async function searchUsers(q: string, re: RegExp): Promise<SearchHit[]> {
 async function searchCompanies(q: string, re: RegExp): Promise<SearchHit[]> {
   const rows = await CompanyModel.find({
     $or: [{ name: re }, { description: re }, { tags: re }]
-  }).limit(LIMIT_PER_TYPE).lean();
+  })
+    .limit(LIMIT_PER_TYPE)
+    .lean();
   return rows.map((c, i) => ({
     type: 'companies' as const,
     id: String(c._id),
@@ -156,7 +166,9 @@ async function searchCommunities(q: string, re: RegExp): Promise<SearchHit[]> {
   const rows = await CommunityModel.find({
     visibility: 'public',
     $or: [{ name: re }, { description: re }, { tags: re }]
-  }).limit(LIMIT_PER_TYPE).lean();
+  })
+    .limit(LIMIT_PER_TYPE)
+    .lean();
   return rows.map((c, i) => ({
     type: 'communities' as const,
     id: String(c._id),
@@ -174,7 +186,10 @@ async function searchPosts(q: string, re: RegExp): Promise<SearchHit[]> {
     deletedAt: null,
     visibility: 'public',
     $or: [{ content: re }, { tags: re }]
-  }).sort({ createdAt: -1 }).limit(LIMIT_PER_TYPE).lean();
+  })
+    .sort({ createdAt: -1 })
+    .limit(LIMIT_PER_TYPE)
+    .lean();
   return rows.map((p, i) => ({
     type: 'posts' as const,
     id: String(p._id),
@@ -190,7 +205,10 @@ async function searchEvents(q: string, re: RegExp): Promise<SearchHit[]> {
     status: 'published',
     endsAt: { $gte: new Date() },
     $or: [{ title: re }, { tags: re }]
-  }).sort({ startsAt: 1 }).limit(LIMIT_PER_TYPE).lean();
+  })
+    .sort({ startsAt: 1 })
+    .limit(LIMIT_PER_TYPE)
+    .lean();
   return rows.map((e, i) => ({
     type: 'events' as const,
     id: String(e._id),
@@ -207,7 +225,9 @@ async function searchGigs(q: string, re: RegExp): Promise<SearchHit[]> {
   const rows = await GigModel.find({
     status: 'published',
     $or: [{ title: re }, { skills: re }]
-  }).limit(LIMIT_PER_TYPE).lean();
+  })
+    .limit(LIMIT_PER_TYPE)
+    .lean();
   return rows.map((g, i) => ({
     type: 'gigs' as const,
     id: String(g._id),
@@ -235,7 +255,10 @@ export async function autocomplete(q: string): Promise<Suggestion[]> {
   const re = new RegExp('^' + escapeRegExp(trimmed), 'i');
 
   const [users, jobs, companies, communities] = await Promise.all([
-    UserModel.find({ $or: [{ name: re }, { handle: re }] }).select('name handle avatar').limit(3).lean(),
+    UserModel.find({ $or: [{ name: re }, { handle: re }] })
+      .select('name handle avatar')
+      .limit(3)
+      .lean(),
     JobModel.find({ status: 'open', title: re }).select('title _id').limit(3).lean(),
     CompanyModel.find({ name: re }).select('name slug').limit(3).lean(),
     CommunityModel.find({ visibility: 'public', name: re }).select('name slug').limit(3).lean()
@@ -244,15 +267,23 @@ export async function autocomplete(q: string): Promise<Suggestion[]> {
   const out: Suggestion[] = [];
   users.forEach((u) => out.push({ type: 'users', label: u.name, hint: `@${u.handle}`, href: `/profile/${u.handle}` }));
   jobs.forEach((j) => out.push({ type: 'jobs', label: j.title, hint: 'Job', href: `/jobs/${j._id}` }));
-  companies.forEach((c) => out.push({ type: 'companies', label: c.name, hint: 'Company', href: `/companies/${c.slug}` }));
-  communities.forEach((c) => out.push({ type: 'communities', label: c.name, hint: 'Community', href: `/communities/${c.slug}` }));
+  companies.forEach((c) =>
+    out.push({ type: 'companies', label: c.name, hint: 'Company', href: `/companies/${c.slug}` })
+  );
+  communities.forEach((c) =>
+    out.push({ type: 'communities', label: c.name, hint: 'Community', href: `/communities/${c.slug}` })
+  );
   out.push({ type: 'query', label: `Search for "${trimmed}"`, href: `/search?q=${encodeURIComponent(trimmed)}` });
   return out.slice(0, 10);
 }
 
 function defaultSuggestions(): Suggestion[] {
   return [
-    { type: 'query', label: 'Senior Frontend Engineer remote', href: '/search?q=Senior%20Frontend%20Engineer%20remote' },
+    {
+      type: 'query',
+      label: 'Senior Frontend Engineer remote',
+      href: '/search?q=Senior%20Frontend%20Engineer%20remote'
+    },
     { type: 'query', label: 'AI hackathons this month', href: '/search?q=AI%20hackathons%20this%20month' },
     { type: 'query', label: 'Communities for ML engineers', href: '/search?q=Communities%20for%20ML%20engineers' }
   ];
@@ -262,13 +293,15 @@ function defaultSuggestions(): Suggestion[] {
 
 const IntentZ = z.object({
   primaryType: z.enum(SEARCH_TYPES).optional(),
-  filters: z.object({
-    skills: z.array(z.string()).optional(),
-    remote: z.boolean().optional(),
-    minSalary: z.number().optional(),
-    category: z.string().optional(),
-    level: z.string().optional()
-  }).optional(),
+  filters: z
+    .object({
+      skills: z.array(z.string()).optional(),
+      remote: z.boolean().optional(),
+      minSalary: z.number().optional(),
+      category: z.string().optional(),
+      level: z.string().optional()
+    })
+    .optional(),
   rewrittenQuery: z.string().optional()
 });
 
@@ -281,10 +314,12 @@ export async function extractIntent(q: string): Promise<SearchIntent | undefined
       response_format: { type: 'json_object' },
       temperature: 0.2,
       messages: [
-        { role: 'system', content:
-          `You parse a search query into intent JSON for WORK (jobs/users/companies/communities/posts/events/gigs).
+        {
+          role: 'system',
+          content: `You parse a search query into intent JSON for WORK (jobs/users/companies/communities/posts/events/gigs).
            Output strict JSON: { primaryType?, filters?: { skills?, remote?, minSalary?, category?, level? }, rewrittenQuery? }.
-           Only include fields you're confident about. minSalary in USD.` },
+           Only include fields you're confident about. minSalary in USD.`
+        },
         { role: 'user', content: q }
       ]
     });

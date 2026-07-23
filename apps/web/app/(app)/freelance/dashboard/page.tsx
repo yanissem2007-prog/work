@@ -13,22 +13,34 @@ import { Stars } from '@/components/freelance/Stars';
 import { formatRelative } from '@/lib/utils';
 
 interface Analytics {
-  gigCount: number; publishedCount: number;
-  views: number; orders: number; revenue: number;
+  gigCount: number;
+  publishedCount: number;
+  views: number;
+  orders: number;
+  revenue: number;
   ordersByStatus: Record<string, number>;
   rating: { avg: number; count: number };
 }
 
 interface MyGig {
-  _id: string; slug: string; title: string; status: string;
-  cover?: string; priceFrom: number;
+  _id: string;
+  slug: string;
+  title: string;
+  status: string;
+  cover?: string;
+  priceFrom: number;
   rating: { avg: number; count: number };
   stats: { views: number; orders: number; activeOrders: number };
 }
 
 interface Order {
-  _id: string; status: string; price: number; tier: string; createdAt: string;
-  buyerId: string; gig?: { title: string; cover?: string; slug: string };
+  _id: string;
+  status: string;
+  price: number;
+  tier: string;
+  createdAt: string;
+  buyerId: string;
+  gig?: { title: string; cover?: string; slug: string };
 }
 
 export default function SellerDashboardPage() {
@@ -45,7 +57,12 @@ export default function SellerDashboardPage() {
     queryFn: async () => (await api.get('/freelance/orders', { params: { role: 'seller' } })).data.data
   });
 
-  if (analytics.isLoading) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (analytics.isLoading)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
 
   const a = analytics.data!;
 
@@ -57,16 +74,28 @@ export default function SellerDashboardPage() {
           <p className="text-sm text-muted mt-1">Your services, orders, revenue.</p>
         </div>
         <Link href="/freelance/new">
-          <Button variant="accent" magnetic><Plus size={14} /> New service</Button>
+          <Button variant="accent" magnetic>
+            <Plus size={14} /> New service
+          </Button>
         </Link>
       </header>
 
       {/* Stat strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Stat icon={DollarSign} label="Revenue" value={`$${(a.revenue ?? 0).toLocaleString()}`} tone="oklch(78% 0.22 142)" />
+        <Stat
+          icon={DollarSign}
+          label="Revenue"
+          value={`$${(a.revenue ?? 0).toLocaleString()}`}
+          tone="oklch(78% 0.22 142)"
+        />
         <Stat icon={ShoppingBag} label="Orders" value={String(a.orders)} tone="oklch(78% 0.18 200)" />
         <Stat icon={Eye} label="Views" value={a.views.toLocaleString()} tone="oklch(72% 0.2 264)" />
-        <Stat icon={Star} label="Avg rating" value={a.rating.avg ? a.rating.avg.toFixed(1) : '—'} tone="oklch(75% 0.22 50)" />
+        <Stat
+          icon={Star}
+          label="Avg rating"
+          value={a.rating.avg ? a.rating.avg.toFixed(1) : '—'}
+          tone="oklch(75% 0.22 50)"
+        />
       </div>
 
       {/* Funnel */}
@@ -77,10 +106,13 @@ export default function SellerDashboardPage() {
             {['pending', 'in_progress', 'delivered', 'completed', 'cancelled'].map((s, i) => {
               const c = a.ordersByStatus[s] ?? 0;
               return (
-                <motion.div key={s}
-                  initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                <motion.div
+                  key={s}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.04 }}
-                  className="rounded-xl border border-border p-3 text-center">
+                  className="rounded-xl border border-border p-3 text-center"
+                >
                   <p className="font-display text-xl tracking-tighter tabular-nums">{c}</p>
                   <p className="text-2xs uppercase tracking-caps text-muted">{s.replace('_', ' ')}</p>
                 </motion.div>
@@ -94,32 +126,44 @@ export default function SellerDashboardPage() {
       <section>
         <header className="flex items-baseline justify-between mb-3">
           <h2 className="font-display text-xl tracking-tighter">Your services</h2>
-          <span className="text-eyebrow">{a.publishedCount} published · {a.gigCount} total</span>
+          <span className="text-eyebrow">
+            {a.publishedCount} published · {a.gigCount} total
+          </span>
         </header>
         <div className="grid sm:grid-cols-2 gap-3">
           {gigs.data?.length === 0 && (
             <Card variant="glass" className="sm:col-span-2 text-center py-12">
               <p className="font-medium">No services yet.</p>
-              <Link href="/freelance/new" className="text-sm text-accent hover:underline">Create your first service →</Link>
+              <Link href="/freelance/new" className="text-sm text-accent hover:underline">
+                Create your first service →
+              </Link>
             </Card>
           )}
           {gigs.data?.map((g) => (
             <Link key={g._id} href={`/freelance/gig/${g.slug}`}>
               <Card variant="glass" className="flex gap-3 items-center hover-lift">
                 <div className="size-16 rounded-xl overflow-hidden border border-border shrink-0">
-                  {g.cover
+                  {g.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={g.cover} alt="" className="size-full object-cover" />
-                    : <div className="size-full bg-grad-aurora" />}
+                    <img src={g.cover} alt="" className="size-full object-cover" />
+                  ) : (
+                    <div className="size-full bg-grad-aurora" />
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium leading-tight line-clamp-2">{g.title}</p>
                   <div className="mt-1 flex items-center gap-3 text-2xs text-muted">
-                    <Badge variant="soft" className="capitalize">{g.status}</Badge>
-                    <span><Stars value={g.rating.avg} size={10} /> {g.rating.avg ? g.rating.avg.toFixed(1) : '—'}</span>
+                    <Badge variant="soft" className="capitalize">
+                      {g.status}
+                    </Badge>
+                    <span>
+                      <Stars value={g.rating.avg} size={10} /> {g.rating.avg ? g.rating.avg.toFixed(1) : '—'}
+                    </span>
                     <span>· {g.stats.views} views</span>
                   </div>
-                  <p className="mt-1 text-xs">From <span className="font-medium tabular-nums">${g.priceFrom}</span></p>
+                  <p className="mt-1 text-xs">
+                    From <span className="font-medium tabular-nums">${g.priceFrom}</span>
+                  </p>
                 </div>
                 <ExternalLink size={14} className="text-muted" />
               </Card>
@@ -132,7 +176,9 @@ export default function SellerDashboardPage() {
       <section>
         <header className="flex items-baseline justify-between mb-3">
           <h2 className="font-display text-xl tracking-tighter">Recent orders</h2>
-          <Link href="/freelance/orders" className="text-eyebrow hover:text-fg">View all</Link>
+          <Link href="/freelance/orders" className="text-eyebrow hover:text-fg">
+            View all
+          </Link>
         </header>
         <div className="space-y-2">
           {orders.data?.length === 0 && (
@@ -143,10 +189,12 @@ export default function SellerDashboardPage() {
           {orders.data?.slice(0, 8).map((o) => (
             <Card key={o._id} variant="glass" className="flex items-center gap-3">
               <div className="size-10 rounded-lg overflow-hidden border border-border shrink-0">
-                {o.gig?.cover
+                {o.gig?.cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={o.gig.cover} alt="" className="size-full object-cover" />
-                  : <div className="size-full bg-grad-accent" />}
+                  <img src={o.gig.cover} alt="" className="size-full object-cover" />
+                ) : (
+                  <div className="size-full bg-grad-accent" />
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{o.gig?.title ?? 'Order'}</p>
@@ -154,11 +202,12 @@ export default function SellerDashboardPage() {
                   {o.tier} · {formatRelative(o.createdAt)}
                 </p>
               </div>
-              <Badge variant={
-                o.status === 'completed' ? 'success' :
-                o.status === 'cancelled' ? 'soft' :
-                'accent'
-              } className="capitalize">{o.status.replace('_', ' ')}</Badge>
+              <Badge
+                variant={o.status === 'completed' ? 'success' : o.status === 'cancelled' ? 'soft' : 'accent'}
+                className="capitalize"
+              >
+                {o.status.replace('_', ' ')}
+              </Badge>
               <span className="text-sm font-medium tabular-nums">${o.price}</span>
             </Card>
           ))}
@@ -168,17 +217,20 @@ export default function SellerDashboardPage() {
   );
 }
 
-function Stat({ icon: Icon, label, value, tone }:
-  { icon: LucideIcon; label: string; value: string; tone: string }) {
+function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: string; tone: string }) {
   return (
     <Card variant="glass" className="flex items-center gap-3">
-      <div className="size-10 rounded-xl grid place-items-center shadow-glow"
-        style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}>
+      <div
+        className="size-10 rounded-xl grid place-items-center shadow-glow"
+        style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}
+      >
         <Icon size={14} />
       </div>
       <div>
         <p className="text-2xs uppercase tracking-caps text-muted">{label}</p>
-        <p className="font-display text-xl tracking-tighter tabular-nums" style={{ color: tone }}>{value}</p>
+        <p className="font-display text-xl tracking-tighter tabular-nums" style={{ color: tone }}>
+          {value}
+        </p>
       </div>
     </Card>
   );

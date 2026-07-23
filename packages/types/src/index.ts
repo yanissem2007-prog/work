@@ -2,8 +2,15 @@ export type Role = 'student' | 'recruiter' | 'company' | 'university' | 'admin' 
 
 export type CvTemplate = 'minimal' | 'editorial' | 'brutalist' | 'mono';
 export type CvSectionType =
-  | 'personal' | 'summary' | 'experience' | 'education'
-  | 'skills' | 'projects' | 'certifications' | 'languages' | 'links';
+  | 'personal'
+  | 'summary'
+  | 'experience'
+  | 'education'
+  | 'skills'
+  | 'projects'
+  | 'certifications'
+  | 'languages'
+  | 'links';
 
 export interface CvSection {
   id: string;
@@ -135,8 +142,23 @@ export interface Comment {
 export interface Profile {
   cover?: string;
   pronouns?: string;
-  experience?: Array<{ company: string; role: string; start?: string; end?: string; current?: boolean; description?: string; location?: string }>;
-  education?: Array<{ school: string; degree?: string; field?: string; start?: string; end?: string; description?: string }>;
+  experience?: Array<{
+    company: string;
+    role: string;
+    start?: string;
+    end?: string;
+    current?: boolean;
+    description?: string;
+    location?: string;
+  }>;
+  education?: Array<{
+    school: string;
+    degree?: string;
+    field?: string;
+    start?: string;
+    end?: string;
+    description?: string;
+  }>;
   portfolio?: Array<{ title: string; url?: string; image?: string; description?: string }>;
   socials?: { twitter?: string; github?: string; linkedin?: string; website?: string; dribbble?: string };
   openToWork?: boolean;

@@ -18,7 +18,7 @@ interface Props {
  */
 export function TiltCard({ children, className, max = 8, glare = true }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const px = useMotionValue(0);   // -1..1
+  const px = useMotionValue(0); // -1..1
   const py = useMotionValue(0);
   const sx = useSpring(px, { stiffness: 220, damping: 22, mass: 0.5 });
   const sy = useSpring(py, { stiffness: 220, damping: 22, mass: 0.5 });
@@ -26,6 +26,9 @@ export function TiltCard({ children, className, max = 8, glare = true }: Props) 
   const rotateX = useTransform(sy, (v) => -v * max);
   const gx = useTransform(sx, (v) => `${50 + v * 35}%`);
   const gy = useTransform(sy, (v) => `${50 + v * 35}%`);
+  // Hoisted out of the `glare &&` branch below: a hook inside a conditional is
+  // skipped whenever `glare` is false, which breaks React's hook ordering.
+  const glareOpacity = useTransform([sx, sy], ([x, y]) => Math.min(0.9, Math.hypot(x as number, y as number)));
 
   function onMove(e: React.MouseEvent<HTMLDivElement>) {
     if (typeof window === 'undefined') return;
@@ -37,7 +40,10 @@ export function TiltCard({ children, className, max = 8, glare = true }: Props) 
     px.set(x * 2 - 1);
     py.set(y * 2 - 1);
   }
-  function reset() { px.set(0); py.set(0); }
+  function reset() {
+    px.set(0);
+    py.set(0);
+  }
 
   return (
     <motion.div
@@ -51,14 +57,16 @@ export function TiltCard({ children, className, max = 8, glare = true }: Props) 
         <motion.div
           aria-hidden
           className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 mix-blend-overlay"
-          style={{
-            background: 'radial-gradient(circle at var(--gx) var(--gy), rgba(255,255,255,0.35), transparent 50%)',
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            '--gx': gx as any,
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            '--gy': gy as any,
-            opacity: useTransform([sx, sy], ([x, y]) => Math.min(0.9, Math.hypot(x as number, y as number)))
-          } as any}
+          style={
+            {
+              background: 'radial-gradient(circle at var(--gx) var(--gy), rgba(255,255,255,0.35), transparent 50%)',
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              '--gx': gx as any,
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              '--gy': gy as any,
+              opacity: glareOpacity
+            } as any
+          }
         />
       )}
       {children}

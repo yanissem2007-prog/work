@@ -50,7 +50,8 @@ function VerifyInner() {
 
   async function submit() {
     if (code.length !== 6 || state === 'verifying') return;
-    setState('verifying'); setReason(null);
+    setState('verifying');
+    setReason(null);
     try {
       const r = await api.post('/auth/otp/login/verify', { userId, code });
       const data = r.data.data;
@@ -75,7 +76,9 @@ function VerifyInner() {
       const r = await api.post('/auth/otp/resend', { userId });
       const data = r.data.data;
       setCooldown(45);
-      setCode(''); setState('idle'); setReason(null);
+      setCode('');
+      setState('idle');
+      setReason(null);
       // Pull fresh expiry by replacing the URL query
       const url = new URL(window.location.href);
       url.searchParams.set('exp', new Date(data.expiresAt).toISOString());
@@ -89,11 +92,12 @@ function VerifyInner() {
 
   if (!userId) {
     return (
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-        className="w-full max-w-md text-center">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full max-w-md text-center">
         <div className="glass-strong rounded-3xl p-8">
           <p className="text-muted text-sm">No active verification session.</p>
-          <Link href="/login" className="text-accent hover:underline text-sm">Back to sign in</Link>
+          <Link href="/login" className="text-accent hover:underline text-sm">
+            Back to sign in
+          </Link>
         </div>
       </motion.div>
     );
@@ -111,8 +115,7 @@ function VerifyInner() {
     >
       <Particles density={18} className="fixed inset-0 -z-10" />
 
-      <Link href="/login"
-        className="mb-3 inline-flex items-center gap-1 text-xs text-muted hover:text-fg">
+      <Link href="/login" className="mb-3 inline-flex items-center gap-1 text-xs text-muted hover:text-fg">
         <ArrowLeft size={12} /> Back to sign in
       </Link>
 
@@ -139,7 +142,10 @@ function VerifyInner() {
           <div className="mt-7">
             <OtpInput
               value={code}
-              onChange={(v) => { setCode(v); if (state !== 'idle') setState('idle'); }}
+              onChange={(v) => {
+                setCode(v);
+                if (state !== 'idle') setState('idle');
+              }}
               state={state}
               autoSubmit={submit}
             />
@@ -148,24 +154,39 @@ function VerifyInner() {
           {/* Status row */}
           <AnimatePresence mode="wait">
             {state === 'verifying' && (
-              <motion.p key="ver" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="mt-4 text-center text-xs text-muted">
+              <motion.p
+                key="ver"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="mt-4 text-center text-xs text-muted"
+              >
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles size={11} className="text-accent animate-pulse" /> Verifying…
                 </span>
               </motion.p>
             )}
             {state === 'success' && (
-              <motion.p key="ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="mt-4 text-center text-sm text-success">
+              <motion.p
+                key="ok"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="mt-4 text-center text-sm text-success"
+              >
                 <span className="inline-flex items-center gap-1.5">
                   <Check size={13} /> Verified — entering WORK
                 </span>
               </motion.p>
             )}
             {state === 'error' && reason && (
-              <motion.p key="err" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="mt-4 text-center text-sm text-danger">
+              <motion.p
+                key="err"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="mt-4 text-center text-sm text-danger"
+              >
                 <span className="inline-flex items-center gap-1.5">
                   <X size={13} /> {reason}
                 </span>
@@ -175,20 +196,23 @@ function VerifyInner() {
 
           {/* Countdown + resend */}
           <div className="mt-6 flex items-center justify-between text-2xs text-muted">
-            <span className="tabular-nums">
-              {remainingSec > 0 ? `Expires in ${mm}:${ss}` : 'Code expired'}
-            </span>
-            <button onClick={resend} disabled={cooldown > 0}
+            <span className="tabular-nums">{remainingSec > 0 ? `Expires in ${mm}:${ss}` : 'Code expired'}</span>
+            <button
+              onClick={resend}
+              disabled={cooldown > 0}
               className={cn(
                 'inline-flex items-center gap-1 px-2 py-1 rounded-pill transition',
                 cooldown > 0 ? 'opacity-40 cursor-not-allowed' : 'text-accent hover:underline'
-              )}>
+              )}
+            >
               <RotateCcw size={11} /> Resend{cooldown > 0 ? ` in ${cooldown}s` : ''}
             </button>
           </div>
 
           <Button
-            variant="accent" size="lg" magnetic
+            variant="accent"
+            size="lg"
+            magnetic
             className="w-full mt-6"
             disabled={code.length !== 6 || state === 'verifying' || state === 'success'}
             loading={state === 'verifying'}
@@ -207,5 +231,9 @@ function VerifyInner() {
 }
 
 export default function VerifyOtpPage() {
-  return <Suspense><VerifyInner /></Suspense>;
+  return (
+    <Suspense>
+      <VerifyInner />
+    </Suspense>
+  );
 }

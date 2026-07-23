@@ -19,13 +19,16 @@ export function SpotlightCard({ children, className, color = 'var(--accent)', ra
   const ref = useRef<HTMLDivElement>(null);
 
   function onMove(e: React.MouseEvent<HTMLDivElement>) {
-    const el = ref.current; if (!el) return;
+    const el = ref.current;
+    if (!el) return;
     const r = el.getBoundingClientRect();
     el.style.setProperty('--mx', `${e.clientX - r.left}px`);
     el.style.setProperty('--my', `${e.clientY - r.top}px`);
     el.style.setProperty('--mo', '1');
   }
-  function reset() { ref.current?.style.setProperty('--mo', '0'); }
+  function reset() {
+    ref.current?.style.setProperty('--mo', '0');
+  }
 
   return (
     <div

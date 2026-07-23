@@ -3,7 +3,18 @@ import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { MapPin, Link as LinkIcon, Briefcase, GraduationCap, Image as ImageIcon, FileText, CheckCircle2, MessageSquare, UserPlus, UserCheck } from 'lucide-react';
+import {
+  MapPin,
+  Link as LinkIcon,
+  Briefcase,
+  GraduationCap,
+  Image as ImageIcon,
+  FileText,
+  CheckCircle2,
+  MessageSquare,
+  UserPlus,
+  UserCheck
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Post, Profile, User } from '@work/types';
 import { api } from '@/lib/api';
@@ -33,7 +44,9 @@ export default function ProfilePage() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('posts');
 
-  const { data: user, isLoading } = useQuery<User & { profile: Profile; counts: { followers: number; following: number } }>({
+  const { data: user, isLoading } = useQuery<
+    User & { profile: Profile; counts: { followers: number; following: number } }
+  >({
     queryKey: ['profile', handle],
     queryFn: async () => (await api.get(`/users/${handle}`)).data.data
   });
@@ -72,10 +85,12 @@ export default function ProfilePage() {
       {/* Cover + identity */}
       <Card variant="surface" size="sm" className="overflow-hidden !p-0">
         <div className="relative h-44 sm:h-56">
-          {profile.cover
+          {profile.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={profile.cover} alt="" className="w-full h-full object-cover" />
-            : <div className="w-full h-full bg-grad-aurora animate-aurora" />}
+            <img src={profile.cover} alt="" className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full bg-grad-aurora animate-aurora" />
+          )}
           <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-bg-elev to-transparent" />
         </div>
         <div className="relative px-5 sm:px-6 pb-5">
@@ -88,16 +103,32 @@ export default function ProfilePage() {
             <div className="flex gap-2 mt-2">
               {!isMe && (
                 <>
-                  <Button size="sm" variant="glass"><MessageSquare size={14} /> Message</Button>
+                  <Button size="sm" variant="glass">
+                    <MessageSquare size={14} /> Message
+                  </Button>
                   <Button
-                    size="sm" variant={follow?.following ? 'glass' : 'accent'} magnetic
+                    size="sm"
+                    variant={follow?.following ? 'glass' : 'accent'}
+                    magnetic
                     onClick={() => followMut.mutate()}
                   >
-                    {follow?.following ? <><UserCheck size={14} /> Following</> : <><UserPlus size={14} /> Follow</>}
+                    {follow?.following ? (
+                      <>
+                        <UserCheck size={14} /> Following
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus size={14} /> Follow
+                      </>
+                    )}
                   </Button>
                 </>
               )}
-              {isMe && <Button size="sm" variant="glass">Edit profile</Button>}
+              {isMe && (
+                <Button size="sm" variant="glass">
+                  Edit profile
+                </Button>
+              )}
             </div>
           </div>
 
@@ -110,25 +141,55 @@ export default function ProfilePage() {
               @{user.handle} · {user.headline ?? 'Member at WORK'}
             </p>
             <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
-              {user.location && <span className="flex items-center gap-1"><MapPin size={12} /> {user.location}</span>}
-              {(user as any).companyName && <span className="flex items-center gap-1"><Briefcase size={12} /> {(user as any).companyName}</span>}
-              {(user as any).universityName && <span className="flex items-center gap-1"><GraduationCap size={12} /> {(user as any).universityName}</span>}
+              {user.location && (
+                <span className="flex items-center gap-1">
+                  <MapPin size={12} /> {user.location}
+                </span>
+              )}
+              {(user as any).companyName && (
+                <span className="flex items-center gap-1">
+                  <Briefcase size={12} /> {(user as any).companyName}
+                </span>
+              )}
+              {(user as any).universityName && (
+                <span className="flex items-center gap-1">
+                  <GraduationCap size={12} /> {(user as any).universityName}
+                </span>
+              )}
               <span>Joined {formatRelative(user.createdAt)}</span>
             </div>
 
             <div className="mt-3 flex gap-4 text-sm">
-              <span><b className="text-fg">{user.counts.following.toLocaleString()}</b> <span className="text-muted">following</span></span>
-              <span><b className="text-fg">{user.counts.followers.toLocaleString()}</b> <span className="text-muted">followers</span></span>
+              <span>
+                <b className="text-fg">{user.counts.following.toLocaleString()}</b>{' '}
+                <span className="text-muted">following</span>
+              </span>
+              <span>
+                <b className="text-fg">{user.counts.followers.toLocaleString()}</b>{' '}
+                <span className="text-muted">followers</span>
+              </span>
             </div>
 
-            {profile.openToWork && <Badge variant="success" dot className="mt-3">Open to work</Badge>}
-            {profile.hiring && <Badge variant="accent" dot className="mt-3 ml-2">Hiring</Badge>}
+            {profile.openToWork && (
+              <Badge variant="success" dot className="mt-3">
+                Open to work
+              </Badge>
+            )}
+            {profile.hiring && (
+              <Badge variant="accent" dot className="mt-3 ml-2">
+                Hiring
+              </Badge>
+            )}
 
             {user.bio && <p className="mt-4 text-sm text-fg-soft max-w-2xl">{user.bio}</p>}
 
             {user.skills && user.skills.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {user.skills.map((s) => <Badge key={s} variant="soft">{s}</Badge>)}
+                {user.skills.map((s) => (
+                  <Badge key={s} variant="soft">
+                    {s}
+                  </Badge>
+                ))}
               </div>
             )}
           </div>
@@ -149,9 +210,7 @@ export default function ProfilePage() {
               )}
             >
               {t.label}
-              {active && (
-                <motion.span layoutId="profile-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-fg" />
-              )}
+              {active && <motion.span layoutId="profile-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-fg" />}
             </button>
           );
         })}
@@ -162,7 +221,9 @@ export default function ProfilePage() {
         {tab === 'posts' && (
           <div className="space-y-3">
             {posts?.length === 0 && <Empty icon={FileText} text="No posts yet." />}
-            {posts?.map((p) => <PostCard key={p.id} post={p} />)}
+            {posts?.map((p) => (
+              <PostCard key={p.id} post={p} />
+            ))}
           </div>
         )}
         {tab === 'about' && (
@@ -171,11 +232,19 @@ export default function ProfilePage() {
             <p className="text-sm text-fg-soft whitespace-pre-wrap">{user.bio || 'Nothing here yet.'}</p>
             {profile.socials && Object.values(profile.socials).some(Boolean) && (
               <div className="mt-4 flex flex-wrap gap-2">
-                {Object.entries(profile.socials).map(([k, v]) => v ? (
-                  <a key={k} href={v} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">
-                    <LinkIcon size={12} /> {k}
-                  </a>
-                ) : null)}
+                {Object.entries(profile.socials).map(([k, v]) =>
+                  v ? (
+                    <a
+                      key={k}
+                      href={v}
+                      target="_blank"
+                      rel="noopener"
+                      className="inline-flex items-center gap-1 text-xs text-accent hover:underline"
+                    >
+                      <LinkIcon size={12} /> {k}
+                    </a>
+                  ) : null
+                )}
               </div>
             )}
           </Card>
@@ -183,7 +252,9 @@ export default function ProfilePage() {
 
         {tab === 'experience' && (
           <Card variant="glass">
-            {(!profile.experience || !profile.experience.length) ? <Empty icon={Briefcase} text="No experience added." /> : (
+            {!profile.experience || !profile.experience.length ? (
+              <Empty icon={Briefcase} text="No experience added." />
+            ) : (
               <ul className="space-y-5">
                 {profile.experience.map((e, i) => (
                   <li key={i} className="flex gap-4">
@@ -191,7 +262,9 @@ export default function ProfilePage() {
                       <Briefcase size={16} className="text-accent-fg" />
                     </div>
                     <div>
-                      <p className="font-medium">{e.role} <span className="text-muted">· {e.company}</span></p>
+                      <p className="font-medium">
+                        {e.role} <span className="text-muted">· {e.company}</span>
+                      </p>
                       <p className="text-xs text-muted">
                         {fmt(e.start)} – {e.current ? 'Present' : fmt(e.end)}
                         {e.location && ` · ${e.location}`}
@@ -207,7 +280,9 @@ export default function ProfilePage() {
 
         {tab === 'education' && (
           <Card variant="glass">
-            {(!profile.education || !profile.education.length) ? <Empty icon={GraduationCap} text="No education added." /> : (
+            {!profile.education || !profile.education.length ? (
+              <Empty icon={GraduationCap} text="No education added." />
+            ) : (
               <ul className="space-y-5">
                 {profile.education.map((e, i) => (
                   <li key={i} className="flex gap-4">
@@ -217,7 +292,9 @@ export default function ProfilePage() {
                     <div>
                       <p className="font-medium">{e.school}</p>
                       <p className="text-xs text-muted">{[e.degree, e.field].filter(Boolean).join(' · ')}</p>
-                      <p className="text-xs text-muted">{fmt(e.start)} – {fmt(e.end)}</p>
+                      <p className="text-xs text-muted">
+                        {fmt(e.start)} – {fmt(e.end)}
+                      </p>
                       {e.description && <p className="mt-1 text-sm text-fg-soft">{e.description}</p>}
                     </div>
                   </li>
@@ -230,7 +307,9 @@ export default function ProfilePage() {
         {tab === 'portfolio' && (
           <div className="grid sm:grid-cols-2 gap-3">
             {(!profile.portfolio || !profile.portfolio.length) && (
-              <Card variant="glass" className="sm:col-span-2"><Empty icon={ImageIcon} text="No portfolio items." /></Card>
+              <Card variant="glass" className="sm:col-span-2">
+                <Empty icon={ImageIcon} text="No portfolio items." />
+              </Card>
             )}
             {profile.portfolio?.map((p, i) => (
               <Card key={i} variant="glass" interactive tilt glow>
@@ -240,7 +319,16 @@ export default function ProfilePage() {
                 )}
                 <p className="font-medium">{p.title}</p>
                 {p.description && <p className="text-sm text-muted mt-1">{p.description}</p>}
-                {p.url && <a href={p.url} target="_blank" rel="noopener" className="text-xs text-accent inline-flex items-center gap-1 mt-2"><LinkIcon size={12} /> Visit</a>}
+                {p.url && (
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noopener"
+                    className="text-xs text-accent inline-flex items-center gap-1 mt-2"
+                  >
+                    <LinkIcon size={12} /> Visit
+                  </a>
+                )}
               </Card>
             ))}
           </div>
@@ -265,7 +353,9 @@ function Empty({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   );
 }
 
-function fmt(d?: string) { return d ? new Date(d).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '—'; }
+function fmt(d?: string) {
+  return d ? new Date(d).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '—';
+}
 
 function ProfileSkeleton() {
   return (

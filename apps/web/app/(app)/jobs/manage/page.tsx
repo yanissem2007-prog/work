@@ -30,11 +30,17 @@ export default function ManageJobsPage() {
           <p className="text-sm text-muted mt-1">Manage postings and review applications.</p>
         </div>
         <Link href="/jobs/new">
-          <Button variant="accent" magnetic><Plus size={14} /> New job</Button>
+          <Button variant="accent" magnetic>
+            <Plus size={14} /> New job
+          </Button>
         </Link>
       </header>
 
-      {isLoading && <div className="grid place-items-center py-10"><Spinner /></div>}
+      {isLoading && (
+        <div className="grid place-items-center py-10">
+          <Spinner />
+        </div>
+      )}
 
       {!isLoading && jobs.length === 0 && (
         <Card variant="glass" className="text-center py-16">
@@ -44,7 +50,9 @@ export default function ManageJobsPage() {
       )}
 
       <div className="space-y-3">
-        {jobs.map((j) => <JobRow key={j._id} job={j} />)}
+        {jobs.map((j) => (
+          <JobRow key={j._id} job={j} />
+        ))}
       </div>
     </div>
   );
@@ -53,8 +61,11 @@ export default function ManageJobsPage() {
 function JobRow({ job }: { job: Job }) {
   const [open, setOpen] = useState(false);
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      className="glass rounded-2xl overflow-hidden">
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="glass rounded-2xl overflow-hidden"
+    >
       <button
         onClick={() => setOpen((v) => !v)}
         className="w-full flex items-center gap-4 p-5 text-left hover:bg-surface-2/30 transition"
@@ -62,7 +73,9 @@ function JobRow({ job }: { job: Job }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <p className="font-medium">{job.title}</p>
-            <Badge variant={job.status === 'open' ? 'success' : 'soft'} dot>{job.status}</Badge>
+            <Badge variant={job.status === 'open' ? 'success' : 'soft'} dot>
+              {job.status}
+            </Badge>
           </div>
           <p className="text-xs text-muted">
             {formatRelative(job.createdAt)} · {job.viewsCount ?? 0} views
@@ -109,7 +122,12 @@ function ApplicantsList({ jobId }: { jobId: string }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['job-applications', jobId] })
   });
 
-  if (isLoading) return <div className="grid place-items-center py-6"><Spinner size={18} /></div>;
+  if (isLoading)
+    return (
+      <div className="grid place-items-center py-6">
+        <Spinner size={18} />
+      </div>
+    );
   if (apps.length === 0) return <p className="text-center text-sm text-muted py-6">No applicants yet.</p>;
 
   return (
@@ -121,7 +139,9 @@ function ApplicantsList({ jobId }: { jobId: string }) {
             <p className="font-medium text-sm">{a.applicant?.name}</p>
             <p className="text-xs text-muted truncate">{a.applicant?.headline ?? '—'}</p>
           </div>
-          <Badge variant="soft" className="capitalize">{a.status}</Badge>
+          <Badge variant="soft" className="capitalize">
+            {a.status}
+          </Badge>
           <div className="flex gap-1">
             {STATUS_FLOW.map((s) => (
               <button
@@ -129,9 +149,7 @@ function ApplicantsList({ jobId }: { jobId: string }) {
                 onClick={() => updateStatus.mutate({ id: a._id, status: s })}
                 className={cn(
                   'text-2xs px-2 py-1 rounded-md border transition capitalize',
-                  a.status === s
-                    ? 'border-accent text-accent bg-accent/10'
-                    : 'border-border text-muted hover:text-fg'
+                  a.status === s ? 'border-accent text-accent bg-accent/10' : 'border-border text-muted hover:text-fg'
                 )}
               >
                 {s}
@@ -139,9 +157,13 @@ function ApplicantsList({ jobId }: { jobId: string }) {
             ))}
           </div>
           {a.cvUrl && (
-            <a href={a.cvUrl} target="_blank" rel="noopener" className="text-2xs text-accent hover:underline">CV</a>
+            <a href={a.cvUrl} target="_blank" rel="noopener" className="text-2xs text-accent hover:underline">
+              CV
+            </a>
           )}
-          <Button size="icon" variant="ghost" aria-label="Message"><Mail size={14} /></Button>
+          <Button size="icon" variant="ghost" aria-label="Message">
+            <Mail size={14} />
+          </Button>
         </div>
       ))}
     </div>

@@ -1,0 +1,3 @@
+# Typecheck before pushing: cheaper than a failed CI run, and it catches the
+# cross-workspace breakages lint-staged cannot see (it only sees staged files).
+npm run typecheck

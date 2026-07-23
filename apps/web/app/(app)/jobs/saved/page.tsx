@@ -21,17 +21,25 @@ export default function SavedJobsPage() {
         <p className="text-sm text-muted mt-1">Roles you bookmarked.</p>
       </header>
 
-      {isLoading && <div className="grid place-items-center py-10"><Spinner /></div>}
+      {isLoading && (
+        <div className="grid place-items-center py-10">
+          <Spinner />
+        </div>
+      )}
       {!isLoading && jobs.length === 0 && (
         <Card variant="glass" className="text-center py-16">
           <Bookmark size={28} className="mx-auto text-muted" />
           <p className="mt-3 font-medium">Nothing saved yet.</p>
-          <Link href="/jobs" className="text-sm text-accent hover:underline">Browse jobs →</Link>
+          <Link href="/jobs" className="text-sm text-accent hover:underline">
+            Browse jobs →
+          </Link>
         </Card>
       )}
 
       <div className="space-y-3">
-        {jobs.map((j) => <JobCard key={j._id} job={j} saved />)}
+        {jobs.map((j) => (
+          <JobCard key={j._id} job={j} saved />
+        ))}
       </div>
     </div>
   );

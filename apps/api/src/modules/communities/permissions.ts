@@ -15,18 +15,30 @@ export type CommunityPermission =
 
 const MATRIX: Record<CommunityRole, readonly CommunityPermission[]> = {
   owner: [
-    'community.edit', 'community.delete',
-    'channel.manage', 'member.invite', 'member.kick', 'member.ban',
-    'member.mute', 'member.role', 'message.send', 'message.delete-any', 'message.pin'
+    'community.edit',
+    'community.delete',
+    'channel.manage',
+    'member.invite',
+    'member.kick',
+    'member.ban',
+    'member.mute',
+    'member.role',
+    'message.send',
+    'message.delete-any',
+    'message.pin'
   ],
   admin: [
     'community.edit',
-    'channel.manage', 'member.invite', 'member.kick', 'member.ban',
-    'member.mute', 'message.send', 'message.delete-any', 'message.pin'
+    'channel.manage',
+    'member.invite',
+    'member.kick',
+    'member.ban',
+    'member.mute',
+    'message.send',
+    'message.delete-any',
+    'message.pin'
   ],
-  moderator: [
-    'member.invite', 'member.mute', 'message.send', 'message.delete-any', 'message.pin'
-  ],
+  moderator: ['member.invite', 'member.mute', 'message.send', 'message.delete-any', 'message.pin'],
   member: ['message.send']
 };
 

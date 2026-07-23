@@ -20,7 +20,9 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!socket) return;
     socket.connect();
-    return () => { socket.disconnect(); };
+    return () => {
+      socket.disconnect();
+    };
   }, [socket]);
 
   return <Ctx.Provider value={socket}>{children}</Ctx.Provider>;

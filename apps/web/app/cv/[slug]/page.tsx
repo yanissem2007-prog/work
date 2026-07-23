@@ -1,5 +1,5 @@
 'use client';
-import {  } from 'react';
+import {} from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Printer } from 'lucide-react';
@@ -16,7 +16,12 @@ export default function PublicCvPage() {
     queryFn: async () => (await api.get(`/cv/public/${slug}`)).data.data
   });
 
-  if (isLoading) return <div className="grid place-items-center min-h-dvh"><Spinner /></div>;
+  if (isLoading)
+    return (
+      <div className="grid place-items-center min-h-dvh">
+        <Spinner />
+      </div>
+    );
   if (!cv) return <p className="grid place-items-center min-h-dvh text-muted">CV not found.</p>;
 
   const Template = TEMPLATES_MAP[cv.template];
@@ -36,11 +41,22 @@ export default function PublicCvPage() {
       </div>
       <style jsx global>{`
         @media print {
-          .no-print { display: none !important; }
-          html, body { background: #fff !important; }
-          .cv-page { box-shadow: none !important; width: 100% !important; }
+          .no-print {
+            display: none !important;
+          }
+          html,
+          body {
+            background: #fff !important;
+          }
+          .cv-page {
+            box-shadow: none !important;
+            width: 100% !important;
+          }
         }
-        @page { size: A4; margin: 0; }
+        @page {
+          size: A4;
+          margin: 0;
+        }
       `}</style>
     </main>
   );

@@ -1,4 +1,9 @@
-interface OtpInput { to: string; name?: string; code: string; minutes: number }
+interface OtpInput {
+  to: string;
+  name?: string;
+  code: string;
+  minutes: number;
+}
 
 export function renderOtpEmail({ name, code, minutes }: OtpInput) {
   const subject = `${code} is your WORK verification code`;

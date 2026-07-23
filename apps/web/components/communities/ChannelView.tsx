@@ -16,7 +16,10 @@ import { useChatStore } from '@/stores/chatStore';
 
 const HEADER_ICONS = { text: Hash, announcement: Megaphone, resource: BookOpen, event: Calendar };
 
-interface Props { community: Community; channel: Channel }
+interface Props {
+  community: Community;
+  channel: Channel;
+}
 
 export function ChannelView({ community, channel }: Props) {
   const me = useAuthStore((s) => s.user);
@@ -31,8 +34,7 @@ export function ChannelView({ community, channel }: Props) {
 
   const { data: messages = [], isLoading } = useQuery<ChannelMessage[]>({
     queryKey: ['channel', channel._id, 'messages'],
-    queryFn: async () =>
-      (await api.get(`/communities/${community.slug}/channels/${channel._id}/messages`)).data.data
+    queryFn: async () => (await api.get(`/communities/${community.slug}/channels/${channel._id}/messages`)).data.data
   });
 
   useEffect(() => {
@@ -40,15 +42,16 @@ export function ChannelView({ community, channel }: Props) {
     socket.emit('channel:join', { channelId: channel._id, communityId: community._id });
     const onNew = (m: ChannelMessage) => {
       if (m.channelId !== channel._id) return;
-      qc.setQueryData<ChannelMessage[]>(['channel', channel._id, 'messages'],
-        (old) => [...(old ?? []), m]);
+      qc.setQueryData<ChannelMessage[]>(['channel', channel._id, 'messages'], (old) => [...(old ?? []), m]);
     };
     const onDel = ({ id }: { id: string }) =>
-      qc.setQueryData<ChannelMessage[]>(['channel', channel._id, 'messages'],
-        (old) => (old ?? []).filter((m) => m._id !== id));
+      qc.setQueryData<ChannelMessage[]>(['channel', channel._id, 'messages'], (old) =>
+        (old ?? []).filter((m) => m._id !== id)
+      );
     const onReact = ({ id, reactions }: { id: string; reactions: ChannelMessage['reactions'] }) =>
-      qc.setQueryData<ChannelMessage[]>(['channel', channel._id, 'messages'],
-        (old) => (old ?? []).map((m) => m._id === id ? { ...m, reactions } : m));
+      qc.setQueryData<ChannelMessage[]>(['channel', channel._id, 'messages'], (old) =>
+        (old ?? []).map((m) => (m._id === id ? { ...m, reactions } : m))
+      );
 
     socket.on('channel:new', onNew);
     socket.on('channel:deleted', onDel);
@@ -83,10 +86,13 @@ export function ChannelView({ community, channel }: Props) {
       </header>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto py-4 space-y-1.5">
-        {isLoading && <div className="grid place-items-center py-10"><Spinner /></div>}
+        {isLoading && (
+          <div className="grid place-items-center py-10">
+            <Spinner />
+          </div>
+        )}
         {!isLoading && messages.length === 0 && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            className="text-center py-16 text-muted">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-16 text-muted">
             <div className="mx-auto size-16 rounded-2xl bg-grad-accent shadow-glow grid place-items-center mb-3">
               <Icon size={22} className="text-accent-fg" />
             </div>
@@ -128,16 +134,29 @@ export function ChannelView({ community, channel }: Props) {
   );
 }
 
-function ChannelComposer({ slug, channel, disabled, reason }: { slug: string; channel: Channel; disabled?: boolean; reason?: string }) {
+function ChannelComposer({
+  slug,
+  channel,
+  disabled,
+  reason
+}: {
+  slug: string;
+  channel: Channel;
+  disabled?: boolean;
+  reason?: string;
+}) {
   const socket = useSocket();
   const fileRef = useRef<HTMLInputElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const [content, setContent] = useState('');
-  const [attachments, setAttachments] = useState<{ url: string; type: 'image' | 'video' | 'file'; name?: string; size?: number; mime?: string }[]>([]);
+  const [attachments, setAttachments] = useState<
+    { url: string; type: 'image' | 'video' | 'file'; name?: string; size?: number; mime?: string }[]
+  >([]);
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    const ta = taRef.current; if (!ta) return;
+    const ta = taRef.current;
+    if (!ta) return;
     ta.style.height = 'auto';
     ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`;
   }, [content]);
@@ -147,22 +166,32 @@ function ChannelComposer({ slug, channel, disabled, reason }: { slug: string; ch
     setUploading(true);
     try {
       const { data: s } = await api.post('/media/sign', { folder: `community/${slug}` });
-      const sig = s.data; const next: typeof attachments = [];
+      const sig = s.data;
+      const next: typeof attachments = [];
       for (const f of Array.from(files).slice(0, 4 - attachments.length)) {
         const form = new FormData();
-        form.append('file', f); form.append('api_key', sig.apiKey);
+        form.append('file', f);
+        form.append('api_key', sig.apiKey);
         form.append('timestamp', String(sig.timestamp));
-        form.append('signature', sig.signature); form.append('folder', sig.folder);
+        form.append('signature', sig.signature);
+        form.append('folder', sig.folder);
         const r = await fetch(sig.uploadUrl, { method: 'POST', body: form });
         const j = await r.json();
-        if (j.secure_url) next.push({
-          url: j.secure_url,
-          type: f.type.startsWith('image') ? 'image' : f.type.startsWith('video') ? 'video' : 'file',
-          name: f.name, size: f.size, mime: f.type
-        });
+        if (j.secure_url)
+          next.push({
+            url: j.secure_url,
+            type: f.type.startsWith('image') ? 'image' : f.type.startsWith('video') ? 'video' : 'file',
+            name: f.name,
+            size: f.size,
+            mime: f.type
+          });
       }
       setAttachments((a) => [...a, ...next]);
-    } catch { toast.error('Upload failed'); } finally { setUploading(false); }
+    } catch {
+      toast.error('Upload failed');
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function send() {
@@ -170,8 +199,11 @@ function ChannelComposer({ slug, channel, disabled, reason }: { slug: string; ch
     if (!content.trim() && attachments.length === 0) return;
     try {
       await api.post(`/communities/${slug}/channels/${channel._id}/messages`, { content: content.trim(), attachments });
-      setContent(''); setAttachments([]);
-    } catch (e: any) { toast.error(e?.response?.data?.error?.message ?? 'Send failed'); }
+      setContent('');
+      setAttachments([]);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.error?.message ?? 'Send failed');
+    }
   }
 
   if (disabled) {
@@ -188,22 +220,36 @@ function ChannelComposer({ slug, channel, disabled, reason }: { slug: string; ch
         <div className="mb-2 flex gap-2 flex-wrap">
           {attachments.map((a, i) => (
             <div key={i} className="relative size-14 rounded-lg overflow-hidden">
-              {a.type === 'image'
+              {a.type === 'image' ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={a.url} alt="" className="size-full object-cover" />
-                : <div className="size-full grid place-items-center bg-surface-2 text-2xs">{a.mime?.split('/')[1]}</div>}
-              <button onClick={() => setAttachments((arr) => arr.filter((_, idx) => idx !== i))}
-                className="absolute top-0 right-0 size-5 bg-black/70 text-white text-2xs">×</button>
+                <img src={a.url} alt="" className="size-full object-cover" />
+              ) : (
+                <div className="size-full grid place-items-center bg-surface-2 text-2xs">{a.mime?.split('/')[1]}</div>
+              )}
+              <button
+                onClick={() => setAttachments((arr) => arr.filter((_, idx) => idx !== i))}
+                className="absolute top-0 right-0 size-5 bg-black/70 text-white text-2xs"
+              >
+                ×
+              </button>
             </div>
           ))}
         </div>
       )}
       <div className="flex items-end gap-2">
-        <input ref={fileRef} type="file" multiple accept="image/*,video/*,application/*"
-          className="hidden" onChange={(e) => upload(e.target.files)} />
-        <button onClick={() => fileRef.current?.click()}
+        <input
+          ref={fileRef}
+          type="file"
+          multiple
+          accept="image/*,video/*,application/*"
+          className="hidden"
+          onChange={(e) => upload(e.target.files)}
+        />
+        <button
+          onClick={() => fileRef.current?.click()}
           className="size-10 grid place-items-center rounded-full text-muted hover:text-accent hover:bg-surface disabled:opacity-40"
-          disabled={uploading}>
+          disabled={uploading}
+        >
           {uploading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
         </button>
         <div className="flex-1 glass rounded-2xl px-3 py-1.5">
@@ -214,15 +260,22 @@ function ChannelComposer({ slug, channel, disabled, reason }: { slug: string; ch
               setContent(e.target.value);
               socket?.emit('channel:typing', { channelId: channel._id, typing: true });
             }}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                send();
+              }
+            }}
             rows={1}
             placeholder={`Message #${channel.name}`}
             className="w-full bg-transparent resize-none outline-none text-sm py-1.5 max-h-40"
           />
         </div>
-        <button onClick={send}
+        <button
+          onClick={send}
           disabled={!content.trim() && attachments.length === 0}
-          className="size-10 grid place-items-center rounded-full bg-grad-accent text-accent-fg shadow-glow hover:scale-105 active:scale-95 transition disabled:opacity-40">
+          className="size-10 grid place-items-center rounded-full bg-grad-accent text-accent-fg shadow-glow hover:scale-105 active:scale-95 transition disabled:opacity-40"
+        >
           <Send size={16} />
         </button>
       </div>

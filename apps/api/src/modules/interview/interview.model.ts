@@ -1,34 +1,40 @@
 import { Schema, model } from 'mongoose';
 
 export const INTERVIEW_CATEGORIES = ['frontend', 'backend', 'design', 'hr', 'marketing', 'communication'] as const;
-export type InterviewCategory = typeof INTERVIEW_CATEGORIES[number];
+export type InterviewCategory = (typeof INTERVIEW_CATEGORIES)[number];
 
 export const INTERVIEW_LEVELS = ['intern', 'entry', 'mid', 'senior', 'staff'] as const;
-export type InterviewLevel = typeof INTERVIEW_LEVELS[number];
+export type InterviewLevel = (typeof INTERVIEW_LEVELS)[number];
 
-const TurnSchema = new Schema({
-  question: { type: String, required: true },
-  kind: { type: String, default: 'open' }, // open | technical | behavioral
-  answer: String,
-  feedback: {
-    confidence: Number,
-    vocabulary: Number,
-    technical: Number,
-    communication: Number,
-    clarity: Number,
-    overall: Number,
-    coach: String
+const TurnSchema = new Schema(
+  {
+    question: { type: String, required: true },
+    kind: { type: String, default: 'open' }, // open | technical | behavioral
+    answer: String,
+    feedback: {
+      confidence: Number,
+      vocabulary: Number,
+      technical: Number,
+      communication: Number,
+      clarity: Number,
+      overall: Number,
+      coach: String
+    },
+    answeredAt: Date
   },
-  answeredAt: Date
-}, { _id: true });
+  { _id: true }
+);
 
-const ReportSchema = new Schema({
-  score: Number,
-  summary: String,
-  strengths: [String],
-  weaknesses: [String],
-  improvements: [String]
-}, { _id: false });
+const ReportSchema = new Schema(
+  {
+    score: Number,
+    summary: String,
+    strengths: [String],
+    weaknesses: [String],
+    improvements: [String]
+  },
+  { _id: false }
+);
 
 const InterviewSchema = new Schema(
   {

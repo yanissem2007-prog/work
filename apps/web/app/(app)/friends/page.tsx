@@ -15,30 +15,40 @@ import type { User } from '@work/types';
 
 type Tab = 'friends' | 'requests' | 'suggestions';
 
-interface FriendRequest { _id: string; requesterId: string; createdAt: string }
+interface FriendRequest {
+  _id: string;
+  requesterId: string;
+  createdAt: string;
+}
 
 export default function FriendsPage() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('friends');
 
   const friends = useQuery<User[]>({
-    queryKey: ['friends'], enabled: tab === 'friends',
+    queryKey: ['friends'],
+    enabled: tab === 'friends',
     queryFn: async () => (await api.get('/users/friends')).data.data
   });
 
   const requests = useQuery<{ requests: FriendRequest[]; users: User[] }>({
-    queryKey: ['friend-requests'], enabled: tab === 'requests',
+    queryKey: ['friend-requests'],
+    enabled: tab === 'requests',
     queryFn: async () => (await api.get('/users/friends/requests')).data.data
   });
 
   const suggestions = useQuery<User[]>({
-    queryKey: ['suggestions-page'], enabled: tab === 'suggestions',
+    queryKey: ['suggestions-page'],
+    enabled: tab === 'suggestions',
     queryFn: async () => (await api.get('/users/suggestions')).data.data
   });
 
   const accept = useMutation({
     mutationFn: (id: string) => api.post(`/users/friends/${id}/accept`),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['friend-requests'] }); qc.invalidateQueries({ queryKey: ['friends'] }); }
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['friend-requests'] });
+      qc.invalidateQueries({ queryKey: ['friends'] });
+    }
   });
   const decline = useMutation({
     mutationFn: (id: string) => api.delete(`/users/friends/${id}`),
@@ -81,10 +91,7 @@ export default function FriendsPage() {
               {t.count !== undefined && t.count > 0 && (
                 <span className="text-2xs px-1.5 py-0.5 rounded-full bg-surface-2">{t.count}</span>
               )}
-              {active && (
-                <motion.span layoutId="friends-tab"
-                  className="absolute inset-x-2 -bottom-px h-0.5 bg-fg" />
-              )}
+              {active && <motion.span layoutId="friends-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-fg" />}
             </button>
           );
         })}
@@ -92,18 +99,20 @@ export default function FriendsPage() {
 
       {tab === 'friends' && (
         <>
-          {friends.data?.length === 0 && (
-            <Empty icon={Users} text="No friends yet. Try Discover." />
-          )}
+          {friends.data?.length === 0 && <Empty icon={Users} text="No friends yet. Try Discover." />}
           <div className="grid sm:grid-cols-2 gap-3">
             {friends.data?.map((u) => (
               <Card key={u.id} variant="glass" className="flex items-center gap-3">
                 <Avatar src={u.avatar} name={u.name} ring />
                 <div className="flex-1 min-w-0">
-                  <Link href={`/profile/${u.handle}`} className="font-medium text-sm hover:underline">{u.name}</Link>
+                  <Link href={`/profile/${u.handle}`} className="font-medium text-sm hover:underline">
+                    {u.name}
+                  </Link>
                   <p className="text-2xs text-muted truncate">{u.headline ?? `@${u.handle}`}</p>
                 </div>
-                <Button size="sm" variant="glass">Message</Button>
+                <Button size="sm" variant="glass">
+                  Message
+                </Button>
               </Card>
             ))}
           </div>
@@ -120,12 +129,15 @@ export default function FriendsPage() {
               return (
                 <motion.div
                   key={r._id}
-                  initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
                   className="glass rounded-2xl p-4 flex items-center gap-3"
                 >
                   <Avatar src={u.avatar} name={u.name} ring />
                   <div className="flex-1 min-w-0">
-                    <Link href={`/profile/${u.handle}`} className="font-medium text-sm hover:underline">{u.name}</Link>
+                    <Link href={`/profile/${u.handle}`} className="font-medium text-sm hover:underline">
+                      {u.name}
+                    </Link>
                     <p className="text-2xs text-muted truncate">{u.headline ?? `@${u.handle}`}</p>
                   </div>
                   <Button size="sm" variant="accent" onClick={() => accept.mutate(r._id)}>
@@ -148,7 +160,9 @@ export default function FriendsPage() {
               <div className="flex items-center gap-3 mb-3">
                 <Avatar src={u.avatar} name={u.name} ring />
                 <div className="min-w-0">
-                  <Link href={`/profile/${u.handle}`} className="font-medium text-sm hover:underline truncate block">{u.name}</Link>
+                  <Link href={`/profile/${u.handle}`} className="font-medium text-sm hover:underline truncate block">
+                    {u.name}
+                  </Link>
                   <p className="text-2xs text-muted truncate">{u.headline ?? `@${u.handle}`}</p>
                 </div>
               </div>
@@ -156,7 +170,9 @@ export default function FriendsPage() {
                 <Button size="sm" variant="accent" className="flex-1" onClick={() => follow.mutate(u.id)}>
                   <UserPlus size={14} /> Follow
                 </Button>
-                <Button size="sm" variant="glass" onClick={() => sendRequest.mutate(u.id)}>Add friend</Button>
+                <Button size="sm" variant="glass" onClick={() => sendRequest.mutate(u.id)}>
+                  Add friend
+                </Button>
               </div>
             </Card>
           ))}
@@ -169,7 +185,9 @@ export default function FriendsPage() {
 function Empty({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   return (
     <div className="glass rounded-2xl py-16 text-center">
-      <div className="mx-auto size-14 rounded-2xl bg-surface-2 grid place-items-center"><Icon size={20} /></div>
+      <div className="mx-auto size-14 rounded-2xl bg-surface-2 grid place-items-center">
+        <Icon size={20} />
+      </div>
       <p className="mt-4 text-sm text-muted">{text}</p>
     </div>
   );

@@ -10,7 +10,10 @@ export function Cursor() {
   const [hover, setHover] = useState(false);
 
   useEffect(() => {
-    const move = (e: MouseEvent) => { x.set(e.clientX); y.set(e.clientY); };
+    const move = (e: MouseEvent) => {
+      x.set(e.clientX);
+      y.set(e.clientY);
+    };
     const over = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
       setHover(!!t.closest('a,button,[role=button],[data-cursor=hover]'));

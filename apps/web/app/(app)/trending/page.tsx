@@ -5,8 +5,18 @@ import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Flame, TrendingUp, Briefcase, Users2, Cpu, Lightbulb, Heart, MessageCircle, Repeat2,
-  Sparkles, Building2, Radio
+  Flame,
+  TrendingUp,
+  Briefcase,
+  Users2,
+  Cpu,
+  Lightbulb,
+  Heart,
+  MessageCircle,
+  Repeat2,
+  Sparkles,
+  Building2,
+  Radio
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useSocket } from '@/providers/SocketProvider';
@@ -20,11 +30,37 @@ import { formatRelative, cn } from '@/lib/utils';
 
 interface Overview {
   generatedAt: string;
-  posts: Array<{ id: string; content: string; createdAt: string; score: number; likes: number; comments: number; reposts: number; author?: { handle?: string; name?: string; avatar?: string } }>;
-  jobs: Array<{ id: string; title: string; applicantsCount: number; viewsCount: number; createdAt: string; applicantsLastDay: number; company?: { name?: string; slug?: string; logo?: string } }>;
+  posts: Array<{
+    id: string;
+    content: string;
+    createdAt: string;
+    score: number;
+    likes: number;
+    comments: number;
+    reposts: number;
+    author?: { handle?: string; name?: string; avatar?: string };
+  }>;
+  jobs: Array<{
+    id: string;
+    title: string;
+    applicantsCount: number;
+    viewsCount: number;
+    createdAt: string;
+    applicantsLastDay: number;
+    company?: { name?: string; slug?: string; logo?: string };
+  }>;
   skills: Array<{ skill: string; jobMentions: number; postMentions: number; score: number }>;
   technologies: Array<{ tech: string; jobs: number; posts: number; score: number }>;
-  communities: Array<{ id: string; slug: string; name: string; icon?: string; accent?: string; membersCount: number; newJoiners: number; score: number }>;
+  communities: Array<{
+    id: string;
+    slug: string;
+    name: string;
+    icon?: string;
+    accent?: string;
+    membersCount: number;
+    newJoiners: number;
+    score: number;
+  }>;
 }
 
 export default function TrendingPage() {
@@ -47,22 +83,33 @@ export default function TrendingPage() {
       setLastUpdate(new Date().toISOString());
     };
     socket.on('trending:update', onUpdate);
-    return () => { socket.off('trending:update', onUpdate); };
+    return () => {
+      socket.off('trending:update', onUpdate);
+    };
   }, [socket, qc]);
 
-  const totals = useMemo(() => ({
-    posts: data?.posts.reduce((s, p) => s + p.likes + p.comments + p.reposts, 0) ?? 0,
-    jobs: data?.jobs.reduce((s, j) => s + j.applicantsLastDay, 0) ?? 0,
-    communities: data?.communities.reduce((s, c) => s + c.newJoiners, 0) ?? 0
-  }), [data]);
+  const totals = useMemo(
+    () => ({
+      posts: data?.posts.reduce((s, p) => s + p.likes + p.comments + p.reposts, 0) ?? 0,
+      jobs: data?.jobs.reduce((s, j) => s + j.applicantsLastDay, 0) ?? 0,
+      communities: data?.communities.reduce((s, c) => s + c.newJoiners, 0) ?? 0
+    }),
+    [data]
+  );
 
-  if (isLoading || !data) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (isLoading || !data)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
 
   return (
     <div className="space-y-8">
       {/* Hero */}
       <motion.section
-        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-10"
       >
         <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-50" />
@@ -102,11 +149,22 @@ export default function TrendingPage() {
           <SkillsList items={data.skills} />
         </SectionCard>
 
-        <SectionCard icon={Cpu} title="Trending technologies" subtitle="Cross-platform mentions" tone="oklch(72% 0.2 264)">
+        <SectionCard
+          icon={Cpu}
+          title="Trending technologies"
+          subtitle="Cross-platform mentions"
+          tone="oklch(72% 0.2 264)"
+        >
           <TechList items={data.technologies} />
         </SectionCard>
 
-        <SectionCard icon={Users2} title="Trending communities" subtitle="Fastest growing" tone="oklch(78% 0.22 142)" className="lg:col-span-2">
+        <SectionCard
+          icon={Users2}
+          title="Trending communities"
+          subtitle="Fastest growing"
+          tone="oklch(78% 0.22 142)"
+          className="lg:col-span-2"
+        >
           <CommunitiesList items={data.communities} />
         </SectionCard>
       </div>
@@ -118,7 +176,9 @@ export default function TrendingPage() {
 
 function LivePill({ lastUpdate }: { lastUpdate: string }) {
   const [pulse, setPulse] = useState(0);
-  useEffect(() => { setPulse((p) => p + 1); }, [lastUpdate]);
+  useEffect(() => {
+    setPulse((p) => p + 1);
+  }, [lastUpdate]);
   return (
     <motion.div
       key={pulse}
@@ -132,13 +192,14 @@ function LivePill({ lastUpdate }: { lastUpdate: string }) {
   );
 }
 
-function Stat({ icon: Icon, label, value, tone }:
-  { icon: LucideIcon; label: string; value: number; tone: string }) {
+function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: number; tone: string }) {
   const display = useAnimatedCounter(value);
   return (
     <div className="rounded-2xl border border-border bg-bg-elev/50 p-4 flex items-center gap-3">
-      <div className="size-10 rounded-xl grid place-items-center shadow-glow shrink-0"
-        style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}>
+      <div
+        className="size-10 rounded-xl grid place-items-center shadow-glow shrink-0"
+        style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}
+      >
         <Icon size={14} />
       </div>
       <div className="min-w-0">
@@ -152,17 +213,27 @@ function Stat({ icon: Icon, label, value, tone }:
 }
 
 function SectionCard({
-  icon: Icon, title, subtitle, tone, children, className
+  icon: Icon,
+  title,
+  subtitle,
+  tone,
+  children,
+  className
 }: {
   icon: LucideIcon;
-  title: string; subtitle: string; tone: string;
-  children: React.ReactNode; className?: string;
+  title: string;
+  subtitle: string;
+  tone: string;
+  children: React.ReactNode;
+  className?: string;
 }) {
   return (
     <Card variant="glass" className={cn('!p-0 overflow-hidden', className)}>
       <header className="flex items-center gap-3 p-4 border-b border-border">
-        <div className="size-9 rounded-xl grid place-items-center shadow-glow shrink-0"
-          style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}>
+        <div
+          className="size-9 rounded-xl grid place-items-center shadow-glow shrink-0"
+          style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}
+        >
           <Icon size={14} />
         </div>
         <div className="flex-1">
@@ -177,8 +248,13 @@ function SectionCard({
 }
 
 function Rank({ n }: { n: number }) {
-  const tone = n === 1 ? 'oklch(75% 0.22 50)' : n === 2 ? 'oklch(78% 0.06 0)' : n === 3 ? 'oklch(60% 0.13 50)' : 'var(--muted)';
-  return <span className="font-display text-base tracking-tighter tabular-nums w-6 text-center" style={{ color: tone }}>{n}</span>;
+  const tone =
+    n === 1 ? 'oklch(75% 0.22 50)' : n === 2 ? 'oklch(78% 0.06 0)' : n === 3 ? 'oklch(60% 0.13 50)' : 'var(--muted)';
+  return (
+    <span className="font-display text-base tracking-tighter tabular-nums w-6 text-center" style={{ color: tone }}>
+      {n}
+    </span>
+  );
 }
 
 function PostsList({ items }: { items: Overview['posts'] }) {
@@ -187,9 +263,12 @@ function PostsList({ items }: { items: Overview['posts'] }) {
     <ul className="space-y-1">
       <AnimatePresence initial={false}>
         {items.map((p, i) => (
-          <motion.li key={p.id}
+          <motion.li
+            key={p.id}
             layout
-            initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: 0.4, delay: i * 0.03 }}
             className="rounded-xl px-3 py-2.5 hover:bg-surface transition flex items-center gap-3"
           >
@@ -198,9 +277,15 @@ function PostsList({ items }: { items: Overview['posts'] }) {
             <div className="flex-1 min-w-0">
               <p className="text-sm line-clamp-1">{p.content}</p>
               <div className="flex items-center gap-3 mt-0.5 text-2xs text-muted">
-                <span className="flex items-center gap-1"><Heart size={10} /> {p.likes}</span>
-                <span className="flex items-center gap-1"><MessageCircle size={10} /> {p.comments}</span>
-                <span className="flex items-center gap-1"><Repeat2 size={10} /> {p.reposts}</span>
+                <span className="flex items-center gap-1">
+                  <Heart size={10} /> {p.likes}
+                </span>
+                <span className="flex items-center gap-1">
+                  <MessageCircle size={10} /> {p.comments}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Repeat2 size={10} /> {p.reposts}
+                </span>
                 <span>· {formatRelative(p.createdAt)}</span>
               </div>
               <div className="mt-1.5">
@@ -220,16 +305,26 @@ function JobsList({ items }: { items: Overview['jobs'] }) {
     <ul className="space-y-1">
       <AnimatePresence initial={false}>
         {items.map((j, i) => (
-          <motion.li key={j.id} layout
-            initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, delay: i * 0.03 }}>
-            <Link href={`/jobs/${j.id}`} className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-surface transition">
+          <motion.li
+            key={j.id}
+            layout
+            initial={{ opacity: 0, x: -8 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, delay: i * 0.03 }}
+          >
+            <Link
+              href={`/jobs/${j.id}`}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-surface transition"
+            >
               <Rank n={i + 1} />
               <div className="size-9 rounded-lg border border-border overflow-hidden bg-bg-elev grid place-items-center shrink-0">
-                {j.company?.logo
+                {j.company?.logo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={j.company.logo} alt="" className="size-full object-cover" />
-                  : <Building2 size={14} className="text-muted" />}
+                  <img src={j.company.logo} alt="" className="size-full object-cover" />
+                ) : (
+                  <Building2 size={14} className="text-muted" />
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium line-clamp-1">{j.title}</p>
@@ -254,8 +349,10 @@ function SkillsList({ items }: { items: Overview['skills'] }) {
   return (
     <ul className="space-y-2 p-1">
       {items.map((s, i) => (
-        <motion.li key={s.skill}
-          initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+        <motion.li
+          key={s.skill}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.04 }}
           className="grid grid-cols-[24px_1fr_72px] items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-surface transition"
         >
@@ -278,8 +375,10 @@ function TechList({ items }: { items: Overview['technologies'] }) {
   return (
     <ul className="space-y-2 p-1">
       {items.map((t, i) => (
-        <motion.li key={t.tech}
-          initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+        <motion.li
+          key={t.tech}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.04 }}
           className="grid grid-cols-[24px_1fr_72px] items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-surface transition"
         >
@@ -302,19 +401,25 @@ function CommunitiesList({ items }: { items: Overview['communities'] }) {
   return (
     <ul className="grid sm:grid-cols-2 gap-2 p-1">
       {items.map((c, i) => (
-        <motion.li key={c.id}
-          initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: i * 0.04 }}>
-          <Link href={`/communities/${c.slug}`}
-            className="block rounded-xl px-3 py-2.5 hover:bg-surface transition">
+        <motion.li
+          key={c.id}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.04 }}
+        >
+          <Link href={`/communities/${c.slug}`} className="block rounded-xl px-3 py-2.5 hover:bg-surface transition">
             <div className="flex items-center gap-3">
               <Rank n={i + 1} />
-              <div className="size-9 rounded-xl grid place-items-center text-white font-medium shrink-0"
-                style={{ background: c.accent ?? 'var(--accent)' }}>
-                {c.icon
+              <div
+                className="size-9 rounded-xl grid place-items-center text-white font-medium shrink-0"
+                style={{ background: c.accent ?? 'var(--accent)' }}
+              >
+                {c.icon ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={c.icon} alt="" className="size-full rounded-xl object-cover" />
-                  : c.name.slice(0, 1)}
+                  <img src={c.icon} alt="" className="size-full rounded-xl object-cover" />
+                ) : (
+                  c.name.slice(0, 1)
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{c.name}</p>

@@ -1,7 +1,11 @@
 'use client';
 import { motion } from 'framer-motion';
 
-interface Props { value: number; max: number; tone?: string }
+interface Props {
+  value: number;
+  max: number;
+  tone?: string;
+}
 
 export function TrendingBar({ value, max, tone = 'var(--accent)' }: Props) {
   const pct = max > 0 ? (value / max) * 100 : 0;

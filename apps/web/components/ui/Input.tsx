@@ -36,14 +36,18 @@ const wrapVariants = cva(
         glass: 'glass border-transparent',
         outline: 'bg-transparent border-border-strong'
       },
-      invalid: { true: 'border-danger focus-within:border-danger focus-within:shadow-none ring-1 ring-danger/40', false: '' }
+      invalid: {
+        true: 'border-danger focus-within:border-danger focus-within:shadow-none ring-1 ring-danger/40',
+        false: ''
+      }
     },
     defaultVariants: { variant: 'surface', invalid: false }
   }
 );
 
 export interface InputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'prefix'>,
+  extends
+    Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size' | 'prefix'>,
     VariantProps<typeof inputBase>,
     VariantProps<typeof wrapVariants> {
   label?: string;
@@ -68,13 +72,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className={cn(wrapVariants({ variant, invalid }))}>
           {leading && <span className="text-muted shrink-0">{leading}</span>}
-          <input ref={ref} id={inputId} aria-invalid={invalid}
-            className={cn(inputBase({ size }), className)} {...props} />
+          <input
+            ref={ref}
+            id={inputId}
+            aria-invalid={invalid}
+            className={cn(inputBase({ size }), className)}
+            {...props}
+          />
           {trailing && <span className="text-muted shrink-0">{trailing}</span>}
         </div>
-        {(error || hint) && (
-          <p className={cn('text-xs', error ? 'text-danger' : 'text-muted')}>{error ?? hint}</p>
-        )}
+        {(error || hint) && <p className={cn('text-xs', error ? 'text-danger' : 'text-muted')}>{error ?? hint}</p>}
       </div>
     );
   }
@@ -95,7 +102,10 @@ export const FloatingInput = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           value={props.value ?? val}
-          onChange={(e) => { setVal(e.target.value); props.onChange?.(e); }}
+          onChange={(e) => {
+            setVal(e.target.value);
+            props.onChange?.(e);
+          }}
           placeholder=" "
           className={cn(
             'peer h-14 w-full rounded-xl bg-surface border border-border px-4 pt-5 pb-1.5',
@@ -114,7 +124,9 @@ export const FloatingInput = forwardRef<HTMLInputElement, InputProps>(
             'peer-focus:top-3 peer-focus:translate-y-0 peer-focus:text-2xs peer-focus:text-accent peer-focus:tracking-caps peer-focus:uppercase',
             'peer-[:not(:placeholder-shown)]:top-3 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-2xs peer-[:not(:placeholder-shown)]:tracking-caps peer-[:not(:placeholder-shown)]:uppercase'
           )}
-        >{label}</label>
+        >
+          {label}
+        </label>
         {error && <p className="mt-1 text-xs text-danger">{error}</p>}
       </div>
     );
@@ -135,19 +147,24 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={taId} className="text-xs font-medium text-fg-soft tracking-snug">{label}</label>
+          <label htmlFor={taId} className="text-xs font-medium text-fg-soft tracking-snug">
+            {label}
+          </label>
         )}
-        <textarea ref={ref} id={taId} aria-invalid={!!error}
+        <textarea
+          ref={ref}
+          id={taId}
+          aria-invalid={!!error}
           className={cn(
             'w-full min-h-24 rounded-xl bg-surface border px-4 py-3',
             'text-sm text-fg outline-none transition-all duration-normal resize-y',
             'focus:border-accent focus:shadow-glow',
             error ? 'border-danger' : 'border-border',
             className
-          )} {...p} />
-        {(error || hint) && (
-          <p className={cn('text-xs', error ? 'text-danger' : 'text-muted')}>{error ?? hint}</p>
-        )}
+          )}
+          {...p}
+        />
+        {(error || hint) && <p className={cn('text-xs', error ? 'text-danger' : 'text-muted')}>{error ?? hint}</p>}
       </div>
     );
   }

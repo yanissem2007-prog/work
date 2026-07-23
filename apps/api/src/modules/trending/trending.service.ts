@@ -13,23 +13,46 @@ const CACHE_TTL_SECONDS = 60;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export interface TrendingPost {
-  id: string; content: string; createdAt: string;
+  id: string;
+  content: string;
+  createdAt: string;
   score: number;
-  likes: number; comments: number; reposts: number;
+  likes: number;
+  comments: number;
+  reposts: number;
   author?: { handle?: string; name?: string; avatar?: string | null } | Record<string, any>;
 }
 export interface TrendingJob {
-  id: string; title: string;
-  applicantsCount: number; viewsCount: number;
+  id: string;
+  title: string;
+  applicantsCount: number;
+  viewsCount: number;
   createdAt: string;
   applicantsLastDay: number;
   company?: { name?: string; slug?: string; logo?: string | null } | Record<string, any>;
 }
-export interface TrendingSkill   { skill: string; jobMentions: number; postMentions: number; score: number }
-export interface TrendingTech    { tech: string; jobs: number; posts: number; score: number }
+export interface TrendingSkill {
+  skill: string;
+  jobMentions: number;
+  postMentions: number;
+  score: number;
+}
+export interface TrendingTech {
+  tech: string;
+  jobs: number;
+  posts: number;
+  score: number;
+}
 export interface TrendingCommunity {
-  id: string; slug: string; name: string; icon?: string | null; accent?: string | null;
-  membersCount: number; newJoiners: number; recentMessages: number; score: number;
+  id: string;
+  slug: string;
+  name: string;
+  icon?: string | null;
+  accent?: string | null;
+  membersCount: number;
+  newJoiners: number;
+  recentMessages: number;
+  score: number;
 }
 
 export interface TrendingOverview {
@@ -42,10 +65,33 @@ export interface TrendingOverview {
 }
 
 const TECH_VOCAB = [
-  'React', 'Next.js', 'TypeScript', 'JavaScript', 'Node.js', 'Python', 'Go', 'Rust',
-  'Swift', 'Kotlin', 'Vue', 'Svelte', 'Tailwind', 'PostgreSQL', 'MongoDB', 'Redis',
-  'GraphQL', 'AWS', 'GCP', 'Azure', 'Docker', 'Kubernetes', 'PyTorch', 'TensorFlow',
-  'Figma', 'Solidity', 'Bun'
+  'React',
+  'Next.js',
+  'TypeScript',
+  'JavaScript',
+  'Node.js',
+  'Python',
+  'Go',
+  'Rust',
+  'Swift',
+  'Kotlin',
+  'Vue',
+  'Svelte',
+  'Tailwind',
+  'PostgreSQL',
+  'MongoDB',
+  'Redis',
+  'GraphQL',
+  'AWS',
+  'GCP',
+  'Azure',
+  'Docker',
+  'Kubernetes',
+  'PyTorch',
+  'TensorFlow',
+  'Figma',
+  'Solidity',
+  'Bun'
 ];
 
 function escapeRegExp(s: string): string {
@@ -57,7 +103,11 @@ export const trendingService = {
     if (!force) {
       const cached = await redis.get(CACHE_KEY);
       if (cached) {
-        try { return JSON.parse(cached); } catch { /* fall through */ }
+        try {
+          return JSON.parse(cached);
+        } catch {
+          /* fall through */
+        }
       }
     }
     const overview = await this.compute();
@@ -104,7 +154,8 @@ export const trendingService = {
     const rows = await PostModel.aggregate<any>(pipeline);
     const authorIds = [...new Set(rows.map((r) => String(r.authorId)))];
     const authors = await UserModel.find({ _id: { $in: authorIds } })
-      .select('handle name avatar').lean();
+      .select('handle name avatar')
+      .lean();
     const byId = new Map(authors.map((a) => [String(a._id), a]));
     return rows.map((r) => ({
       id: String(r._id),
@@ -127,17 +178,22 @@ export const trendingService = {
 
     const jobs = await JobModel.find({ status: 'open' })
       .sort({ applicantsCount: -1, viewsCount: -1, createdAt: -1 })
-      .limit(60).lean();
+      .limit(60)
+      .lean();
 
-    const scored = jobs.map((j) => {
-      const last24 = appCount.get(String(j._id)) ?? 0;
-      const ageDays = Math.max(1, (Date.now() - new Date(j.createdAt as any).getTime()) / 86_400_000);
-      const score = last24 * 6 + (j.viewsCount ?? 0) / Math.pow(ageDays + 1, 0.6);
-      return { ...j, _score: score, _last24: last24 };
-    }).sort((a, b) => b._score - a._score).slice(0, 10);
+    const scored = jobs
+      .map((j) => {
+        const last24 = appCount.get(String(j._id)) ?? 0;
+        const ageDays = Math.max(1, (Date.now() - new Date(j.createdAt as any).getTime()) / 86_400_000);
+        const score = last24 * 6 + (j.viewsCount ?? 0) / Math.pow(ageDays + 1, 0.6);
+        return { ...j, _score: score, _last24: last24 };
+      })
+      .sort((a, b) => b._score - a._score)
+      .slice(0, 10);
 
     const companies = await CompanyModel.find({ _id: { $in: scored.map((j) => j.companyId) } })
-      .select('name slug logo').lean();
+      .select('name slug logo')
+      .lean();
     const byCompany = new Map(companies.map((c) => [String(c._id), c]));
 
     return scored.map((j) => ({
@@ -170,21 +226,26 @@ export const trendingService = {
         { $match: { deletedAt: null, createdAt: { $gte: since } } },
         { $project: { content: { $toLower: '$content' } } },
         ...top.map<mongoose.PipelineStage>((skill) => ({
-          $set: { [`m_${skill.replace(/\s+/g, '_')}`]: { $regexMatch: { input: '$content', regex: escapeRegExp(skill) } } }
+          $set: {
+            [`m_${skill.replace(/\s+/g, '_')}`]: { $regexMatch: { input: '$content', regex: escapeRegExp(skill) } }
+          }
         }))
       ]);
       for (const skill of top) {
-        const key = `m_${skill.replace(/\s+/g, '_')}` as keyof typeof rows[number];
+        const key = `m_${skill.replace(/\s+/g, '_')}` as keyof (typeof rows)[number];
         postMap.set(skill, rows.filter((r) => r[key]).length);
       }
     }
 
-    return jobSkills.slice(0, 10).map((s) => ({
-      skill: s._id,
-      jobMentions: s.count,
-      postMentions: postMap.get(s._id) ?? 0,
-      score: s.count * 2 + (postMap.get(s._id) ?? 0)
-    })).sort((a, b) => b.score - a.score);
+    return jobSkills
+      .slice(0, 10)
+      .map((s) => ({
+        skill: s._id,
+        jobMentions: s.count,
+        postMentions: postMap.get(s._id) ?? 0,
+        score: s.count * 2 + (postMap.get(s._id) ?? 0)
+      }))
+      .sort((a, b) => b.score - a.score);
   },
 
   async computeTechnologies(since: Date): Promise<TrendingTech[]> {
@@ -198,7 +259,8 @@ export const trendingService = {
           $or: [{ skills: re }, { title: re }, { description: re }]
         }),
         PostModel.countDocuments({
-          deletedAt: null, createdAt: { $gte: since },
+          deletedAt: null,
+          createdAt: { $gte: since },
           content: re
         })
       ]);
@@ -214,18 +276,23 @@ export const trendingService = {
     ]);
     const joinMap = new Map(newMembers.map((r) => [String(r._id), r.count]));
 
-    const list = await CommunityModel.find({ visibility: 'public' })
-      .sort({ membersCount: -1 }).limit(40).lean();
+    const list = await CommunityModel.find({ visibility: 'public' }).sort({ membersCount: -1 }).limit(40).lean();
 
-    const scored = list.map((c) => {
-      const joins = joinMap.get(String(c._id)) ?? 0;
-      const score = joins * 5 + Math.log10(c.membersCount + 1) * 2;
-      return { c, joins, score };
-    }).sort((a, b) => b.score - a.score).slice(0, 8);
+    const scored = list
+      .map((c) => {
+        const joins = joinMap.get(String(c._id)) ?? 0;
+        const score = joins * 5 + Math.log10(c.membersCount + 1) * 2;
+        return { c, joins, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8);
 
     return scored.map(({ c, joins, score }) => ({
       id: String(c._id),
-      slug: c.slug, name: c.name, icon: c.icon, accent: c.accent,
+      slug: c.slug,
+      name: c.name,
+      icon: c.icon,
+      accent: c.accent,
       membersCount: c.membersCount ?? 0,
       newJoiners: joins,
       recentMessages: 0, // optional future expansion

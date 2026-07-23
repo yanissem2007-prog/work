@@ -19,7 +19,11 @@ export default function BookmarksPage() {
         <p className="text-sm text-muted mt-1">Posts you saved for later.</p>
       </header>
 
-      {isLoading && <div className="grid place-items-center py-10"><Spinner /></div>}
+      {isLoading && (
+        <div className="grid place-items-center py-10">
+          <Spinner />
+        </div>
+      )}
       {!isLoading && posts.length === 0 && (
         <div className="glass rounded-2xl py-16 text-center">
           <div className="mx-auto size-14 rounded-2xl bg-surface-2 grid place-items-center">
@@ -29,7 +33,9 @@ export default function BookmarksPage() {
           <p className="text-sm text-muted mt-1">Tap the bookmark icon on any post to save it here.</p>
         </div>
       )}
-      {posts.map((p) => <PostCard key={p.id} post={p} />)}
+      {posts.map((p) => (
+        <PostCard key={p.id} post={p} />
+      ))}
     </div>
   );
 }

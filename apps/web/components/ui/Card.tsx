@@ -29,9 +29,7 @@ const cardVariants = cva(
   }
 );
 
-export interface CardProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof cardVariants> {
+export interface CardProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {
   tilt?: boolean;
   glow?: boolean;
 }
@@ -41,7 +39,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     const inner = useRef<HTMLDivElement | null>(null);
 
     function onMove(e: React.MouseEvent<HTMLDivElement>) {
-      const el = inner.current; if (!el) return;
+      const el = inner.current;
+      if (!el) return;
       const r = el.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
@@ -52,7 +51,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       el.style.setProperty('--my', `${y * 100}%`);
     }
     function onLeave() {
-      const el = inner.current; if (!el) return;
+      const el = inner.current;
+      if (!el) return;
       if (tilt) el.style.transform = '';
     }
 
@@ -85,11 +85,15 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 );
 Card.displayName = 'Card';
 
-export const CardHeader = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) =>
-  <div className={cn('mb-4 flex flex-col gap-1.5', className)} {...p} />;
-export const CardTitle = ({ className, ...p }: React.HTMLAttributes<HTMLHeadingElement>) =>
-  <h3 className={cn('font-display text-xl tracking-snug', className)} {...p} />;
-export const CardDescription = ({ className, ...p }: React.HTMLAttributes<HTMLParagraphElement>) =>
-  <p className={cn('text-sm text-muted', className)} {...p} />;
-export const CardFooter = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) =>
-  <div className={cn('mt-5 flex items-center justify-between', className)} {...p} />;
+export const CardHeader = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div className={cn('mb-4 flex flex-col gap-1.5', className)} {...p} />
+);
+export const CardTitle = ({ className, ...p }: React.HTMLAttributes<HTMLHeadingElement>) => (
+  <h3 className={cn('font-display text-xl tracking-snug', className)} {...p} />
+);
+export const CardDescription = ({ className, ...p }: React.HTMLAttributes<HTMLParagraphElement>) => (
+  <p className={cn('text-sm text-muted', className)} {...p} />
+);
+export const CardFooter = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div className={cn('mt-5 flex items-center justify-between', className)} {...p} />
+);

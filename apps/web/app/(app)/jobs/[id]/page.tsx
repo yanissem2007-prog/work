@@ -4,7 +4,19 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Building2, MapPin, Globe2, Briefcase, GraduationCap, Bookmark, ArrowLeft, ExternalLink, CheckCircle2, Sparkles, Users2 } from 'lucide-react';
+import {
+  Building2,
+  MapPin,
+  Globe2,
+  Briefcase,
+  GraduationCap,
+  Bookmark,
+  ArrowLeft,
+  ExternalLink,
+  CheckCircle2,
+  Sparkles,
+  Users2
+} from 'lucide-react';
 import type { Job } from '@work/types';
 import { api } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
@@ -38,9 +50,16 @@ export default function JobDetailPage() {
   });
   const applied = myApps?.some((a) => a.jobId === id);
 
-  async function save() { await api.post(`/jobs/${id}/save`); }
+  async function save() {
+    await api.post(`/jobs/${id}/save`);
+  }
 
-  if (isLoading) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (isLoading)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
   if (!job) return <p className="text-muted">Not found.</p>;
 
   const isRecruiter = user?.id === job.recruiterId;
@@ -53,15 +72,18 @@ export default function JobDetailPage() {
 
       {/* Hero */}
       <motion.section
-        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
         className="glass-strong rounded-2xl p-6 lg:p-8"
       >
         <div className="flex flex-col sm:flex-row gap-5 items-start">
           <div className="size-16 rounded-2xl bg-bg-elev border border-border grid place-items-center overflow-hidden shrink-0">
-            {job.company?.logo
+            {job.company?.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={job.company.logo} alt="" className="size-full object-cover" />
-              : <Building2 size={26} className="text-muted" />}
+              <img src={job.company.logo} alt="" className="size-full object-cover" />
+            ) : (
+              <Building2 size={26} className="text-muted" />
+            )}
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -69,15 +91,29 @@ export default function JobDetailPage() {
                 {job.company?.name}
               </Link>
               {job.company?.verified && <CheckCircle2 size={12} className="text-accent" />}
-              <Badge variant="success" dot>{job.applicantsCount ?? 0} applicants</Badge>
+              <Badge variant="success" dot>
+                {job.applicantsCount ?? 0} applicants
+              </Badge>
             </div>
             <h1 className="font-display text-3xl tracking-tighter">{job.title}</h1>
             <div className="mt-3 flex flex-wrap gap-3 text-sm text-muted">
               <span className="flex items-center gap-1">
-                {job.remote ? <><Globe2 size={14} /> Remote</> : <><MapPin size={14} /> {job.location ?? '—'}</>}
+                {job.remote ? (
+                  <>
+                    <Globe2 size={14} /> Remote
+                  </>
+                ) : (
+                  <>
+                    <MapPin size={14} /> {job.location ?? '—'}
+                  </>
+                )}
               </span>
-              <span className="flex items-center gap-1"><Briefcase size={14} /> {job.type.replace('-', ' ')}</span>
-              <span className="flex items-center gap-1"><GraduationCap size={14} /> {job.experienceLevel}</span>
+              <span className="flex items-center gap-1">
+                <Briefcase size={14} /> {job.type.replace('-', ' ')}
+              </span>
+              <span className="flex items-center gap-1">
+                <GraduationCap size={14} /> {job.experienceLevel}
+              </span>
               <span>· Posted {formatRelative(job.createdAt)}</span>
             </div>
             {(job.salaryMin || job.salaryMax) && (
@@ -95,7 +131,9 @@ export default function JobDetailPage() {
           <div className="flex flex-col gap-2 w-full sm:w-auto sm:min-w-[180px]">
             {isRecruiter ? (
               <Link href={`/jobs/manage`}>
-                <Button variant="glass" size="lg" className="w-full">Manage</Button>
+                <Button variant="glass" size="lg" className="w-full">
+                  Manage
+                </Button>
               </Link>
             ) : applied ? (
               <Button variant="glass" size="lg" disabled className="w-full">
@@ -131,7 +169,11 @@ export default function JobDetailPage() {
             <div className="glass rounded-2xl p-6">
               <h2 className="font-display text-xl tracking-tighter mb-3">Skills</h2>
               <div className="flex flex-wrap gap-1.5">
-                {job.skills.map((s) => <Badge key={s} variant="soft">{s}</Badge>)}
+                {job.skills.map((s) => (
+                  <Badge key={s} variant="soft">
+                    {s}
+                  </Badge>
+                ))}
               </div>
             </div>
           )}
@@ -153,16 +195,24 @@ export default function JobDetailPage() {
         <aside className="space-y-3 lg:sticky lg:top-4 h-fit">
           <div className="glass rounded-2xl p-5">
             <p className="text-eyebrow mb-3">About {job.company?.name}</p>
-            {job.company?.description && (
-              <p className="text-sm text-muted line-clamp-4">{job.company.description}</p>
-            )}
+            {job.company?.description && <p className="text-sm text-muted line-clamp-4">{job.company.description}</p>}
             <div className="mt-3 space-y-1.5 text-xs text-muted">
               {job.company?.industry && <p>{job.company.industry}</p>}
-              {job.company?.size && <p className="flex items-center gap-1"><Users2 size={11} /> {job.company.size} employees</p>}
-              {job.company?.location && <p className="flex items-center gap-1"><MapPin size={11} /> {job.company.location}</p>}
+              {job.company?.size && (
+                <p className="flex items-center gap-1">
+                  <Users2 size={11} /> {job.company.size} employees
+                </p>
+              )}
+              {job.company?.location && (
+                <p className="flex items-center gap-1">
+                  <MapPin size={11} /> {job.company.location}
+                </p>
+              )}
             </div>
             <Link href={`/companies/${job.company?.slug}`} className="mt-4 block">
-              <Button variant="glass" size="sm" className="w-full">View company</Button>
+              <Button variant="glass" size="sm" className="w-full">
+                View company
+              </Button>
             </Link>
           </div>
         </aside>

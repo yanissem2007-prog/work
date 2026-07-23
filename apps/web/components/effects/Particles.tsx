@@ -12,12 +12,7 @@ interface Props {
  * Lightweight canvas particle field — additive blend, respects prefers-reduced-motion,
  * pauses when offscreen, redraws on dpr change.
  */
-export function Particles({
-  density = 36,
-  speed = 0.18,
-  color = 'rgba(110, 130, 255, 0.55)',
-  className = ''
-}: Props) {
+export function Particles({ density = 36, speed = 0.18, color = 'rgba(110, 130, 255, 0.55)', className = '' }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -31,7 +26,8 @@ export function Particles({
     let raf = 0;
     let running = true;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let w = 0, h = 0;
+    let w = 0,
+      h = 0;
     const dots: { x: number; y: number; vx: number; vy: number; r: number }[] = [];
 
     function resize() {
@@ -60,7 +56,8 @@ export function Particles({
       ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = 'lighter';
       for (const d of dots) {
-        d.x += d.vx; d.y += d.vy;
+        d.x += d.vx;
+        d.y += d.vy;
         if (d.x < 0 || d.x > w) d.vx *= -1;
         if (d.y < 0 || d.y > h) d.vy *= -1;
         ctx.beginPath();
@@ -95,8 +92,13 @@ export function Particles({
     });
     io.observe(canvas);
 
-    resize(); seed(); tick();
-    const onResize = () => { resize(); seed(); };
+    resize();
+    seed();
+    tick();
+    const onResize = () => {
+      resize();
+      seed();
+    };
     window.addEventListener('resize', onResize, { passive: true });
     return () => {
       cancelAnimationFrame(raf);

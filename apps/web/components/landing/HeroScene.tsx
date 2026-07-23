@@ -61,12 +61,20 @@ function Network({ color, reduced }: { color: string; reduced: boolean }) {
     // rebuild links
     let p = 0;
     for (let i = 0; i < COUNT; i++) {
-      const ix = positions[i * 3], iy = positions[i * 3 + 1], iz = positions[i * 3 + 2];
+      const ix = positions[i * 3],
+        iy = positions[i * 3 + 1],
+        iz = positions[i * 3 + 2];
       for (let j = i + 1; j < COUNT; j++) {
-        const dx = ix - positions[j * 3], dy = iy - positions[j * 3 + 1], dz = iz - positions[j * 3 + 2];
+        const dx = ix - positions[j * 3],
+          dy = iy - positions[j * 3 + 1],
+          dz = iz - positions[j * 3 + 2];
         if (dx * dx + dy * dy + dz * dz < LINK_DIST * LINK_DIST) {
-          linePositions[p++] = ix; linePositions[p++] = iy; linePositions[p++] = iz;
-          linePositions[p++] = positions[j * 3]; linePositions[p++] = positions[j * 3 + 1]; linePositions[p++] = positions[j * 3 + 2];
+          linePositions[p++] = ix;
+          linePositions[p++] = iy;
+          linePositions[p++] = iz;
+          linePositions[p++] = positions[j * 3];
+          linePositions[p++] = positions[j * 3 + 1];
+          linePositions[p++] = positions[j * 3 + 2];
         }
       }
     }
@@ -78,7 +86,11 @@ function Network({ color, reduced }: { color: string; reduced: boolean }) {
     // parallax
     if (group.current) {
       const t = state.clock.elapsedTime;
-      group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, pointer.current.x * 0.35 + (reduced ? 0 : t * 0.02), 0.05);
+      group.current.rotation.y = THREE.MathUtils.lerp(
+        group.current.rotation.y,
+        pointer.current.x * 0.35 + (reduced ? 0 : t * 0.02),
+        0.05
+      );
       group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, -pointer.current.y * 0.22, 0.05);
     }
   });

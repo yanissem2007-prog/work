@@ -23,8 +23,12 @@ const TEMPLATES: { id: CvTemplate; label: string }[] = [
 ];
 
 const ACCENTS = [
-  'oklch(62% 0.22 264)', 'oklch(70% 0.24 340)', 'oklch(80% 0.14 200)',
-  'oklch(72% 0.2 142)', 'oklch(75% 0.22 50)', 'oklch(18% 0 0)'
+  'oklch(62% 0.22 264)',
+  'oklch(70% 0.24 340)',
+  'oklch(80% 0.14 200)',
+  'oklch(72% 0.2 142)',
+  'oklch(75% 0.22 50)',
+  'oklch(18% 0 0)'
 ];
 
 const ADDABLE: { type: CvSectionType; label: string }[] = [
@@ -44,7 +48,9 @@ export default function CvEditorPage() {
   });
 
   const [cv, setCv] = useState<Cv | null>(null);
-  useEffect(() => { if (initial && !cv) setCv(initial); }, [initial, cv]);
+  useEffect(() => {
+    if (initial && !cv) setCv(initial);
+  }, [initial, cv]);
 
   // Autosave (debounced)
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
@@ -58,11 +64,17 @@ export default function CvEditorPage() {
     timerRef.current = setTimeout(async () => {
       try {
         await api.patch(`/cv/${cv._id}`, {
-          title: cv.title, template: cv.template, accent: cv.accent, sections: cv.sections
+          title: cv.title,
+          template: cv.template,
+          accent: cv.accent,
+          sections: cv.sections
         });
         setSaveState('saved');
         setTimeout(() => setSaveState('idle'), 1200);
-      } catch { toast.error('Auto-save failed'); setSaveState('idle'); }
+      } catch {
+        toast.error('Auto-save failed');
+        setSaveState('idle');
+      }
     }, 800);
   }, [cv]);
 
@@ -75,7 +87,7 @@ export default function CvEditorPage() {
   function patchSection(id: string, next: CvSection) {
     if (!cv) return;
     dirtyRef.current = true;
-    setCv({ ...cv, sections: cv.sections.map((s) => s.id === id ? next : s) });
+    setCv({ ...cv, sections: cv.sections.map((s) => (s.id === id ? next : s)) });
   }
 
   function removeSection(id: string) {
@@ -87,16 +99,30 @@ export default function CvEditorPage() {
   function addSection(type: CvSectionType) {
     if (!cv) return;
     const titles: Record<CvSectionType, string> = {
-      personal: 'Personal', summary: 'Summary', experience: 'Experience',
-      education: 'Education', skills: 'Skills', projects: 'Projects',
-      certifications: 'Certifications', languages: 'Languages', links: 'Links'
+      personal: 'Personal',
+      summary: 'Summary',
+      experience: 'Experience',
+      education: 'Education',
+      skills: 'Skills',
+      projects: 'Projects',
+      certifications: 'Certifications',
+      languages: 'Languages',
+      links: 'Links'
     };
     dirtyRef.current = true;
     setCv({
       ...cv,
-      sections: [...cv.sections, {
-        id: crypto.randomUUID(), type, title: titles[type], visible: true, items: [], content: ''
-      }]
+      sections: [
+        ...cv.sections,
+        {
+          id: crypto.randomUUID(),
+          type,
+          title: titles[type],
+          visible: true,
+          items: [],
+          content: ''
+        }
+      ]
     });
   }
 
@@ -118,7 +144,12 @@ export default function CvEditorPage() {
     toast.success('Public link copied');
   }
 
-  if (isLoading || !cv) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (isLoading || !cv)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
 
   const Template = TEMPLATES_MAP[cv.template];
   const addable = ADDABLE.filter((a) => !cv.sections.some((s) => s.type === a.type));
@@ -136,12 +167,26 @@ export default function CvEditorPage() {
           className="bg-transparent text-sm font-medium outline-none min-w-0 flex-1"
         />
         <div className="flex items-center gap-2 text-2xs text-muted">
-          {saveState === 'saving' && <><Loader2 size={11} className="animate-spin" /> Saving…</>}
-          {saveState === 'saved' && <><Check size={11} className="text-success" /> Saved</>}
-          {saveState === 'idle' && <><Cloud size={11} /> All changes saved</>}
+          {saveState === 'saving' && (
+            <>
+              <Loader2 size={11} className="animate-spin" /> Saving…
+            </>
+          )}
+          {saveState === 'saved' && (
+            <>
+              <Check size={11} className="text-success" /> Saved
+            </>
+          )}
+          {saveState === 'idle' && (
+            <>
+              <Cloud size={11} /> All changes saved
+            </>
+          )}
         </div>
 
-        <Button size="sm" variant="glass" onClick={share}><Share2 size={13} /> Share</Button>
+        <Button size="sm" variant="glass" onClick={share}>
+          <Share2 size={13} /> Share
+        </Button>
         <Button size="sm" variant="accent" magnetic onClick={exportPdf}>
           <Printer size={13} /> Export PDF
         </Button>
@@ -157,11 +202,14 @@ export default function CvEditorPage() {
               {TEMPLATES.map((t) => {
                 const active = cv.template === t.id;
                 return (
-                  <button key={t.id} onClick={() => update('template', t.id)}
+                  <button
+                    key={t.id}
+                    onClick={() => update('template', t.id)}
                     className={cn(
                       'relative h-20 rounded-xl border overflow-hidden text-xs font-medium transition',
                       active ? 'border-accent shadow-glow' : 'border-border hover:border-border-strong'
-                    )}>
+                    )}
+                  >
                     <span className="absolute inset-0 bg-grad-mesh opacity-30" />
                     <span className="absolute bottom-2 left-2 z-10">{t.label}</span>
                     {active && <Check size={12} className="absolute top-2 right-2 text-accent z-10" />}
@@ -173,12 +221,16 @@ export default function CvEditorPage() {
             <p className="text-eyebrow mt-4 mb-2">Accent</p>
             <div className="flex gap-2">
               {ACCENTS.map((a) => (
-                <button key={a} onClick={() => update('accent', a)}
+                <button
+                  key={a}
+                  onClick={() => update('accent', a)}
                   className={cn(
                     'size-7 rounded-full border-2 transition',
                     cv.accent === a ? 'border-fg scale-110' : 'border-transparent'
                   )}
-                  style={{ background: a }} aria-label={a} />
+                  style={{ background: a }}
+                  aria-label={a}
+                />
               ))}
             </div>
           </section>
@@ -186,7 +238,9 @@ export default function CvEditorPage() {
           {/* Sections — drag-reorder */}
           <Reorder.Group axis="y" values={cv.sections} onReorder={reorder} className="space-y-2.5">
             {cv.sections.map((s) => (
-              <Reorder.Item key={s.id} value={s}
+              <Reorder.Item
+                key={s.id}
+                value={s}
                 className="cursor-default"
                 whileDrag={{ scale: 1.02, boxShadow: '0 10px 40px -10px rgb(0 0 0 / 0.4)' }}
               >
@@ -232,11 +286,13 @@ export default function CvEditorPage() {
             }}
           >
             <AnimatePresence mode="wait">
-              <motion.div key={cv.template}
+              <motion.div
+                key={cv.template}
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}>
+                transition={{ duration: 0.25 }}
+              >
                 <Template cv={cv} />
               </motion.div>
             </AnimatePresence>
@@ -246,11 +302,22 @@ export default function CvEditorPage() {
 
       <style jsx global>{`
         @media print {
-          .no-print { display: none !important; }
-          html, body { background: #fff !important; }
-          .cv-page { box-shadow: none !important; width: 100% !important; }
+          .no-print {
+            display: none !important;
+          }
+          html,
+          body {
+            background: #fff !important;
+          }
+          .cv-page {
+            box-shadow: none !important;
+            width: 100% !important;
+          }
         }
-        @page { size: A4; margin: 0; }
+        @page {
+          size: A4;
+          margin: 0;
+        }
       `}</style>
     </div>
   );

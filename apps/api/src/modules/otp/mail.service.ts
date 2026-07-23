@@ -10,9 +10,7 @@ export function getTransporter(): Transporter {
   _transporter = nodemailer.createTransport({
     host: env.MAILTRAP_HOST,
     port: env.MAILTRAP_PORT,
-    auth: env.MAILTRAP_USER && env.MAILTRAP_PASS
-      ? { user: env.MAILTRAP_USER, pass: env.MAILTRAP_PASS }
-      : undefined,
+    auth: env.MAILTRAP_USER && env.MAILTRAP_PASS ? { user: env.MAILTRAP_USER, pass: env.MAILTRAP_PASS } : undefined,
     secure: false
   });
   return _transporter;
@@ -28,7 +26,13 @@ export interface MailMessage {
 export async function sendMail(msg: MailMessage): Promise<void> {
   if (!env.MAILTRAP_USER || !env.MAILTRAP_PASS) {
     logger.info({ to: msg.to, subject: msg.subject }, 'mail.send (no SMTP creds — preview only)');
-    logger.info(msg.text ?? msg.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+    logger.info(
+      msg.text ??
+        msg.html
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+    );
     return;
   }
   try {

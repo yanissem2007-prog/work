@@ -16,10 +16,22 @@ interface ModalProps {
 }
 
 const sizes = {
-  sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max-w-4xl'
+  sm: 'max-w-sm',
+  md: 'max-w-md',
+  lg: 'max-w-2xl',
+  xl: 'max-w-4xl'
 };
 
-export function Modal({ open, onOpenChange, title, description, children, size = 'md', variant = 'glass', className }: ModalProps) {
+export function Modal({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  size = 'md',
+  variant = 'glass',
+  className
+}: ModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <AnimatePresence>
@@ -27,7 +39,9 @@ export function Modal({ open, onOpenChange, title, description, children, size =
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild>
               <motion.div
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                 className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-md"
               />
@@ -49,7 +63,9 @@ export function Modal({ open, onOpenChange, title, description, children, size =
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div className="flex-1">
                     {title && <Dialog.Title className="font-display text-xl tracking-snug">{title}</Dialog.Title>}
-                    {description && <Dialog.Description className="text-sm text-muted mt-1">{description}</Dialog.Description>}
+                    {description && (
+                      <Dialog.Description className="text-sm text-muted mt-1">{description}</Dialog.Description>
+                    )}
                   </div>
                   <Dialog.Close className="text-muted hover:text-fg transition rounded-lg p-1 -mr-1 -mt-1">
                     <X size={18} />

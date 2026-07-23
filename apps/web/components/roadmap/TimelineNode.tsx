@@ -63,9 +63,7 @@ export function TimelineNode({ step, index, side, onToggle }: Props) {
           whileTap={{ scale: 0.92 }}
           className={cn(
             'relative size-10 rounded-full grid place-items-center transition border-2',
-            step.done
-              ? 'border-transparent shadow-glow'
-              : 'border-border bg-bg hover:border-border-strong'
+            step.done ? 'border-transparent shadow-glow' : 'border-border bg-bg hover:border-border-strong'
           )}
           style={step.done ? { background: `linear-gradient(135deg, ${tone}, var(--accent))` } : undefined}
           aria-label={step.done ? 'Mark not done' : 'Mark done'}
@@ -79,15 +77,17 @@ export function TimelineNode({ step, index, side, onToggle }: Props) {
               transition={{ duration: 1.8, repeat: Infinity }}
             />
           )}
-          {step.done
-            ? <Check size={14} className="text-white relative" />
-            : <Icon size={14} style={{ color: tone }} className="relative" />}
+          {step.done ? (
+            <Check size={14} className="text-white relative" />
+          ) : (
+            <Icon size={14} style={{ color: tone }} className="relative" />
+          )}
         </motion.button>
       </div>
 
       <div className={cn('order-2 sm:order-3', side === 'right' ? '' : 'sm:order-1 sm:hidden')}>
         {/* Right side card on desktop alternating */}
-        {(side === 'right') && <Card step={step} done={step.done} tone={tone} onToggle={onToggle} />}
+        {side === 'right' && <Card step={step} done={step.done} tone={tone} onToggle={onToggle} />}
       </div>
 
       {/* Mobile always-visible card */}
@@ -100,14 +100,14 @@ export function TimelineNode({ step, index, side, onToggle }: Props) {
 
 function Card({ step, done, tone, onToggle }: { step: Step; done?: boolean; tone: string; onToggle: () => void }) {
   return (
-    <div className={cn(
-      'rounded-2xl border p-4 transition',
-      done ? 'border-border bg-bg-elev/60 opacity-80' : 'border-border bg-bg-elev/40 hover:border-border-strong'
-    )}>
+    <div
+      className={cn(
+        'rounded-2xl border p-4 transition',
+        done ? 'border-border bg-bg-elev/60 opacity-80' : 'border-border bg-bg-elev/40 hover:border-border-strong'
+      )}
+    >
       <div className="flex items-start justify-between gap-2">
-        <p className={cn('text-sm font-medium leading-snug', done && 'line-through text-muted')}>
-          {step.title}
-        </p>
+        <p className={cn('text-sm font-medium leading-snug', done && 'line-through text-muted')}>{step.title}</p>
         {step.durationWeeks && (
           <span className="text-2xs text-muted shrink-0 px-1.5 py-0.5 rounded bg-surface tabular-nums">
             {step.durationWeeks}w
@@ -118,8 +118,7 @@ function Card({ step, done, tone, onToggle }: { step: Step; done?: boolean; tone
         <p className={cn('mt-1 text-xs text-muted line-clamp-3', done && 'line-through')}>{step.description}</p>
       )}
       {step.kind && (
-        <span className="mt-2 inline-block text-[10px] uppercase tracking-caps font-medium"
-          style={{ color: tone }}>
+        <span className="mt-2 inline-block text-[10px] uppercase tracking-caps font-medium" style={{ color: tone }}>
           {step.kind}
         </span>
       )}
@@ -127,11 +126,18 @@ function Card({ step, done, tone, onToggle }: { step: Step; done?: boolean; tone
         <ul className="mt-2 space-y-0.5">
           {step.resources.slice(0, 3).map((r, i) => (
             <li key={i} className="text-2xs">
-              {r.url
-                ? <a href={r.url} target="_blank" rel="noopener" className="text-accent hover:underline inline-flex items-center gap-1">
-                    <ExternalLink size={9} /> {r.title}
-                  </a>
-                : <span className="text-muted">· {r.title}</span>}
+              {r.url ? (
+                <a
+                  href={r.url}
+                  target="_blank"
+                  rel="noopener"
+                  className="text-accent hover:underline inline-flex items-center gap-1"
+                >
+                  <ExternalLink size={9} /> {r.title}
+                </a>
+              ) : (
+                <span className="text-muted">· {r.title}</span>
+              )}
             </li>
           ))}
         </ul>

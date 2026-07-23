@@ -13,13 +13,15 @@ export const useChatStore = create<ChatState>((set) => ({
   setTyping: (roomId, userId, typing) =>
     set((s) => {
       const next = new Set(s.typing[roomId] ?? []);
-      if (typing) next.add(userId); else next.delete(userId);
+      if (typing) next.add(userId);
+      else next.delete(userId);
       return { typing: { ...s.typing, [roomId]: next } };
     }),
   setOnline: (userId, online) =>
     set((s) => {
       const next = new Set(s.online);
-      if (online) next.add(userId); else next.delete(userId);
+      if (online) next.add(userId);
+      else next.delete(userId);
       return { online: next };
     })
 }));

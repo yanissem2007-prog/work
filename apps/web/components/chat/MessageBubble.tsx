@@ -7,8 +7,11 @@ import { api } from '@/lib/api';
 import { cn, formatRelative } from '@/lib/utils';
 
 interface Attachment {
-  url: string; type: 'image' | 'video' | 'file';
-  name?: string; size?: number; mime?: string;
+  url: string;
+  type: 'image' | 'video' | 'file';
+  name?: string;
+  size?: number;
+  mime?: string;
 }
 
 interface MessageProps {
@@ -55,9 +58,7 @@ export function MessageBubble(m: MessageProps) {
       )}
 
       <div className={cn('relative max-w-[75%] sm:max-w-[60%]', m.mine && 'items-end')}>
-        {!m.mine && m.showName && (
-          <p className="text-2xs text-muted mb-0.5 ml-1">{m.senderName}</p>
-        )}
+        {!m.mine && m.showName && <p className="text-2xs text-muted mb-0.5 ml-1">{m.senderName}</p>}
 
         {m.attachments?.map((a, i) => (
           <div key={i} className={cn('mb-1 rounded-2xl overflow-hidden max-w-xs', m.mine && 'ml-auto')}>
@@ -67,8 +68,12 @@ export function MessageBubble(m: MessageProps) {
             )}
             {a.type === 'video' && <video src={a.url} controls className="w-full" />}
             {a.type === 'file' && (
-              <a href={a.url} target="_blank" rel="noopener"
-                 className="flex items-center gap-3 glass rounded-2xl p-3 hover:bg-surface-2 transition">
+              <a
+                href={a.url}
+                target="_blank"
+                rel="noopener"
+                className="flex items-center gap-3 glass rounded-2xl p-3 hover:bg-surface-2 transition"
+              >
                 <div className="size-10 rounded-xl bg-grad-accent grid place-items-center">
                   <FileText size={16} className="text-accent-fg" />
                 </div>
@@ -83,12 +88,12 @@ export function MessageBubble(m: MessageProps) {
         ))}
 
         {m.content && (
-          <div className={cn(
-            'relative inline-block px-3.5 py-2 text-sm rounded-2xl break-words whitespace-pre-wrap',
-            m.mine
-              ? 'bg-grad-accent text-accent-fg rounded-tr-sm shadow-glow'
-              : 'bg-surface-2 text-fg rounded-tl-sm'
-          )}>
+          <div
+            className={cn(
+              'relative inline-block px-3.5 py-2 text-sm rounded-2xl break-words whitespace-pre-wrap',
+              m.mine ? 'bg-grad-accent text-accent-fg rounded-tr-sm shadow-glow' : 'bg-surface-2 text-fg rounded-tl-sm'
+            )}
+          >
             {m.content}
           </div>
         )}
@@ -101,8 +106,11 @@ export function MessageBubble(m: MessageProps) {
         {Object.keys(grouped).length > 0 && (
           <div className={cn('mt-1 flex flex-wrap gap-1', m.mine && 'justify-end')}>
             {Object.entries(grouped).map(([emoji, n]) => (
-              <button key={emoji} onClick={() => react(emoji)}
-                className="glass rounded-pill px-2 py-0.5 text-2xs flex items-center gap-1 hover:scale-105 transition">
+              <button
+                key={emoji}
+                onClick={() => react(emoji)}
+                className="glass rounded-pill px-2 py-0.5 text-2xs flex items-center gap-1 hover:scale-105 transition"
+              >
                 <span>{emoji}</span> <span className="tabular-nums">{n}</span>
               </button>
             ))}
@@ -110,15 +118,19 @@ export function MessageBubble(m: MessageProps) {
         )}
 
         {/* Hover actions */}
-        <div className={cn(
-          'absolute top-0 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity',
-          m.mine ? '-left-16' : '-right-16'
-        )}>
+        <div
+          className={cn(
+            'absolute top-0 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity',
+            m.mine ? '-left-16' : '-right-16'
+          )}
+        >
           <button
             onClick={() => setShowPicker((v) => !v)}
             className="size-7 rounded-full glass grid place-items-center hover:scale-110 transition"
             aria-label="React"
-          ><Smile size={13} /></button>
+          >
+            <Smile size={13} />
+          </button>
           <button className="size-7 rounded-full glass grid place-items-center" aria-label="More">
             <MoreHorizontal size={13} />
           </button>
@@ -126,14 +138,19 @@ export function MessageBubble(m: MessageProps) {
 
         {showPicker && (
           <motion.div
-            initial={{ opacity: 0, y: 4, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 4, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             className={cn(
               'absolute z-10 -top-10 glass-strong rounded-pill px-1.5 py-1 flex gap-0.5',
               m.mine ? 'right-0' : 'left-0'
             )}
           >
             {QUICK.map((e) => (
-              <button key={e} onClick={() => react(e)} className="size-7 grid place-items-center rounded-full hover:bg-surface text-base">
+              <button
+                key={e}
+                onClick={() => react(e)}
+                className="size-7 grid place-items-center rounded-full hover:bg-surface text-base"
+              >
                 {e}
               </button>
             ))}

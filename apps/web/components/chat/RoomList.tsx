@@ -8,8 +8,10 @@ import { useChatStore } from '@/stores/chatStore';
 import { formatRelative, cn } from '@/lib/utils';
 
 interface Room {
-  id: string; type: 'dm' | 'group' | 'community';
-  title: string; avatar?: string;
+  id: string;
+  type: 'dm' | 'group' | 'community';
+  title: string;
+  avatar?: string;
   members: { id: string }[];
   lastMessage?: { content?: string; at?: string };
   lastMessageAt?: string;
@@ -38,12 +40,15 @@ export function RoomList({ rooms, activeId, onSelect, onNewGroup }: Props) {
             onClick={onNewGroup}
             className="size-8 grid place-items-center rounded-full glass hover:bg-surface-2 transition"
             aria-label="New group"
-          ><Pencil size={14} /></button>
+          >
+            <Pencil size={14} />
+          </button>
         </div>
         <div className="relative">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
           <input
-            value={q} onChange={(e) => setQ(e.target.value)}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
             placeholder="Search conversations…"
             className="w-full bg-surface rounded-pill pl-9 pr-3 py-2 text-sm outline-none focus:ring-2 focus:ring-accent/40"
           />
@@ -51,9 +56,7 @@ export function RoomList({ rooms, activeId, onSelect, onNewGroup }: Props) {
       </div>
 
       <div className="flex-1 overflow-y-auto p-2">
-        {filtered.length === 0 && (
-          <p className="text-center text-xs text-muted py-10">No conversations yet.</p>
-        )}
+        {filtered.length === 0 && <p className="text-center text-xs text-muted py-10">No conversations yet.</p>}
         {filtered.map((r) => {
           const active = r.id === activeId;
           const otherId = r.members.find((m) => m.id !== me?.id)?.id;
@@ -68,9 +71,11 @@ export function RoomList({ rooms, activeId, onSelect, onNewGroup }: Props) {
               )}
             >
               {active && (
-                <motion.span layoutId="room-active"
+                <motion.span
+                  layoutId="room-active"
                   className="absolute inset-0 rounded-xl border border-border bg-surface-2 -z-10"
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }} />
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                />
               )}
               <div className="relative shrink-0">
                 {r.type === 'group' ? (
@@ -88,9 +93,7 @@ export function RoomList({ rooms, activeId, onSelect, onNewGroup }: Props) {
                     <span className="text-2xs text-muted shrink-0">{formatRelative(r.lastMessageAt)}</span>
                   )}
                 </div>
-                <p className="text-xs text-muted truncate">
-                  {r.lastMessage?.content || 'Say hi 👋'}
-                </p>
+                <p className="text-xs text-muted truncate">{r.lastMessage?.content || 'Say hi 👋'}</p>
               </div>
             </button>
           );

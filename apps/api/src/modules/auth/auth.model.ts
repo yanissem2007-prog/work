@@ -1,7 +1,7 @@
 import { Schema, model, type InferSchemaType } from 'mongoose';
 
 export const ROLES = ['student', 'recruiter', 'company', 'university', 'admin', 'moderator'] as const;
-export type Role = typeof ROLES[number];
+export type Role = (typeof ROLES)[number];
 
 const UserSchema = new Schema(
   {
@@ -18,9 +18,9 @@ const UserSchema = new Schema(
     skills: [String],
 
     // Role-specific
-    companyName: String,      // recruiter / company
-    universityName: String,   // university / student
-    yearOfStudy: Number,      // student
+    companyName: String, // recruiter / company
+    universityName: String, // university / student
+    yearOfStudy: Number, // student
 
     oauth: {
       google: { id: String, email: String },

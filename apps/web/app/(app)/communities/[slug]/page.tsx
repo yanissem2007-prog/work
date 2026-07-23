@@ -34,7 +34,12 @@ export default function CommunityPage() {
     }
   }, [community, activeChannelId]);
 
-  if (isLoading) return <div className="grid place-items-center min-h-[60dvh]"><Spinner /></div>;
+  if (isLoading)
+    return (
+      <div className="grid place-items-center min-h-[60dvh]">
+        <Spinner />
+      </div>
+    );
   if (!community) return <p className="text-muted">Not found.</p>;
 
   // Not a member yet → join CTA
@@ -42,28 +47,37 @@ export default function CommunityPage() {
     return (
       <div className="-mx-4 sm:-mx-6 -my-6 min-h-[80dvh] grid place-items-center">
         <div className="glass-strong rounded-3xl p-10 max-w-md text-center">
-          <div className="size-16 rounded-2xl bg-grad-accent mx-auto grid place-items-center shadow-glow mb-5"
-            style={{ background: community.accent ? `linear-gradient(135deg, ${community.accent}, oklch(70% 0.24 340))` : undefined }}>
+          <div
+            className="size-16 rounded-2xl bg-grad-accent mx-auto grid place-items-center shadow-glow mb-5"
+            style={{
+              background: community.accent
+                ? `linear-gradient(135deg, ${community.accent}, oklch(70% 0.24 340))`
+                : undefined
+            }}
+          >
             <Users2 size={22} className="text-white" />
           </div>
           <h1 className="font-display text-3xl tracking-tighter">{community.name}</h1>
           <p className="text-sm text-muted mt-2">{community.description}</p>
           <p className="text-xs text-muted mt-3">{community.membersCount.toLocaleString()} members</p>
           <Button
-            variant="accent" magnetic className="mt-6 w-full"
+            variant="accent"
+            magnetic
+            className="mt-6 w-full"
             onClick={async () => {
               await api.post(`/communities/${slug}/join`);
               qc.invalidateQueries({ queryKey: ['community', slug] });
               qc.invalidateQueries({ queryKey: ['communities', 'mine'] });
             }}
-          >Join community</Button>
+          >
+            Join community
+          </Button>
         </div>
       </div>
     );
   }
 
-  const activeChannel: Channel | undefined =
-    community.channels.find((c) => c._id === activeChannelId);
+  const activeChannel: Channel | undefined = community.channels.find((c) => c._id === activeChannelId);
 
   return (
     <div className="-mx-4 sm:-mx-6 -my-6 h-[100dvh] flex bg-bg-elev/30">
@@ -75,7 +89,9 @@ export default function CommunityPage() {
         onCreateChannel={() => setCreateChannelOpen(true)}
         onSettings={() => router.push(`/communities/${slug}/settings`)}
       />
-      {activeChannel ? <ChannelView community={community} channel={activeChannel} /> : (
+      {activeChannel ? (
+        <ChannelView community={community} channel={activeChannel} />
+      ) : (
         <div className="flex-1 grid place-items-center text-muted text-sm">Pick a channel</div>
       )}
       <MemberList community={community} />

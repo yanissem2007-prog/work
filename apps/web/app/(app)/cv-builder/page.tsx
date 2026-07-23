@@ -47,7 +47,11 @@ export default function CvDashboardPage() {
         </Button>
       </header>
 
-      {isLoading && <div className="grid place-items-center py-10"><Spinner /></div>}
+      {isLoading && (
+        <div className="grid place-items-center py-10">
+          <Spinner />
+        </div>
+      )}
 
       {!isLoading && cvs.length === 0 && (
         <Card variant="glass" className="text-center py-16">
@@ -64,14 +68,18 @@ export default function CvDashboardPage() {
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {cvs.map((cv, i) => (
-          <motion.div key={cv._id}
-            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.04, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+          <motion.div
+            key={cv._id}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.04, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
             <Card variant="glass" interactive tilt glow className="group !p-0 overflow-hidden">
-              <button onClick={() => router.push(`/cv-builder/${cv._id}`)}
-                className="block w-full">
-                <div className="relative aspect-[3/4] overflow-hidden"
-                  style={{ background: `linear-gradient(135deg, ${cv.accent}, oklch(70% 0.24 340))` }}>
+              <button onClick={() => router.push(`/cv-builder/${cv._id}`)} className="block w-full">
+                <div
+                  className="relative aspect-[3/4] overflow-hidden"
+                  style={{ background: `linear-gradient(135deg, ${cv.accent}, oklch(70% 0.24 340))` }}
+                >
                   <div className="absolute inset-3 rounded-lg bg-white/95 p-4 text-black overflow-hidden">
                     <div className="space-y-1.5">
                       <div className="h-2 w-24 bg-black rounded" />
@@ -83,7 +91,9 @@ export default function CvDashboardPage() {
                       ))}
                     </div>
                     <div className="mt-3 flex gap-1">
-                      {[1,2,3,4].map((i) => <div key={i} className="h-1.5 w-8 bg-black/30 rounded" />)}
+                      {[1, 2, 3, 4].map((i) => (
+                        <div key={i} className="h-1.5 w-8 bg-black/30 rounded" />
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -95,7 +105,9 @@ export default function CvDashboardPage() {
                   <p className="text-2xs text-muted">Edited {formatRelative(cv.lastEditedAt)}</p>
                 </div>
                 <div className="flex items-center gap-1">
-                  <Badge variant="soft" className="capitalize">{cv.template}</Badge>
+                  <Badge variant="soft" className="capitalize">
+                    {cv.template}
+                  </Badge>
                 </div>
               </div>
 
@@ -105,11 +117,17 @@ export default function CvDashboardPage() {
                 </Button>
                 {cv.publicSlug && (
                   <a href={`/cv/${cv.publicSlug}`} target="_blank" rel="noopener">
-                    <Button size="xs" variant="glass"><ExternalLink size={11} /> Open</Button>
+                    <Button size="xs" variant="glass">
+                      <ExternalLink size={11} /> Open
+                    </Button>
                   </a>
                 )}
-                <Button size="xs" variant="ghost" className="text-danger ml-auto"
-                  onClick={() => confirm('Delete this CV?') && remove.mutate(cv._id)}>
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  className="text-danger ml-auto"
+                  onClick={() => confirm('Delete this CV?') && remove.mutate(cv._id)}
+                >
                   <Trash2 size={11} />
                 </Button>
               </div>

@@ -12,7 +12,7 @@ const RESEND_COOLDOWN_SEC = 45;
 const PER_HOUR_LIMIT = 6;
 
 const cooldownKey = (uid: string) => `otp:cd:${uid}`;
-const hourlyKey   = (uid: string) => `otp:rate:${uid}`;
+const hourlyKey = (uid: string) => `otp:rate:${uid}`;
 
 function generateCode(): string {
   // 6 digits, uniform, padded.
@@ -50,16 +50,22 @@ export const otpService = {
     const codeHash = await bcrypt.hash(code, 10);
     const expiresAt = new Date(Date.now() + OTP_TTL_MIN * 60_000);
     const doc = await OtpModel.create({
-      email: opts.email, userId: opts.userId, codeHash, purpose, sentTo: opts.email,
-      ip: opts.ip, expiresAt
+      email: opts.email,
+      userId: opts.userId,
+      codeHash,
+      purpose,
+      sentTo: opts.email,
+      ip: opts.ip,
+      expiresAt
     });
 
     // Mark cooldown.
     await redis.set(cooldownKey(opts.userId), '1', 'EX', RESEND_COOLDOWN_SEC);
 
     // Fire-and-forget mail; do not block the response on slow SMTP.
-    sendOtpEmail({ to: opts.email, name: opts.name, code, minutes: OTP_TTL_MIN })
-      .catch((e) => logger.error(e, 'sendOtpEmail failed'));
+    sendOtpEmail({ to: opts.email, name: opts.name, code, minutes: OTP_TTL_MIN }).catch((e) =>
+      logger.error(e, 'sendOtpEmail failed')
+    );
 
     return { otpId: String(doc._id), expiresAt, cooldownSec: RESEND_COOLDOWN_SEC };
   },
@@ -67,11 +73,13 @@ export const otpService = {
   /**
    * Verify an OTP. Increments attempts; locks out after MAX_ATTEMPTS.
    */
-  async verify(opts: { userId: string; code: string; purpose?: 'login' | 'signup' | 'sensitive' }):
-    Promise<{ ok: true } | { ok: false; reason: string }> {
+  async verify(opts: {
+    userId: string;
+    code: string;
+    purpose?: 'login' | 'signup' | 'sensitive';
+  }): Promise<{ ok: true } | { ok: false; reason: string }> {
     const purpose = opts.purpose ?? 'login';
-    const doc = await OtpModel.findOne({ userId: opts.userId, purpose, verified: false })
-      .sort({ createdAt: -1 });
+    const doc = await OtpModel.findOne({ userId: opts.userId, purpose, verified: false }).sort({ createdAt: -1 });
     if (!doc) throw new HttpError(404, 'NOT_FOUND', 'No active code — request a new one');
     if (doc.expiresAt.getTime() < Date.now()) {
       throw new HttpError(410, 'EXPIRED', 'Code expired — request a new one');

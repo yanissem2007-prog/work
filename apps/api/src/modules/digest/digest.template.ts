@@ -14,27 +14,39 @@ export function renderDigestEmail(d: DigestPayload) {
   const subject = `Your WORK week · Lvl ${d.level ?? 1} · +${d.xpThisWeek ?? 0} XP`;
 
   const stepsHtml = d.upcomingSteps.length
-    ? d.upcomingSteps.map((s) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+    ? d.upcomingSteps
+        .map(
+          (s) =>
+            `<tr><td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
            <span style="color:#fafafa;font-size:14px;">${escapeHtml(s.title)}</span><br>
            <span style="color:#a0a0a8;font-size:11px;">Due ${escapeHtml(s.due)}</span>
-         </td></tr>`).join('')
+         </td></tr>`
+        )
+        .join('')
     : `<tr><td style="padding:8px 0;color:#a0a0a8;font-size:13px;">No steps due this week — pick a roadmap to keep moving.</td></tr>`;
 
   const matchesHtml = d.topMatches.length
-    ? d.topMatches.map((m) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+    ? d.topMatches
+        .map(
+          (m) =>
+            `<tr><td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
            <a href="${escapeAttr(m.href)}" style="color:#fafafa;font-size:14px;text-decoration:none;">${escapeHtml(m.title)}</a><br>
            ${m.company ? `<span style="color:#a0a0a8;font-size:11px;">${escapeHtml(m.company)}</span>` : ''}
-         </td></tr>`).join('')
+         </td></tr>`
+        )
+        .join('')
     : '';
 
   const eventsHtml = d.upcomingEvents.length
-    ? d.upcomingEvents.map((e) =>
-        `<tr><td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+    ? d.upcomingEvents
+        .map(
+          (e) =>
+            `<tr><td style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
            <a href="${escapeAttr(e.href)}" style="color:#fafafa;font-size:14px;text-decoration:none;">${escapeHtml(e.title)}</a><br>
            <span style="color:#a0a0a8;font-size:11px;">${escapeHtml(e.when)}</span>
-         </td></tr>`).join('')
+         </td></tr>`
+        )
+        .join('')
     : '';
 
   const html = `<!doctype html>
@@ -82,7 +94,7 @@ export function renderDigestEmail(d: DigestPayload) {
 
             ${section('Coming up this week', stepsHtml)}
             ${matchesHtml ? section('Top job matches', matchesHtml) : ''}
-            ${eventsHtml ? section('Events you RSVP\'d to', eventsHtml) : ''}
+            ${eventsHtml ? section("Events you RSVP'd to", eventsHtml) : ''}
 
             <!-- CTA -->
             <tr><td align="center" style="padding:8px 36px 36px 36px;">
@@ -111,7 +123,8 @@ export function renderDigestEmail(d: DigestPayload) {
 </body>
 </html>`;
 
-  const text = `Your week on WORK\n\nHi ${d.name},\nLevel ${d.level ?? 1} · +${d.xpThisWeek ?? 0} XP · ${d.streak ?? 0}-day streak\n\n` +
+  const text =
+    `Your week on WORK\n\nHi ${d.name},\nLevel ${d.level ?? 1} · +${d.xpThisWeek ?? 0} XP · ${d.streak ?? 0}-day streak\n\n` +
     `Coming up:\n${d.upcomingSteps.map((s) => `· ${s.title} — due ${s.due}`).join('\n')}\n\n` +
     `Continue: ${d.loginHref}\n`;
 
@@ -135,6 +148,8 @@ function section(title: string, body: string): string {
 }
 
 function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
-function escapeAttr(s: string): string { return escapeHtml(s); }
+function escapeAttr(s: string): string {
+  return escapeHtml(s);
+}

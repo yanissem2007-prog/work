@@ -12,9 +12,23 @@ import { Badge3D } from '@/components/gamification/Badge3D';
 import { LevelBar } from '@/components/gamification/LevelBar';
 
 interface MeResponse {
-  profile: { totalXp: number; level: number; streak: { current: number; best: number }; badges: { id: string; awardedAt: string }[]; counts: Record<string, number> };
+  profile: {
+    totalXp: number;
+    level: number;
+    streak: { current: number; best: number };
+    badges: { id: string; awardedAt: string }[];
+    counts: Record<string, number>;
+  };
   level: { level: number; xpInLevel: number; xpForNext: number; progress: number };
-  badges: { id: string; name: string; description: string; rarity: 'common' | 'rare' | 'epic' | 'legendary'; icon: string; owned: boolean; awardedAt?: string }[];
+  badges: {
+    id: string;
+    name: string;
+    description: string;
+    rarity: 'common' | 'rare' | 'epic' | 'legendary';
+    icon: string;
+    owned: boolean;
+    awardedAt?: string;
+  }[];
 }
 
 export default function StatsPage() {
@@ -33,7 +47,12 @@ export default function StatsPage() {
     queryFn: async () => (await api.get('/gamification/events')).data.data
   });
 
-  if (me.isLoading || !me.data) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (me.isLoading || !me.data)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
 
   const { profile, level, badges } = me.data;
   const owned = badges.filter((b) => b.owned).length;
@@ -78,7 +97,9 @@ export default function StatsPage() {
             <Award size={16} className="text-accent-fg" />
           </div>
           <div>
-            <p className="font-display text-xl tracking-tighter tabular-nums">{owned} / {totalBadges}</p>
+            <p className="font-display text-xl tracking-tighter tabular-nums">
+              {owned} / {totalBadges}
+            </p>
             <p className="text-2xs text-muted">Badges unlocked</p>
           </div>
         </Card>
@@ -88,14 +109,19 @@ export default function StatsPage() {
       <section>
         <header className="flex items-baseline justify-between mb-3">
           <h2 className="font-display text-xl tracking-tighter">Badges</h2>
-          <span className="text-eyebrow">{owned} owned · {totalBadges - owned} to go</span>
+          <span className="text-eyebrow">
+            {owned} owned · {totalBadges - owned} to go
+          </span>
         </header>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {badges.map((b, i) => (
-            <motion.div key={b.id}
-              initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
+            <motion.div
+              key={b.id}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.03, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+              transition={{ delay: i * 0.03, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            >
               <Badge3D {...b} />
             </motion.div>
           ))}
@@ -107,7 +133,9 @@ export default function StatsPage() {
         <section>
           <header className="flex items-baseline justify-between mb-3">
             <h2 className="font-display text-xl tracking-tighter">Recent activity</h2>
-            <span className="text-eyebrow flex items-center gap-1"><TrendingUp size={11} /> {events.data?.length ?? 0} events</span>
+            <span className="text-eyebrow flex items-center gap-1">
+              <TrendingUp size={11} /> {events.data?.length ?? 0} events
+            </span>
           </header>
           <div className="space-y-2">
             {events.data?.length === 0 && (
@@ -116,8 +144,10 @@ export default function StatsPage() {
               </Card>
             )}
             {events.data?.slice(0, 14).map((e, i) => (
-              <motion.div key={e._id}
-                initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
+              <motion.div
+                key={e._id}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.03 }}
                 className="glass rounded-xl px-4 py-3 flex items-center gap-3"
               >
@@ -138,12 +168,20 @@ export default function StatsPage() {
           </header>
           <div className="space-y-2">
             {board.data?.map((row, i) => (
-              <motion.div key={row.rank}
-                initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.03 }}>
+              <motion.div
+                key={row.rank}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.03 }}
+              >
                 <Card variant="glass" className="flex items-center gap-3">
-                  <span className="font-display text-lg tracking-tighter tabular-nums w-6 text-center"
-                    style={{ color: i < 3 ? ['oklch(75% 0.22 50)','oklch(78% 0.06 0)','oklch(60% 0.13 50)'][i] : 'var(--muted)' }}>
+                  <span
+                    className="font-display text-lg tracking-tighter tabular-nums w-6 text-center"
+                    style={{
+                      color:
+                        i < 3 ? ['oklch(75% 0.22 50)', 'oklch(78% 0.06 0)', 'oklch(60% 0.13 50)'][i] : 'var(--muted)'
+                    }}
+                  >
                     {row.rank}
                   </span>
                   <Link href={`/profile/${row.user?.handle}`}>
@@ -151,9 +189,13 @@ export default function StatsPage() {
                   </Link>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{row.user?.name}</p>
-                    <p className="text-2xs text-muted">Lvl {row.level} · {row.badges} badges</p>
+                    <p className="text-2xs text-muted">
+                      Lvl {row.level} · {row.badges} badges
+                    </p>
                   </div>
-                  <Badge variant="soft" className="tabular-nums">{row.totalXp.toLocaleString()} XP</Badge>
+                  <Badge variant="soft" className="tabular-nums">
+                    {row.totalXp.toLocaleString()} XP
+                  </Badge>
                 </Card>
               </motion.div>
             ))}

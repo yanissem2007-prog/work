@@ -1,25 +1,31 @@
 import { Schema, model } from 'mongoose';
 
 export const COACH_FOCUS = ['career', 'learning', 'profile', 'tech', 'interview'] as const;
-export type CoachFocus = typeof COACH_FOCUS[number];
+export type CoachFocus = (typeof COACH_FOCUS)[number];
 
-const PlanStepSchema = new Schema({
-  id: { type: String, required: true },
-  title: { type: String, required: true },
-  action: String,
-  due: Date,
-  done: { type: Boolean, default: false },
-  doneAt: Date
-}, { _id: false });
+const PlanStepSchema = new Schema(
+  {
+    id: { type: String, required: true },
+    title: { type: String, required: true },
+    action: String,
+    due: Date,
+    done: { type: Boolean, default: false },
+    doneAt: Date
+  },
+  { _id: false }
+);
 
-const CheckInSchema = new Schema({
-  at: { type: Date, default: Date.now },
-  mood: { type: String, enum: ['stuck', 'okay', 'great'] },
-  win: String,
-  block: String,
-  next: String,
-  insight: String
-}, { _id: false });
+const CheckInSchema = new Schema(
+  {
+    at: { type: Date, default: Date.now },
+    mood: { type: String, enum: ['stuck', 'okay', 'great'] },
+    win: String,
+    block: String,
+    next: String,
+    insight: String
+  },
+  { _id: false }
+);
 
 const CoachSessionSchema = new Schema(
   {

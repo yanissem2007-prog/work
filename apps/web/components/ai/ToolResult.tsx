@@ -5,7 +5,10 @@ import { Briefcase, Lightbulb, MessageCircleQuestion, FilePenLine, UserCog, MapP
 import type { LucideIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 
-interface Props { name: string; result: unknown }
+interface Props {
+  name: string;
+  result: unknown;
+}
 
 export function ToolResult({ name, result }: Props) {
   const r = result as any;
@@ -45,11 +48,24 @@ function Jobs({ items }: { items: any[] }) {
           <li key={j.id}>
             <Link href={j.href} className="block p-2.5 rounded-xl hover:bg-surface-2 transition">
               <p className="text-sm font-medium leading-tight">{j.title}</p>
-              <p className="text-xs text-muted">{j.company} · <span className="inline-flex items-center gap-1"><MapPin size={10} /> {j.location ?? '—'}</span></p>
+              <p className="text-xs text-muted">
+                {j.company} ·{' '}
+                <span className="inline-flex items-center gap-1">
+                  <MapPin size={10} /> {j.location ?? '—'}
+                </span>
+              </p>
               <div className="mt-1.5 flex flex-wrap gap-1">
-                {j.salaryMin && <Badge variant="soft" className="text-[10px]">{Math.round(j.salaryMin / 1000)}k+ {j.currency}</Badge>}
-                <Badge variant="outline" className="text-[10px] capitalize">{j.type?.replace('-', ' ')}</Badge>
-                <Badge variant="outline" className="text-[10px]">{j.experienceLevel}</Badge>
+                {j.salaryMin && (
+                  <Badge variant="soft" className="text-[10px]">
+                    {Math.round(j.salaryMin / 1000)}k+ {j.currency}
+                  </Badge>
+                )}
+                <Badge variant="outline" className="text-[10px] capitalize">
+                  {j.type?.replace('-', ' ')}
+                </Badge>
+                <Badge variant="outline" className="text-[10px]">
+                  {j.experienceLevel}
+                </Badge>
               </div>
             </Link>
           </li>
@@ -81,7 +97,11 @@ function Skills({ r }: { r: { skills?: string[] } }) {
     <>
       <Header icon={Lightbulb} label="Recommended skills" />
       <div className="flex flex-wrap gap-1.5">
-        {(r.skills ?? []).map((s) => <Badge key={s} variant="accent">{s}</Badge>)}
+        {(r.skills ?? []).map((s) => (
+          <Badge key={s} variant="accent">
+            {s}
+          </Badge>
+        ))}
       </div>
     </>
   );
@@ -94,7 +114,9 @@ function Interview({ r }: { r: { question?: string; rubric?: string[] } }) {
       <p className="text-sm font-medium">{r.question}</p>
       {r.rubric && (
         <ul className="mt-2 space-y-1 text-xs text-muted">
-          {r.rubric.map((b, i) => <li key={i}>• {b}</li>)}
+          {r.rubric.map((b, i) => (
+            <li key={i}>• {b}</li>
+          ))}
         </ul>
       )}
     </>
@@ -105,11 +127,17 @@ function Profile({ r }: { r: any }) {
   return (
     <>
       <Header icon={UserCog} label="Your profile snapshot" />
-      <p className="text-sm font-medium">{r?.user?.name} <span className="text-muted">· @{r?.user?.handle}</span></p>
+      <p className="text-sm font-medium">
+        {r?.user?.name} <span className="text-muted">· @{r?.user?.handle}</span>
+      </p>
       <p className="text-xs text-muted">{r?.user?.headline ?? '—'}</p>
       {r?.user?.skills?.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
-          {r.user.skills.map((s: string) => <Badge key={s} variant="soft">{s}</Badge>)}
+          {r.user.skills.map((s: string) => (
+            <Badge key={s} variant="soft">
+              {s}
+            </Badge>
+          ))}
         </div>
       )}
       {r?.latestCv && (

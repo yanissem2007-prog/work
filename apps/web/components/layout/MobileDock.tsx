@@ -21,22 +21,30 @@ export function MobileDock() {
         const active = path?.startsWith(href);
         if (hero) {
           return (
-            <Link key={href} href={href}
-              className="relative -mt-7 size-14 rounded-2xl bg-grad-accent shadow-glow grid place-items-center text-accent-fg animate-pulse-glow">
+            <Link
+              key={href}
+              href={href}
+              className="relative -mt-7 size-14 rounded-2xl bg-grad-accent shadow-glow grid place-items-center text-accent-fg animate-pulse-glow"
+            >
               <Icon size={22} />
             </Link>
           );
         }
         return (
-          <Link key={href} href={href}
+          <Link
+            key={href}
+            href={href}
             className={cn(
               'relative flex flex-col items-center justify-center gap-0.5 px-3 py-2 text-2xs rounded-xl transition',
               active ? 'text-fg' : 'text-muted'
-            )}>
+            )}
+          >
             {active && (
-              <motion.span layoutId="dock-active"
+              <motion.span
+                layoutId="dock-active"
                 className="absolute inset-0 rounded-xl bg-surface-2"
-                transition={{ type: 'spring', stiffness: 400, damping: 30 }} />
+                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+              />
             )}
             <Icon size={18} className="relative z-10" />
             <span className="relative z-10">{label}</span>

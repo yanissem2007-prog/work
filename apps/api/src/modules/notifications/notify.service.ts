@@ -1,18 +1,36 @@
 import mongoose from 'mongoose';
-import { NotificationModel, NotificationPrefsModel, type NotificationType, type NotificationCategory } from './notifications.model';
+import {
+  NotificationModel,
+  NotificationPrefsModel,
+  type NotificationType,
+  type NotificationCategory
+} from './notifications.model';
 import { getIO } from '../../sockets/registry';
 import { logger } from '../../config/logger';
 
 const CATEGORY_OF: Record<NotificationType, NotificationCategory> = {
-  like: 'social', comment: 'social', follow: 'social',
-  friend_request: 'social', friend_accepted: 'social',
-  message: 'messages', chat_mention: 'messages',
-  community_invited: 'communities', community_announcement: 'communities',
-  job_match: 'jobs', job_application: 'jobs', application_status: 'jobs',
-  event_new: 'events', event_reminder: 'events', event_announcement: 'events', event_cancelled: 'events',
-  order_new: 'system', order_delivered: 'system', order_completed: 'system',
+  like: 'social',
+  comment: 'social',
+  follow: 'social',
+  friend_request: 'social',
+  friend_accepted: 'social',
+  message: 'messages',
+  chat_mention: 'messages',
+  community_invited: 'communities',
+  community_announcement: 'communities',
+  job_match: 'jobs',
+  job_application: 'jobs',
+  application_status: 'jobs',
+  event_new: 'events',
+  event_reminder: 'events',
+  event_announcement: 'events',
+  event_cancelled: 'events',
+  order_new: 'system',
+  order_delivered: 'system',
+  order_completed: 'system',
   review_new: 'system',
-  badge_unlocked: 'system', level_up: 'system',
+  badge_unlocked: 'system',
+  level_up: 'system',
   system: 'system'
 };
 
@@ -79,17 +97,19 @@ export async function notify(input: NotifyInput): Promise<void> {
       });
     }
 
-    getIO()?.to(`user:${input.userId}`).emit('notif:push', {
-      id: String(doc._id),
-      type: doc.type,
-      category: doc.category,
-      title: doc.title,
-      body: doc.body,
-      href: doc.href,
-      target: doc.target,
-      groupCount: doc.groupCount,
-      lastAt: doc.lastAt
-    });
+    getIO()
+      ?.to(`user:${input.userId}`)
+      .emit('notif:push', {
+        id: String(doc._id),
+        type: doc.type,
+        category: doc.category,
+        title: doc.title,
+        body: doc.body,
+        href: doc.href,
+        target: doc.target,
+        groupCount: doc.groupCount,
+        lastAt: doc.lastAt
+      });
   } catch (e) {
     logger.error(e, 'notify failed');
   }
@@ -97,8 +117,14 @@ export async function notify(input: NotifyInput): Promise<void> {
 
 function defaultGroupable(type: NotificationType): boolean {
   return [
-    'like', 'comment', 'follow', 'friend_request',
-    'community_announcement', 'event_announcement', 'event_reminder',
-    'review_new', 'job_match'
+    'like',
+    'comment',
+    'follow',
+    'friend_request',
+    'community_announcement',
+    'event_announcement',
+    'event_reminder',
+    'review_new',
+    'job_match'
   ].includes(type);
 }

@@ -6,8 +6,18 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import {
-  ArrowLeft, MapPin, Globe2, Calendar, Trophy, Users2, Megaphone, Pin, Sparkles,
-  CheckCircle2, Clock, ShieldCheck
+  ArrowLeft,
+  MapPin,
+  Globe2,
+  Calendar,
+  Trophy,
+  Users2,
+  Megaphone,
+  Pin,
+  Sparkles,
+  CheckCircle2,
+  Clock,
+  ShieldCheck
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Avatar } from '@/components/ui/Avatar';
@@ -22,11 +32,19 @@ import { useAuthStore } from '@/stores/authStore';
 import { formatRelative, cn } from '@/lib/utils';
 
 interface Event {
-  _id: string; slug: string; title: string; type: string; description?: string;
-  banner?: string; accent?: string;
+  _id: string;
+  slug: string;
+  title: string;
+  type: string;
+  description?: string;
+  banner?: string;
+  accent?: string;
   hostType: 'community' | 'university' | 'user';
-  online: boolean; location?: string; meetingUrl?: string;
-  startsAt: string; endsAt: string;
+  online: boolean;
+  location?: string;
+  meetingUrl?: string;
+  startsAt: string;
+  endsAt: string;
   capacity?: number;
   tags?: string[];
   speakers?: { name: string; title?: string; avatar?: string }[];
@@ -41,12 +59,17 @@ interface Event {
 }
 
 interface Attendee {
-  _id: string; status: string; role: string;
+  _id: string;
+  status: string;
+  role: string;
   user?: { handle?: string; name?: string; avatar?: string; headline?: string };
 }
 
 interface Announcement {
-  _id: string; content: string; pinned: boolean; createdAt: string;
+  _id: string;
+  content: string;
+  pinned: boolean;
+  createdAt: string;
   author?: { name?: string; avatar?: string };
 }
 
@@ -75,8 +98,7 @@ export default function EventDetailPage() {
   const c = useCountdown(event?.startsAt, event?.endsAt);
 
   const rsvp = useMutation({
-    mutationFn: async (status: 'going' | 'maybe') =>
-      (await api.post(`/events/${event!._id}/rsvp`, { status })).data,
+    mutationFn: async (status: 'going' | 'maybe') => (await api.post(`/events/${event!._id}/rsvp`, { status })).data,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['event', id] });
       qc.invalidateQueries({ queryKey: ['event', id, 'attendees'] });
@@ -92,7 +114,12 @@ export default function EventDetailPage() {
     }
   });
 
-  if (isLoading || !event) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (isLoading || !event)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
 
   const isOrganizer = me?.id === event.createdBy;
   const myStatus = event.viewer?.rsvp?.status;
@@ -105,7 +132,8 @@ export default function EventDetailPage() {
 
       {/* Hero banner */}
       <motion.section
-        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl overflow-hidden glass-strong"
       >
         <div className="relative h-48 sm:h-64 lg:h-80 overflow-hidden">
@@ -113,14 +141,19 @@ export default function EventDetailPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={event.banner} alt="" className="size-full object-cover" />
           ) : (
-            <div className="size-full" style={{ background: `linear-gradient(135deg, ${event.accent ?? 'var(--accent)'}, oklch(70% 0.24 340))` }} />
+            <div
+              className="size-full"
+              style={{ background: `linear-gradient(135deg, ${event.accent ?? 'var(--accent)'}, oklch(70% 0.24 340))` }}
+            />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-bg-elev via-bg-elev/40 to-transparent" />
         </div>
 
         <div className="px-6 sm:px-8 pb-7 -mt-16 relative">
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <Badge variant="soft" className="capitalize backdrop-blur">{event.type}</Badge>
+            <Badge variant="soft" className="capitalize backdrop-blur">
+              {event.type}
+            </Badge>
             {c.status === 'live' && (
               <Badge variant="accent" dot>
                 <span className="size-1.5 rounded-full bg-white animate-pulse" /> Live now
@@ -134,11 +167,24 @@ export default function EventDetailPage() {
           </h1>
 
           <div className="mt-4 flex items-center gap-3 flex-wrap text-sm text-fg-soft">
-            <span className="flex items-center gap-1.5"><Calendar size={13} /> {new Date(event.startsAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</span>
             <span className="flex items-center gap-1.5">
-              {event.online ? <><Globe2 size={13} /> Online</> : <><MapPin size={13} /> {event.location ?? '—'}</>}
+              <Calendar size={13} />{' '}
+              {new Date(event.startsAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
             </span>
-            <span className="flex items-center gap-1.5"><Users2 size={13} /> {event.counts.going} going{event.capacity ? ` / ${event.capacity}` : ''}</span>
+            <span className="flex items-center gap-1.5">
+              {event.online ? (
+                <>
+                  <Globe2 size={13} /> Online
+                </>
+              ) : (
+                <>
+                  <MapPin size={13} /> {event.location ?? '—'}
+                </>
+              )}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Users2 size={13} /> {event.counts.going} going{event.capacity ? ` / ${event.capacity}` : ''}
+            </span>
           </div>
         </div>
       </motion.section>
@@ -157,7 +203,9 @@ export default function EventDetailPage() {
               </div>
               {c.status === 'live' && event.meetingUrl && (
                 <a href={event.meetingUrl} target="_blank" rel="noopener">
-                  <Button variant="accent" size="lg" magnetic>Join now</Button>
+                  <Button variant="accent" size="lg" magnetic>
+                    Join now
+                  </Button>
                 </a>
               )}
             </Card>
@@ -182,7 +230,9 @@ export default function EventDetailPage() {
                       <span className="text-xs font-display tracking-tighter">{p.rank ?? i + 1}</span>
                     </div>
                     <div>
-                      <p className="text-sm font-medium">{p.title} {p.value && <span className="text-accent">· {p.value}</span>}</p>
+                      <p className="text-sm font-medium">
+                        {p.title} {p.value && <span className="text-accent">· {p.value}</span>}
+                      </p>
                       {p.description && <p className="text-xs text-muted mt-0.5">{p.description}</p>}
                     </div>
                   </li>
@@ -215,7 +265,9 @@ export default function EventDetailPage() {
               </h2>
               <ul className="space-y-1.5 text-sm">
                 {event.rules.map((r, i) => (
-                  <li key={i} className="flex gap-2"><span className="text-accent">·</span> {r}</li>
+                  <li key={i} className="flex gap-2">
+                    <span className="text-accent">·</span> {r}
+                  </li>
                 ))}
               </ul>
             </Card>
@@ -226,12 +278,19 @@ export default function EventDetailPage() {
               <p className="text-eyebrow mb-3">Sponsors</p>
               <div className="flex flex-wrap gap-3 items-center">
                 {event.sponsors.map((s, i) => (
-                  <a key={i} href={s.url} target="_blank" rel="noopener"
-                    className="opacity-70 hover:opacity-100 transition">
-                    {s.logo
+                  <a
+                    key={i}
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener"
+                    className="opacity-70 hover:opacity-100 transition"
+                  >
+                    {s.logo ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={s.logo} alt={s.name} className="h-8" />
-                      : <span className="text-sm">{s.name}</span>}
+                      <img src={s.logo} alt={s.name} className="h-8" />
+                    ) : (
+                      <span className="text-sm">{s.name}</span>
+                    )}
                   </a>
                 ))}
               </div>
@@ -239,8 +298,12 @@ export default function EventDetailPage() {
           )}
 
           {/* Announcements */}
-          <Announcements eventId={event._id} canPost={isOrganizer} announcements={announcements.data ?? []}
-            onRefetch={() => announcements.refetch()} />
+          <Announcements
+            eventId={event._id}
+            canPost={isOrganizer}
+            announcements={announcements.data ?? []}
+            onRefetch={() => announcements.refetch()}
+          />
         </main>
 
         {/* Right rail */}
@@ -254,23 +317,38 @@ export default function EventDetailPage() {
               <>
                 <div className="flex items-center gap-2 mb-3">
                   <CheckCircle2 size={14} className="text-success" />
-                  <p className="text-sm font-medium capitalize">{myStatus === 'waitlist' ? 'On waitlist' : `You're ${myStatus}`}</p>
+                  <p className="text-sm font-medium capitalize">
+                    {myStatus === 'waitlist' ? 'On waitlist' : `You're ${myStatus}`}
+                  </p>
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" variant="glass" className="flex-1"
-                    onClick={() => rsvp.mutate(myStatus === 'going' ? 'maybe' : 'going')}>
+                  <Button
+                    size="sm"
+                    variant="glass"
+                    className="flex-1"
+                    onClick={() => rsvp.mutate(myStatus === 'going' ? 'maybe' : 'going')}
+                  >
                     Change to {myStatus === 'going' ? 'maybe' : 'going'}
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => cancelRsvp.mutate()}>Cancel</Button>
+                  <Button size="sm" variant="ghost" onClick={() => cancelRsvp.mutate()}>
+                    Cancel
+                  </Button>
                 </div>
               </>
             ) : (
               <div className="flex gap-2">
-                <Button variant="accent" magnetic className="flex-1" loading={rsvp.isPending}
-                  onClick={() => rsvp.mutate('going')}>
+                <Button
+                  variant="accent"
+                  magnetic
+                  className="flex-1"
+                  loading={rsvp.isPending}
+                  onClick={() => rsvp.mutate('going')}
+                >
                   <Sparkles size={13} /> I'm going
                 </Button>
-                <Button variant="glass" onClick={() => rsvp.mutate('maybe')}>Maybe</Button>
+                <Button variant="glass" onClick={() => rsvp.mutate('maybe')}>
+                  Maybe
+                </Button>
               </div>
             )}
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
@@ -290,10 +368,16 @@ export default function EventDetailPage() {
           {/* Host card */}
           <Card variant="glass">
             <p className="text-eyebrow mb-2">Hosted by</p>
-            <Link href={event.hostType === 'community' ? `/communities/${event.host?.slug}` : `/profile/${event.host?.handle}`}
-              className="flex items-center gap-3 hover:opacity-90 transition">
-              <div className="size-10 rounded-xl grid place-items-center font-medium text-white"
-                style={{ background: event.host?.accent ?? 'var(--accent)' }}>
+            <Link
+              href={
+                event.hostType === 'community' ? `/communities/${event.host?.slug}` : `/profile/${event.host?.handle}`
+              }
+              className="flex items-center gap-3 hover:opacity-90 transition"
+            >
+              <div
+                className="size-10 rounded-xl grid place-items-center font-medium text-white"
+                style={{ background: event.host?.accent ?? 'var(--accent)' }}
+              >
                 {(event.host?.name ?? '?').slice(0, 1)}
               </div>
               <div>
@@ -309,8 +393,7 @@ export default function EventDetailPage() {
             <div className="flex flex-wrap gap-1.5">
               {attendees.data?.slice(0, 18).map((a) => (
                 <Link key={a._id} href={`/profile/${a.user?.handle}`}>
-                  <Avatar src={a.user?.avatar} name={a.user?.name ?? '—'} size="sm"
-                    ring={a.role !== 'attendee'} />
+                  <Avatar src={a.user?.avatar} name={a.user?.name ?? '—'} size="sm" ring={a.role !== 'attendee'} />
                 </Link>
               ))}
               {(attendees.data?.length ?? 0) > 18 && (
@@ -325,7 +408,9 @@ export default function EventDetailPage() {
               <p className="text-2xs text-muted mb-3">You're managing this event.</p>
               <div className="flex flex-col gap-2">
                 <Link href={`/events/${event.slug}/edit`}>
-                  <Button variant="glass" size="sm" className="w-full">Edit event</Button>
+                  <Button variant="glass" size="sm" className="w-full">
+                    Edit event
+                  </Button>
                 </Link>
               </div>
             </Card>
@@ -336,8 +421,17 @@ export default function EventDetailPage() {
   );
 }
 
-function Announcements({ eventId, canPost, announcements, onRefetch }:
-  { eventId: string; canPost: boolean; announcements: Announcement[]; onRefetch: () => void }) {
+function Announcements({
+  eventId,
+  canPost,
+  announcements,
+  onRefetch
+}: {
+  eventId: string;
+  canPost: boolean;
+  announcements: Announcement[];
+  onRefetch: () => void;
+}) {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -346,11 +440,14 @@ function Announcements({ eventId, canPost, announcements, onRefetch }:
     setBusy(true);
     try {
       await api.post(`/events/${eventId}/announcements`, { content: draft });
-      setDraft(''); onRefetch();
+      setDraft('');
+      onRefetch();
       toast.success('Announcement posted');
     } catch (e: any) {
       toast.error(e?.response?.data?.error?.message ?? 'Failed');
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -361,8 +458,12 @@ function Announcements({ eventId, canPost, announcements, onRefetch }:
 
       {canPost && (
         <div className="mb-4 space-y-2">
-          <Textarea value={draft} onChange={(e) => setDraft(e.target.value)}
-            placeholder="Share an update with all attendees…" className="min-h-20" />
+          <Textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Share an update with all attendees…"
+            className="min-h-20"
+          />
           <div className="flex justify-end">
             <Button size="sm" variant="accent" loading={busy} disabled={!draft.trim()} onClick={publish}>
               Publish to {announcements.length === 0 ? 'all attendees' : 'feed'}
@@ -372,15 +473,18 @@ function Announcements({ eventId, canPost, announcements, onRefetch }:
       )}
 
       <div className="space-y-3">
-        {announcements.length === 0 && (
-          <p className="text-sm text-muted">No announcements yet.</p>
-        )}
+        {announcements.length === 0 && <p className="text-sm text-muted">No announcements yet.</p>}
         <AnimatePresence>
           {announcements.map((a, i) => (
-            <motion.div key={a._id}
-              initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+            <motion.div
+              key={a._id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
-              className={cn('rounded-xl p-3 border', a.pinned ? 'border-accent bg-accent/5' : 'border-border bg-surface')}
+              className={cn(
+                'rounded-xl p-3 border',
+                a.pinned ? 'border-accent bg-accent/5' : 'border-border bg-surface'
+              )}
             >
               <div className="flex items-center gap-2 mb-1">
                 <Avatar src={a.author?.avatar} name={a.author?.name ?? '—'} size="xs" />

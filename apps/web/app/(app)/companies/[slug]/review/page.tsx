@@ -15,11 +15,11 @@ type Status = 'current' | 'former' | 'intern' | 'contractor';
 const STATUSES: Status[] = ['current', 'former', 'intern', 'contractor'];
 
 const DIMS = [
-  { key: 'culture',    label: 'Culture & values' },
-  { key: 'worklife',   label: 'Work-life balance' },
-  { key: 'comp',       label: 'Compensation' },
+  { key: 'culture', label: 'Culture & values' },
+  { key: 'worklife', label: 'Work-life balance' },
+  { key: 'comp', label: 'Compensation' },
   { key: 'management', label: 'Management' },
-  { key: 'growth',     label: 'Career growth' }
+  { key: 'growth', label: 'Career growth' }
 ] as const;
 
 export default function WriteReviewPage() {
@@ -41,14 +41,22 @@ export default function WriteReviewPage() {
   const [busy, setBusy] = useState(false);
 
   async function submit() {
-    if (title.length < 4) { toast.error('Add a title'); return; }
+    if (title.length < 4) {
+      toast.error('Add a title');
+      return;
+    }
     setBusy(true);
     try {
       await api.post(`/companies/${slug}/reviews`, {
-        rating, breakdown, title,
-        pros: pros || undefined, cons: cons || undefined, advice: advice || undefined,
+        rating,
+        breakdown,
+        title,
+        pros: pros || undefined,
+        cons: cons || undefined,
+        advice: advice || undefined,
         recommend,
-        role: role || undefined, employmentStatus: status,
+        role: role || undefined,
+        employmentStatus: status,
         tenureYears: tenureYears === '' ? undefined : Number(tenureYears),
         location: location || undefined,
         anonymous
@@ -57,13 +65,17 @@ export default function WriteReviewPage() {
       router.push(`/companies/${slug}?tab=reviews`);
     } catch (e: any) {
       toast.error(e?.response?.data?.error?.message ?? 'Failed');
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <Button asChild variant="ghost" size="sm" className="w-fit text-muted">
-        <a href={`/companies/${slug}`}><ArrowLeft size={12} /> Back to {slug}</a>
+        <a href={`/companies/${slug}`}>
+          <ArrowLeft size={12} /> Back to {slug}
+        </a>
       </Button>
 
       <header>
@@ -75,9 +87,7 @@ export default function WriteReviewPage() {
       </header>
 
       {/* Overall rating */}
-      <motion.section
-        initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-      >
+      <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
         <Card variant="glass" className="text-center">
           <p className="text-eyebrow mb-3">Overall rating</p>
           <div className="flex justify-center">
@@ -88,30 +98,59 @@ export default function WriteReviewPage() {
       </motion.section>
 
       <Card variant="glass" className="space-y-4">
-        <Input label="Headline" value={title}
+        <Input
+          label="Headline"
+          value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder='e.g. "Strong engineering culture, ship-or-die intensity"' />
+          placeholder='e.g. "Strong engineering culture, ship-or-die intensity"'
+        />
 
         <div>
           <p className="text-eyebrow mb-2">Employment status</p>
           <div className="flex flex-wrap gap-1.5">
             {STATUSES.map((s) => (
-              <button key={s} onClick={() => setStatus(s)}
+              <button
+                key={s}
+                onClick={() => setStatus(s)}
                 className={cn(
                   'rounded-pill px-3 py-1 text-xs border capitalize transition',
-                  status === s ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-surface hover:border-border-strong'
-                )}>{s}</button>
+                  status === s
+                    ? 'border-accent bg-accent/10 text-accent'
+                    : 'border-border bg-surface hover:border-border-strong'
+                )}
+              >
+                {s}
+              </button>
             ))}
           </div>
         </div>
 
         <div className="grid sm:grid-cols-3 gap-3">
-          <Input variant="glass" size="sm" label="Role" value={role}
-            onChange={(e) => setRole(e.target.value)} placeholder="Senior Engineer" />
-          <Input variant="glass" size="sm" label="Tenure (years)" type="number" min={0}
-            value={tenureYears} onChange={(e) => setTenureYears(e.target.value === '' ? '' : Number(e.target.value))} />
-          <Input variant="glass" size="sm" label="Location" value={location}
-            onChange={(e) => setLocation(e.target.value)} placeholder="Remote / NYC" />
+          <Input
+            variant="glass"
+            size="sm"
+            label="Role"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            placeholder="Senior Engineer"
+          />
+          <Input
+            variant="glass"
+            size="sm"
+            label="Tenure (years)"
+            type="number"
+            min={0}
+            value={tenureYears}
+            onChange={(e) => setTenureYears(e.target.value === '' ? '' : Number(e.target.value))}
+          />
+          <Input
+            variant="glass"
+            size="sm"
+            label="Location"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder="Remote / NYC"
+          />
         </div>
       </Card>
 
@@ -121,8 +160,12 @@ export default function WriteReviewPage() {
           {DIMS.map((d) => (
             <div key={d.key} className="flex items-center justify-between">
               <span className="text-sm">{d.label}</span>
-              <Stars value={(breakdown as any)[d.key]} size={20} interactive
-                onChange={(v) => setBreakdown({ ...breakdown, [d.key]: v })} />
+              <Stars
+                value={(breakdown as any)[d.key]}
+                size={20}
+                interactive
+                onChange={(v) => setBreakdown({ ...breakdown, [d.key]: v })}
+              />
             </div>
           ))}
         </div>
@@ -150,16 +193,15 @@ export default function WriteReviewPage() {
       </Card>
 
       <Card variant="glass" className="space-y-3">
-        <button onClick={() => setRecommend(!recommend)}
-          className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-border hover:border-border-strong transition">
+        <button
+          onClick={() => setRecommend(!recommend)}
+          className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-border hover:border-border-strong transition"
+        >
           <span className="flex items-center gap-2 text-sm">
             <CheckCircle2 size={14} className={cn(recommend ? 'text-success' : 'text-muted')} />
             I'd recommend this company to a friend
           </span>
-          <span className={cn(
-            'relative w-10 h-5 rounded-full transition',
-            recommend ? 'bg-success' : 'bg-surface-2'
-          )}>
+          <span className={cn('relative w-10 h-5 rounded-full transition', recommend ? 'bg-success' : 'bg-surface-2')}>
             <motion.span
               animate={{ x: recommend ? 22 : 2 }}
               transition={{ type: 'spring', stiffness: 600, damping: 30 }}
@@ -168,16 +210,15 @@ export default function WriteReviewPage() {
           </span>
         </button>
 
-        <button onClick={() => setAnonymous(!anonymous)}
-          className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-border hover:border-border-strong transition">
+        <button
+          onClick={() => setAnonymous(!anonymous)}
+          className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-border hover:border-border-strong transition"
+        >
           <span className="flex items-center gap-2 text-sm">
             <EyeOff size={14} className={cn(anonymous ? 'text-accent' : 'text-muted')} />
             Post anonymously
           </span>
-          <span className={cn(
-            'relative w-10 h-5 rounded-full transition',
-            anonymous ? 'bg-accent' : 'bg-surface-2'
-          )}>
+          <span className={cn('relative w-10 h-5 rounded-full transition', anonymous ? 'bg-accent' : 'bg-surface-2')}>
             <motion.span
               animate={{ x: anonymous ? 22 : 2 }}
               transition={{ type: 'spring', stiffness: 600, damping: 30 }}
@@ -192,8 +233,15 @@ export default function WriteReviewPage() {
         )}
       </Card>
 
-      <Button variant="accent" size="xl" magnetic className="w-full"
-        loading={busy} onClick={submit} disabled={title.length < 4}>
+      <Button
+        variant="accent"
+        size="xl"
+        magnetic
+        className="w-full"
+        loading={busy}
+        onClick={submit}
+        disabled={title.length < 4}
+      >
         Publish review
       </Button>
     </div>

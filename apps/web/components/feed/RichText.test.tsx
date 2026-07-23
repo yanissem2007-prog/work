@@ -4,7 +4,11 @@ import { RichText } from './RichText';
 
 // next/link needs a router context; stub it to a plain anchor for unit tests.
 vi.mock('next/link', () => ({
-  default: ({ href, children, ...p }: any) => <a href={href} {...p}>{children}</a>
+  default: ({ href, children, ...p }: any) => (
+    <a href={href} {...p}>
+      {children}
+    </a>
+  )
 }));
 
 describe('RichText', () => {

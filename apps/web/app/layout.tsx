@@ -36,7 +36,9 @@ export const metadata: Metadata = {
   referrer: 'origin-when-cross-origin',
   formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
-    type: 'website', siteName: 'WORK', url: SITE,
+    type: 'website',
+    siteName: 'WORK',
+    url: SITE,
     title: 'WORK — Where careers take shape',
     description: 'Jobs, communities, AI, and CV — the new professional network.',
     images: [{ url: '/og.png', width: 1200, height: 630, alt: 'WORK' }],
@@ -75,7 +77,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const dir = LOCALE_META[locale]?.dir ?? 'ltr';
 
   return (
-    <html lang={locale} dir={dir} suppressHydrationWarning className={`${inter.variable} ${mono.variable} ${fraunces.variable}`}>
+    <html
+      lang={locale}
+      dir={dir}
+      suppressHydrationWarning
+      className={`${inter.variable} ${mono.variable} ${fraunces.variable}`}
+    >
       <body className="antialiased font-sans selection:bg-accent/30 selection:text-fg">
         <SkipNav />
         <NextIntlClientProvider locale={locale} messages={messages}>

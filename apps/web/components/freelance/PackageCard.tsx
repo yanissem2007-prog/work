@@ -48,7 +48,9 @@ export function PackageCard({ pkg, selected, onSelect, onBuy, busy }: Props) {
           style={{ background: `radial-gradient(circle, ${tone}, transparent 60%)` }}
         />
       )}
-      <p className="text-2xs uppercase tracking-caps capitalize" style={{ color: tone }}>{pkg.tier}</p>
+      <p className="text-2xs uppercase tracking-caps capitalize" style={{ color: tone }}>
+        {pkg.tier}
+      </p>
       <p className="mt-1 font-medium leading-tight">{pkg.title}</p>
       {pkg.description && <p className="mt-2 text-sm text-muted line-clamp-3">{pkg.description}</p>}
 
@@ -58,8 +60,12 @@ export function PackageCard({ pkg, selected, onSelect, onBuy, busy }: Props) {
       </p>
 
       <div className="mt-3 flex gap-3 text-2xs text-muted">
-        <span className="flex items-center gap-1"><Clock size={11} /> {pkg.deliveryDays}d delivery</span>
-        <span className="flex items-center gap-1"><RotateCcw size={11} /> {pkg.revisions} revisions</span>
+        <span className="flex items-center gap-1">
+          <Clock size={11} /> {pkg.deliveryDays}d delivery
+        </span>
+        <span className="flex items-center gap-1">
+          <RotateCcw size={11} /> {pkg.revisions} revisions
+        </span>
       </div>
 
       {pkg.features && pkg.features.length > 0 && (
@@ -73,9 +79,14 @@ export function PackageCard({ pkg, selected, onSelect, onBuy, busy }: Props) {
       )}
 
       <Button
-        variant={selected ? 'accent' : 'glass'} className="w-full mt-5"
-        magnetic={selected} loading={busy && selected}
-        onClick={(e) => { e.stopPropagation(); onBuy(); }}
+        variant={selected ? 'accent' : 'glass'}
+        className="w-full mt-5"
+        magnetic={selected}
+        loading={busy && selected}
+        onClick={(e) => {
+          e.stopPropagation();
+          onBuy();
+        }}
       >
         Continue (${pkg.price})
       </Button>

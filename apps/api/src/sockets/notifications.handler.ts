@@ -5,8 +5,7 @@ export function registerNotifications(_io: Server, socket: Socket) {
   const uid = socket.data.userId as string;
 
   socket.on('notif:fetch', async (ack) => {
-    const list = await NotificationModel.find({ userId: uid, read: false })
-      .sort({ createdAt: -1 }).limit(30).lean();
+    const list = await NotificationModel.find({ userId: uid, read: false }).sort({ createdAt: -1 }).limit(30).lean();
     ack?.(list);
   });
 }

@@ -26,7 +26,11 @@ export interface GitHubRepo {
  *   owner/repo
  */
 export function parseRepoIdentifier(input: string): { owner: string; repo: string } {
-  const cleaned = input.trim().replace(/^https?:\/\//, '').replace(/\.git$/, '').replace(/\/$/, '');
+  const cleaned = input
+    .trim()
+    .replace(/^https?:\/\//, '')
+    .replace(/\.git$/, '')
+    .replace(/\/$/, '');
   const parts = cleaned.replace(/^github\.com\//, '').split('/');
   if (parts.length < 2 || !parts[0] || !parts[1]) {
     throw new HttpError(400, 'BAD_REPO', 'Invalid GitHub repo identifier');
@@ -60,7 +64,11 @@ export async function fetchRepoMetadata(input: string): Promise<GitHubRepo> {
     const readme = await gh<{ content: string; encoding: string }>(`/repos/${owner}/${repo}/readme`);
     if (readme.content) {
       const decoded = Buffer.from(readme.content, readme.encoding === 'base64' ? 'base64' : 'utf8').toString('utf8');
-      readmeExcerpt = decoded.replace(/!\[.*?\]\(.*?\)/g, '').replace(/```[\s\S]*?```/g, '').trim().slice(0, 800);
+      readmeExcerpt = decoded
+        .replace(/!\[.*?\]\(.*?\)/g, '')
+        .replace(/```[\s\S]*?```/g, '')
+        .trim()
+        .slice(0, 800);
     }
   } catch (e) {
     logger.debug(e, 'no readme');

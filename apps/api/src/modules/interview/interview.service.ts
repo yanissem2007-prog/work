@@ -38,7 +38,8 @@ export type Question = z.infer<typeof QuestionSchema>;
 export type Feedback = z.infer<typeof FeedbackSchema>;
 export type FinalReport = z.infer<typeof FinalSchema>;
 
-const SYSTEM_INTERVIEWER = (category: InterviewCategory, level: InterviewLevel, title: string, skills: string[]) => `
+const SYSTEM_INTERVIEWER = (category: InterviewCategory, level: InterviewLevel, title: string, skills: string[]) =>
+  `
 You are WORK AI, a friendly but rigorous interviewer.
 
 ROLE: Run a ${level}-level mock interview for "${title}" in the "${category}" track.
@@ -72,13 +73,21 @@ export const interviewService = {
   },
 
   async nextQuestion(opts: {
-    category: InterviewCategory; level: InterviewLevel; jobTitle?: string;
-    skills: string[]; previous: { question: string; answer?: string }[];
+    category: InterviewCategory;
+    level: InterviewLevel;
+    jobTitle?: string;
+    skills: string[];
+    previous: { question: string; answer?: string }[];
   }): Promise<Question> {
     if (!isAIEnabled()) return stubQuestion(opts);
 
     const client = openai()!;
-    const sys = SYSTEM_INTERVIEWER(opts.category, opts.level, opts.jobTitle ?? defaultTitle(opts.category), opts.skills);
+    const sys = SYSTEM_INTERVIEWER(
+      opts.category,
+      opts.level,
+      opts.jobTitle ?? defaultTitle(opts.category),
+      opts.skills
+    );
     const user = `
 Previous turns:
 ${opts.previous.map((t, i) => `Q${i + 1}: ${t.question}\nA${i + 1}: ${t.answer ?? '(no answer)'}`).join('\n\n')}
@@ -92,7 +101,10 @@ Return JSON: { "question": string, "kind": "open" | "technical" | "behavioral" }
         model: MODEL,
         response_format: { type: 'json_object' },
         temperature: 0.6,
-        messages: [{ role: 'system', content: sys }, { role: 'user', content: user }]
+        messages: [
+          { role: 'system', content: sys },
+          { role: 'user', content: user }
+        ]
       });
       return QuestionSchema.parse(JSON.parse(r.choices[0]?.message?.content ?? '{}'));
     } catch (e) {
@@ -102,8 +114,11 @@ Return JSON: { "question": string, "kind": "open" | "technical" | "behavioral" }
   },
 
   async scoreAnswer(opts: {
-    category: InterviewCategory; level: InterviewLevel; jobTitle?: string;
-    question: string; answer: string;
+    category: InterviewCategory;
+    level: InterviewLevel;
+    jobTitle?: string;
+    question: string;
+    answer: string;
   }): Promise<Feedback> {
     if (!isAIEnabled() || !opts.answer.trim()) return stubFeedback(opts.answer);
 
@@ -121,7 +136,10 @@ Score this answer. Return JSON:
         model: MODEL,
         response_format: { type: 'json_object' },
         temperature: 0.3,
-        messages: [{ role: 'system', content: SCORING_SYSTEM }, { role: 'user', content: prompt }]
+        messages: [
+          { role: 'system', content: SCORING_SYSTEM },
+          { role: 'user', content: prompt }
+        ]
       });
       return FeedbackSchema.parse(JSON.parse(r.choices[0]?.message?.content ?? '{}'));
     } catch (e) {
@@ -131,7 +149,9 @@ Score this answer. Return JSON:
   },
 
   async finalize(opts: {
-    category: InterviewCategory; level: InterviewLevel; jobTitle?: string;
+    category: InterviewCategory;
+    level: InterviewLevel;
+    jobTitle?: string;
     turns: { question: string; answer?: string; feedback?: Feedback }[];
   }): Promise<FinalReport> {
     if (!isAIEnabled()) return stubFinal(opts.turns);
@@ -140,9 +160,12 @@ Score this answer. Return JSON:
     const prompt = `
 TRACK: ${opts.category} · LEVEL: ${opts.level}
 TURNS (with per-turn feedback):
-${opts.turns.map((t, i) =>
-  `Q${i + 1}: ${t.question}\nA: ${t.answer ?? '(skipped)'}\nScore: ${t.feedback?.overall ?? '—'} · ${t.feedback?.coach ?? ''}`
-).join('\n\n')}
+${opts.turns
+  .map(
+    (t, i) =>
+      `Q${i + 1}: ${t.question}\nA: ${t.answer ?? '(skipped)'}\nScore: ${t.feedback?.overall ?? '—'} · ${t.feedback?.coach ?? ''}`
+  )
+  .join('\n\n')}
 
 Generate the final report. JSON:
 { score, summary, strengths: string[], weaknesses: string[], improvements: string[] }
@@ -152,7 +175,10 @@ Generate the final report. JSON:
         model: MODEL,
         response_format: { type: 'json_object' },
         temperature: 0.4,
-        messages: [{ role: 'system', content: FINAL_SYSTEM }, { role: 'user', content: prompt }]
+        messages: [
+          { role: 'system', content: FINAL_SYSTEM },
+          { role: 'user', content: prompt }
+        ]
       });
       return FinalSchema.parse(JSON.parse(r.choices[0]?.message?.content ?? '{}'));
     } catch (e) {
@@ -165,20 +191,29 @@ Generate the final report. JSON:
 /* ─── Deterministic fallbacks ─── */
 
 function defaultTitle(c: InterviewCategory): string {
-  return ({
-    frontend: 'Senior Frontend Engineer',
-    backend: 'Senior Backend Engineer',
-    design: 'Senior Product Designer',
-    hr: 'Product Manager',
-    marketing: 'Growth Marketing Lead',
-    communication: 'Customer Success Manager'
-  } as const)[c];
+  return (
+    {
+      frontend: 'Senior Frontend Engineer',
+      backend: 'Senior Backend Engineer',
+      design: 'Senior Product Designer',
+      hr: 'Product Manager',
+      marketing: 'Growth Marketing Lead',
+      communication: 'Customer Success Manager'
+    } as const
+  )[c];
 }
 
-function stubQuestion(opts: { category: InterviewCategory; level: InterviewLevel; previous: { question: string }[] }): Question {
+function stubQuestion(opts: {
+  category: InterviewCategory;
+  level: InterviewLevel;
+  previous: { question: string }[];
+}): Question {
   const bank: Record<InterviewCategory, { question: string; kind: 'open' | 'technical' | 'behavioral' }[]> = {
     frontend: [
-      { question: 'Walk me through a recent frontend project you shipped and the trade-offs you made.', kind: 'behavioral' },
+      {
+        question: 'Walk me through a recent frontend project you shipped and the trade-offs you made.',
+        kind: 'behavioral'
+      },
       { question: 'How would you measure and improve LCP on a content-heavy page?', kind: 'technical' },
       { question: 'Explain hydration vs server components in a framework you know.', kind: 'technical' },
       { question: 'Describe a time you debugged a tricky CSS layout issue.', kind: 'behavioral' },
@@ -235,11 +270,16 @@ function stubFeedback(answer: string): Feedback {
   const len = answer.trim().split(/\s+/).filter(Boolean).length;
   const base = Math.min(85, 35 + Math.floor(len / 4));
   return {
-    confidence: base + 5, vocabulary: base, technical: base - 4,
-    communication: base + 2, clarity: base, overall: base,
-    coach: len < 30
-      ? 'Answer was very short. Use STAR (Situation, Task, Action, Result) to add structure.'
-      : 'Solid answer. Add one measurable outcome and you push into senior territory.'
+    confidence: base + 5,
+    vocabulary: base,
+    technical: base - 4,
+    communication: base + 2,
+    clarity: base,
+    overall: base,
+    coach:
+      len < 30
+        ? 'Answer was very short. Use STAR (Situation, Task, Action, Result) to add structure.'
+        : 'Solid answer. Add one measurable outcome and you push into senior territory.'
   };
 }
 
@@ -250,7 +290,12 @@ function stubFinal(turns: { feedback?: Feedback; answer?: string }[]): FinalRepo
     : 50;
   return {
     score: avg,
-    summary: avg >= 75 ? 'Strong showing. Top-of-funnel material.' : avg >= 55 ? 'Solid foundation, room to sharpen impact.' : 'Needs more reps. Structure and specifics will lift you fast.',
+    summary:
+      avg >= 75
+        ? 'Strong showing. Top-of-funnel material.'
+        : avg >= 55
+          ? 'Solid foundation, room to sharpen impact.'
+          : 'Needs more reps. Structure and specifics will lift you fast.',
     strengths: ['Clear narrative arcs', 'Calm under technical pressure'],
     weaknesses: ['Outcomes rarely quantified', 'Tangents in long answers'],
     improvements: [

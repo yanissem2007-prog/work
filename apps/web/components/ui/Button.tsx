@@ -39,8 +39,7 @@ const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   /** Kept for API compatibility — intentionally no-ops (no gadget animations). */
   magnetic?: boolean;
@@ -53,7 +52,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const classes = cn(buttonVariants({ variant, size }), className);
 
     if (asChild) {
-      return <Slot ref={ref as never} className={classes} {...props}>{children}</Slot>;
+      return (
+        <Slot ref={ref as never} className={classes} {...props}>
+          {children}
+        </Slot>
+      );
     }
 
     return (

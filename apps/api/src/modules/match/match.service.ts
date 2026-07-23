@@ -10,16 +10,16 @@ import { logger } from '../../config/logger';
 import { vectorRerank } from './vector';
 
 export interface MatchBreakdown {
-  skills: number;       // 0-100 weighted Jaccard
-  experience: number;   // 0-100 level alignment
-  location: number;     // 0-100 remote/region match
-  recency: number;      // 0-100 fresh job preferred
-  interests: number;    // 0-100 from communities, follows, applied history
+  skills: number; // 0-100 weighted Jaccard
+  experience: number; // 0-100 level alignment
+  location: number; // 0-100 remote/region match
+  recency: number; // 0-100 fresh job preferred
+  interests: number; // 0-100 from communities, follows, applied history
 }
 
 export interface MatchResult {
   jobId: string;
-  match: number;          // 0-100 weighted
+  match: number; // 0-100 weighted
   breakdown: MatchBreakdown;
   reasons: string[];
   missingSkills: string[];
@@ -27,11 +27,9 @@ export interface MatchResult {
   aiExplanation?: string;
 }
 
-const WEIGHTS = { skills: 0.45, experience: 0.18, location: 0.12, recency: 0.10, interests: 0.15 };
+const WEIGHTS = { skills: 0.45, experience: 0.18, location: 0.12, recency: 0.1, interests: 0.15 };
 
-const LEVEL_ORDER: Record<string, number> = Object.fromEntries(
-  EXPERIENCE_LEVELS.map((l, i) => [l, i])
-);
+const LEVEL_ORDER: Record<string, number> = Object.fromEntries(EXPERIENCE_LEVELS.map((l, i) => [l, i]));
 
 const norm = (s: string) => s.trim().toLowerCase();
 
@@ -82,9 +80,7 @@ export const matchService = {
     // Skills: weighted Jaccard with a length-aware floor.
     const overlap = matchedSkills.length;
     const denom = Math.max(jobSkills.length, 1);
-    const skills = Math.round(
-      ((overlap / denom) * 0.7 + Math.min(overlap, 6) / 6 * 0.3) * 100
-    );
+    const skills = Math.round(((overlap / denom) * 0.7 + (Math.min(overlap, 6) / 6) * 0.3) * 100);
 
     // Experience: distance between user level and job level (closer = better).
     const userLvl = LEVEL_ORDER[ctx.desiredLevel ?? 'mid'] ?? 2;
@@ -95,8 +91,11 @@ export const matchService = {
     // Location: remote = 100; otherwise crude city contains.
     const location = job.remote
       ? 100
-      : ctx.location && job.location?.toLowerCase().includes(ctx.location.toLowerCase()) ? 90
-      : ctx.location && job.location ? 55 : 70;
+      : ctx.location && job.location?.toLowerCase().includes(ctx.location.toLowerCase())
+        ? 90
+        : ctx.location && job.location
+          ? 55
+          : 70;
 
     // Recency: posted within last 14 days = 100, falls off over 90 days.
     const ageDays = (Date.now() - new Date(job.createdAt as any).getTime()) / 86_400_000;
@@ -109,10 +108,10 @@ export const matchService = {
     const breakdown: MatchBreakdown = { skills, experience, location, recency, interests };
     const match = Math.round(
       breakdown.skills * WEIGHTS.skills +
-      breakdown.experience * WEIGHTS.experience +
-      breakdown.location * WEIGHTS.location +
-      breakdown.recency * WEIGHTS.recency +
-      breakdown.interests * WEIGHTS.interests
+        breakdown.experience * WEIGHTS.experience +
+        breakdown.location * WEIGHTS.location +
+        breakdown.recency * WEIGHTS.recency +
+        breakdown.interests * WEIGHTS.interests
     );
 
     const reasons: string[] = [];
@@ -130,8 +129,10 @@ export const matchService = {
     const client = openai()!;
     const user = await UserModel.findById(userId).select('name role headline skills').lean();
     const compact = results.slice(0, 5).map((r) => ({
-      jobId: r.jobId, match: r.match,
-      matched: r.matchedSkills.slice(0, 8), missing: r.missingSkills.slice(0, 8),
+      jobId: r.jobId,
+      match: r.match,
+      matched: r.matchedSkills.slice(0, 8),
+      missing: r.missingSkills.slice(0, 8),
       breakdown: r.breakdown
     }));
     try {
@@ -140,11 +141,15 @@ export const matchService = {
         response_format: { type: 'json_object' },
         temperature: 0.4,
         messages: [
-          { role: 'system', content:
-            `You explain why a job is a good match. Return JSON { "explanations": { "<jobId>": string } }.
-            Keep each under 30 words, second person, specific. Focus on what aligns AND one quick win.` },
-          { role: 'user', content:
-            `User: ${user?.name} · ${user?.role} · ${user?.headline ?? ''}\nSkills: ${(user?.skills as string[] | undefined)?.join(', ') ?? '—'}\n\nMatches:\n${JSON.stringify(compact, null, 2)}` }
+          {
+            role: 'system',
+            content: `You explain why a job is a good match. Return JSON { "explanations": { "<jobId>": string } }.
+            Keep each under 30 words, second person, specific. Focus on what aligns AND one quick win.`
+          },
+          {
+            role: 'user',
+            content: `User: ${user?.name} · ${user?.role} · ${user?.headline ?? ''}\nSkills: ${(user?.skills as string[] | undefined)?.join(', ') ?? '—'}\n\nMatches:\n${JSON.stringify(compact, null, 2)}`
+          }
         ]
       });
       const out = JSON.parse(resp.choices[0]?.message?.content ?? '{}');
@@ -170,7 +175,10 @@ export const matchService = {
 
     // Blend in vector similarity (cosine) when AI is enabled. Up to +12 pts.
     if (process.env.USE_VECTOR_SEARCH !== 'false') {
-      const sims = await vectorRerank(userId, scored.slice(0, 50).map((r) => r.jobId));
+      const sims = await vectorRerank(
+        userId,
+        scored.slice(0, 50).map((r) => r.jobId)
+      );
       if (sims.size > 0) {
         scored = scored.map((r) => {
           const s = sims.get(r.jobId);
@@ -189,7 +197,8 @@ export const matchService = {
     const jobs = await JobModel.find({ _id: { $in: ranked.map((r) => r.jobId) } }).lean();
     const byJob = new Map(jobs.map((j) => [String(j._id), j]));
     const companies = await CompanyModel.find({ _id: { $in: jobs.map((j) => j.companyId) } })
-      .select('name slug logo verified').lean();
+      .select('name slug logo verified')
+      .lean();
     const byCompany = new Map(companies.map((c) => [String(c._id), c]));
 
     return ranked
@@ -216,7 +225,7 @@ function guessLevel(profile: any): string {
   if (!profile?.experience?.length) return 'mid';
   const totalMonths = profile.experience.reduce((m: number, e: any) => {
     const start = e.start ? new Date(e.start).getTime() : 0;
-    const end = e.current ? Date.now() : (e.end ? new Date(e.end).getTime() : 0);
+    const end = e.current ? Date.now() : e.end ? new Date(e.end).getTime() : 0;
     if (!start || !end) return m;
     return m + Math.max(0, (end - start) / (30 * 86_400_000));
   }, 0);

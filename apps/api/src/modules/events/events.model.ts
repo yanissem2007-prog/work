@@ -1,27 +1,33 @@
 import { Schema, model } from 'mongoose';
 
 export const EVENT_TYPES = ['workshop', 'hackathon', 'conference', 'meetup', 'webinar'] as const;
-export type EventType = typeof EVENT_TYPES[number];
+export type EventType = (typeof EVENT_TYPES)[number];
 
 export const HOST_TYPES = ['community', 'university', 'user'] as const;
-export type HostType = typeof HOST_TYPES[number];
+export type HostType = (typeof HOST_TYPES)[number];
 
 export const RSVP_STATUSES = ['going', 'maybe', 'waitlist', 'cancelled'] as const;
-export type RsvpStatus = typeof RSVP_STATUSES[number];
+export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 
-const PrizeSchema = new Schema({
-  rank: Number,
-  title: String,
-  value: String,
-  description: String
-}, { _id: false });
+const PrizeSchema = new Schema(
+  {
+    rank: Number,
+    title: String,
+    value: String,
+    description: String
+  },
+  { _id: false }
+);
 
-const SpeakerSchema = new Schema({
-  userId: { type: Schema.Types.ObjectId, ref: 'User' },
-  name: String,
-  title: String,
-  avatar: String
-}, { _id: false });
+const SpeakerSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: 'User' },
+    name: String,
+    title: String,
+    avatar: String
+  },
+  { _id: false }
+);
 
 const EventSchema = new Schema(
   {

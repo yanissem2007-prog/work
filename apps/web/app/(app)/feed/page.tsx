@@ -37,9 +37,12 @@ export default function FeedPage() {
   // Infinite scroll observer
   useEffect(() => {
     if (!sentinel.current || !hasNextPage) return;
-    const obs = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) fetchNextPage();
-    }, { rootMargin: '600px 0px' });
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) fetchNextPage();
+      },
+      { rootMargin: '600px 0px' }
+    );
     obs.observe(sentinel.current);
     return () => obs.disconnect();
   }, [hasNextPage, fetchNextPage]);
@@ -49,7 +52,9 @@ export default function FeedPage() {
     if (!socket) return;
     const onNew = () => setNewCount((c) => c + 1);
     socket.on('post:new', onNew);
-    return () => { socket.off('post:new', onNew); };
+    return () => {
+      socket.off('post:new', onNew);
+    };
   }, [socket]);
 
   function loadNew() {
@@ -95,7 +100,9 @@ export default function FeedPage() {
         <AnimatePresence>
           {newCount > 0 && (
             <motion.button
-              initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -8, opacity: 0 }}
+              initial={{ y: -16, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -8, opacity: 0 }}
               onClick={loadNew}
               className="sticky top-14 z-10 mx-auto block glass-strong rounded-pill px-4 py-2 text-xs font-medium shadow-glow"
             >
@@ -108,17 +115,23 @@ export default function FeedPage() {
 
         {isLoading && (
           <div className="space-y-4">
-            {Array.from({ length: 3 }).map((_, i) => <FeedSkeleton key={i} />)}
+            {Array.from({ length: 3 }).map((_, i) => (
+              <FeedSkeleton key={i} />
+            ))}
           </div>
         )}
 
         <AnimatePresence mode="popLayout">
-          {posts.map((p) => <PostCard key={p.id} post={p} />)}
+          {posts.map((p) => (
+            <PostCard key={p.id} post={p} />
+          ))}
         </AnimatePresence>
 
         <div ref={sentinel} />
         {isFetchingNextPage && (
-          <div className="grid place-items-center py-6"><Spinner size={20} /></div>
+          <div className="grid place-items-center py-6">
+            <Spinner size={20} />
+          </div>
         )}
         {!hasNextPage && posts.length > 0 && (
           <p className="text-center text-2xs text-muted py-6">You're all caught up · {posts.length} posts</p>
@@ -151,8 +164,11 @@ function FeedSkeleton() {
 
 function TrendingTopics() {
   const tags = [
-    { tag: 'AI', count: '24.1k' }, { tag: 'frontend', count: '18.2k' },
-    { tag: 'algeria', count: '9.4k' }, { tag: 'remote', count: '14.7k' }, { tag: 'design', count: '11.3k' }
+    { tag: 'AI', count: '24.1k' },
+    { tag: 'frontend', count: '18.2k' },
+    { tag: 'algeria', count: '9.4k' },
+    { tag: 'remote', count: '14.7k' },
+    { tag: 'design', count: '11.3k' }
   ];
   return (
     <Card variant="glass" size="md">
@@ -160,7 +176,10 @@ function TrendingTopics() {
       <CardDescription className="mt-1">What people are talking about</CardDescription>
       <ul className="mt-4 space-y-2">
         {tags.map((t) => (
-          <li key={t.tag} className="flex items-center justify-between hover:bg-surface rounded-lg px-2 py-1.5 cursor-pointer">
+          <li
+            key={t.tag}
+            className="flex items-center justify-between hover:bg-surface rounded-lg px-2 py-1.5 cursor-pointer"
+          >
             <span className="text-sm">#{t.tag}</span>
             <span className="text-2xs text-muted">{t.count}</span>
           </li>
@@ -193,7 +212,9 @@ function SuggestedPeople() {
               <p className="text-sm font-medium truncate">{u.name}</p>
               <p className="text-2xs text-muted truncate">{u.headline ?? `@${u.handle}`}</p>
             </div>
-            <Button size="xs" variant="glass" onClick={() => follow(u.id)}>Follow</Button>
+            <Button size="xs" variant="glass" onClick={() => follow(u.id)}>
+              Follow
+            </Button>
           </li>
         ))}
       </ul>

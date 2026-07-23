@@ -21,7 +21,10 @@ type HomeItem =
   | { kind: 'communities'; data: { communities: any[] } }
   | { kind: 'course'; data: any };
 
-interface Page { items: HomeItem[]; cursor?: string }
+interface Page {
+  items: HomeItem[];
+  cursor?: string;
+}
 
 export default function HomePage() {
   const sentinel = useRef<HTMLDivElement>(null);
@@ -39,7 +42,9 @@ export default function HomePage() {
       setNewCount((c) => c + 1);
     };
     socket.on('post:new', onNew);
-    return () => { socket.off('post:new', onNew); };
+    return () => {
+      socket.off('post:new', onNew);
+    };
   }, [socket, myId]);
 
   function revealNew() {
@@ -48,21 +53,30 @@ export default function HomePage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteQuery<Page, Error, { pages: Page[]; pageParams: unknown[] }, [string], string | undefined>({
-      queryKey: ['home-feed'],
-      initialPageParam: undefined,
-      queryFn: async ({ pageParam }) => {
-        const r = await api.get('/home/feed', { params: { cursor: pageParam } });
-        return { items: r.data.data as HomeItem[], cursor: r.data.meta?.cursor };
-      },
-      getNextPageParam: (last) => last.cursor
-    });
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteQuery<
+    Page,
+    Error,
+    { pages: Page[]; pageParams: unknown[] },
+    [string],
+    string | undefined
+  >({
+    queryKey: ['home-feed'],
+    initialPageParam: undefined,
+    queryFn: async ({ pageParam }) => {
+      const r = await api.get('/home/feed', { params: { cursor: pageParam } });
+      return { items: r.data.data as HomeItem[], cursor: r.data.meta?.cursor };
+    },
+    getNextPageParam: (last) => last.cursor
+  });
 
   useEffect(() => {
     if (!sentinel.current || !hasNextPage) return;
-    const obs = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) fetchNextPage(); },
-      { rootMargin: '700px 0px' });
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) fetchNextPage();
+      },
+      { rootMargin: '700px 0px' }
+    );
     obs.observe(sentinel.current);
     return () => obs.disconnect();
   }, [hasNextPage, fetchNextPage]);
@@ -90,7 +104,8 @@ export default function HomePage() {
 
         {/* Welcome card */}
         <motion.section
-          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
           className="relative rounded-3xl glass-strong overflow-hidden p-6 sm:p-7"
         >
           <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-40" />
@@ -108,7 +123,11 @@ export default function HomePage() {
 
         <PostComposer />
 
-        {isLoading && <div className="grid place-items-center py-10"><Spinner /></div>}
+        {isLoading && (
+          <div className="grid place-items-center py-10">
+            <Spinner />
+          </div>
+        )}
 
         <AnimatePresence mode="popLayout">
           {items.map((item, i) => (
@@ -126,7 +145,9 @@ export default function HomePage() {
 
         <div ref={sentinel} />
         {isFetchingNextPage && (
-          <div className="grid place-items-center py-6"><Spinner size={20} /></div>
+          <div className="grid place-items-center py-6">
+            <Spinner size={20} />
+          </div>
         )}
         {!hasNextPage && items.length > 0 && (
           <p className="text-center text-2xs text-muted py-6">End of feed · {items.length} cards</p>
@@ -191,10 +212,15 @@ function keyOf(item: HomeItem, i: number): string {
 
 function renderItem(item: HomeItem) {
   switch (item.kind) {
-    case 'post': return <PostCard post={item.data} />;
-    case 'job': return <JobRecCard data={item.data} />;
-    case 'people': return <PeopleCard users={item.data.users} />;
-    case 'communities': return <CommunitiesCard communities={item.data.communities} />;
-    case 'course': return <CourseCard data={item.data} />;
+    case 'post':
+      return <PostCard post={item.data} />;
+    case 'job':
+      return <JobRecCard data={item.data} />;
+    case 'people':
+      return <PeopleCard users={item.data.users} />;
+    case 'communities':
+      return <CommunitiesCard communities={item.data.communities} />;
+    case 'course':
+      return <CourseCard data={item.data} />;
   }
 }

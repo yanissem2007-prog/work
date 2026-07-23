@@ -35,7 +35,10 @@ No generic CRUD apps. Output strict JSON only.
 `.trim();
 
 export async function generateIdeas(input: {
-  userId: string; goal?: string; kinds?: ProjectKind[]; count?: number;
+  userId: string;
+  goal?: string;
+  kinds?: ProjectKind[];
+  count?: number;
 }): Promise<Idea[]> {
   const count = Math.min(8, Math.max(3, input.count ?? 6));
   if (!isAIEnabled()) return stubBatch(input, count);
@@ -86,7 +89,9 @@ For each idea, return JSON matching:
   }
 }
 
-export function toneOf(kind: ProjectKind): string { return TONES[kind]; }
+export function toneOf(kind: ProjectKind): string {
+  return TONES[kind];
+}
 
 /* ─── Deterministic fallback so the page still works without an API key ─── */
 function stubBatch(input: { goal?: string; kinds?: ProjectKind[] }, count: number): Idea[] {
@@ -164,8 +169,6 @@ function stubBatch(input: { goal?: string; kinds?: ProjectKind[] }, count: numbe
       nextSteps: ['Model token graph', 'Pick export targets', 'Sketch playground UI']
     }
   ];
-  const filtered = input.kinds?.length
-    ? ideas.filter((i) => input.kinds!.includes(i.kind))
-    : ideas;
+  const filtered = input.kinds?.length ? ideas.filter((i) => input.kinds!.includes(i.kind)) : ideas;
   return filtered.slice(0, count);
 }

@@ -4,8 +4,21 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Sparkles, ArrowLeft, ArrowRight, X, Check, Zap, Bot, Trophy, Rocket,
-  User as UserIcon, FileText, Users2, MessageSquare, Compass, Award
+  Sparkles,
+  ArrowLeft,
+  ArrowRight,
+  X,
+  Check,
+  Zap,
+  Bot,
+  Trophy,
+  Rocket,
+  User as UserIcon,
+  FileText,
+  Users2,
+  MessageSquare,
+  Compass,
+  Award
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useOnboardingStore, ONBOARDING_TOTAL, type MissionState } from '@/stores/onboardingStore';
@@ -23,15 +36,105 @@ interface StepDef {
 }
 
 const STEPS: StepDef[] = [
-  { id: 'welcome',       eyebrow: 'Step 01 · Boot sequence', title: (<>Welcome to <span className="gradient-text italic">WORK</span>.</>),                 body: "You're entering the operating system for your career. Jobs, communities, AI, gamification — all in one place.", guide: "Hi. I'm WORK AI. I'll walk you through everything in under 2 minutes." },
-  { id: 'identity',      eyebrow: 'Step 02 · Identity',      title: (<>Create your <span className="gradient-text italic">identity</span>.</>),            body: 'Profile, avatar, bio, skills, portfolio, CV — recruiters see all of it.',                                       guide: 'A complete profile gets 3.4× more recruiter views.' },
-  { id: 'jobs',          eyebrow: 'Step 03 · Opportunities', title: (<>Discover <span className="gradient-text italic">jobs</span> that pick you.</>),     body: 'Search 240k+ live roles. AI surfaces matches with explanations — you stay in the top 0.1%.',                  guide: 'Stop scrolling job boards. Let the boards scroll to you.' },
-  { id: 'social',        eyebrow: 'Step 04 · Network',       title: (<>The <span className="gradient-text italic">social</span> universe.</>),             body: 'Post, like, comment, repost, bookmark. Follow the people building what comes next.',                            guide: 'Networks compound. Plant seeds before you need them.' },
-  { id: 'communities',   eyebrow: 'Step 05 · Communities',   title: (<>Find your <span className="gradient-text italic">tribe</span>.</>),                 body: 'Discord-style spaces with channels, events, and moderation — for engineers, designers, students, founders.',  guide: 'The best opportunities live inside the right community. Join two today.' },
-  { id: 'ai',            eyebrow: 'Step 06 · AI',            title: (<>Your AI <span className="gradient-text italic">copilot</span>.</>),                 body: 'CV analyzer, mock interviewer, roadmap generator, project ideas, career coach. Always on. Always tailored.',  guide: 'Hit ⌘I anywhere — I am one keystroke away.' },
-  { id: 'messaging',     eyebrow: 'Step 07 · Messaging',     title: (<>Talk to <span className="gradient-text italic">anyone</span>.</>),                  body: 'DMs, group chats, recruiter inbox. Reactions, attachments, presence, typing — all real-time.',                guide: "Recruiters here actually reply. The platform punishes the ones who don't." },
-  { id: 'gamification',  eyebrow: 'Step 08 · Progress',      title: (<>Earn <span className="gradient-text italic">XP</span>. Unlock badges.</>),          body: 'Every action moves your level and streak — visible signal that compounds.',                                    guide: "You're already at " },
-  { id: 'mission',       eyebrow: 'Step 09 · First mission', title: (<>Your <span className="gradient-text italic">first mission</span> starts now.</>),  body: 'Six quick wins to unlock the platform. Each one earns XP. Each one moves the needle.',                          guide: 'Ten minutes. Future-you will thank Today-you.' }
+  {
+    id: 'welcome',
+    eyebrow: 'Step 01 · Boot sequence',
+    title: (
+      <>
+        Welcome to <span className="gradient-text italic">WORK</span>.
+      </>
+    ),
+    body: "You're entering the operating system for your career. Jobs, communities, AI, gamification — all in one place.",
+    guide: "Hi. I'm WORK AI. I'll walk you through everything in under 2 minutes."
+  },
+  {
+    id: 'identity',
+    eyebrow: 'Step 02 · Identity',
+    title: (
+      <>
+        Create your <span className="gradient-text italic">identity</span>.
+      </>
+    ),
+    body: 'Profile, avatar, bio, skills, portfolio, CV — recruiters see all of it.',
+    guide: 'A complete profile gets 3.4× more recruiter views.'
+  },
+  {
+    id: 'jobs',
+    eyebrow: 'Step 03 · Opportunities',
+    title: (
+      <>
+        Discover <span className="gradient-text italic">jobs</span> that pick you.
+      </>
+    ),
+    body: 'Search 240k+ live roles. AI surfaces matches with explanations — you stay in the top 0.1%.',
+    guide: 'Stop scrolling job boards. Let the boards scroll to you.'
+  },
+  {
+    id: 'social',
+    eyebrow: 'Step 04 · Network',
+    title: (
+      <>
+        The <span className="gradient-text italic">social</span> universe.
+      </>
+    ),
+    body: 'Post, like, comment, repost, bookmark. Follow the people building what comes next.',
+    guide: 'Networks compound. Plant seeds before you need them.'
+  },
+  {
+    id: 'communities',
+    eyebrow: 'Step 05 · Communities',
+    title: (
+      <>
+        Find your <span className="gradient-text italic">tribe</span>.
+      </>
+    ),
+    body: 'Discord-style spaces with channels, events, and moderation — for engineers, designers, students, founders.',
+    guide: 'The best opportunities live inside the right community. Join two today.'
+  },
+  {
+    id: 'ai',
+    eyebrow: 'Step 06 · AI',
+    title: (
+      <>
+        Your AI <span className="gradient-text italic">copilot</span>.
+      </>
+    ),
+    body: 'CV analyzer, mock interviewer, roadmap generator, project ideas, career coach. Always on. Always tailored.',
+    guide: 'Hit ⌘I anywhere — I am one keystroke away.'
+  },
+  {
+    id: 'messaging',
+    eyebrow: 'Step 07 · Messaging',
+    title: (
+      <>
+        Talk to <span className="gradient-text italic">anyone</span>.
+      </>
+    ),
+    body: 'DMs, group chats, recruiter inbox. Reactions, attachments, presence, typing — all real-time.',
+    guide: "Recruiters here actually reply. The platform punishes the ones who don't."
+  },
+  {
+    id: 'gamification',
+    eyebrow: 'Step 08 · Progress',
+    title: (
+      <>
+        Earn <span className="gradient-text italic">XP</span>. Unlock badges.
+      </>
+    ),
+    body: 'Every action moves your level and streak — visible signal that compounds.',
+    guide: "You're already at "
+  },
+  {
+    id: 'mission',
+    eyebrow: 'Step 09 · First mission',
+    title: (
+      <>
+        Your <span className="gradient-text italic">first mission</span> starts now.
+      </>
+    ),
+    body: 'Six quick wins to unlock the platform. Each one earns XP. Each one moves the needle.',
+    guide: 'Ten minutes. Future-you will thank Today-you.'
+  }
 ];
 
 interface MissionItem {
@@ -43,12 +146,12 @@ interface MissionItem {
 }
 
 const MISSIONS: MissionItem[] = [
-  { key: 'profile',         label: 'Complete your profile',  xp: 50, href: '/profile',     icon: UserIcon },
-  { key: 'cv',              label: 'Build your first CV',    xp: 50, href: '/cv-builder',  icon: FileText },
-  { key: 'community',       label: 'Join a community',       xp: 25, href: '/communities', icon: Users2 },
-  { key: 'firstPost',       label: 'Post to the feed',       xp: 25, href: '/feed',        icon: MessageSquare },
-  { key: 'generateRoadmap', label: 'Generate an AI roadmap', xp: 40, href: '/roadmap',     icon: Compass },
-  { key: 'aiInteract',      label: 'Chat with the AI',       xp: 25, href: '/ai',          icon: Bot }
+  { key: 'profile', label: 'Complete your profile', xp: 50, href: '/profile', icon: UserIcon },
+  { key: 'cv', label: 'Build your first CV', xp: 50, href: '/cv-builder', icon: FileText },
+  { key: 'community', label: 'Join a community', xp: 25, href: '/communities', icon: Users2 },
+  { key: 'firstPost', label: 'Post to the feed', xp: 25, href: '/feed', icon: MessageSquare },
+  { key: 'generateRoadmap', label: 'Generate an AI roadmap', xp: 40, href: '/roadmap', icon: Compass },
+  { key: 'aiInteract', label: 'Chat with the AI', xp: 25, href: '/ai', icon: Bot }
 ];
 
 export function Onboarding() {
@@ -69,7 +172,9 @@ export function Onboarding() {
     if (!open) return;
     const o = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = o; };
+    return () => {
+      document.body.style.overflow = o;
+    };
   }, [open]);
 
   const def = STEPS[step];
@@ -81,7 +186,9 @@ export function Onboarding() {
     <AnimatePresence>
       {open && (
         <motion.div
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           transition={{ duration: 0.4 }}
           className="fixed inset-0 z-[200] grid place-items-center p-3 sm:p-6"
         >
@@ -97,14 +204,18 @@ export function Onboarding() {
             />
           </div>
 
-          <button onClick={skip}
+          <button
+            onClick={skip}
             className="absolute top-4 right-4 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill glass text-muted hover:text-fg transition text-xs"
             aria-label="Skip onboarding"
-          >Skip <X size={12} /></button>
+          >
+            Skip <X size={12} />
+          </button>
 
           <motion.div
             key={xp}
-            initial={{ scale: 0.95 }} animate={{ scale: 1 }}
+            initial={{ scale: 0.95 }}
+            animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 380, damping: 22 }}
             className="absolute top-4 left-4 z-30 inline-flex items-center gap-2 px-3 py-1.5 rounded-pill glass shadow-glow"
           >
@@ -179,14 +290,12 @@ export function Onboarding() {
 
               <div className="mt-7 flex items-center gap-1.5">
                 {STEPS.map((_, i) => (
-                  <button key={i} onClick={() => setStep(i)}
-                    aria-label={`Go to step ${i + 1}`} className="group p-1">
+                  <button key={i} onClick={() => setStep(i)} aria-label={`Go to step ${i + 1}`} className="group p-1">
                     <motion.span
                       animate={{
                         width: i === step ? 28 : 8,
-                        backgroundColor: i === step
-                          ? 'var(--accent)'
-                          : i < step ? 'var(--fg-soft)' : 'var(--border-strong)'
+                        backgroundColor:
+                          i === step ? 'var(--accent)' : i < step ? 'var(--fg-soft)' : 'var(--border-strong)'
                       }}
                       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                       className="block h-1.5 rounded-full"
@@ -215,8 +324,7 @@ export function Onboarding() {
 
               <p className="mt-4 text-2xs text-muted hidden md:block">
                 <kbd className="px-1 py-0.5 rounded border border-border bg-surface text-[10px]">←</kbd>
-                <kbd className="ml-1 px-1 py-0.5 rounded border border-border bg-surface text-[10px]">→</kbd>
-                {' '}navigate ·
+                <kbd className="ml-1 px-1 py-0.5 rounded border border-border bg-surface text-[10px]">→</kbd> navigate ·
                 <kbd className="ml-1 px-1 py-0.5 rounded border border-border bg-surface text-[10px]">esc</kbd> skip
               </p>
             </div>
@@ -254,17 +362,25 @@ function MissionList({ missions }: { missions: MissionState }) {
         {MISSIONS.map((m, i) => {
           const isDone = !!missions[m.key];
           return (
-            <motion.li key={m.key}
-              initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.04 }}>
-              <Link href={m.href} className={cn(
-                'flex items-center gap-3 rounded-xl px-3 py-2 transition',
-                isDone ? 'bg-success/10 text-success' : 'bg-surface hover:bg-surface-2'
-              )}>
-                <span className={cn(
-                  'size-7 rounded-lg grid place-items-center shrink-0',
-                  isDone ? 'bg-success/20' : 'bg-bg-elev'
-                )}>
+            <motion.li
+              key={m.key}
+              initial={{ opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.04 }}
+            >
+              <Link
+                href={m.href}
+                className={cn(
+                  'flex items-center gap-3 rounded-xl px-3 py-2 transition',
+                  isDone ? 'bg-success/10 text-success' : 'bg-surface hover:bg-surface-2'
+                )}
+              >
+                <span
+                  className={cn(
+                    'size-7 rounded-lg grid place-items-center shrink-0',
+                    isDone ? 'bg-success/20' : 'bg-bg-elev'
+                  )}
+                >
                   {isDone ? <Check size={13} /> : <m.icon size={13} />}
                 </span>
                 <p className={cn('flex-1 text-sm', isDone && 'line-through opacity-70')}>{m.label}</p>

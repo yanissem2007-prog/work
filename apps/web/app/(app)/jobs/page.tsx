@@ -26,19 +26,25 @@ export default function JobsPage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const sentinel = useRef<HTMLDivElement>(null);
 
-  const params = useMemo(() => ({
-    q: q || undefined,
-    type: filters.type.join(',') || undefined,
-    experience: filters.experience.join(',') || undefined,
-    remote: filters.remote ? 'true' : undefined,
-    region: filters.region.join(',') || undefined,
-    skills: filters.skills.join(',') || undefined,
-    salaryMin: filters.salaryMin
-  }), [q, filters]);
+  const params = useMemo(
+    () => ({
+      q: q || undefined,
+      type: filters.type.join(',') || undefined,
+      experience: filters.experience.join(',') || undefined,
+      remote: filters.remote ? 'true' : undefined,
+      region: filters.region.join(',') || undefined,
+      skills: filters.skills.join(',') || undefined,
+      salaryMin: filters.salaryMin
+    }),
+    [q, filters]
+  );
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteQuery<
-    { items: Job[]; cursor?: string }, Error, { pages: { items: Job[]; cursor?: string }[]; pageParams: unknown[] },
-    [string, typeof params], string | undefined
+    { items: Job[]; cursor?: string },
+    Error,
+    { pages: { items: Job[]; cursor?: string }[]; pageParams: unknown[] },
+    [string, typeof params],
+    string | undefined
   >({
     queryKey: ['jobs', params],
     initialPageParam: undefined,
@@ -75,10 +81,14 @@ export default function JobsPage() {
         </div>
         <div className="flex gap-2">
           <Link href="/jobs/saved">
-            <Button variant="glass" size="sm"><Bookmark size={14} /> Saved</Button>
+            <Button variant="glass" size="sm">
+              <Bookmark size={14} /> Saved
+            </Button>
           </Link>
           <Link href="/jobs/applications">
-            <Button variant="glass" size="sm"><Briefcase size={14} /> My applications</Button>
+            <Button variant="glass" size="sm">
+              <Briefcase size={14} /> My applications
+            </Button>
           </Link>
           {isRecruiter && (
             <Button variant="accent" magnetic size="sm" onClick={() => router.push('/jobs/new')}>
@@ -90,9 +100,13 @@ export default function JobsPage() {
 
       <div className="flex gap-2">
         <div className="flex-1">
-          <Input variant="glass" leading={<Search size={16} />}
+          <Input
+            variant="glass"
+            leading={<Search size={16} />}
             placeholder="Search jobs, companies, skills…"
-            value={q} onChange={(e) => setQ(e.target.value)} />
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
         </div>
         <Button variant="glass" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
           <SlidersHorizontal size={14} /> Filters
@@ -106,7 +120,9 @@ export default function JobsPage() {
 
         <div className="space-y-3 min-w-0">
           {isLoading && (
-            <div className="grid place-items-center py-10"><Spinner /></div>
+            <div className="grid place-items-center py-10">
+              <Spinner />
+            </div>
           )}
           {!isLoading && jobs.length === 0 && (
             <div className="glass rounded-2xl py-16 text-center">
@@ -122,7 +138,11 @@ export default function JobsPage() {
           </motion.div>
 
           <div ref={sentinel} />
-          {isFetchingNextPage && <div className="grid place-items-center py-4"><Spinner size={18} /></div>}
+          {isFetchingNextPage && (
+            <div className="grid place-items-center py-4">
+              <Spinner size={18} />
+            </div>
+          )}
           {!hasNextPage && jobs.length > 0 && (
             <p className="text-center text-2xs text-muted py-6">End of results · {jobs.length} jobs</p>
           )}

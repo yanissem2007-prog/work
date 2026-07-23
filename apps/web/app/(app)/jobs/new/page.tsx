@@ -41,7 +41,8 @@ export default function NewJobPage() {
   const [busy, setBusy] = useState(false);
 
   function addSkill(s: string) {
-    const v = s.trim(); if (!v) return;
+    const v = s.trim();
+    if (!v) return;
     if (!skills.includes(v)) setSkills([...skills, v]);
     setSkillInput('');
   }
@@ -54,16 +55,25 @@ export default function NewJobPage() {
     setBusy(true);
     try {
       const r = await api.post('/jobs', {
-        companyId, title, description, type, experienceLevel, remote,
-        location: location || undefined, region: region || undefined,
-        salaryMin: salaryMin || undefined, salaryMax: salaryMax || undefined,
+        companyId,
+        title,
+        description,
+        type,
+        experienceLevel,
+        remote,
+        location: location || undefined,
+        region: region || undefined,
+        salaryMin: salaryMin || undefined,
+        salaryMax: salaryMax || undefined,
         skills
       });
       toast.success('Job posted');
       router.push(`/jobs/${r.data.data._id}`);
     } catch (e: any) {
       toast.error(e?.response?.data?.error?.message ?? 'Could not post');
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (companies && companies.length === 0) {
@@ -93,15 +103,17 @@ export default function NewJobPage() {
           <p className="text-eyebrow mb-3">Company</p>
           <div className="flex flex-wrap gap-2">
             {companies.map((c) => (
-              <button key={c._id}
+              <button
+                key={c._id}
                 onClick={() => setCompanyId(c._id)}
                 className={cn(
                   'flex items-center gap-2 px-3 py-2 rounded-xl border transition',
-                  companyId === c._id ? 'border-accent bg-surface-2' : 'border-border bg-surface hover:border-border-strong'
-                )}>
-                <div className="size-6 rounded-md bg-bg-elev grid place-items-center text-xs">
-                  {c.name.slice(0, 1)}
-                </div>
+                  companyId === c._id
+                    ? 'border-accent bg-surface-2'
+                    : 'border-border bg-surface hover:border-border-strong'
+                )}
+              >
+                <div className="size-6 rounded-md bg-bg-elev grid place-items-center text-xs">{c.name.slice(0, 1)}</div>
                 <span className="text-sm">{c.name}</span>
               </button>
             ))}
@@ -110,8 +122,12 @@ export default function NewJobPage() {
       )}
 
       <Card variant="glass" className="space-y-4">
-        <Input label="Job title" value={title} onChange={(e) => setTitle(e.target.value)}
-          placeholder="Senior Product Engineer" />
+        <Input
+          label="Job title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Senior Product Engineer"
+        />
         <Textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -126,7 +142,9 @@ export default function NewJobPage() {
           <p className="text-2xs uppercase tracking-caps text-muted mb-2">Type</p>
           <div className="flex flex-wrap gap-1.5">
             {TYPES.map((t) => (
-              <Chip key={t} active={type === t} onClick={() => setType(t)}>{t.replace('-', ' ')}</Chip>
+              <Chip key={t} active={type === t} onClick={() => setType(t)}>
+                {t.replace('-', ' ')}
+              </Chip>
             ))}
           </div>
         </div>
@@ -134,7 +152,9 @@ export default function NewJobPage() {
           <p className="text-2xs uppercase tracking-caps text-muted mb-2">Experience</p>
           <div className="flex flex-wrap gap-1.5">
             {LEVELS.map((l) => (
-              <Chip key={l} active={experienceLevel === l} onClick={() => setExperienceLevel(l)}>{l}</Chip>
+              <Chip key={l} active={experienceLevel === l} onClick={() => setExperienceLevel(l)}>
+                {l}
+              </Chip>
             ))}
           </div>
         </div>
@@ -143,17 +163,27 @@ export default function NewJobPage() {
       <Card variant="glass" className="space-y-4">
         <label className="flex items-center justify-between cursor-pointer">
           <span className="text-sm font-medium">Remote</span>
-          <input type="checkbox" checked={remote} onChange={(e) => setRemote(e.target.checked)}
-            className="accent-[var(--accent)]" />
+          <input
+            type="checkbox"
+            checked={remote}
+            onChange={(e) => setRemote(e.target.checked)}
+            className="accent-[var(--accent)]"
+          />
         </label>
         <div className="grid sm:grid-cols-2 gap-3">
-          <Input label="Location" placeholder="Algiers / NYC / SF" value={location}
-            onChange={(e) => setLocation(e.target.value)} />
+          <Input
+            label="Location"
+            placeholder="Algiers / NYC / SF"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+          />
           <div>
             <p className="text-2xs uppercase tracking-caps text-muted mb-2">Region</p>
             <div className="flex flex-wrap gap-1.5">
               {REGIONS.map((r) => (
-                <Chip key={r} active={region === r} onClick={() => setRegion(region === r ? '' : r)}>{r}</Chip>
+                <Chip key={r} active={region === r} onClick={() => setRegion(region === r ? '' : r)}>
+                  {r}
+                </Chip>
               ))}
             </div>
           </div>
@@ -163,10 +193,20 @@ export default function NewJobPage() {
       <Card variant="glass">
         <p className="text-eyebrow mb-3">Salary range (USD)</p>
         <div className="grid sm:grid-cols-2 gap-3">
-          <Input type="number" leading={<span className="text-xs">$</span>} placeholder="Min"
-            value={salaryMin} onChange={(e) => setSalaryMin(e.target.value === '' ? '' : Number(e.target.value))} />
-          <Input type="number" leading={<span className="text-xs">$</span>} placeholder="Max"
-            value={salaryMax} onChange={(e) => setSalaryMax(e.target.value === '' ? '' : Number(e.target.value))} />
+          <Input
+            type="number"
+            leading={<span className="text-xs">$</span>}
+            placeholder="Min"
+            value={salaryMin}
+            onChange={(e) => setSalaryMin(e.target.value === '' ? '' : Number(e.target.value))}
+          />
+          <Input
+            type="number"
+            leading={<span className="text-xs">$</span>}
+            placeholder="Max"
+            value={salaryMax}
+            onChange={(e) => setSalaryMax(e.target.value === '' ? '' : Number(e.target.value))}
+          />
         </div>
       </Card>
 
@@ -176,7 +216,12 @@ export default function NewJobPage() {
           placeholder="Type a skill, press Enter"
           value={skillInput}
           onChange={(e) => setSkillInput(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill(skillInput); } }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addSkill(skillInput);
+            }
+          }}
         />
         {skills.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -189,23 +234,32 @@ export default function NewJobPage() {
         )}
       </Card>
 
-      <Button variant="accent" size="lg" magnetic className="w-full"
-        loading={busy} onClick={submit}
-        disabled={!companyId || !title.trim() || description.length < 20}>
+      <Button
+        variant="accent"
+        size="lg"
+        magnetic
+        className="w-full"
+        loading={busy}
+        onClick={submit}
+        disabled={!companyId || !title.trim() || description.length < 20}
+      >
         Publish job <ArrowRight size={16} />
       </Button>
     </div>
   );
 }
 
-function Chip({ active, onClick, children }:
-  { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick}
+    <button
+      onClick={onClick}
       className={cn(
         'inline-flex items-center rounded-pill px-3 py-1 text-xs border capitalize transition',
-        active ? 'bg-accent/10 border-accent text-accent' : 'bg-surface border-border text-fg-soft hover:border-border-strong'
-      )}>
+        active
+          ? 'bg-accent/10 border-accent text-accent'
+          : 'bg-surface border-border text-fg-soft hover:border-border-strong'
+      )}
+    >
       {children}
     </button>
   );

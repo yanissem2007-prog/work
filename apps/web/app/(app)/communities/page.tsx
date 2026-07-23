@@ -52,7 +52,9 @@ export default function CommunitiesPage() {
         <section>
           <p className="text-eyebrow mb-3">Your communities</p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {mine.data.map((c) => <CommunityCard key={c._id} c={c} cta="Open" />)}
+            {mine.data.map((c) => (
+              <CommunityCard key={c._id} c={c} cta="Open" />
+            ))}
           </div>
         </section>
       )}
@@ -61,12 +63,21 @@ export default function CommunitiesPage() {
         <div className="flex items-center justify-between gap-3 mb-3">
           <p className="text-eyebrow">Discover</p>
           <div className="w-full max-w-xs">
-            <Input variant="glass" size="sm" leading={<Search size={14} />}
+            <Input
+              variant="glass"
+              size="sm"
+              leading={<Search size={14} />}
               placeholder="Search communities…"
-              value={q} onChange={(e) => setQ(e.target.value)} />
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
           </div>
         </div>
-        {discover.isLoading && <div className="grid place-items-center py-10"><Spinner /></div>}
+        {discover.isLoading && (
+          <div className="grid place-items-center py-10">
+            <Spinner />
+          </div>
+        )}
         <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {discover.data?.map((c) => (
             <CommunityCard key={c._id} c={c} cta="Join" onJoin={() => join(c.slug)} />
@@ -74,7 +85,11 @@ export default function CommunitiesPage() {
         </motion.div>
       </section>
 
-      <CreateCommunityModal open={open} onOpenChange={setOpen} onCreated={(slug) => router.push(`/communities/${slug}`)} />
+      <CreateCommunityModal
+        open={open}
+        onOpenChange={setOpen}
+        onCreated={(slug) => router.push(`/communities/${slug}`)}
+      />
     </div>
   );
 }
@@ -86,22 +101,29 @@ function CommunityCard({ c, cta, onJoin }: { c: Community; cta: string; onJoin?:
         className="h-20 relative"
         style={{ background: c.accent ? `linear-gradient(135deg, ${c.accent}, oklch(70% 0.24 340))` : undefined }}
       >
-        {c.banner
+        {c.banner ? (
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={c.banner} alt="" className="w-full h-full object-cover" />
-          : <div className="absolute inset-0 bg-grad-aurora animate-aurora" />
-        }
+          <img src={c.banner} alt="" className="w-full h-full object-cover" />
+        ) : (
+          <div className="absolute inset-0 bg-grad-aurora animate-aurora" />
+        )}
       </div>
       <div className="p-4 -mt-8">
         <div className="size-14 rounded-2xl bg-bg-elev ring-4 ring-bg-elev grid place-items-center text-xl font-display tracking-tighter mb-3">
-          {c.icon
+          {c.icon ? (
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={c.icon} alt="" className="size-full rounded-2xl object-cover" />
-            : c.name.slice(0, 1)}
+            <img src={c.icon} alt="" className="size-full rounded-2xl object-cover" />
+          ) : (
+            c.name.slice(0, 1)
+          )}
         </div>
         <CardTitle className="text-base flex items-center gap-1.5">
           {c.name}
-          {c.visibility === 'private' ? <Lock size={12} className="text-muted" /> : <Globe size={12} className="text-muted" />}
+          {c.visibility === 'private' ? (
+            <Lock size={12} className="text-muted" />
+          ) : (
+            <Globe size={12} className="text-muted" />
+          )}
         </CardTitle>
         <CardDescription className="line-clamp-2 mt-1">{c.description ?? 'A community.'}</CardDescription>
         <div className="mt-3 flex items-center justify-between">
@@ -109,10 +131,14 @@ function CommunityCard({ c, cta, onJoin }: { c: Community; cta: string; onJoin?:
             <Users2 size={11} /> {c.membersCount.toLocaleString()}
           </Badge>
           {onJoin ? (
-            <Button size="sm" variant="accent" onClick={onJoin}>{cta}</Button>
+            <Button size="sm" variant="accent" onClick={onJoin}>
+              {cta}
+            </Button>
           ) : (
             <Link href={`/communities/${c.slug}`}>
-              <Button size="sm" variant="glass">{cta}</Button>
+              <Button size="sm" variant="glass">
+                {cta}
+              </Button>
             </Link>
           )}
         </div>

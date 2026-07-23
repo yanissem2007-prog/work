@@ -2,7 +2,11 @@
 import { motion } from 'framer-motion';
 import { useCountdown } from '@/hooks/useCountdown';
 
-interface Props { startsAt: string; endsAt?: string; size?: 'sm' | 'md' | 'lg' }
+interface Props {
+  startsAt: string;
+  endsAt?: string;
+  size?: 'sm' | 'md' | 'lg';
+}
 
 export function CountdownDisplay({ startsAt, endsAt, size = 'md' }: Props) {
   const c = useCountdown(startsAt, endsAt);

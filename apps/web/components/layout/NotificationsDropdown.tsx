@@ -17,7 +17,7 @@ const TABS = [
   { id: 'jobs', label: 'Jobs' },
   { id: 'messages', label: 'Messages' }
 ] as const;
-type Tab = typeof TABS[number]['id'];
+type Tab = (typeof TABS)[number]['id'];
 
 export function NotificationsDropdown() {
   const qc = useQueryClient();
@@ -33,9 +33,12 @@ export function NotificationsDropdown() {
   const list = useQuery<NotificationRowData[]>({
     enabled: open,
     queryKey: ['notif-dropdown', tab],
-    queryFn: async () => (await api.get('/notifications', {
-      params: { category: tab === 'all' ? undefined : tab, limit: 12 }
-    })).data.data
+    queryFn: async () =>
+      (
+        await api.get('/notifications', {
+          params: { category: tab === 'all' ? undefined : tab, limit: 12 }
+        })
+      ).data.data
   });
 
   useEffect(() => {
@@ -45,7 +48,9 @@ export function NotificationsDropdown() {
       qc.invalidateQueries({ queryKey: ['notif-dropdown'] });
     };
     socket.on('notif:push', onPush);
-    return () => { socket.off('notif:push', onPush); };
+    return () => {
+      socket.off('notif:push', onPush);
+    };
   }, [socket, qc]);
 
   async function markAllRead() {
@@ -72,7 +77,9 @@ export function NotificationsDropdown() {
           <AnimatePresence>
             {unread > 0 && (
               <motion.span
-                initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                exit={{ scale: 0 }}
                 className="absolute top-1 right-1 size-4 text-[10px] grid place-items-center rounded-full bg-accent text-accent-fg font-medium tabular-nums shadow-glow"
               >
                 {unread > 9 ? '9+' : unread}
@@ -92,12 +99,17 @@ export function NotificationsDropdown() {
           >
             <header className="px-4 py-3 border-b border-border flex items-center gap-2">
               <p className="font-medium text-sm flex-1">Notifications</p>
-              <button onClick={markAllRead}
-                className="text-2xs text-accent hover:underline inline-flex items-center gap-1">
+              <button
+                onClick={markAllRead}
+                className="text-2xs text-accent hover:underline inline-flex items-center gap-1"
+              >
                 <CheckCheck size={11} /> Mark read
               </button>
-              <Link href="/settings" onClick={() => setOpen(false)}
-                className="size-7 grid place-items-center rounded-full hover:bg-surface text-muted">
+              <Link
+                href="/settings"
+                onClick={() => setOpen(false)}
+                className="size-7 grid place-items-center rounded-full hover:bg-surface text-muted"
+              >
                 <SettingsIcon size={13} />
               </Link>
             </header>
@@ -107,19 +119,26 @@ export function NotificationsDropdown() {
                 const active = tab === t.id;
                 const count = t.id === 'all' ? counts.data?.total : counts.data?.byCategory[t.id as string];
                 return (
-                  <button key={t.id} onClick={() => setTab(t.id)}
+                  <button
+                    key={t.id}
+                    onClick={() => setTab(t.id)}
                     className={cn(
                       'relative rounded-pill px-2.5 py-1 text-xs flex items-center gap-1 transition',
                       active ? 'text-fg' : 'text-muted hover:text-fg'
-                    )}>
+                    )}
+                  >
                     {active && (
-                      <motion.span layoutId="notif-tab"
+                      <motion.span
+                        layoutId="notif-tab"
                         className="absolute inset-0 rounded-pill bg-surface-2 border border-border"
-                        transition={{ type: 'spring', stiffness: 380, damping: 30 }} />
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      />
                     )}
                     <span className="relative z-10">{t.label}</span>
                     {count !== undefined && count > 0 && (
-                      <span className="relative z-10 text-[10px] px-1 rounded-full bg-accent text-accent-fg tabular-nums">{count}</span>
+                      <span className="relative z-10 text-[10px] px-1 rounded-full bg-accent text-accent-fg tabular-nums">
+                        {count}
+                      </span>
                     )}
                   </button>
                 );
@@ -127,23 +146,29 @@ export function NotificationsDropdown() {
             </div>
 
             <div className="max-h-[420px] overflow-y-auto px-2 py-2">
-              {list.isLoading && (
-                <p className="text-center text-xs text-muted py-6">Loading…</p>
-              )}
+              {list.isLoading && <p className="text-center text-xs text-muted py-6">Loading…</p>}
               {!list.isLoading && (list.data?.length ?? 0) === 0 && (
                 <p className="text-center text-xs text-muted py-10">Nothing here.</p>
               )}
               <div className="space-y-1">
                 <AnimatePresence initial={false}>
                   {list.data?.map((n, i) => (
-                    <motion.div key={n._id}
+                    <motion.div
+                      key={n._id}
                       layout
                       initial={{ opacity: 0, x: -8 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.3, delay: i * 0.02 }}>
-                      <NotificationRow notif={n} variant="dropdown"
-                        onClick={() => { if (!n.read) api.patch(`/notifications/${n._id}`, { read: true }); setOpen(false); }} />
+                      transition={{ duration: 0.3, delay: i * 0.02 }}
+                    >
+                      <NotificationRow
+                        notif={n}
+                        variant="dropdown"
+                        onClick={() => {
+                          if (!n.read) api.patch(`/notifications/${n._id}`, { read: true });
+                          setOpen(false);
+                        }}
+                      />
                     </motion.div>
                   ))}
                 </AnimatePresence>
@@ -151,8 +176,11 @@ export function NotificationsDropdown() {
             </div>
 
             <footer className="border-t border-border">
-              <Link href="/notifications" onClick={() => setOpen(false)}
-                className="block text-center py-2.5 text-xs text-accent hover:bg-surface transition">
+              <Link
+                href="/notifications"
+                onClick={() => setOpen(false)}
+                className="block text-center py-2.5 text-xs text-accent hover:bg-surface transition"
+              >
                 View all notifications →
               </Link>
             </footer>

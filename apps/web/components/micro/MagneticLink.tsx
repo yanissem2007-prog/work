@@ -29,7 +29,10 @@ export function MagneticLink({ children, className, strength = 0.35 }: Props) {
     x.set((e.clientX - r.left - r.width / 2) * strength);
     y.set((e.clientY - r.top - r.height / 2) * strength);
   }
-  function reset() { x.set(0); y.set(0); }
+  function reset() {
+    x.set(0);
+    y.set(0);
+  }
 
   return (
     <motion.div

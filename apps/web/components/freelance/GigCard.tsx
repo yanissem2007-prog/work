@@ -36,27 +36,39 @@ export function GigCard({ gig, index = 0 }: { gig: GigCardData; index?: number }
       viewport={{ once: true, margin: '-80px' }}
       transition={{ delay: index * 0.04, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
     >
-      <Link href={`/freelance/gig/${gig.slug}`}
-        className="group block rounded-2xl border border-border bg-bg-elev/60 overflow-hidden hover:border-border-strong hover:shadow-glow transition">
+      <Link
+        href={`/freelance/gig/${gig.slug}`}
+        className="group block rounded-2xl border border-border bg-bg-elev/60 overflow-hidden hover:border-border-strong hover:shadow-glow transition"
+      >
         <div className="relative aspect-[16/10] overflow-hidden">
           {gig.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={gig.cover} alt={gig.title}
-              className="size-full object-cover transition duration-500 group-hover:scale-105" />
+            <img
+              src={gig.cover}
+              alt={gig.title}
+              className="size-full object-cover transition duration-500 group-hover:scale-105"
+            />
           ) : (
-            <div className="size-full"
-              style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }} />
+            <div className="size-full" style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }} />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
           <div className="absolute top-3 left-3 flex items-center gap-1.5">
-            <Badge variant="soft" className="capitalize backdrop-blur">{gig.category}</Badge>
+            <Badge variant="soft" className="capitalize backdrop-blur">
+              {gig.category}
+            </Badge>
             {gig.deliveryFastest <= 3 && (
-              <Badge variant="accent" dot><Zap size={9} /> {gig.deliveryFastest}d</Badge>
+              <Badge variant="accent" dot>
+                <Zap size={9} /> {gig.deliveryFastest}d
+              </Badge>
             )}
           </div>
-          <button aria-label="Save"
-            onClick={(e) => { e.preventDefault(); }}
-            className="absolute top-3 right-3 size-8 rounded-full bg-black/50 text-white grid place-items-center backdrop-blur hover:bg-black/70 transition">
+          <button
+            aria-label="Save"
+            onClick={(e) => {
+              e.preventDefault();
+            }}
+            className="absolute top-3 right-3 size-8 rounded-full bg-black/50 text-white grid place-items-center backdrop-blur hover:bg-black/70 transition"
+          >
             <Heart size={13} />
           </button>
         </div>

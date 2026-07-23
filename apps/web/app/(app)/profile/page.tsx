@@ -10,5 +10,9 @@ export default function MyProfileRedirect() {
   useEffect(() => {
     if (user?.handle) router.replace(`/profile/${user.handle}`);
   }, [user, router]);
-  return <div className="grid place-items-center py-20"><Spinner /></div>;
+  return (
+    <div className="grid place-items-center py-20">
+      <Spinner />
+    </div>
+  );
 }

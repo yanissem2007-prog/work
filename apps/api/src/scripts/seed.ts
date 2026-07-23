@@ -23,14 +23,70 @@ import { CommunityModel, MembershipModel } from '../modules/communities/communit
 const PASSWORD = 'password123';
 
 const PEOPLE = [
-  { handle: 'demo', name: 'Demo User', email: 'demo@work.app', role: 'student', headline: 'Full-stack student · Algiers', skills: ['TypeScript', 'React', 'Node.js'] },
-  { handle: 'sara', name: 'Sara Bouali', email: 'sara@work.app', role: 'student', headline: 'Senior Product Designer', skills: ['Figma', 'Design Systems', 'Motion'] },
-  { handle: 'yanis', name: 'Yanis Berrouba', email: 'yanis@work.app', role: 'recruiter', headline: 'Founder · Atlas', skills: ['Hiring', 'Product'] },
-  { handle: 'mia', name: 'Mia Tanaka', email: 'mia@work.app', role: 'recruiter', headline: 'Head of Talent · Linear', skills: ['Recruiting'] },
-  { handle: 'omar', name: 'Omar K.', email: 'omar@work.app', role: 'student', headline: 'Frontend Engineer', skills: ['React', 'CSS', 'GSAP'] },
-  { handle: 'aicha', name: 'Aïcha L.', email: 'aicha@work.app', role: 'student', headline: 'ML Engineer', skills: ['Python', 'PyTorch', 'CUDA'] },
-  { handle: 'leo', name: 'Leo Martin', email: 'leo@work.app', role: 'student', headline: 'iOS Developer', skills: ['Swift', 'UIKit'] },
-  { handle: 'nour', name: 'Nour H.', email: 'nour@work.app', role: 'student', headline: 'Growth & Brand', skills: ['Marketing', 'Content'] }
+  {
+    handle: 'demo',
+    name: 'Demo User',
+    email: 'demo@work.app',
+    role: 'student',
+    headline: 'Full-stack student · Algiers',
+    skills: ['TypeScript', 'React', 'Node.js']
+  },
+  {
+    handle: 'sara',
+    name: 'Sara Bouali',
+    email: 'sara@work.app',
+    role: 'student',
+    headline: 'Senior Product Designer',
+    skills: ['Figma', 'Design Systems', 'Motion']
+  },
+  {
+    handle: 'yanis',
+    name: 'Yanis Berrouba',
+    email: 'yanis@work.app',
+    role: 'recruiter',
+    headline: 'Founder · Atlas',
+    skills: ['Hiring', 'Product']
+  },
+  {
+    handle: 'mia',
+    name: 'Mia Tanaka',
+    email: 'mia@work.app',
+    role: 'recruiter',
+    headline: 'Head of Talent · Linear',
+    skills: ['Recruiting']
+  },
+  {
+    handle: 'omar',
+    name: 'Omar K.',
+    email: 'omar@work.app',
+    role: 'student',
+    headline: 'Frontend Engineer',
+    skills: ['React', 'CSS', 'GSAP']
+  },
+  {
+    handle: 'aicha',
+    name: 'Aïcha L.',
+    email: 'aicha@work.app',
+    role: 'student',
+    headline: 'ML Engineer',
+    skills: ['Python', 'PyTorch', 'CUDA']
+  },
+  {
+    handle: 'leo',
+    name: 'Leo Martin',
+    email: 'leo@work.app',
+    role: 'student',
+    headline: 'iOS Developer',
+    skills: ['Swift', 'UIKit']
+  },
+  {
+    handle: 'nour',
+    name: 'Nour H.',
+    email: 'nour@work.app',
+    role: 'student',
+    headline: 'Growth & Brand',
+    skills: ['Marketing', 'Content']
+  }
 ];
 
 const POSTS = [
@@ -47,25 +103,133 @@ const POSTS = [
 ];
 
 const COMPANIES = [
-  { slug: 'stripe', name: 'Stripe', industry: 'Fintech', size: '5k+', location: 'Remote', accent: 'oklch(62% 0.2 264)' },
-  { slug: 'linear', name: 'Linear', industry: 'Productivity', size: '51-200', location: 'San Francisco', accent: 'oklch(70% 0.18 280)' },
-  { slug: 'vercel', name: 'Vercel', industry: 'Developer Tools', size: '201-500', location: 'NYC', accent: 'oklch(20% 0 0)' },
-  { slug: 'anthropic', name: 'Anthropic', industry: 'AI', size: '501-1k', location: 'Remote', accent: 'oklch(72% 0.12 60)' }
+  {
+    slug: 'stripe',
+    name: 'Stripe',
+    industry: 'Fintech',
+    size: '5k+',
+    location: 'Remote',
+    accent: 'oklch(62% 0.2 264)'
+  },
+  {
+    slug: 'linear',
+    name: 'Linear',
+    industry: 'Productivity',
+    size: '51-200',
+    location: 'San Francisco',
+    accent: 'oklch(70% 0.18 280)'
+  },
+  {
+    slug: 'vercel',
+    name: 'Vercel',
+    industry: 'Developer Tools',
+    size: '201-500',
+    location: 'NYC',
+    accent: 'oklch(20% 0 0)'
+  },
+  {
+    slug: 'anthropic',
+    name: 'Anthropic',
+    industry: 'AI',
+    size: '501-1k',
+    location: 'Remote',
+    accent: 'oklch(72% 0.12 60)'
+  }
 ];
 
 const JOBS = [
-  { title: 'Senior Frontend Engineer', company: 'stripe', type: 'full-time', experienceLevel: 'senior', remote: true, region: 'NA', salaryMin: 220000, salaryMax: 280000, skills: ['TypeScript', 'React', 'GraphQL'] },
-  { title: 'Design Engineer', company: 'linear', type: 'full-time', experienceLevel: 'mid', remote: false, location: 'San Francisco', region: 'NA', salaryMin: 190000, salaryMax: 240000, skills: ['Motion', 'Design Systems', 'CSS'] },
-  { title: 'Founding Engineer', company: 'vercel', type: 'full-time', experienceLevel: 'senior', remote: false, location: 'NYC', region: 'NA', salaryMin: 240000, salaryMax: 320000, skills: ['Next.js', 'Edge', 'TypeScript'] },
-  { title: 'Staff ML Engineer', company: 'anthropic', type: 'full-time', experienceLevel: 'staff', remote: true, region: 'NA', salaryMin: 330000, salaryMax: 420000, skills: ['Python', 'PyTorch', 'LLM'] },
-  { title: 'Frontend Intern', company: 'linear', type: 'internship', experienceLevel: 'intern', remote: true, region: 'EMEA', salaryMin: 40000, salaryMax: 60000, skills: ['React', 'TypeScript'] },
-  { title: 'Product Designer', company: 'stripe', type: 'full-time', experienceLevel: 'mid', remote: true, region: 'EMEA', salaryMin: 120000, salaryMax: 160000, skills: ['Figma', 'Prototyping'] }
+  {
+    title: 'Senior Frontend Engineer',
+    company: 'stripe',
+    type: 'full-time',
+    experienceLevel: 'senior',
+    remote: true,
+    region: 'NA',
+    salaryMin: 220000,
+    salaryMax: 280000,
+    skills: ['TypeScript', 'React', 'GraphQL']
+  },
+  {
+    title: 'Design Engineer',
+    company: 'linear',
+    type: 'full-time',
+    experienceLevel: 'mid',
+    remote: false,
+    location: 'San Francisco',
+    region: 'NA',
+    salaryMin: 190000,
+    salaryMax: 240000,
+    skills: ['Motion', 'Design Systems', 'CSS']
+  },
+  {
+    title: 'Founding Engineer',
+    company: 'vercel',
+    type: 'full-time',
+    experienceLevel: 'senior',
+    remote: false,
+    location: 'NYC',
+    region: 'NA',
+    salaryMin: 240000,
+    salaryMax: 320000,
+    skills: ['Next.js', 'Edge', 'TypeScript']
+  },
+  {
+    title: 'Staff ML Engineer',
+    company: 'anthropic',
+    type: 'full-time',
+    experienceLevel: 'staff',
+    remote: true,
+    region: 'NA',
+    salaryMin: 330000,
+    salaryMax: 420000,
+    skills: ['Python', 'PyTorch', 'LLM']
+  },
+  {
+    title: 'Frontend Intern',
+    company: 'linear',
+    type: 'internship',
+    experienceLevel: 'intern',
+    remote: true,
+    region: 'EMEA',
+    salaryMin: 40000,
+    salaryMax: 60000,
+    skills: ['React', 'TypeScript']
+  },
+  {
+    title: 'Product Designer',
+    company: 'stripe',
+    type: 'full-time',
+    experienceLevel: 'mid',
+    remote: true,
+    region: 'EMEA',
+    salaryMin: 120000,
+    salaryMax: 160000,
+    skills: ['Figma', 'Prototyping']
+  }
 ];
 
 const COMMUNITIES = [
-  { slug: 'frontend-cult', name: 'Frontend Cult', description: 'React, motion, CSS wizardry.', accent: 'oklch(72% 0.2 264)', tags: ['React', 'CSS'] },
-  { slug: 'algeria-tech', name: 'Algeria Tech', description: 'Builders & founders from Algeria.', accent: 'oklch(80% 0.14 200)', tags: ['Startup'] },
-  { slug: 'design-heroes', name: 'Design Heroes', description: 'Product design, systems, craft.', accent: 'oklch(70% 0.24 340)', tags: ['Figma', 'Systems'] }
+  {
+    slug: 'frontend-cult',
+    name: 'Frontend Cult',
+    description: 'React, motion, CSS wizardry.',
+    accent: 'oklch(72% 0.2 264)',
+    tags: ['React', 'CSS']
+  },
+  {
+    slug: 'algeria-tech',
+    name: 'Algeria Tech',
+    description: 'Builders & founders from Algeria.',
+    accent: 'oklch(80% 0.14 200)',
+    tags: ['Startup']
+  },
+  {
+    slug: 'design-heroes',
+    name: 'Design Heroes',
+    description: 'Product design, systems, craft.',
+    accent: 'oklch(70% 0.24 340)',
+    tags: ['Figma', 'Systems']
+  }
 ];
 
 async function seed() {
@@ -75,9 +239,13 @@ async function seed() {
   const reset = process.argv.includes('--reset');
   if (reset) {
     await Promise.all([
-      UserModel.deleteMany({}), PostModel.deleteMany({}), FollowModel.deleteMany({}),
-      CompanyModel.deleteMany({}), JobModel.deleteMany({}),
-      CommunityModel.deleteMany({}), MembershipModel.deleteMany({})
+      UserModel.deleteMany({}),
+      PostModel.deleteMany({}),
+      FollowModel.deleteMany({}),
+      CompanyModel.deleteMany({}),
+      JobModel.deleteMany({}),
+      CommunityModel.deleteMany({}),
+      MembershipModel.deleteMany({})
     ]);
     logger.info('collections reset');
   }
@@ -172,7 +340,9 @@ async function seed() {
       { slug: c.slug },
       {
         $set: {
-          ...c, ownerId: users.demo._id, visibility: 'public',
+          ...c,
+          ownerId: users.demo._id,
+          visibility: 'public',
           channels: [
             { name: 'welcome', slug: 'welcome', type: 'announcement', position: 0, readOnlyFor: ['member'] },
             { name: 'general', slug: 'general', type: 'text', position: 1 },
@@ -189,7 +359,13 @@ async function seed() {
     for (const m of members) {
       const r = await MembershipModel.updateOne(
         { communityId: com._id, userId: m._id },
-        { $setOnInsert: { communityId: com._id, userId: m._id, role: String(m._id) === String(users.demo._id) ? 'owner' : 'member' } },
+        {
+          $setOnInsert: {
+            communityId: com._id,
+            userId: m._id,
+            role: String(m._id) === String(users.demo._id) ? 'owner' : 'member'
+          }
+        },
         { upsert: true }
       );
       if (r.upsertedCount) added++;
@@ -207,4 +383,7 @@ async function seed() {
   process.exit(0);
 }
 
-seed().catch((e) => { logger.error(e); process.exit(1); });
+seed().catch((e) => {
+  logger.error(e);
+  process.exit(1);
+});

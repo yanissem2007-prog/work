@@ -2,13 +2,13 @@
 
 Architecture en prod :
 
-| Brique | Hébergeur | Gratuit |
-|---|---|---|
-| Frontend (Next.js) | **Vercel** | ✅ |
-| Backend (Express + Socket.io + BullMQ) | **Render** | ✅ |
-| Base de données | **MongoDB Atlas** | ✅ |
-| Redis (jobs + sockets) | **Upstash** | ✅ |
-| IA | **Groq** | ✅ |
+| Brique                                 | Hébergeur         | Gratuit |
+| -------------------------------------- | ----------------- | ------- |
+| Frontend (Next.js)                     | **Vercel**        | ✅      |
+| Backend (Express + Socket.io + BullMQ) | **Render**        | ✅      |
+| Base de données                        | **MongoDB Atlas** | ✅      |
+| Redis (jobs + sockets)                 | **Upstash**       | ✅      |
+| IA                                     | **Groq**          | ✅      |
 
 > Ordre important : DB + Redis d'abord → Backend → Frontend → on relie les URLs.
 
@@ -32,8 +32,8 @@ git push origin main
 
 1. Va sur **https://www.mongodb.com/cloud/atlas/register** → crée un compte (sans carte).
 2. **Create a cluster** → choisis **M0 (Free)** → région la plus proche (ex. Paris/Frankfurt).
-3. **Database Access** → *Add New Database User* → user + mot de passe (note-les).
-4. **Network Access** → *Add IP Address* → **0.0.0.0/0** (autorise Render).
+3. **Database Access** → _Add New Database User_ → user + mot de passe (note-les).
+4. **Network Access** → _Add IP Address_ → **0.0.0.0/0** (autorise Render).
 5. **Database → Connect → Drivers** → copie l'URI :
    ```
    mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/work?retryWrites=true&w=majority
@@ -46,7 +46,7 @@ git push origin main
 ## 2. Upstash (Redis)
 
 1. Va sur **https://console.upstash.com** → crée un compte (sans carte).
-2. **Create Database** → type **Redis** → région proche → *Free*.
+2. **Create Database** → type **Redis** → région proche → _Free_.
 3. Onglet du Redis → section **Connect / `redis://`** → copie l'URL **TLS** :
    ```
    rediss://default:XXXXX@eu1-xxxx.upstash.io:6379
@@ -57,16 +57,16 @@ git push origin main
 
 ## 3. Render (backend API)
 
-1. Va sur **https://render.com** → *Sign up with GitHub* (sans carte).
+1. Va sur **https://render.com** → _Sign up with GitHub_ (sans carte).
 2. **New → Blueprint** → sélectionne le repo `work`. Render lit `render.yaml` et crée le service `work-api`.
 3. Dans l'onglet **Environment**, renseigne les variables marquées « à définir » :
-   | Variable | Valeur |
-   |---|---|
-   | `MONGODB_URI` | (étape 1) |
-   | `REDIS_URL` | (étape 2) |
-   | `OPENAI_API_KEY` | ta clé Groq `gsk_...` |
-   | `CORS_ORIGIN` | *(laisse vide pour l'instant — on revient à l'étape 5)* |
-   | `OAUTH_CALLBACK_BASE` | *(optionnel, voir plus bas)* |
+   | Variable              | Valeur                                                  |
+   | --------------------- | ------------------------------------------------------- |
+   | `MONGODB_URI`         | (étape 1)                                               |
+   | `REDIS_URL`           | (étape 2)                                               |
+   | `OPENAI_API_KEY`      | ta clé Groq `gsk_...`                                   |
+   | `CORS_ORIGIN`         | _(laisse vide pour l'instant — on revient à l'étape 5)_ |
+   | `OAUTH_CALLBACK_BASE` | _(optionnel, voir plus bas)_                            |
    - `JWT_*`, `OPENAI_BASE_URL`, `AI_MODEL` sont déjà remplis automatiquement.
 4. **Deploy**. Attends le build (~3-5 min). Quand c'est vert, copie l'URL publique :
    ```
@@ -80,19 +80,21 @@ git push origin main
 
 ## 4. Vercel (frontend)
 
-1. Va sur **https://vercel.com** → *Sign up with GitHub* (sans carte).
+1. Va sur **https://vercel.com** → _Sign up with GitHub_ (sans carte).
 2. **Add New → Project** → importe le repo `work`.
-3. **Root Directory** → clique *Edit* → choisis **`apps/web`**.
-   - Framework: *Next.js* (auto-détecté). Build/Install : laisser par défaut.
+3. **Root Directory** → clique _Edit_ → choisis **`apps/web`**.
+   - Framework: _Next.js_ (auto-détecté). Build/Install : laisser par défaut.
 4. **Environment Variables** → ajoute :
-   | Variable | Valeur |
-   |---|---|
-   | `NEXT_PUBLIC_API_URL` | `https://work-api.onrender.com/api/v1` |
-   | `NEXT_PUBLIC_SOCKET_URL` | `https://work-api.onrender.com` |
+
+   | Variable                 | Valeur                                 |
+   | ------------------------ | -------------------------------------- |
+   | `NEXT_PUBLIC_API_URL`    | `https://work-api.onrender.com/api/v1` |
+   | `NEXT_PUBLIC_SOCKET_URL` | `https://work-api.onrender.com`        |
 
    > ⚠️ Les `NEXT_PUBLIC_*` sont **injectées au build**. Si tu les changes après, il faut **redéployer** (Deployments → Redeploy), sinon l'ancienne valeur reste dans le bundle.
 
-   *(Pour activer l'upload d'avatars, ajoute aussi `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — voir « Optionnel » plus bas. Sans elles le site marche, mais l'upload d'image renvoie une erreur 503.)*
+   _(Pour activer l'upload d'avatars, ajoute aussi `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — voir « Optionnel » plus bas. Sans elles le site marche, mais l'upload d'image renvoie une erreur 503.)_
+
 5. **Deploy**. À la fin tu obtiens :
    ```
    https://work-xxxx.vercel.app
@@ -127,6 +129,7 @@ Le backend doit autoriser le domaine du frontend, sinon le navigateur bloque tou
 ## Variables d'environnement — récap
 
 **Render (backend) :**
+
 ```
 NODE_ENV=production
 CORS_ORIGIN=https://work-xxxx.vercel.app
@@ -140,21 +143,25 @@ AI_MODEL=llama-3.3-70b-versatile
 ```
 
 **Vercel (frontend) :**
+
 ```
 NEXT_PUBLIC_API_URL=https://work-api.onrender.com/api/v1
 NEXT_PUBLIC_SOCKET_URL=https://work-api.onrender.com
 ```
 
 ## Optionnel (fonctionnent sans, mais à activer plus tard)
-- **Uploads d'avatars** : compte **Cloudinary** (gratuit, https://cloudinary.com) → Dashboard → copie *Cloud name*, *API Key*, *API Secret* → ajoute `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` **sur Vercel** (c'est la route Next `/api/upload` qui envoie l'image).
+
+- **Uploads d'avatars** : compte **Cloudinary** (gratuit, https://cloudinary.com) → Dashboard → copie _Cloud name_, _API Key_, _API Secret_ → ajoute `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` **sur Vercel** (c'est la route Next `/api/upload` qui envoie l'image).
   > Obligatoire en prod si tu veux l'upload : le disque de Vercel est en **lecture seule**, l'écriture locale ne marche qu'en dev.
 - **Emails** (vérif/reset) : **Mailtrap** ou un SMTP → `MAILTRAP_*` sur Render.
 - **Login Google/GitHub** : créer les OAuth apps → `GOOGLE_*` / `GITHUB_*` sur Render.
 
 ## Alternative payante (si tu veux éviter les cold starts)
+
 **Railway** (~5 $/mois) héberge backend + Redis + Mongo ensemble (always-on). Sinon le combo gratuit ci-dessus reste parfait pour démarrer.
 
 ## Dépannage
+
 - **CORS error** → `CORS_ORIGIN` ne correspond pas exactement au domaine Vercel (pas de `/` final).
 - **502 / lent au 1er chargement** → Render gratuit qui se réveille (~30 s). Normal.
 - **Socket ne connecte pas** → vérifie `NEXT_PUBLIC_SOCKET_URL` (sans `/api/v1`).

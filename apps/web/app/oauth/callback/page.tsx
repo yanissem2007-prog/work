@@ -14,12 +14,18 @@ function OAuthInner() {
   useEffect(() => {
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const token = hash.get('token');
-    if (!token) { router.replace('/login?oauth=failed'); return; }
+    if (!token) {
+      router.replace('/login?oauth=failed');
+      return;
+    }
     setToken(token);
-    api.get('/auth/me').then(({ data }) => {
-      setUser(data.data);
-      router.replace('/feed');
-    }).catch(() => router.replace('/login?oauth=failed'));
+    api
+      .get('/auth/me')
+      .then(({ data }) => {
+        setUser(data.data);
+        router.replace('/feed');
+      })
+      .catch(() => router.replace('/login?oauth=failed'));
   }, [router, setUser, setToken]);
 
   return (
@@ -38,4 +44,10 @@ function OAuthInner() {
   );
 }
 
-export default function OAuthCallback() { return <Suspense><OAuthInner /></Suspense>; }
+export default function OAuthCallback() {
+  return (
+    <Suspense>
+      <OAuthInner />
+    </Suspense>
+  );
+}

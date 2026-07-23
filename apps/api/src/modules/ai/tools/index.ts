@@ -9,7 +9,8 @@ export const tools: ChatCompletionTool[] = [
     type: 'function',
     function: {
       name: 'recommendJobs',
-      description: 'Search WORK for live job openings matching the user\'s skills, type, remote preference, and salary. Use when the user asks for job suggestions or matches.',
+      description:
+        "Search WORK for live job openings matching the user's skills, type, remote preference, and salary. Use when the user asks for job suggestions or matches.",
       parameters: {
         type: 'object',
         properties: {
@@ -55,7 +56,8 @@ export const tools: ChatCompletionTool[] = [
     type: 'function',
     function: {
       name: 'interviewQuestion',
-      description: 'Generate one realistic interview question for the user to practice. Returns the question and an outline of what a strong answer covers.',
+      description:
+        'Generate one realistic interview question for the user to practice. Returns the question and an outline of what a strong answer covers.',
       parameters: {
         type: 'object',
         required: ['role'],
@@ -70,7 +72,7 @@ export const tools: ChatCompletionTool[] = [
     type: 'function',
     function: {
       name: 'getMyProfile',
-      description: 'Read the current user\'s profile, skills, and latest CV — useful before personalised advice.',
+      description: "Read the current user's profile, skills, and latest CV — useful before personalised advice.",
       parameters: { type: 'object', properties: {} }
     }
   }
@@ -80,12 +82,18 @@ export const tools: ChatCompletionTool[] = [
 
 export async function runTool(name: string, args: Record<string, unknown>, ctx: { userId: string }): Promise<unknown> {
   switch (name) {
-    case 'recommendJobs': return recommendJobs(args, ctx);
-    case 'improveCvBullets': return improveCvBullets(args);
-    case 'suggestSkills': return suggestSkills(args);
-    case 'interviewQuestion': return interviewQuestion(args);
-    case 'getMyProfile': return getMyProfile(ctx);
-    default: throw new Error(`Unknown tool: ${name}`);
+    case 'recommendJobs':
+      return recommendJobs(args, ctx);
+    case 'improveCvBullets':
+      return improveCvBullets(args);
+    case 'suggestSkills':
+      return suggestSkills(args);
+    case 'interviewQuestion':
+      return interviewQuestion(args);
+    case 'getMyProfile':
+      return getMyProfile(ctx);
+    default:
+      throw new Error(`Unknown tool: ${name}`);
   }
 }
 
@@ -105,7 +113,8 @@ async function recommendJobs(args: any, ctx: { userId: string }) {
   const limit = Math.min(10, Number(args.limit ?? 5));
   const jobs = await JobModel.find(filter).sort({ createdAt: -1 }).limit(limit).lean();
   const companies = await CompanyModel.find({ _id: { $in: jobs.map((j) => j.companyId) } })
-    .select('name slug logo').lean();
+    .select('name slug logo')
+    .lean();
   const byId = new Map(companies.map((c) => [String(c._id), c]));
 
   return jobs.map((j) => ({
@@ -114,8 +123,11 @@ async function recommendJobs(args: any, ctx: { userId: string }) {
     company: byId.get(String(j.companyId))?.name,
     companySlug: byId.get(String(j.companyId))?.slug,
     location: j.location ?? (j.remote ? 'Remote' : null),
-    salaryMin: j.salaryMin, salaryMax: j.salaryMax, currency: j.currency,
-    type: j.type, experienceLevel: j.experienceLevel,
+    salaryMin: j.salaryMin,
+    salaryMax: j.salaryMax,
+    currency: j.currency,
+    type: j.type,
+    experienceLevel: j.experienceLevel,
     skills: j.skills,
     href: `/jobs/${j._id}`
   }));
@@ -168,7 +180,11 @@ function interviewQuestion(args: any) {
 
 async function getMyProfile(ctx: { userId: string }) {
   const user = await UserModel.findById(ctx.userId)
-    .select('handle name role headline location skills bio companyName universityName').lean();
-  const cv = await CvModel.findOne({ userId: ctx.userId }).sort({ lastEditedAt: -1 }).select('title template lastEditedAt').lean();
+    .select('handle name role headline location skills bio companyName universityName')
+    .lean();
+  const cv = await CvModel.findOne({ userId: ctx.userId })
+    .sort({ lastEditedAt: -1 })
+    .select('title template lastEditedAt')
+    .lean();
   return { user, latestCv: cv };
 }

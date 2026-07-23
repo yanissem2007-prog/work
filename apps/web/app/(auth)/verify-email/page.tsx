@@ -15,8 +15,12 @@ function VerifyInner() {
   const [state, setState] = useState<'loading' | 'ok' | 'fail'>('loading');
 
   useEffect(() => {
-    if (!token) { setState('fail'); return; }
-    api.post('/auth/verify-email', { token })
+    if (!token) {
+      setState('fail');
+      return;
+    }
+    api
+      .post('/auth/verify-email', { token })
       .then(() => setState('ok'))
       .catch(() => setState('fail'));
   }, [token]);
@@ -38,7 +42,8 @@ function VerifyInner() {
         {state === 'ok' && (
           <>
             <motion.div
-              initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }}
+              initial={{ scale: 0, rotate: -90 }}
+              animate={{ scale: 1, rotate: 0 }}
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               className="mx-auto size-20 rounded-2xl bg-grad-accent shadow-glow grid place-items-center animate-pulse-glow"
             >
@@ -59,7 +64,9 @@ function VerifyInner() {
             <h1 className="mt-6 font-display text-3xl tracking-tighter">Link invalid or expired.</h1>
             <p className="mt-2 text-sm text-muted">Sign in and request a new verification email.</p>
             <Button asChild variant="accent" size="lg" magnetic className="w-full mt-6">
-              <Link href="/login">Back to sign in <ArrowRight size={16} /></Link>
+              <Link href="/login">
+                Back to sign in <ArrowRight size={16} />
+              </Link>
             </Button>
           </>
         )}
@@ -69,5 +76,9 @@ function VerifyInner() {
 }
 
 export default function VerifyEmailPage() {
-  return <Suspense><VerifyInner /></Suspense>;
+  return (
+    <Suspense>
+      <VerifyInner />
+    </Suspense>
+  );
 }

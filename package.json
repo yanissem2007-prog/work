@@ -17,11 +17,29 @@
     "seed:reset": "npm run seed:reset -w @work/api",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
+    "lint:fix": "npm run lint:fix --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "apps/web/**/*.{ts,tsx,js,jsx,mjs}": [
+      "eslint --fix --no-warn-ignored --config apps/web/eslint.config.mjs"
+    ],
+    "apps/api/**/*.{ts,mjs}": [
+      "eslint --fix --no-warn-ignored --config apps/api/eslint.config.mjs"
+    ],
+    "*.{ts,tsx,js,jsx,mjs,cjs,json,md,yml,yaml,css}": [
+      "prettier --write"
+    ]
   },
   "devDependencies": {
     "concurrently": "^9.0.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.1.1",
+    "prettier": "^3.9.6",
     "typescript": "^5.6.3",
     "vitest": "^4.1.9"
   }

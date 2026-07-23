@@ -4,8 +4,12 @@ import { persist } from 'zustand/middleware';
 export const ONBOARDING_TOTAL = 9;
 
 export interface MissionState {
-  profile: boolean; cv: boolean; community: boolean;
-  firstPost: boolean; generateRoadmap: boolean; aiInteract: boolean;
+  profile: boolean;
+  cv: boolean;
+  community: boolean;
+  firstPost: boolean;
+  generateRoadmap: boolean;
+  aiInteract: boolean;
 }
 
 interface OnboardingState {
@@ -26,8 +30,12 @@ interface OnboardingState {
 }
 
 const DEFAULT_MISSIONS: MissionState = {
-  profile: false, cv: false, community: false, firstPost: false,
-  generateRoadmap: false, aiInteract: false
+  profile: false,
+  cv: false,
+  community: false,
+  firstPost: false,
+  generateRoadmap: false,
+  aiInteract: false
 };
 
 export const useOnboardingStore = create<OnboardingState>()(
@@ -42,7 +50,10 @@ export const useOnboardingStore = create<OnboardingState>()(
       next: () => {
         const s = get().step;
         if (s >= ONBOARDING_TOTAL - 1) get().complete();
-        else { set({ step: s + 1 }); get().awardXp(25); }
+        else {
+          set({ step: s + 1 });
+          get().awardXp(25);
+        }
       },
       prev: () => set({ step: Math.max(0, get().step - 1) }),
       start: () => set({ open: true, step: 0, completed: false, xp: 0, missions: DEFAULT_MISSIONS }),

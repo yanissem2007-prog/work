@@ -9,14 +9,20 @@ import { matchService } from '../match/match.service';
 import { trendingService } from '../trending/trending.service';
 import { postsService } from '../posts/posts.service';
 
-const { Types: { ObjectId } } = mongoose;
+const {
+  Types: { ObjectId }
+} = mongoose;
 
 export type HomeItem =
   | { kind: 'post'; score: number; data: any }
   | { kind: 'job'; score: number; data: any }
   | { kind: 'people'; score: number; data: { users: any[] } }
   | { kind: 'communities'; score: number; data: { communities: any[] } }
-  | { kind: 'course'; score: number; data: { title: string; description: string; url?: string; provider: string; skills: string[] } };
+  | {
+      kind: 'course';
+      score: number;
+      data: { title: string; description: string; url?: string; provider: string; skills: string[] };
+    };
 
 export interface HomeFeed {
   items: HomeItem[];
@@ -47,12 +53,12 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
   if (myCommunityIds.length) orConditions.push({ communityId: { $in: myCommunityIds } });
   if (skills.length) orConditions.push({ tags: { $in: skills } });
 
-  const followedAndOthersFilter = orConditions.length
-    ? { ...postFilter, $or: orConditions }
-    : postFilter;
+  const followedAndOthersFilter = orConditions.length ? { ...postFilter, $or: orConditions } : postFilter;
 
   let posts = await PostModel.find(followedAndOthersFilter)
-    .sort({ createdAt: -1 }).limit(POSTS_PAGE + 1).lean();
+    .sort({ createdAt: -1 })
+    .limit(POSTS_PAGE + 1)
+    .lean();
 
   // Backfill with global recent if too few (cold start)
   if (posts.length < POSTS_PAGE) {
@@ -60,7 +66,10 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
     const filler = await PostModel.find({
       ...postFilter,
       _id: { $nin: posts.map((p) => p._id) }
-    }).sort({ createdAt: -1 }).limit(POSTS_PAGE - posts.length + 1).lean();
+    })
+      .sort({ createdAt: -1 })
+      .limit(POSTS_PAGE - posts.length + 1)
+      .lean();
     for (const p of filler) if (!seen.has(String(p._id))) posts.push(p);
   }
 
@@ -95,31 +104,42 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
         score: m.match,
         data: m
       }));
-    } catch { /* tolerate */ }
+    } catch {
+      /* tolerate */
+    }
 
     // 4) PEOPLE — friends of follows that the user doesn't follow.
     const exclude = new Set([userId, ...followedIds.map(String)]);
     let suggestedUsers: any[] = [];
     if (followedIds.length) {
-      const fof = await FollowModel.find({ followerId: { $in: followedIds } }).select('followingId').lean();
+      const fof = await FollowModel.find({ followerId: { $in: followedIds } })
+        .select('followingId')
+        .lean();
       const counts = new Map<string, number>();
       for (const f of fof) {
         const id = String(f.followingId);
         if (exclude.has(id)) continue;
         counts.set(id, (counts.get(id) ?? 0) + 1);
       }
-      const topIds = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id]) => id);
+      const topIds = [...counts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([id]) => id);
       if (topIds.length) {
         suggestedUsers = await UserModel.find({ _id: { $in: topIds } })
-          .select('handle name avatar headline').lean();
+          .select('handle name avatar headline')
+          .lean();
       }
     }
     if (suggestedUsers.length === 0) {
       // Cold start fallback: active users with matching skills
       const filter: Record<string, unknown> = { _id: { $ne: new ObjectId(userId) }, status: 'active' };
       if (skills.length) filter.skills = { $in: skills };
-      suggestedUsers = await UserModel.find(filter).select('handle name avatar headline')
-        .sort({ loginCount: -1, createdAt: -1 }).limit(5).lean();
+      suggestedUsers = await UserModel.find(filter)
+        .select('handle name avatar headline')
+        .sort({ loginCount: -1, createdAt: -1 })
+        .limit(5)
+        .lean();
     }
     if (suggestedUsers.length) {
       people = { kind: 'people', score: 4, data: { users: suggestedUsers } };
@@ -127,17 +147,25 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
 
     // 5) COMMUNITIES — trending + skill-aligned, not joined.
     const trending = await trendingService.getOverview();
-    const notJoined = trending.communities.filter((c) =>
-      !myCommunityIds.some((id) => String(id) === c.id)
-    ).slice(0, 4);
+    const notJoined = trending.communities.filter((c) => !myCommunityIds.some((id) => String(id) === c.id)).slice(0, 4);
     let suggested = notJoined;
     if (suggested.length === 0) {
       const fallback = await CommunityModel.find({
-        visibility: 'public', _id: { $nin: myCommunityIds }
-      }).sort({ membersCount: -1 }).limit(4).lean();
+        visibility: 'public',
+        _id: { $nin: myCommunityIds }
+      })
+        .sort({ membersCount: -1 })
+        .limit(4)
+        .lean();
       suggested = fallback.map((c: any) => ({
-        id: String(c._id), slug: c.slug, name: c.name, icon: c.icon, accent: c.accent,
-        membersCount: c.membersCount ?? 0, newJoiners: 0, score: 0
+        id: String(c._id),
+        slug: c.slug,
+        name: c.name,
+        icon: c.icon,
+        accent: c.accent,
+        membersCount: c.membersCount ?? 0,
+        newJoiners: 0,
+        score: 0
       })) as any;
     }
     if (suggested.length) {
@@ -158,9 +186,18 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
     if (jobIdx < jobs.length && (i + 1) % 4 === 0) {
       items.push(jobs[jobIdx++]);
     }
-    if (!inserted.people && people && i === 2) { items.push(people); inserted.people = true; }
-    if (!inserted.communities && communities && i === 6) { items.push(communities); inserted.communities = true; }
-    if (!inserted.course && course && i === 9) { items.push(course); inserted.course = true; }
+    if (!inserted.people && people && i === 2) {
+      items.push(people);
+      inserted.people = true;
+    }
+    if (!inserted.communities && communities && i === 6) {
+      items.push(communities);
+      inserted.communities = true;
+    }
+    if (!inserted.course && course && i === 9) {
+      items.push(course);
+      inserted.course = true;
+    }
   });
 
   // Append leftover job picks at the end of the first page.

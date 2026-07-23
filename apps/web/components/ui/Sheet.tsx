@@ -24,7 +24,14 @@ const widths = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-2xl'
  * flows and order forms.
  */
 export function Sheet({
-  open, onOpenChange, title, description, children, side = 'right', size = 'md', className
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  side = 'right',
+  size = 'md',
+  className
 }: SheetProps) {
   const offscreen = side === 'right' ? '100%' : '-100%';
   return (
@@ -34,7 +41,9 @@ export function Sheet({
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild>
               <motion.div
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                 className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-md"
               />
@@ -54,10 +63,14 @@ export function Sheet({
               >
                 <header className="flex items-start justify-between gap-4 border-b border-border p-5">
                   <div className="min-w-0 flex-1">
-                    {title
-                      ? <Dialog.Title className="font-display text-xl tracking-snug truncate">{title}</Dialog.Title>
-                      : <Dialog.Title className="sr-only">Panel</Dialog.Title>}
-                    {description && <Dialog.Description className="mt-1 text-sm text-muted">{description}</Dialog.Description>}
+                    {title ? (
+                      <Dialog.Title className="font-display text-xl tracking-snug truncate">{title}</Dialog.Title>
+                    ) : (
+                      <Dialog.Title className="sr-only">Panel</Dialog.Title>
+                    )}
+                    {description && (
+                      <Dialog.Description className="mt-1 text-sm text-muted">{description}</Dialog.Description>
+                    )}
                   </div>
                   <Dialog.Close
                     aria-label="Close"

@@ -13,10 +13,7 @@ import { useAuthStore } from '@/stores/authStore';
 function isImmersive(path: string | null): boolean {
   if (!path) return false;
   return (
-    path === '/ai' ||
-    path === '/messages' ||
-    /^\/communities\/[^/]+/.test(path) ||
-    /^\/cv-builder\/[^/]+/.test(path)
+    path === '/ai' || path === '/messages' || /^\/communities\/[^/]+/.test(path) || /^\/cv-builder\/[^/]+/.test(path)
   );
 }
 
@@ -37,11 +34,7 @@ export function Topbar() {
       className="sticky top-0 z-30 -mt-6 -mx-4 sm:-mx-6 mb-4 h-14 px-4 sm:px-6
                  flex items-center gap-2 glass-frost border-b border-border"
     >
-      <Link
-        href="/home"
-        aria-label="WORK home"
-        className="lg:hidden mr-1 inline-flex items-center"
-      >
+      <Link href="/home" aria-label="WORK home" className="lg:hidden mr-1 inline-flex items-center">
         <span className="inline-block size-7 rounded-lg bg-grad-accent shadow-glow" />
       </Link>
 

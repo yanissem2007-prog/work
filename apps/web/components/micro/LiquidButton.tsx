@@ -14,7 +14,8 @@ export function LiquidButton({ children, className, onClick, ...rest }: Props) {
   const ref = useRef<HTMLButtonElement>(null);
 
   function onMove(e: React.MouseEvent<HTMLButtonElement>) {
-    const el = ref.current; if (!el) return;
+    const el = ref.current;
+    if (!el) return;
     const r = el.getBoundingClientRect();
     el.style.setProperty('--mx', `${e.clientX - r.left}px`);
     el.style.setProperty('--my', `${e.clientY - r.top}px`);
@@ -27,14 +28,18 @@ export function LiquidButton({ children, className, onClick, ...rest }: Props) {
       const ripple = document.createElement('span');
       const size = Math.max(r.width, r.height);
       Object.assign(ripple.style, {
-        position: 'absolute', left: `${e.clientX - r.left - size / 2}px`,
+        position: 'absolute',
+        left: `${e.clientX - r.left - size / 2}px`,
         top: `${e.clientY - r.top - size / 2}px`,
-        width: `${size}px`, height: `${size}px`,
+        width: `${size}px`,
+        height: `${size}px`,
         borderRadius: '999px',
         background: 'rgba(255,255,255,0.35)',
-        transform: 'scale(0)', opacity: '1',
+        transform: 'scale(0)',
+        opacity: '1',
         transition: 'transform 700ms cubic-bezier(0.16,1,0.3,1), opacity 700ms',
-        pointerEvents: 'none', mixBlendMode: 'overlay'
+        pointerEvents: 'none',
+        mixBlendMode: 'overlay'
       });
       el.appendChild(ripple);
       requestAnimationFrame(() => {

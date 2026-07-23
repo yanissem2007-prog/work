@@ -25,10 +25,13 @@ const CompanySchema = new Schema(
 );
 CompanySchema.index({ name: 'text', description: 'text', industry: 'text', tags: 'text' });
 
-const CompanyFollowSchema = new Schema({
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-  companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true, index: true }
-}, { timestamps: true });
+const CompanyFollowSchema = new Schema(
+  {
+    userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    companyId: { type: Schema.Types.ObjectId, ref: 'Company', required: true, index: true }
+  },
+  { timestamps: true }
+);
 CompanyFollowSchema.index({ userId: 1, companyId: 1 }, { unique: true });
 
 export const CompanyModel = model('Company', CompanySchema);

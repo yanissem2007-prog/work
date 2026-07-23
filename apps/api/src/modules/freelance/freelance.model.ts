@@ -1,21 +1,24 @@
 import { Schema, model } from 'mongoose';
 
 export const GIG_CATEGORIES = ['design', 'development', 'editing', 'writing', 'marketing'] as const;
-export type GigCategory = typeof GIG_CATEGORIES[number];
+export type GigCategory = (typeof GIG_CATEGORIES)[number];
 
 export const ORDER_STATUSES = ['pending', 'in_progress', 'delivered', 'completed', 'cancelled'] as const;
-export type OrderStatus = typeof ORDER_STATUSES[number];
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-const PackageSchema = new Schema({
-  tier: { type: String, enum: ['basic', 'standard', 'premium'], required: true },
-  title: { type: String, required: true },
-  description: String,
-  price: { type: Number, required: true },
-  currency: { type: String, default: 'USD' },
-  deliveryDays: { type: Number, default: 7 },
-  revisions: { type: Number, default: 1 },
-  features: [String]
-}, { _id: false });
+const PackageSchema = new Schema(
+  {
+    tier: { type: String, enum: ['basic', 'standard', 'premium'], required: true },
+    title: { type: String, required: true },
+    description: String,
+    price: { type: Number, required: true },
+    currency: { type: String, default: 'USD' },
+    deliveryDays: { type: Number, default: 7 },
+    revisions: { type: Number, default: 1 },
+    features: [String]
+  },
+  { _id: false }
+);
 
 const GigSchema = new Schema(
   {
@@ -41,7 +44,7 @@ const GigSchema = new Schema(
     },
     status: { type: String, enum: ['draft', 'published', 'paused'], default: 'draft', index: true },
     deliveryFastest: { type: Number, default: 7 }, // min deliveryDays
-    priceFrom: { type: Number, default: 0 }        // min price across packages
+    priceFrom: { type: Number, default: 0 } // min price across packages
   },
   { timestamps: true }
 );

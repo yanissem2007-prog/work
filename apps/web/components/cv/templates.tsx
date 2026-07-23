@@ -1,8 +1,23 @@
 'use client';
 import type { Cv, CvSection } from '@work/types';
 
-type Personal = { name?: string; headline?: string; email?: string; phone?: string; location?: string; website?: string };
-type ExpItem = { company?: string; role?: string; start?: string; end?: string; current?: boolean; location?: string; description?: string };
+type Personal = {
+  name?: string;
+  headline?: string;
+  email?: string;
+  phone?: string;
+  location?: string;
+  website?: string;
+};
+type ExpItem = {
+  company?: string;
+  role?: string;
+  start?: string;
+  end?: string;
+  current?: boolean;
+  location?: string;
+  description?: string;
+};
 type EduItem = { school?: string; degree?: string; field?: string; start?: string; end?: string };
 type ProjectItem = { title?: string; description?: string; url?: string };
 type SkillItem = { name?: string } | string;
@@ -19,7 +34,9 @@ function fmtDate(d?: string) {
   return dt.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
 }
 
-interface PreviewProps { cv: Cv }
+interface PreviewProps {
+  cv: Cv;
+}
 
 /* ─── MINIMAL ─── */
 export function MinimalTemplate({ cv }: PreviewProps) {
@@ -39,8 +56,10 @@ export function MinimalTemplate({ cv }: PreviewProps) {
         if (s.type === 'personal') return null;
         return (
           <section key={s.id} className="mb-5">
-            <h2 className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 font-medium mb-2"
-              style={{ borderBottom: `2px solid ${cv.accent}`, paddingBottom: 4 }}>
+            <h2
+              className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 font-medium mb-2"
+              style={{ borderBottom: `2px solid ${cv.accent}`, paddingBottom: 4 }}
+            >
               {s.title ?? s.type}
             </h2>
             <SectionBody section={s} />
@@ -140,7 +159,9 @@ export function MonoTemplate({ cv }: PreviewProps) {
         return (
           <section key={s.id} className="mb-6 grid grid-cols-[110px_1fr] gap-4">
             <h2 className="text-[10px] uppercase tracking-[0.2em] text-neutral-500 pt-1">{s.title ?? s.type}</h2>
-            <div><SectionBody section={s} /></div>
+            <div>
+              <SectionBody section={s} />
+            </div>
           </section>
         );
       })}
@@ -183,7 +204,9 @@ function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: 
             <div key={i}>
               <div className="flex items-baseline justify-between gap-4">
                 <p className={mono ? 'font-bold uppercase' : 'font-medium'}>{it.school}</p>
-                <p className="text-[10px] text-neutral-500">{fmtDate(it.start)} – {fmtDate(it.end)}</p>
+                <p className="text-[10px] text-neutral-500">
+                  {fmtDate(it.start)} – {fmtDate(it.end)}
+                </p>
               </div>
               <p className="text-[10px] text-neutral-600">{[it.degree, it.field].filter(Boolean).join(' · ')}</p>
             </div>
@@ -195,10 +218,16 @@ function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: 
       return (
         <div className={dense ? 'flex flex-col gap-0.5' : 'flex flex-wrap gap-1.5'}>
           {(s.items as SkillItem[]).map((it, i) => {
-            const label = typeof it === 'string' ? it : it.name ?? '';
-            return dense
-              ? <span key={i} className="text-[11px]">{label}</span>
-              : <span key={i} className="text-[10px] px-1.5 py-0.5 border border-neutral-300 rounded">{label}</span>;
+            const label = typeof it === 'string' ? it : (it.name ?? '');
+            return dense ? (
+              <span key={i} className="text-[11px]">
+                {label}
+              </span>
+            ) : (
+              <span key={i} className="text-[10px] px-1.5 py-0.5 border border-neutral-300 rounded">
+                {label}
+              </span>
+            );
           })}
         </div>
       );
@@ -208,7 +237,10 @@ function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: 
         <div className="space-y-2">
           {(s.items as ProjectItem[]).map((p, i) => (
             <div key={i}>
-              <p className="font-medium">{p.title}{p.url && <span className="text-neutral-500 text-[10px]"> · {p.url}</span>}</p>
+              <p className="font-medium">
+                {p.title}
+                {p.url && <span className="text-neutral-500 text-[10px]"> · {p.url}</span>}
+              </p>
               {p.description && <p className="text-[11px] text-neutral-600">{p.description}</p>}
             </div>
           ))}
@@ -220,7 +252,8 @@ function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: 
         <ul className="space-y-0.5">
           {(s.items as LinkItem[]).map((l, i) => (
             <li key={i} className="text-[11px]">
-              <span className="text-neutral-500">{l.label}: </span>{l.url}
+              <span className="text-neutral-500">{l.label}: </span>
+              {l.url}
             </li>
           ))}
         </ul>

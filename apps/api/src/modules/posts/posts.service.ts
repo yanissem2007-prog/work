@@ -4,28 +4,33 @@ import { ReactionModel, BookmarkModel, FollowModel } from './interactions.model'
 import { UserModel } from '../auth/auth.model';
 import { HttpError } from '../../middleware/error';
 
-const { Types: { ObjectId } } = mongoose;
+const {
+  Types: { ObjectId }
+} = mongoose;
 
 export interface FeedQuery {
-  cursor?: string;       // ISO date
+  cursor?: string; // ISO date
   limit?: number;
   authorId?: string;
   scope?: 'home' | 'trending' | 'following' | 'user';
-  userId?: string;       // viewer
+  userId?: string; // viewer
 }
 
 const authorSelect = 'handle name avatar headline role';
 
 export const postsService = {
-  async create(authorId: string, input: {
-    content: string;
-    media?: { url: string; type: 'image' | 'video'; width?: number; height?: number }[];
-    tags?: string[];
-    visibility?: 'public' | 'connections' | 'community';
-    communityId?: string;
-    repostOf?: string;
-    quote?: string;
-  }) {
+  async create(
+    authorId: string,
+    input: {
+      content: string;
+      media?: { url: string; type: 'image' | 'video'; width?: number; height?: number }[];
+      tags?: string[];
+      visibility?: 'public' | 'connections' | 'community';
+      communityId?: string;
+      repostOf?: string;
+      quote?: string;
+    }
+  ) {
     const post = await PostModel.create({ ...input, authorId });
     if (input.repostOf) {
       await PostModel.updateOne({ _id: input.repostOf }, { $inc: { 'stats.reposts': 1 } });
@@ -34,10 +39,7 @@ export const postsService = {
   },
 
   async delete(authorId: string, postId: string) {
-    const r = await PostModel.findOneAndUpdate(
-      { _id: postId, authorId },
-      { $set: { deletedAt: new Date() } }
-    );
+    const r = await PostModel.findOneAndUpdate({ _id: postId, authorId }, { $set: { deletedAt: new Date() } });
     if (!r) throw new HttpError(404, 'NOT_FOUND', 'Post');
   },
 
@@ -55,11 +57,12 @@ export const postsService = {
     if (cursor) filter.createdAt = { $lt: cursor };
 
     const sort: Record<string, 1 | -1> =
-      q.scope === 'trending'
-        ? { trendingScore: -1, createdAt: -1 }
-        : { createdAt: -1 };
+      q.scope === 'trending' ? { trendingScore: -1, createdAt: -1 } : { createdAt: -1 };
 
-    const docs = await PostModel.find(filter).sort(sort).limit(limit + 1).lean();
+    const docs = await PostModel.find(filter)
+      .sort(sort)
+      .limit(limit + 1)
+      .lean();
     const hasMore = docs.length > limit;
     const slice = hasMore ? docs.slice(0, limit) : docs;
     const nextCursor = hasMore ? slice[slice.length - 1].createdAt?.toISOString() : null;
@@ -78,18 +81,27 @@ export const postsService = {
 
     let posts: any[] = [];
     if (myIds.length) {
-      const fof = await FollowModel.find({ followerId: { $in: myIds } }).select('followingId').lean();
-      const ids = [...new Set(fof.map((f) => String(f.followingId)))].filter((id) => id !== userId && !myIds.includes(id));
+      const fof = await FollowModel.find({ followerId: { $in: myIds } })
+        .select('followingId')
+        .lean();
+      const ids = [...new Set(fof.map((f) => String(f.followingId)))].filter(
+        (id) => id !== userId && !myIds.includes(id)
+      );
       posts = await PostModel.find({
         authorId: { $in: ids.map((i) => new ObjectId(i)) },
         deletedAt: null,
         visibility: 'public'
-      }).sort({ trendingScore: -1, createdAt: -1 }).limit(limit).lean();
+      })
+        .sort({ trendingScore: -1, createdAt: -1 })
+        .limit(limit)
+        .lean();
     }
 
     if (!posts?.length) {
       posts = await PostModel.find({ deletedAt: null, visibility: 'public' })
-        .sort({ trendingScore: -1, createdAt: -1 }).limit(limit).lean();
+        .sort({ trendingScore: -1, createdAt: -1 })
+        .limit(limit)
+        .lean();
     }
     return this.hydrate(posts, userId);
   },
@@ -122,13 +134,19 @@ export const postsService = {
     const repostIds = posts.map((p) => p.repostOf).filter(Boolean);
 
     const [authors, reposts, myLikes, myBookmarks] = await Promise.all([
-      UserModel.find({ _id: { $in: authorIds } }).select(authorSelect).lean(),
+      UserModel.find({ _id: { $in: authorIds } })
+        .select(authorSelect)
+        .lean(),
       repostIds.length ? PostModel.find({ _id: { $in: repostIds } }).lean() : Promise.resolve([]),
       viewerId
-        ? ReactionModel.find({ userId: viewerId, postId: { $in: posts.map((p) => p._id) } }).select('postId').lean()
+        ? ReactionModel.find({ userId: viewerId, postId: { $in: posts.map((p) => p._id) } })
+            .select('postId')
+            .lean()
         : Promise.resolve([]),
       viewerId
-        ? BookmarkModel.find({ userId: viewerId, postId: { $in: posts.map((p) => p._id) } }).select('postId').lean()
+        ? BookmarkModel.find({ userId: viewerId, postId: { $in: posts.map((p) => p._id) } })
+            .select('postId')
+            .lean()
         : Promise.resolve([])
     ]);
 

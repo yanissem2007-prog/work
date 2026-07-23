@@ -1,0 +1,28 @@
+# Code owners are requested for review automatically on every PR that touches
+# their paths, and (once branch protection requires reviews) must approve before merge.
+#
+# ⚠️ REPLACE @your-github-username BELOW with real GitHub usernames or teams
+#    (e.g. @yanissem2007-prog, or @your-org/frontend). Until then these entries
+#    point at an account that does not exist and no reviewer will be assigned.
+
+# Default owner for everything not matched below.
+*                       @your-github-username
+
+# Frontend
+/apps/web/              @your-github-username
+
+# Backend
+/apps/api/              @your-github-username
+
+# Shared types — changes here ripple across both apps.
+/packages/types/        @your-github-username
+
+# Build, CI and repo governance.
+/.github/               @your-github-username
+/package.json           @your-github-username
+/package-lock.json      @your-github-username
+/render.yaml            @your-github-username
+/docker-compose.yml     @your-github-username
+
+# Translations — add a locale owner here if someone specific reviews them.
+/apps/web/messages/     @your-github-username

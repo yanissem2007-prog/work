@@ -7,11 +7,16 @@ import type { CoachFocus } from './coach.model';
 
 const PlanZ = z.object({
   summary: z.string(),
-  plan: z.array(z.object({
-    title: z.string(),
-    action: z.string().optional(),
-    weekOffset: z.number().int().min(0).max(52).default(1)
-  })).min(3).max(10),
+  plan: z
+    .array(
+      z.object({
+        title: z.string(),
+        action: z.string().optional(),
+        weekOffset: z.number().int().min(0).max(52).default(1)
+      })
+    )
+    .min(3)
+    .max(10),
   insights: z.array(z.string()).max(5)
 });
 
@@ -33,12 +38,14 @@ Every plan step must be measurable and finishable in 1–4 weeks.
 `.trim();
 
 export async function generatePlan(input: {
-  userId: string; focus: CoachFocus; goal: string; horizonWeeks: number;
+  userId: string;
+  focus: CoachFocus;
+  goal: string;
+  horizonWeeks: number;
 }): Promise<CoachPlan> {
   if (!isAIEnabled()) return stub(input);
 
-  const user = await UserModel.findById(input.userId)
-    .select('name role headline skills location').lean();
+  const user = await UserModel.findById(input.userId).select('name role headline skills location').lean();
 
   const prompt = `
 FOCUS: ${FOCUS_PROMPT[input.focus]}
@@ -82,7 +89,8 @@ Return JSON:
 }
 
 export async function generateCheckInInsight(input: {
-  goal: string; focus: CoachFocus;
+  goal: string;
+  focus: CoachFocus;
   recent: { mood?: string; win?: string; block?: string; next?: string };
 }): Promise<string> {
   if (!isAIEnabled()) return defaultInsight(input.recent);
@@ -94,14 +102,16 @@ export async function generateCheckInInsight(input: {
       max_tokens: 220,
       messages: [
         { role: 'system', content: 'You are a kind, sharp career coach. Reply in 2 sentences max. No bullet points.' },
-        { role: 'user', content:
-`Goal (${input.focus}): ${input.goal}
+        {
+          role: 'user',
+          content: `Goal (${input.focus}): ${input.goal}
 Mood: ${input.recent.mood ?? '—'}
 Win this week: ${input.recent.win ?? '—'}
 What blocked you: ${input.recent.block ?? '—'}
 Next step planned: ${input.recent.next ?? '—'}
 
-Give one specific actionable insight + one sentence of encouragement.` }
+Give one specific actionable insight + one sentence of encouragement.`
+        }
       ]
     });
     return r.choices[0]?.message?.content?.trim() ?? defaultInsight(input.recent);
@@ -117,11 +127,31 @@ function stub(input: { focus: CoachFocus; goal: string; horizonWeeks: number }):
   return {
     summary: `Twelve-week plan tuned to your "${input.goal}" goal. We'll prioritize visible output over passive learning.`,
     plan: [
-      { title: 'Pick 2 dream companies', action: 'Research their stack, recent launches, and write a 1-pager pitch.', weekOffset: 1 },
-      { title: 'Ship one portfolio artifact', action: 'A small but production-grade project that maps to your target role.', weekOffset: 3 },
-      { title: 'Run 3 mock interviews', action: 'Use /interview, target the kind of questions your dream companies ask.', weekOffset: 5 },
-      { title: 'Network with 5 hires', action: 'DM 5 people who got the role you want in the last 12 months.', weekOffset: 6 },
-      { title: 'Rewrite your CV with /cv-analyzer', action: 'Get to 85+ on the WORK Score before applying.', weekOffset: 8 },
+      {
+        title: 'Pick 2 dream companies',
+        action: 'Research their stack, recent launches, and write a 1-pager pitch.',
+        weekOffset: 1
+      },
+      {
+        title: 'Ship one portfolio artifact',
+        action: 'A small but production-grade project that maps to your target role.',
+        weekOffset: 3
+      },
+      {
+        title: 'Run 3 mock interviews',
+        action: 'Use /interview, target the kind of questions your dream companies ask.',
+        weekOffset: 5
+      },
+      {
+        title: 'Network with 5 hires',
+        action: 'DM 5 people who got the role you want in the last 12 months.',
+        weekOffset: 6
+      },
+      {
+        title: 'Rewrite your CV with /cv-analyzer',
+        action: 'Get to 85+ on the WORK Score before applying.',
+        weekOffset: 8
+      },
       { title: 'Apply to 10 roles', action: 'Personalized cover, referrer when possible.', weekOffset: 10 },
       { title: 'Decision week', action: 'Decline what is wrong; negotiate what is right.', weekOffset: 12 }
     ],
@@ -134,8 +164,10 @@ function stub(input: { focus: CoachFocus; goal: string; horizonWeeks: number }):
 }
 
 function defaultInsight(r: { mood?: string; block?: string; next?: string }): string {
-  if (r.block) return `Name the smallest version of "${r.block}" you can clear in 30 minutes today. Then do it. Momentum from a tiny win unlocks the rest.`;
-  if (r.mood === 'great') return `Lean into this momentum. Stack another ship this week — Future You will thank Today You.`;
+  if (r.block)
+    return `Name the smallest version of "${r.block}" you can clear in 30 minutes today. Then do it. Momentum from a tiny win unlocks the rest.`;
+  if (r.mood === 'great')
+    return `Lean into this momentum. Stack another ship this week — Future You will thank Today You.`;
   return `Pick one concrete next step you can finish in under an hour. Done > perfect.`;
 }
 
@@ -143,7 +175,9 @@ export function nextDueAt(weekOffset: number, base = new Date()): Date {
   return new Date(base.getTime() + weekOffset * 7 * 86_400_000);
 }
 
-export function addIds(plan: CoachPlan): CoachPlan & { plan: Array<CoachPlan['plan'][number] & { id: string; due: Date; done: boolean }> } {
+export function addIds(
+  plan: CoachPlan
+): CoachPlan & { plan: Array<CoachPlan['plan'][number] & { id: string; due: Date; done: boolean }> } {
   const now = new Date();
   return {
     ...plan,

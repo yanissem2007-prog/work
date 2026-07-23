@@ -3,8 +3,20 @@ import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
-  Heart, MessageCircle, UserPlus, MessageSquare, Briefcase, Calendar, Users2,
-  Sparkles, Trophy, Bell, ShoppingBag, Star, AtSign, BellRing
+  Heart,
+  MessageCircle,
+  UserPlus,
+  MessageSquare,
+  Briefcase,
+  Calendar,
+  Users2,
+  Sparkles,
+  Trophy,
+  Bell,
+  ShoppingBag,
+  Star,
+  AtSign,
+  BellRing
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { formatRelative, cn } from '@/lib/utils';
@@ -44,12 +56,18 @@ const CATEGORY_TONE: Record<string, string> = {
   system: 'oklch(78% 0.06 0)'
 };
 
-interface Actor { handle?: string; name?: string; avatar?: string }
+interface Actor {
+  handle?: string;
+  name?: string;
+  avatar?: string;
+}
 
 export interface NotificationRowData {
   _id: string;
-  type: string; category: string;
-  title?: string; body?: string;
+  type: string;
+  category: string;
+  title?: string;
+  body?: string;
   href?: string;
   groupCount: number;
   lastAt: string;
@@ -79,14 +97,10 @@ export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
       {...wrapperProps}
       className={cn(
         'group block transition relative',
-        variant === 'row'
-          ? 'glass rounded-2xl p-4 hover-lift'
-          : 'rounded-xl p-3 hover:bg-surface'
+        variant === 'row' ? 'glass rounded-2xl p-4 hover-lift' : 'rounded-xl p-3 hover:bg-surface'
       )}
     >
-      {!notif.read && (
-        <span className="absolute top-3 right-3 size-2 rounded-full bg-accent shadow-glow" />
-      )}
+      {!notif.read && <span className="absolute top-3 right-3 size-2 rounded-full bg-accent shadow-glow" />}
 
       <div className="flex items-start gap-3">
         {/* Stacked actor avatars or category icon */}
@@ -118,12 +132,8 @@ export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className={cn('text-sm leading-snug', !notif.read && 'font-medium')}>
-            {headline}
-          </p>
-          {notif.body && (
-            <p className="mt-0.5 text-xs text-muted line-clamp-2">{notif.body}</p>
-          )}
+          <p className={cn('text-sm leading-snug', !notif.read && 'font-medium')}>{headline}</p>
+          {notif.body && <p className="mt-0.5 text-xs text-muted line-clamp-2">{notif.body}</p>}
           <p className="mt-1 text-2xs text-muted">{formatRelative(notif.lastAt)}</p>
         </div>
       </div>
@@ -136,14 +146,21 @@ function buildHeadline(n: NotificationRowData, grouped: boolean, actors: Actor[]
   const verb = n.title ?? n.type.replaceAll('_', ' ');
 
   if (!grouped) {
-    return <><span className="font-medium">{firstName}</span> {verb}</>;
+    return (
+      <>
+        <span className="font-medium">{firstName}</span> {verb}
+      </>
+    );
   }
   const others = n.groupCount - 1;
   return (
     <>
       <span className="font-medium">{firstName}</span>
-      {' and '}<span className="font-medium">{others} other{others > 1 ? 's' : ''}</span>
-      {' '}{verb}
+      {' and '}
+      <span className="font-medium">
+        {others} other{others > 1 ? 's' : ''}
+      </span>{' '}
+      {verb}
     </>
   );
 }

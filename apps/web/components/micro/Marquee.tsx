@@ -35,7 +35,9 @@ export function Marquee({ items, speed = 60, reverse, className, fadeEdges = tru
         transition={{ duration, repeat: Infinity, ease: 'linear' }}
       >
         {[...items, ...items].map((it, i) => (
-          <span key={i} className="shrink-0">{it}</span>
+          <span key={i} className="shrink-0">
+            {it}
+          </span>
         ))}
       </motion.div>
     </div>

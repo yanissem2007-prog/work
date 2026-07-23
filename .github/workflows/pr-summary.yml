@@ -1,0 +1,90 @@
+name: PR summary
+
+# Posts a single, self-updating comment on each PR with test results and the
+# built bundle size. Intentionally minimal — CI (ci.yml) stays the gate, this
+# is just the at-a-glance view for reviewers.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-summary-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  summary:
+    name: build + report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Unit tests
+        id: tests
+        run: |
+          set -o pipefail
+          npm run test 2>&1 | tee test.log || echo "failed=true" >> "$GITHUB_OUTPUT"
+          {
+            echo 'result<<EOF'
+            grep -E 'Test Files|Tests ' test.log | sed 's/^[[:space:]]*//' || echo 'no test summary found'
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Production build
+        id: build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+          NEXT_PUBLIC_SOCKET_URL: http://localhost:4000
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build.log
+          {
+            echo 'shared<<EOF'
+            grep -E 'First Load JS shared by all' build.log | sed 's/^[[:space:]]*//' || echo 'n/a'
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+          echo "size=$(du -sh apps/web/.next | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = '<!-- pr-summary -->';
+            const body = [
+              marker,
+              '### PR summary',
+              '',
+              '**Tests**',
+              '```',
+              `${{ toJSON(steps.tests.outputs.result) }}`.replace(/^"|"$/g, '').replace(/\\n/g, '\n'),
+              '```',
+              '',
+              '**Bundle**',
+              '',
+              `- \`.next\` output: **${{ steps.build.outputs.size }}**`,
+              `- ${`${{ toJSON(steps.build.outputs.shared) }}`.replace(/^"|"$/g, '').replace(/\\n/g, ' ').trim()}`,
+              '',
+              `<sub>commit ${context.sha.slice(0, 7)}</sub>`
+            ].join('\n');
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.rest.issues.listComments({ owner, repo, issue_number });
+            const existing = comments.data.find((c) => c.body?.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }

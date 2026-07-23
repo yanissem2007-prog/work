@@ -19,11 +19,15 @@ async function buildPayload(userId: string, name: string): Promise<DigestPayload
 
   const [game, xpRows, sessions, roadmaps, rsvps] = await Promise.all([
     ProfileGameModel.findOne({ userId }).lean(),
-    XpEventModel.find({ userId, createdAt: { $gte: since } }).select('xp').lean(),
+    XpEventModel.find({ userId, createdAt: { $gte: since } })
+      .select('xp')
+      .lean(),
     CoachSessionModel.find({ userId, status: 'active' }).select('plan').limit(3).lean(),
     RoadmapModel.find({ userId }).select('phases').limit(3).lean(),
     RsvpModel.find({ userId, status: { $in: ['going', 'maybe'] } })
-      .sort({ createdAt: -1 }).limit(5).lean()
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .lean()
   ]);
 
   const xpThisWeek = xpRows.reduce((s, e) => s + (e.xp ?? 0), 0);
@@ -43,7 +47,7 @@ async function buildPayload(userId: string, name: string): Promise<DigestPayload
   }
   for (const rm of roadmaps) {
     for (const phase of (rm.phases ?? []) as any[]) {
-      for (const step of (phase.steps ?? [])) {
+      for (const step of phase.steps ?? []) {
         if (!step.done) upcomingSteps.push({ title: `${phase.title} · ${step.title}`, due: 'this week' });
       }
     }
@@ -71,7 +75,10 @@ async function buildPayload(userId: string, name: string): Promise<DigestPayload
       _id: { $in: eventIds },
       status: 'published',
       startsAt: { $gte: new Date() }
-    }).sort({ startsAt: 1 }).limit(3).lean();
+    })
+      .sort({ startsAt: 1 })
+      .limit(3)
+      .lean();
     for (const e of events) {
       upcomingEvents.push({
         title: e.title,
@@ -82,9 +89,7 @@ async function buildPayload(userId: string, name: string): Promise<DigestPayload
   }
 
   // Skip the email if there is genuinely nothing to say AND no XP earned.
-  if (
-    !xpThisWeek && trimmedSteps.length === 0 && topMatches.length === 0 && upcomingEvents.length === 0
-  ) return null;
+  if (!xpThisWeek && trimmedSteps.length === 0 && topMatches.length === 0 && upcomingEvents.length === 0) return null;
 
   return {
     name,
@@ -161,7 +166,11 @@ export function startDigestLoop(): void {
     const wait = msUntilNextSundayNoonUtc();
     logger.info(`next digest fan-out in ${(wait / 3600_000).toFixed(1)}h`);
     timer = setTimeout(async () => {
-      try { await runWeeklyDigest(); } finally { schedule(); }
+      try {
+        await runWeeklyDigest();
+      } finally {
+        schedule();
+      }
     }, wait);
   };
   schedule();

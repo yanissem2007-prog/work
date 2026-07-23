@@ -33,11 +33,7 @@ api.interceptors.response.use(
 
 async function refresh(): Promise<string | null> {
   try {
-    const { data } = await axios.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/auth/refresh`,
-      {},
-      { withCredentials: true }
-    );
+    const { data } = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/refresh`, {}, { withCredentials: true });
     const token = data.data.accessToken as string;
     useAuthStore.getState().setAccessToken(token);
     return token;

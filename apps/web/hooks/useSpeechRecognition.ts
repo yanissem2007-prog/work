@@ -38,15 +38,27 @@ export function useSpeechRecognition() {
 
   function start() {
     if (!recRef.current || listening) return;
-    setListening(true); setInterim('');
-    try { recRef.current.start(); } catch { /* already started */ }
+    setListening(true);
+    setInterim('');
+    try {
+      recRef.current.start();
+    } catch {
+      /* already started */
+    }
   }
   function stop() {
     if (!recRef.current) return;
-    try { recRef.current.stop(); } catch { /* noop */ }
+    try {
+      recRef.current.stop();
+    } catch {
+      /* noop */
+    }
     setListening(false);
   }
-  function reset() { setTranscript(''); setInterim(''); }
+  function reset() {
+    setTranscript('');
+    setInterim('');
+  }
 
   return { supported, listening, transcript, interim, start, stop, reset, setTranscript };
 }

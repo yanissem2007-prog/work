@@ -69,7 +69,7 @@ export async function streamChat(input: ChatInput, res: Response): Promise<void>
   const user = await UserModel.findById(input.userId).lean();
   const baseMessages: ChatCompletionMessageParam[] = [
     { role: 'system', content: SYSTEM_PROMPT((user ?? {}) as any, input.locale) },
-    ...input.messages.map((m) => ({ role: m.role, content: m.content } as ChatCompletionMessageParam))
+    ...input.messages.map((m) => ({ role: m.role, content: m.content }) as ChatCompletionMessageParam)
   ];
 
   // No OpenAI key — use the built-in career assistant. It detects intent,
@@ -83,11 +83,12 @@ export async function streamChat(input: ChatInput, res: Response): Promise<void>
       write({ type: 'delta', value: 'Sorry — I hit a snag. Please try again.' });
     }
     write({ type: 'done' });
-    res.end(); return;
+    res.end();
+    return;
   }
 
   const client = openai()!;
-  let conversation = [...baseMessages];
+  const conversation = [...baseMessages];
   let streamedAny = false; // only fall back to the local assistant if nothing was sent yet
 
   try {
@@ -128,7 +129,8 @@ export async function streamChat(input: ChatInput, res: Response): Promise<void>
       if (toolCalls.length === 0) {
         // Pure text turn — done.
         write({ type: 'done' });
-        res.end(); return;
+        res.end();
+        return;
       }
 
       // Persist assistant turn (text + tool_calls) into the conversation

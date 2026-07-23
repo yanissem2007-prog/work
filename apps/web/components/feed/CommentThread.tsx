@@ -31,7 +31,10 @@ export function CommentThread({ postId }: { postId: string }) {
   return (
     <div className="mt-4 pt-4 border-t border-border space-y-3">
       <form
-        onSubmit={(e) => { e.preventDefault(); if (content.trim()) send.mutate(); }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (content.trim()) send.mutate();
+        }}
         className="flex items-center gap-2"
       >
         <input
@@ -45,7 +48,11 @@ export function CommentThread({ postId }: { postId: string }) {
         </Button>
       </form>
 
-      {isLoading && <div className="grid place-items-center py-4"><Spinner size={18} /></div>}
+      {isLoading && (
+        <div className="grid place-items-center py-4">
+          <Spinner size={18} />
+        </div>
+      )}
 
       {data?.map((c, i) => (
         <motion.div

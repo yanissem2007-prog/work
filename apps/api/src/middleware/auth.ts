@@ -3,12 +3,18 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { HttpError } from './error';
 
-export interface JwtClaims { sub: string; role: string; jti?: string }
+export interface JwtClaims {
+  sub: string;
+  role: string;
+  jti?: string;
+}
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
-    interface Request { user?: JwtClaims }
+    interface Request {
+      user?: JwtClaims;
+    }
   }
 }
 
@@ -23,7 +29,8 @@ export function authRequired(req: Request, _res: Response, next: NextFunction) {
   }
 }
 
-export const requireRole = (...roles: string[]) =>
+export const requireRole =
+  (...roles: string[]) =>
   (req: Request, _res: Response, next: NextFunction) => {
     if (!req.user || !roles.includes(req.user.role)) {
       return next(new HttpError(403, 'FORBIDDEN', 'Insufficient role'));

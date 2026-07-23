@@ -19,7 +19,10 @@ export function LanguageSwitcher({ variant = 'icon', className }: Props) {
   const [pending, start] = useTransition();
 
   function choose(locale: Locale) {
-    if (locale === current) { setOpen(false); return; }
+    if (locale === current) {
+      setOpen(false);
+      return;
+    }
     start(async () => {
       await setLocale(locale);
       // The server action revalidates layout — Next will refresh.
@@ -41,12 +44,18 @@ export function LanguageSwitcher({ variant = 'icon', className }: Props) {
           )}
           aria-label="Change language"
         >
-          {variant === 'icon'
-            ? (pending ? <Loader2 size={16} className="animate-spin" /> : <Globe size={16} />)
-            : <>
-                <span className="text-base leading-none">{meta.flag}</span>
-                <span className="font-medium">{meta.label}</span>
-              </>}
+          {variant === 'icon' ? (
+            pending ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <Globe size={16} />
+            )
+          ) : (
+            <>
+              <span className="text-base leading-none">{meta.flag}</span>
+              <span className="font-medium">{meta.label}</span>
+            </>
+          )}
         </button>
       </Dropdown.Trigger>
 
@@ -71,7 +80,8 @@ export function LanguageSwitcher({ variant = 'icon', className }: Props) {
                   return (
                     <Dropdown.Item key={l} asChild>
                       <motion.li
-                        initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.03 }}
                         onClick={() => choose(l)}
                         className={cn(
@@ -82,8 +92,10 @@ export function LanguageSwitcher({ variant = 'icon', className }: Props) {
                         <span className="text-lg leading-none">{m.flag}</span>
                         <span className="flex-1 text-sm font-medium">{m.label}</span>
                         {active && (
-                          <motion.span layoutId="lang-check"
-                            className="size-5 rounded-full bg-accent text-accent-fg grid place-items-center shadow-glow">
+                          <motion.span
+                            layoutId="lang-check"
+                            className="size-5 rounded-full bg-accent text-accent-fg grid place-items-center shadow-glow"
+                          >
                             <Check size={12} />
                           </motion.span>
                         )}

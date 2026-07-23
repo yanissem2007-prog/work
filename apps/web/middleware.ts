@@ -1,7 +1,28 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE, type Locale } from '@/i18n/config';
 
-const PROTECTED = ['/feed', '/jobs', '/messages', '/communities', '/ai', '/notifications', '/profile', '/cv-builder', '/settings', '/home', '/matches', '/coach', '/projects', '/cv-analyzer', '/interview', '/roadmap', '/trending', '/events', '/freelance', '/stats'];
+const PROTECTED = [
+  '/feed',
+  '/jobs',
+  '/messages',
+  '/communities',
+  '/ai',
+  '/notifications',
+  '/profile',
+  '/cv-builder',
+  '/settings',
+  '/home',
+  '/matches',
+  '/coach',
+  '/projects',
+  '/cv-analyzer',
+  '/interview',
+  '/roadmap',
+  '/trending',
+  '/events',
+  '/freelance',
+  '/stats'
+];
 const AUTH_ONLY = ['/login', '/register'];
 
 function detectFromHeader(acceptLanguage: string | null): Locale {
@@ -41,7 +62,9 @@ export function middleware(req: NextRequest) {
   const res = NextResponse.next();
   if (!req.cookies.has(LOCALE_COOKIE)) {
     res.cookies.set(LOCALE_COOKIE, detectFromHeader(req.headers.get('accept-language')), {
-      path: '/', sameSite: 'lax', maxAge: 60 * 60 * 24 * 365
+      path: '/',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 365
     });
   }
   return res;

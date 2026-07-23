@@ -17,7 +17,9 @@ export function useAuth({ required = false, roles }: { required?: boolean; roles
     staleTime: 5 * 60_000
   });
 
-  useEffect(() => { if (data) setUser(data); }, [data, setUser]);
+  useEffect(() => {
+    if (data) setUser(data);
+  }, [data, setUser]);
 
   useEffect(() => {
     if (!required) return;

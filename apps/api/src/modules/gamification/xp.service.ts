@@ -32,9 +32,16 @@ export async function awardXp(
       if (exists) return null;
     }
     if ('dailyCap' in rule && rule.dailyCap) {
-      const since = new Date(); since.setUTCHours(0, 0, 0, 0);
+      const since = new Date();
+      since.setUTCHours(0, 0, 0, 0);
       const earnedToday = await XpEventModel.aggregate([
-        { $match: { userId: typeof userId === 'string' ? new (await import('mongoose')).Types.ObjectId(userId) : userId, type, createdAt: { $gte: since } } },
+        {
+          $match: {
+            userId: typeof userId === 'string' ? new (await import('mongoose')).Types.ObjectId(userId) : userId,
+            type,
+            createdAt: { $gte: since }
+          }
+        },
         { $group: { _id: null, sum: { $sum: '$xp' } } }
       ]);
       const got = earnedToday[0]?.sum ?? 0;
@@ -99,7 +106,12 @@ export async function awardXp(
     }
     for (const id of newBadges) {
       const def = BADGES.find((b) => b.id === id);
-      await NotificationModel.create({ userId, type: 'job-match', payload: { kind: 'badge', badge: def }, read: false });
+      await NotificationModel.create({
+        userId,
+        type: 'job-match',
+        payload: { kind: 'badge', badge: def },
+        read: false
+      });
       io?.to(`user:${userId}`).emit('notif:push', { kind: 'gamification', event: 'badge', badge: def });
     }
     io?.to(`user:${userId}`).emit('xp:awarded', { type, xp: rule.xp, totalXp: profile.totalXp, level: profile.level });

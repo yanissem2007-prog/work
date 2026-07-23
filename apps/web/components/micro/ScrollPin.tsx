@@ -45,7 +45,10 @@ export function ScrollPin({ children, className, vh = 3 }: Props) {
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); };
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   return (

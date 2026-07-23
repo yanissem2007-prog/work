@@ -36,7 +36,9 @@ export function CommandPalette() {
       {cmdkOpen && (
         <>
           <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             className="fixed inset-0 z-[70] bg-black/40 backdrop-blur-md"
             onClick={() => setCmdk(false)}
           />
@@ -50,8 +52,10 @@ export function CommandPalette() {
             <Command className="glass-strong rounded-2xl overflow-hidden border border-glass">
               <div className="flex items-center gap-2 px-4 border-b border-border">
                 <Search size={16} className="text-muted" />
-                <Command.Input placeholder="Search or jump to…"
-                  className="flex-1 h-12 bg-transparent outline-none text-sm" />
+                <Command.Input
+                  placeholder="Search or jump to…"
+                  className="flex-1 h-12 bg-transparent outline-none text-sm"
+                />
                 <kbd className="text-2xs text-muted px-1.5 py-0.5 rounded border border-border">ESC</kbd>
               </div>
               <Command.List className="max-h-80 overflow-auto p-2">
@@ -60,7 +64,10 @@ export function CommandPalette() {
                   {COMMANDS.map(({ label, href, icon: Icon }) => (
                     <Command.Item
                       key={href}
-                      onSelect={() => { router.push(href); setCmdk(false); }}
+                      onSelect={() => {
+                        router.push(href);
+                        setCmdk(false);
+                      }}
                       className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm cursor-pointer data-[selected=true]:bg-surface-2"
                     >
                       <Icon size={16} className="text-muted" /> {label}

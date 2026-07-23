@@ -1,9 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import {
-  Sparkles, UserPlus, ArrowRight, Users2, Briefcase, GraduationCap
-} from 'lucide-react';
+import { Sparkles, UserPlus, ArrowRight, Users2, Briefcase, GraduationCap } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -38,9 +36,7 @@ export function JobRecCard({ data }: { data: any }) {
                   <span>· {fmtSalary(data.job.salaryMin, data.job.salaryMax, data.job.currency)}</span>
                 )}
               </div>
-              {data.aiExplanation && (
-                <p className="mt-2 text-xs text-fg-soft line-clamp-2">{data.aiExplanation}</p>
-              )}
+              {data.aiExplanation && <p className="mt-2 text-xs text-fg-soft line-clamp-2">{data.aiExplanation}</p>}
             </div>
           </div>
         </Card>
@@ -51,7 +47,9 @@ export function JobRecCard({ data }: { data: any }) {
 
 /* ─── People to follow ─── */
 export function PeopleCard({ users }: { users: any[] }) {
-  async function follow(id: string) { await api.post(`/users/follow/${id}`); }
+  async function follow(id: string) {
+    await api.post(`/users/follow/${id}`);
+  }
   return (
     <Card variant="glass" className="!p-0 overflow-hidden">
       <header className="flex items-center gap-2 p-4 border-b border-border">
@@ -65,18 +63,25 @@ export function PeopleCard({ users }: { users: any[] }) {
       </header>
       <ul className="p-2 grid sm:grid-cols-2 gap-2">
         {users.map((u, i) => (
-          <motion.li key={u._id}
-            initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.04 }}>
+          <motion.li
+            key={u._id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.04 }}
+          >
             <div className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-surface transition">
               <Link href={`/profile/${u.handle}`}>
                 <Avatar src={u.avatar} name={u.name} ring />
               </Link>
               <div className="flex-1 min-w-0">
-                <Link href={`/profile/${u.handle}`} className="text-sm font-medium hover:underline truncate block">{u.name}</Link>
+                <Link href={`/profile/${u.handle}`} className="text-sm font-medium hover:underline truncate block">
+                  {u.name}
+                </Link>
                 <p className="text-2xs text-muted truncate">{u.headline ?? `@${u.handle}`}</p>
               </div>
-              <Button size="xs" variant="glass" onClick={() => follow(u._id)}>Follow</Button>
+              <Button size="xs" variant="glass" onClick={() => follow(u._id)}>
+                Follow
+              </Button>
             </div>
           </motion.li>
         ))}
@@ -87,7 +92,9 @@ export function PeopleCard({ users }: { users: any[] }) {
 
 /* ─── Communities to join ─── */
 export function CommunitiesCard({ communities }: { communities: any[] }) {
-  async function join(slug: string) { await api.post(`/communities/${slug}/join`); }
+  async function join(slug: string) {
+    await api.post(`/communities/${slug}/join`);
+  }
   return (
     <Card variant="glass" className="!p-0 overflow-hidden">
       <header className="flex items-center gap-2 p-4 border-b border-border">
@@ -101,22 +108,33 @@ export function CommunitiesCard({ communities }: { communities: any[] }) {
       </header>
       <ul className="p-2 grid sm:grid-cols-2 gap-2">
         {communities.map((c, i) => (
-          <motion.li key={c.id}
-            initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.04 }}>
+          <motion.li
+            key={c.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.04 }}
+          >
             <div className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-surface transition">
-              <div className="size-9 rounded-xl grid place-items-center text-white font-medium shadow-glow"
-                style={{ background: c.accent ?? 'var(--accent)' }}>
-                {c.icon
+              <div
+                className="size-9 rounded-xl grid place-items-center text-white font-medium shadow-glow"
+                style={{ background: c.accent ?? 'var(--accent)' }}
+              >
+                {c.icon ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={c.icon} alt="" className="size-full rounded-xl object-cover" />
-                  : c.name.slice(0, 1)}
+                  <img src={c.icon} alt="" className="size-full rounded-xl object-cover" />
+                ) : (
+                  c.name.slice(0, 1)
+                )}
               </div>
               <div className="flex-1 min-w-0">
-                <Link href={`/communities/${c.slug}`} className="text-sm font-medium hover:underline truncate block">{c.name}</Link>
+                <Link href={`/communities/${c.slug}`} className="text-sm font-medium hover:underline truncate block">
+                  {c.name}
+                </Link>
                 <p className="text-2xs text-muted">{c.membersCount?.toLocaleString() ?? 0} members</p>
               </div>
-              <Button size="xs" variant="glass" onClick={() => join(c.slug)}>Join</Button>
+              <Button size="xs" variant="glass" onClick={() => join(c.slug)}>
+                Join
+              </Button>
             </div>
           </motion.li>
         ))}
@@ -132,7 +150,9 @@ export function CourseCard({ data }: { data: any }) {
       <div className="relative h-24 bg-grad-aurora animate-aurora">
         <div className="absolute inset-0 noise opacity-30" />
         <div className="absolute top-3 left-3 flex items-center gap-1.5">
-          <Badge variant="soft" className="backdrop-blur"><GraduationCap size={11} /> Formation</Badge>
+          <Badge variant="soft" className="backdrop-blur">
+            <GraduationCap size={11} /> Formation
+          </Badge>
         </div>
       </div>
       <div className="p-4">
@@ -141,7 +161,11 @@ export function CourseCard({ data }: { data: any }) {
         <p className="mt-2 text-sm text-fg-soft">{data.description}</p>
         {data.skills?.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1">
-            {data.skills.map((s: string) => <Badge key={s} variant="accent">{s}</Badge>)}
+            {data.skills.map((s: string) => (
+              <Badge key={s} variant="accent">
+                {s}
+              </Badge>
+            ))}
           </div>
         )}
         <Link href={data.url ?? '/roadmap'}>

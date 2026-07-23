@@ -2,7 +2,10 @@
 import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
 
-interface Props { distribution: Record<number, number>; count: number }
+interface Props {
+  distribution: Record<number, number>;
+  count: number;
+}
 
 export function RatingDistribution({ distribution, count }: Props) {
   const max = Math.max(1, ...Object.values(distribution));

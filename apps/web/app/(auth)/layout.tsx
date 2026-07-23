@@ -15,9 +15,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <ThemeToggle />
       </header>
 
-      <main className="relative grid place-items-center min-h-dvh px-4 py-20">
-        {children}
-      </main>
+      <main className="relative grid place-items-center min-h-dvh px-4 py-20">{children}</main>
     </div>
   );
 }

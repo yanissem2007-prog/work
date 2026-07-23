@@ -34,9 +34,11 @@ export default function LoginPage() {
         const { data } = await api.post('/auth/otp/login/start', { email, password });
         const d = data.data;
         const params = new URLSearchParams({
-          uid: d.userId, e: d.emailMasked,
+          uid: d.userId,
+          e: d.emailMasked,
           exp: new Date(d.expiresAt).toISOString(),
-          cd: String(d.cooldownSec), next
+          cd: String(d.cooldownSec),
+          next
         });
         router.push(`/verify-otp?${params.toString()}`);
       } else {
@@ -65,12 +67,27 @@ export default function LoginPage() {
         <p className="mt-2 text-sm text-muted">Sign in to continue your career.</p>
 
         <form onSubmit={submit} className="mt-7 space-y-3">
-          <Input label="Email" type="email" leading={<Mail size={16} />}
-            value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
-          <Input label="Password" type="password" leading={<Lock size={16} />}
-            value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Input
+            label="Email"
+            type="email"
+            leading={<Mail size={16} />}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoFocus
+          />
+          <Input
+            label="Password"
+            type="password"
+            leading={<Lock size={16} />}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
           <div className="text-right text-xs">
-            <Link href="/forgot-password" className="text-muted hover:text-fg">Forgot password?</Link>
+            <Link href="/forgot-password" className="text-muted hover:text-fg">
+              Forgot password?
+            </Link>
           </div>
           <Button type="submit" variant="accent" size="lg" magnetic loading={loading} className="w-full mt-2">
             Sign in <ArrowRight size={16} />
@@ -80,10 +97,15 @@ export default function LoginPage() {
         <div className="mt-6 flex items-center gap-3 text-2xs uppercase tracking-caps text-muted">
           <span className="flex-1 h-px bg-border" /> or <span className="flex-1 h-px bg-border" />
         </div>
-        <div className="mt-4"><OAuthButtons /></div>
+        <div className="mt-4">
+          <OAuthButtons />
+        </div>
 
         <p className="mt-7 text-center text-xs text-muted">
-          New here? <Link href="/register" className="text-fg underline-offset-4 hover:underline">Create an account</Link>
+          New here?{' '}
+          <Link href="/register" className="text-fg underline-offset-4 hover:underline">
+            Create an account
+          </Link>
         </p>
       </div>
     </motion.div>

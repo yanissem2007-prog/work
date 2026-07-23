@@ -3,7 +3,19 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Mic, MicOff, SkipForward, Send, ArrowLeft, RotateCcw, Trophy, Sparkles, TrendingUp, AlertTriangle, Lightbulb } from 'lucide-react';
+import {
+  Mic,
+  MicOff,
+  SkipForward,
+  Send,
+  ArrowLeft,
+  RotateCcw,
+  Trophy,
+  Sparkles,
+  TrendingUp,
+  AlertTriangle,
+  Lightbulb
+} from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
@@ -21,12 +33,22 @@ interface Turn {
   question: string;
   kind?: 'open' | 'technical' | 'behavioral';
   answer?: string;
-  feedback?: { confidence: number; vocabulary: number; technical: number; communication: number; clarity: number; overall: number; coach: string };
+  feedback?: {
+    confidence: number;
+    vocabulary: number;
+    technical: number;
+    communication: number;
+    clarity: number;
+    overall: number;
+    coach: string;
+  };
 }
 
 interface Session {
   _id: string;
-  category: string; level: string; jobTitle?: string;
+  category: string;
+  level: string;
+  jobTitle?: string;
   totalQuestions: number;
   turns: Turn[];
   status: 'active' | 'completed' | 'abandoned';
@@ -36,9 +58,9 @@ interface Session {
 const DIMENSIONS = [
   { key: 'confidence', label: 'Confidence' },
   { key: 'vocabulary', label: 'Vocabulary' },
-  { key: 'technical',  label: 'Technical' },
+  { key: 'technical', label: 'Technical' },
   { key: 'communication', label: 'Communication' },
-  { key: 'clarity',    label: 'Clarity' }
+  { key: 'clarity', label: 'Clarity' }
 ] as const;
 
 export default function InterviewSessionPage() {
@@ -47,7 +69,11 @@ export default function InterviewSessionPage() {
   const speech = useSpeechRecognition();
   const taRef = useRef<HTMLTextAreaElement>(null);
 
-  const { data: session, isLoading, refetch } = useQuery<Session>({
+  const {
+    data: session,
+    isLoading,
+    refetch
+  } = useQuery<Session>({
     queryKey: ['interview', id],
     queryFn: async () => (await api.get(`/interview/${id}`)).data.data
   });
@@ -62,7 +88,12 @@ export default function InterviewSessionPage() {
     if (speech.transcript) speech.reset();
   }, [speech.transcript]);
 
-  if (isLoading || !session) return <div className="grid place-items-center py-20"><Spinner /></div>;
+  if (isLoading || !session)
+    return (
+      <div className="grid place-items-center py-20">
+        <Spinner />
+      </div>
+    );
 
   if (session.status === 'completed') return <FinalReport session={session} />;
 
@@ -79,16 +110,20 @@ export default function InterviewSessionPage() {
     try {
       const r = await api.post(`/interview/${id}/answer`, { answer: text });
       setLastFeedback(r.data.data.feedback);
-      setAnswer(''); speech.reset();
+      setAnswer('');
+      speech.reset();
       qc.setQueryData(['interview', id], r.data.data.session);
     } catch (e: any) {
       toast.error(e?.response?.data?.error?.message ?? 'Failed');
-    } finally { setSubmitting(false); }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function skip() {
     speech.stop();
-    setAnswer(''); speech.reset();
+    setAnswer('');
+    speech.reset();
     const r = await api.post(`/interview/${id}/skip`);
     qc.setQueryData(['interview', id], r.data.data);
   }
@@ -158,7 +193,9 @@ export default function InterviewSessionPage() {
                 <p className="text-eyebrow flex items-center gap-1.5">
                   <TrendingUp size={11} /> Last answer · {lastFeedback.overall}/100
                 </p>
-                <button onClick={() => setLastFeedback(null)} className="text-2xs text-muted hover:text-fg">Dismiss</button>
+                <button onClick={() => setLastFeedback(null)} className="text-2xs text-muted hover:text-fg">
+                  Dismiss
+                </button>
               </div>
               <p className="text-sm text-fg-soft">{lastFeedback.coach}</p>
 
@@ -170,14 +207,20 @@ export default function InterviewSessionPage() {
                     <div key={d.key}>
                       <div className="h-1.5 bg-surface-2 rounded overflow-hidden">
                         <motion.div
-                          initial={{ width: 0 }} animate={{ width: `${v}%` }}
+                          initial={{ width: 0 }}
+                          animate={{ width: `${v}%` }}
                           transition={{ duration: 0.9, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
                           className="h-full"
-                          style={{ background: `linear-gradient(90deg, var(--accent), ${tone})`, boxShadow: `0 0 8px ${tone}` }}
+                          style={{
+                            background: `linear-gradient(90deg, var(--accent), ${tone})`,
+                            boxShadow: `0 0 8px ${tone}`
+                          }}
                         />
                       </div>
                       <p className="mt-1 text-2xs text-muted">{d.label}</p>
-                      <p className="text-xs font-medium tabular-nums" style={{ color: tone }}>{v}</p>
+                      <p className="text-xs font-medium tabular-nums" style={{ color: tone }}>
+                        {v}
+                      </p>
                     </div>
                   );
                 })}
@@ -191,24 +234,26 @@ export default function InterviewSessionPage() {
       <Card variant="glass">
         <div className="flex items-start gap-3">
           <button
-            onClick={() => speech.listening ? speech.stop() : speech.start()}
+            onClick={() => (speech.listening ? speech.stop() : speech.start())}
             disabled={!speech.supported}
             aria-label={speech.listening ? 'Stop microphone' : 'Start microphone'}
             className={cn(
               'relative size-12 grid place-items-center rounded-2xl shrink-0 transition',
-              speech.listening
-                ? 'bg-grad-accent text-accent-fg shadow-glow'
-                : 'bg-surface-2 hover:bg-surface text-fg'
+              speech.listening ? 'bg-grad-accent text-accent-fg shadow-glow' : 'bg-surface-2 hover:bg-surface text-fg'
             )}
           >
             {speech.listening && (
               <>
-                <motion.span className="absolute inset-0 rounded-2xl bg-accent/40"
+                <motion.span
+                  className="absolute inset-0 rounded-2xl bg-accent/40"
                   animate={{ scale: [1, 1.4], opacity: [0.6, 0] }}
-                  transition={{ duration: 1.4, repeat: Infinity }} />
-                <motion.span className="absolute inset-0 rounded-2xl bg-accent/30"
+                  transition={{ duration: 1.4, repeat: Infinity }}
+                />
+                <motion.span
+                  className="absolute inset-0 rounded-2xl bg-accent/30"
                   animate={{ scale: [1, 1.6], opacity: [0.5, 0] }}
-                  transition={{ duration: 1.4, repeat: Infinity, delay: 0.3 }} />
+                  transition={{ duration: 1.4, repeat: Infinity, delay: 0.3 }}
+                />
               </>
             )}
             {speech.listening ? <Mic size={16} /> : <MicOff size={16} />}
@@ -219,7 +264,9 @@ export default function InterviewSessionPage() {
               ref={taRef}
               value={answer + (speech.interim ? ' ' + speech.interim : '')}
               onChange={(e) => setAnswer(e.target.value.replace(speech.interim, ''))}
-              placeholder={speech.supported ? 'Speak or type your answer…' : 'Type your answer (mic unavailable in this browser)…'}
+              placeholder={
+                speech.supported ? 'Speak or type your answer…' : 'Type your answer (mic unavailable in this browser)…'
+              }
               rows={4}
               className="w-full bg-transparent resize-none outline-none text-sm leading-relaxed"
             />
@@ -232,7 +279,9 @@ export default function InterviewSessionPage() {
             <SkipForward size={13} /> Skip
           </Button>
           <Button
-            variant="accent" size="lg" magnetic
+            variant="accent"
+            size="lg"
+            magnetic
             loading={submitting}
             disabled={!(answer + speech.interim).trim()}
             onClick={submit}
@@ -259,20 +308,29 @@ function FinalReport({ session }: { session: Session }) {
       </Link>
 
       <div className="glass-strong rounded-3xl p-6 sm:p-8 grid lg:grid-cols-[260px_1fr] gap-8 items-center">
-        <div className="flex justify-center"><ScoreCircle value={r.score} /></div>
+        <div className="flex justify-center">
+          <ScoreCircle value={r.score} />
+        </div>
         <div>
           <p className="text-eyebrow mb-2 flex items-center gap-1.5">
             <Trophy size={11} /> Interview report
           </p>
           <h2 className="font-display text-2xl tracking-tighter leading-tight">{r.summary}</h2>
           <p className="mt-3 text-xs text-muted capitalize">
-            {session.category} · {session.level} · {session.turns.filter((t) => t.answer).length}/{session.totalQuestions} answered
+            {session.category} · {session.level} · {session.turns.filter((t) => t.answer).length}/
+            {session.totalQuestions} answered
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/interview">
-              <Button variant="accent" size="sm" magnetic><RotateCcw size={13} /> Train again</Button>
+              <Button variant="accent" size="sm" magnetic>
+                <RotateCcw size={13} /> Train again
+              </Button>
             </Link>
-            <Link href="/jobs"><Button variant="glass" size="sm">Find jobs</Button></Link>
+            <Link href="/jobs">
+              <Button variant="glass" size="sm">
+                Find jobs
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
@@ -325,7 +383,9 @@ function FinalReport({ session }: { session: Session }) {
           {session.turns.map((t, i) => (
             <Card key={i} variant="glass">
               <div className="flex items-center justify-between gap-2 mb-2">
-                <p className="text-xs text-muted">Q{i + 1} · {t.kind ?? 'open'}</p>
+                <p className="text-xs text-muted">
+                  Q{i + 1} · {t.kind ?? 'open'}
+                </p>
                 {t.feedback && <Badge variant="soft">{t.feedback.overall}/100</Badge>}
               </div>
               <p className="font-medium text-sm">{t.question}</p>

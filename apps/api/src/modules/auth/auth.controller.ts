@@ -7,24 +7,30 @@ import { HttpError } from '../../middleware/error';
 import { awardXp } from '../gamification/xp.service';
 import { REFRESH_COOKIE, refreshCookieOpts as cookieOpts } from '../../config/cookies';
 
-const RegisterDto = z.object({
-  email: z.string().email(),
-  password: z.string().min(8).max(120),
-  name: z.string().min(2).max(80),
-  handle: z.string().min(3).max(24).regex(/^[a-z0-9_]+$/, 'lowercase letters, digits, underscores'),
-  role: z.enum(ROLES).default('student'),
-  companyName: z.string().min(2).max(80).optional(),
-  universityName: z.string().min(2).max(120).optional(),
-  yearOfStudy: z.number().int().min(1).max(10).optional(),
-  headline: z.string().max(160).optional()
-}).superRefine((v, ctx) => {
-  if ((v.role === 'recruiter' || v.role === 'company') && !v.companyName) {
-    ctx.addIssue({ path: ['companyName'], code: 'custom', message: 'Required for this role' });
-  }
-  if (v.role === 'university' && !v.universityName) {
-    ctx.addIssue({ path: ['universityName'], code: 'custom', message: 'Required' });
-  }
-});
+const RegisterDto = z
+  .object({
+    email: z.string().email(),
+    password: z.string().min(8).max(120),
+    name: z.string().min(2).max(80),
+    handle: z
+      .string()
+      .min(3)
+      .max(24)
+      .regex(/^[a-z0-9_]+$/, 'lowercase letters, digits, underscores'),
+    role: z.enum(ROLES).default('student'),
+    companyName: z.string().min(2).max(80).optional(),
+    universityName: z.string().min(2).max(120).optional(),
+    yearOfStudy: z.number().int().min(1).max(10).optional(),
+    headline: z.string().max(160).optional()
+  })
+  .superRefine((v, ctx) => {
+    if ((v.role === 'recruiter' || v.role === 'company') && !v.companyName) {
+      ctx.addIssue({ path: ['companyName'], code: 'custom', message: 'Required for this role' });
+    }
+    if (v.role === 'university' && !v.universityName) {
+      ctx.addIssue({ path: ['universityName'], code: 'custom', message: 'Required' });
+    }
+  });
 
 const LoginDto = z.object({ email: z.string().email(), password: z.string() });
 const EmailDto = z.object({ email: z.string().email() });

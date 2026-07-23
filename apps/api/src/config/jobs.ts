@@ -48,14 +48,22 @@ export async function startJobs(): Promise<void> {
   await queue.add('reminders', {}, JOB_OPTS);
   await queue.add('trending', {}, JOB_OPTS);
 
-  worker = new Worker(QUEUE, async (job) => {
-    switch (job.name) {
-      case 'reminders': return tickReminders();
-      case 'trending': return broadcastTrending();
-      case 'digest': return runWeeklyDigest();
-      default: return;
-    }
-  }, { connection: workerConn as any, concurrency: 2 });
+  worker = new Worker(
+    QUEUE,
+    async (job) => {
+      switch (job.name) {
+        case 'reminders':
+          return tickReminders();
+        case 'trending':
+          return broadcastTrending();
+        case 'digest':
+          return runWeeklyDigest();
+        default:
+          return;
+      }
+    },
+    { connection: workerConn as any, concurrency: 2 }
+  );
 
   worker.on('failed', (job, err) => logger.error(err, `job ${job?.name ?? '?'} failed`));
   logger.info(`BullMQ jobs started (reminders 60s · trending 60s · digest ${digestEnabled ? 'weekly' : 'off'})`);

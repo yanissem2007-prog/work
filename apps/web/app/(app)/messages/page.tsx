@@ -32,8 +32,7 @@ export default function MessagesPage() {
     const onInvited = () => qc.invalidateQueries({ queryKey: ['rooms'] });
     const onTyping = ({ roomId, userId, typing }: { roomId: string; userId: string; typing: boolean }) =>
       setTyping(roomId, userId, typing);
-    const onPresence = ({ userId, online }: { userId: string; online: boolean }) =>
-      setOnline(userId, online);
+    const onPresence = ({ userId, online }: { userId: string; online: boolean }) => setOnline(userId, online);
 
     socket.on('chat:new', onNew);
     socket.on('chat:invited', onInvited);
@@ -52,10 +51,7 @@ export default function MessagesPage() {
   return (
     <div className="-mx-4 sm:-mx-6 -my-6 h-[calc(100dvh-0px)] lg:h-[calc(100dvh-0px)]">
       <div className="h-full flex bg-bg-elev/40 lg:rounded-2xl overflow-hidden lg:border lg:border-border lg:my-4 lg:mx-4">
-        <div className={cn(
-          'flex w-full lg:w-auto h-full',
-          activeId ? 'hidden lg:flex' : 'flex'
-        )}>
+        <div className={cn('flex w-full lg:w-auto h-full', activeId ? 'hidden lg:flex' : 'flex')}>
           <RoomList
             rooms={rooms}
             activeId={activeId ?? undefined}
@@ -64,15 +60,13 @@ export default function MessagesPage() {
           />
         </div>
 
-        <div className={cn(
-          'flex-1 h-full',
-          activeId ? 'flex' : 'hidden lg:flex'
-        )}>
+        <div className={cn('flex-1 h-full', activeId ? 'flex' : 'hidden lg:flex')}>
           {active ? (
             <Conversation room={active} onBack={() => setActiveId(null)} />
           ) : (
             <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               className="flex-1 grid place-items-center text-center px-6"
             >
               <div>
@@ -80,9 +74,7 @@ export default function MessagesPage() {
                   <MessageSquare size={28} className="text-accent-fg" />
                 </div>
                 <h2 className="mt-6 font-display text-2xl tracking-tighter">Your messages</h2>
-                <p className="mt-1 text-muted text-sm max-w-xs">
-                  Pick a conversation, or start a new group.
-                </p>
+                <p className="mt-1 text-muted text-sm max-w-xs">Pick a conversation, or start a new group.</p>
               </div>
             </motion.div>
           )}
@@ -92,7 +84,10 @@ export default function MessagesPage() {
       <NewGroupModal
         open={groupOpen}
         onOpenChange={setGroupOpen}
-        onCreated={(id) => { setActiveId(id); qc.invalidateQueries({ queryKey: ['rooms'] }); }}
+        onCreated={(id) => {
+          setActiveId(id);
+          qc.invalidateQueries({ queryKey: ['rooms'] });
+        }}
       />
     </div>
   );

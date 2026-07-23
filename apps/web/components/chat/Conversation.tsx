@@ -13,20 +13,35 @@ import { MessageBubble } from './MessageBubble';
 import { Composer } from './Composer';
 import { TypingDots } from './TypingDots';
 
-interface Member { id: string; name: string; avatar?: string; handle: string }
+interface Member {
+  id: string;
+  name: string;
+  avatar?: string;
+  handle: string;
+}
 interface Room {
-  id: string; type: 'dm' | 'group' | 'community';
-  title: string; avatar?: string; members: Member[]; isAdmin: boolean;
+  id: string;
+  type: 'dm' | 'group' | 'community';
+  title: string;
+  avatar?: string;
+  members: Member[];
+  isAdmin: boolean;
 }
 
 interface Message {
-  _id: string; content: string; senderId: string; createdAt: string;
+  _id: string;
+  content: string;
+  senderId: string;
+  createdAt: string;
   attachments?: { url: string; type: 'image' | 'video' | 'file'; name?: string; size?: number; mime?: string }[];
   reactions?: { emoji: string; userId: string }[];
   edited?: boolean;
 }
 
-interface Props { room: Room; onBack: () => void }
+interface Props {
+  room: Room;
+  onBack: () => void;
+}
 
 export function Conversation({ room, onBack }: Props) {
   const me = useAuthStore((s) => s.user);
@@ -52,13 +67,14 @@ export function Conversation({ room, onBack }: Props) {
     };
     const onEdit = (p: { id: string; content: string }) =>
       qc.setQueryData<Message[]>(['messages', room.id], (old) =>
-        (old ?? []).map((m) => m._id === p.id ? { ...m, content: p.content, edited: true } : m));
+        (old ?? []).map((m) => (m._id === p.id ? { ...m, content: p.content, edited: true } : m))
+      );
     const onDel = (p: { id: string }) =>
-      qc.setQueryData<Message[]>(['messages', room.id], (old) =>
-        (old ?? []).filter((m) => m._id !== p.id));
+      qc.setQueryData<Message[]>(['messages', room.id], (old) => (old ?? []).filter((m) => m._id !== p.id));
     const onReact = (p: { id: string; reactions: Message['reactions'] }) =>
       qc.setQueryData<Message[]>(['messages', room.id], (old) =>
-        (old ?? []).map((m) => m._id === p.id ? { ...m, reactions: p.reactions } : m));
+        (old ?? []).map((m) => (m._id === p.id ? { ...m, reactions: p.reactions } : m))
+      );
 
     socket.emit('chat:join', room.id);
     socket.on('chat:new', onNew);
@@ -76,7 +92,9 @@ export function Conversation({ room, onBack }: Props) {
   }, [socket, room.id, qc, me?.id]);
 
   // Mark read on open
-  useEffect(() => { api.post(`/chat/rooms/${room.id}/read`).catch(() => {}); }, [room.id]);
+  useEffect(() => {
+    api.post(`/chat/rooms/${room.id}/read`).catch(() => {});
+  }, [room.id]);
 
   // Autoscroll
   useEffect(() => {
@@ -87,7 +105,10 @@ export function Conversation({ room, onBack }: Props) {
   const otherIds = room.members.filter((m) => m.id !== me?.id).map((m) => m.id);
   const dmOnline = room.type === 'dm' && otherIds.some((id) => online.has(id));
   const typingNames = typing
-    ? [...typing].filter((id) => id !== me?.id).map((id) => memberMap.get(id)?.name).filter(Boolean) as string[]
+    ? ([...typing]
+        .filter((id) => id !== me?.id)
+        .map((id) => memberMap.get(id)?.name)
+        .filter(Boolean) as string[])
     : [];
 
   return (
@@ -109,22 +130,31 @@ export function Conversation({ room, onBack }: Props) {
         <div className="flex-1 min-w-0">
           <p className="font-medium truncate">{room.title}</p>
           <p className="text-2xs text-muted">
-            {room.type === 'dm'
-              ? (dmOnline ? 'Online now' : 'Offline')
-              : `${room.members.length} members`}
+            {room.type === 'dm' ? (dmOnline ? 'Online now' : 'Offline') : `${room.members.length} members`}
           </p>
         </div>
-        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label="Call"><Phone size={16} /></button>
-        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label="Video"><Video size={16} /></button>
-        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label="Info"><Info size={16} /></button>
+        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label="Call">
+          <Phone size={16} />
+        </button>
+        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label="Video">
+          <Video size={16} />
+        </button>
+        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label="Info">
+          <Info size={16} />
+        </button>
       </header>
 
       {/* Messages */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto py-4 space-y-1.5">
-        {isLoading && <div className="grid place-items-center py-10"><Spinner /></div>}
+        {isLoading && (
+          <div className="grid place-items-center py-10">
+            <Spinner />
+          </div>
+        )}
         {!isLoading && messages.length === 0 && (
           <motion.div
-            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
             className="grid place-items-center py-20 text-center text-muted"
           >
             <div className="size-16 rounded-2xl bg-grad-accent shadow-glow grid place-items-center mb-4">
@@ -156,9 +186,7 @@ export function Conversation({ room, onBack }: Props) {
           );
         })}
 
-        {typingNames.length > 0 && (
-          <TypingDots name={room.type === 'dm' ? undefined : typingNames[0]} />
-        )}
+        {typingNames.length > 0 && <TypingDots name={room.type === 'dm' ? undefined : typingNames[0]} />}
       </div>
 
       <Composer roomId={room.id} onSend={() => force((n) => n + 1)} />
