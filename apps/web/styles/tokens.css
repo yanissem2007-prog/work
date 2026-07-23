@@ -419,3 +419,74 @@ body {
 .animate-scale-in {
   animation: scale-in 0.4s var(--ease-out-expo) both;
 }
+
+/* ============================================================
+   Landing skin · "Registre"
+   ------------------------------------------------------------
+   The identity of the marketing page, scoped to [data-skin]
+   rather than :root — the 47 app pages keep their own palette
+   and nothing downstream shifts.
+
+   Colours are named after what they are borrowed from:
+   the ink of an official register, the limewash of "Alger la
+   Blanche", the blue of Casbah doors, the red of a validation
+   stamp, and the cedar green of the Djurdjura.
+   ============================================================ */
+[data-skin='registre'] {
+  --encre: #0c1116;
+  --chaux: #edf0ee;
+  --casbah: #1e5f7b;
+  --stamp: #a8352c;
+  --cedre: #2e5b4e;
+  --poussiere: #8d9a9e;
+
+  --bg: var(--chaux);
+  --bg-elev: #ffffff;
+  --surface: #e4e8e6;
+  --surface-2: #d8ddda;
+  --fg: var(--encre);
+  --fg-soft: #24313a;
+  --muted: #5d6b70;
+  --muted-2: var(--poussiere);
+  --border: #cdd4d1;
+  --border-strong: #b3bcb8;
+  --accent: var(--casbah);
+  --accent-hover: #17506a;
+  --accent-fg: var(--chaux);
+  --success: var(--cedre);
+
+  --font-display: var(--font-registre), 'Archivo', ui-sans-serif, sans-serif;
+}
+
+.dark [data-skin='registre'] {
+  --bg: var(--encre);
+  --bg-elev: #121a21;
+  --surface: #161f27;
+  --surface-2: #1d2831;
+  --fg: var(--chaux);
+  --fg-soft: #c6cfcc;
+  --muted: #8d9a9e;
+  --muted-2: #6b7a7f;
+  --border: #22303a;
+  --border-strong: #31424e;
+  /* Casbah blue and stamp red lifted to hold contrast on ink. */
+  --accent: #4a9cc0;
+  --accent-hover: #63b0d2;
+  --accent-fg: var(--encre);
+  --success: #4f9179;
+  --stamp: #d9584c;
+}
+
+/* Arabic gets a real typeface rather than a system fallback — the page ships
+   in five locales and the identity has to survive in all of them. */
+:root:lang(ar) {
+  --font-sans: var(--font-arabic), 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
+  --font-display: var(--font-arabic), 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
+}
+
+/* The skin sets a Latin display face; inside an Arabic document that would
+   fall back to a system font for every heading. Arabic keeps Plex for both
+   roles — the identity has to hold in all five locales, not just the Latin ones. */
+[data-skin='registre']:lang(ar) {
+  --font-display: var(--font-arabic), 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
+}

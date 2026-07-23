@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Fraunces } from 'next/font/google';
+import { Inter, JetBrains_Mono, Fraunces, Archivo, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import { LOCALE_META, LOCALES, DEFAULT_LOCALE, type Locale } from '@/i18n/config';
@@ -22,6 +22,17 @@ const fraunces = Fraunces({
   variable: '--font-display',
   display: 'swap',
   axes: ['opsz', 'SOFT', 'WONK']
+});
+// Dense grotesque used by the landing's "Registre" skin — it carries the
+// form-header energy the identity is built on, where a serif would read soft.
+const archivo = Archivo({ subsets: ['latin'], variable: '--font-registre', display: 'swap' });
+// The landing ships in Arabic. A Latin-only display face would silently fall
+// back to a system font for `ar`, so the identity needs a real Arabic partner.
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-arabic',
+  display: 'swap'
 });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://work.app';
@@ -81,7 +92,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${inter.variable} ${mono.variable} ${fraunces.variable}`}
+      className={`${inter.variable} ${mono.variable} ${fraunces.variable} ${archivo.variable} ${plexArabic.variable}`}
     >
       <body className="antialiased font-sans selection:bg-accent/30 selection:text-fg">
         <SkipNav />

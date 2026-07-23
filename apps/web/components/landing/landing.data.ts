@@ -19,9 +19,31 @@ export const CAPABILITIES = [
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id'];
 
+/**
+ * Official wilaya numbers. Every Algerian reads these fluently — they are on
+ * licence plates, ID cards and postal addresses — so they carry real meaning
+ * here instead of the decorative 01/02/03 counters they replace.
+ */
+export const WILAYAS: Record<string, string> = {
+  '05': 'Batna',
+  '06': 'Béjaïa',
+  '08': 'Béchar',
+  '09': 'Blida',
+  '11': 'Tamanrasset',
+  '13': 'Tlemcen',
+  '16': 'Alger',
+  '19': 'Sétif',
+  '23': 'Annaba',
+  '25': 'Constantine',
+  '30': 'Ouargla',
+  '31': 'Oran'
+};
+
 export interface JobRow {
   id: string;
   company: string;
+  /** Official wilaya code — `null` for fully remote roles. */
+  wilaya: string | null;
   /** Monthly gross range in DZD. The unit itself is translated. */
   salary: string;
   match: number;
@@ -29,15 +51,15 @@ export interface JobRow {
 }
 
 export const JOBS: JobRow[] = [
-  { id: 'fullstack', company: 'Yassir', salary: '130 000 – 190 000', match: 96, remote: false },
-  { id: 'data', company: 'Djezzy', salary: '120 000 – 170 000', match: 94, remote: false },
-  { id: 'design', company: 'Temtem One', salary: '90 000 – 140 000', match: 92, remote: true },
-  { id: 'devops', company: 'Sonatrach', salary: '180 000 – 260 000', match: 89, remote: false },
-  { id: 'mobile', company: 'Ooredoo Algérie', salary: '110 000 – 160 000', match: 87, remote: false }
+  { id: 'fullstack', company: 'Yassir', wilaya: '16', salary: '130 000 – 190 000', match: 96, remote: false },
+  { id: 'data', company: 'Djezzy', wilaya: '16', salary: '120 000 – 170 000', match: 94, remote: false },
+  { id: 'design', company: 'Temtem One', wilaya: null, salary: '90 000 – 140 000', match: 92, remote: true },
+  { id: 'devops', company: 'Sonatrach', wilaya: '30', salary: '180 000 – 260 000', match: 89, remote: false },
+  { id: 'mobile', company: 'Ooredoo Algérie', wilaya: '31', salary: '110 000 – 160 000', match: 87, remote: false }
 ];
 
 /** The job card floating in the hero mock-up. */
-export const HERO_JOB = { company: 'Yassir', salary: '130 000 – 190 000', match: 96 };
+export const HERO_JOB = { company: 'Yassir', wilaya: '16', salary: '130 000 – 190 000', match: 96 };
 
 /** Employers scrolled in the marquee — real companies hiring in Algeria. */
 export const COMPANIES = [

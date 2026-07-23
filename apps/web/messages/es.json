@@ -221,12 +221,28 @@
       "salaryUnit": "DA/mes",
       "remote": "Remoto",
       "items": {
-        "fullstack": { "title": "Desarrollador Full-Stack", "loc": "Argel · Híbrido" },
-        "data": { "title": "Ingeniero de datos", "loc": "Argel" },
-        "design": { "title": "Diseñador de producto", "loc": "Remoto · Argelia" },
-        "devops": { "title": "Ingeniero DevOps", "loc": "Hassi Messaoud" },
-        "mobile": { "title": "Desarrollador móvil", "loc": "Orán" }
-      }
+        "fullstack": {
+          "title": "Desarrollador Full-Stack",
+          "loc": "Argel · Híbrido"
+        },
+        "data": {
+          "title": "Ingeniero de datos",
+          "loc": "Argel"
+        },
+        "design": {
+          "title": "Diseñador de producto",
+          "loc": "Remoto · Argelia"
+        },
+        "devops": {
+          "title": "Ingeniero DevOps",
+          "loc": "Hassi Messaoud"
+        },
+        "mobile": {
+          "title": "Desarrollador móvil",
+          "loc": "Orán"
+        }
+      },
+      "wilayaLabel": "Wilaya"
     },
     "metrics": {
       "roles": "vacantes abiertas",

@@ -15,9 +15,6 @@ import {
   Bookmark,
   Search,
   Bell,
-  Building2,
-  MapPin,
-  Globe2,
   CheckCircle2
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -45,14 +42,16 @@ export function LandingPage() {
   }, [token, router]);
 
   return (
-    <div className="relative min-h-dvh overflow-x-clip bg-bg text-fg [--rule:color-mix(in_oklch,var(--fg)_12%,transparent)]">
+    <div
+      data-skin="registre"
+      className="relative min-h-dvh overflow-x-clip bg-bg text-fg [--rule:color-mix(in_oklch,var(--fg)_14%,transparent)]"
+    >
       <Grain />
       <Nav />
       <Hero />
       <Ticker />
       <Capabilities />
-      <Algeria />
-      <JobsEditorial />
+      <Terrain />
       <Metrics />
       <Closing />
       <Footer />
@@ -164,8 +163,7 @@ function Hero() {
             {...rise(0)}
             className="flex items-center gap-3 font-mono text-[0.72rem] uppercase tracking-[0.18em] text-muted"
           >
-            <span style={{ color: 'var(--accent)' }}>(01)</span>
-            <span className="h-px w-8 bg-[var(--rule)]" />
+            <span className="h-px w-6" style={{ background: 'var(--accent)' }} />
             {t('eyebrow')}
           </motion.div>
 
@@ -277,8 +275,9 @@ function FloatingCard() {
         </article>
         <article className="rounded-xl border border-[var(--rule)] bg-surface p-4">
           <div className="flex items-start gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-[var(--rule)] bg-bg-elev">
-              <Building2 size={18} className="text-muted" />
+            {/* Same wilaya stamp as the register below — one language across the page. */}
+            <span className="grid h-10 w-12 shrink-0 place-items-center border border-[var(--fg)]/25 font-mono text-sm font-semibold tabular-nums">
+              {HERO_JOB.wilaya}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
@@ -385,7 +384,7 @@ function Capabilities() {
         <div className="mx-auto grid w-full max-w-[1280px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr]">
           {/* sticky giant index */}
           <div className="hidden lg:block">
-            <Label index="02" text={t('label')} />
+            <Label text={t('label')} />
             <div className="relative mt-8 h-[40vh]">
               <AnimatePresence mode="popLayout">
                 <motion.div
@@ -454,116 +453,101 @@ function Capabilities() {
 }
 
 /* ───────── algeria ───────── */
-function Algeria() {
+/**
+ * The signature section: the map is not decoration next to a job list, it is
+ * the index *of* that list. Every role is stamped with its official wilaya
+ * number — the code Algerians read fluently off licence plates and ID cards —
+ * and pointing at a role lights that wilaya up. One idea, one motion beat.
+ */
+function Terrain() {
   const t = useTranslations('landing.algeria');
+  const tj = useTranslations('landing.jobs');
+  const [active, setActive] = useState<string | null>(null);
+
   return (
-    <section id="algeria" className="border-y border-[var(--rule)] bg-surface/30">
-      <div className="mx-auto grid max-w-[1280px] items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_1fr] lg:py-32">
-        <div>
-          <Label index="03" text={t('label')} />
+    <section id="algeria" className="border-y border-[var(--rule)]">
+      <div className="mx-auto max-w-[1280px] px-5 py-24 sm:px-8 lg:py-32">
+        <div className="max-w-[54ch]">
+          <Label text={t('label')} />
           <motion.h2
             {...rise(0.05)}
-            className="mt-7 font-display font-light leading-[0.95] tracking-[-0.03em]"
-            style={{ fontSize: 'clamp(2rem, 1.2rem + 3.5vw, 4.2rem)' }}
+            className="mt-6 font-display font-medium leading-[0.95] tracking-[-0.035em]"
+            style={{ fontSize: 'clamp(2rem, 1.2rem + 3.5vw, 4rem)' }}
           >
-            {t('titlePre')}{' '}
-            <span className="italic" style={{ color: 'var(--accent)' }}>
-              {t('titleAccent')}
-            </span>{' '}
-            {t('titlePost')}
+            {t('titlePre')} <span style={{ color: 'var(--accent)' }}>{t('titleAccent')}</span> {t('titlePost')}
           </motion.h2>
-          <motion.p
-            {...rise(0.12)}
-            className="mt-6 max-w-[46ch] text-[1.02rem] leading-relaxed text-muted sm:text-[1.05rem]"
-          >
+          <motion.p {...rise(0.12)} className="mt-6 text-[1.02rem] leading-relaxed text-muted sm:text-[1.05rem]">
             {t('body')}
           </motion.p>
-          <motion.div
-            {...rise(0.18)}
-            className="mt-9 flex flex-wrap gap-x-10 gap-y-4 border-t border-[var(--rule)] pt-7"
-          >
-            {ALGERIA_STATS.map((s) => (
-              <div key={s.id}>
-                <p className="font-display text-3xl font-medium tracking-tight">{s.v}</p>
-                <p className="mt-0.5 text-xs uppercase tracking-[0.16em] text-muted">{t(`stats.${s.id}`)}</p>
-              </div>
-            ))}
-          </motion.div>
         </div>
-        <motion.div {...rise(0.1)} className="relative mx-auto aspect-square w-full max-w-[460px]">
-          <AlgeriaMap />
-        </motion.div>
-      </div>
-    </section>
-  );
-}
 
-/* ───────── jobs ───────── */
-function JobsEditorial() {
-  const t = useTranslations('landing.jobs');
-  return (
-    <section id="jobs" className="border-b border-[var(--rule)]">
-      <div className="mx-auto max-w-[1280px] px-5 py-24 sm:px-8 lg:py-32">
-        <div className="flex items-end justify-between gap-6">
+        <div className="mt-14 grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          {/* index — the map */}
           <div>
-            <Label index="04" text={t('label')} />
-            <motion.h2
-              {...rise(0.05)}
-              className="mt-6 font-display font-light tracking-[-0.03em]"
-              style={{ fontSize: 'clamp(1.9rem, 1.2rem + 3vw, 3.4rem)' }}
+            <motion.div {...rise(0.1)} className="relative mx-auto aspect-square w-full max-w-[400px]">
+              <AlgeriaMap active={active} />
+            </motion.div>
+            <motion.div
+              {...rise(0.16)}
+              className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-t border-[var(--rule)] pt-6"
             >
-              {t('titlePre')} <span className="italic">{t('titleAccent')}</span>.
-            </motion.h2>
+              {ALGERIA_STATS.map((s) => (
+                <div key={s.id}>
+                  <p className="font-mono text-2xl font-semibold tabular-nums tracking-tight">{s.v}</p>
+                  <p className="mt-0.5 text-xs uppercase tracking-[0.16em] text-muted">{t(`stats.${s.id}`)}</p>
+                </div>
+              ))}
+            </motion.div>
           </div>
-          <Link
-            href="/jobs"
-            className="hidden shrink-0 items-center gap-1.5 text-sm text-accent hover:underline sm:inline-flex"
-          >
-            {t('all')} <ArrowRight size={14} className={FLIP} />
-          </Link>
-        </div>
 
-        <div className="mt-10 border-t border-[var(--rule)]">
-          {JOBS.map((j, i) => (
-            <motion.a
-              key={j.id}
-              href="/jobs"
-              {...rise(i * 0.05)}
-              className="group grid grid-cols-[1fr_auto] items-center gap-4 border-b border-[var(--rule)] py-5 transition-colors hover:bg-surface/50 sm:grid-cols-[2fr_1.3fr_1fr_auto] sm:px-2"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-[var(--rule)] bg-bg-elev">
-                  <Building2 size={15} className="text-muted" />
+          {/* the register itself */}
+          <div id="jobs">
+            <div className="flex items-baseline justify-between gap-4 border-b border-[var(--fg)]/25 pb-3">
+              <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted">{tj('label')}</p>
+              <Link href="/jobs" className="inline-flex items-center gap-1.5 text-sm text-accent hover:underline">
+                {tj('all')} <ArrowRight size={14} className={FLIP} />
+              </Link>
+            </div>
+
+            {JOBS.map((j, i) => (
+              <motion.a
+                key={j.id}
+                href="/jobs"
+                {...rise(i * 0.04)}
+                onMouseEnter={() => setActive(j.wilaya)}
+                onMouseLeave={() => setActive(null)}
+                onFocus={() => setActive(j.wilaya)}
+                onBlur={() => setActive(null)}
+                className="group grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1 border-b border-[var(--rule)] py-4 transition-colors hover:bg-surface/60"
+              >
+                {/* the stamp: official wilaya code, set like a plate */}
+                <span
+                  aria-label={j.wilaya ? `${tj('wilayaLabel')} ${j.wilaya}` : tj('remote')}
+                  className="grid h-9 w-11 shrink-0 place-items-center border border-[var(--fg)]/25 font-mono text-sm font-semibold tabular-nums transition-colors group-hover:border-[var(--stamp)] group-hover:text-[var(--stamp)]"
+                >
+                  {j.wilaya ?? '••'}
                 </span>
+
                 <div className="min-w-0">
                   <p className="truncate font-display text-base font-medium tracking-tight sm:text-lg">
-                    {t(`items.${j.id}.title`)}
+                    {tj(`items.${j.id}.title`)}
                   </p>
-                  {/* Mobile keeps company + salary on one compact line. */}
-                  <p className="truncate text-xs text-muted sm:hidden">
-                    {j.company} · {j.salary} {t('salaryUnit')}
+                  <p className="truncate text-xs text-muted">
+                    {j.company} · {tj(`items.${j.id}.loc`)}
                   </p>
                 </div>
-              </div>
-              <p className="hidden truncate text-sm text-muted sm:block">{j.company}</p>
-              <p className="hidden items-center gap-1.5 text-sm text-muted sm:flex">
-                {j.remote ? <Globe2 size={13} className="shrink-0" /> : <MapPin size={13} className="shrink-0" />}
-                <span className="truncate">{t(`items.${j.id}.loc`)}</span>
-              </p>
-              <div className="flex items-center justify-end gap-3">
-                <span className="font-display text-base font-medium tracking-tight" style={{ color: 'var(--accent)' }}>
-                  {j.match}%
-                </span>
-                <span className="hidden whitespace-nowrap text-sm font-medium sm:inline">
-                  {j.salary} {t('salaryUnit')}
-                </span>
-                <ArrowUpRight
-                  size={18}
-                  className={`shrink-0 text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg ${FLIP}`}
-                />
-              </div>
-            </motion.a>
-          ))}
+
+                <div className="text-end">
+                  <p className="whitespace-nowrap font-mono text-sm font-medium tabular-nums">
+                    {j.salary} <span className="text-muted">{tj('salaryUnit')}</span>
+                  </p>
+                  <p className="font-mono text-xs tabular-nums" style={{ color: 'var(--success)' }}>
+                    {j.match}%
+                  </p>
+                </div>
+              </motion.a>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -598,7 +582,7 @@ function Closing() {
   return (
     <section className="relative mx-auto max-w-[1280px] px-5 py-28 sm:px-8 lg:py-40">
       <motion.div {...rise()} className="text-center">
-        <Label index="05" text={t('label')} center />
+        <Label text={t('label')} center />
         <h2
           className="mx-auto mt-7 max-w-[16ch] font-display font-light leading-[0.92] tracking-[-0.035em]"
           style={{ fontSize: 'clamp(2.3rem, 1.2rem + 6vw, 7rem)' }}
@@ -686,14 +670,18 @@ function Footer() {
 }
 
 /* ───────── shared ───────── */
-function Label({ index, text, center }: { index: string; text: string; center?: boolean }) {
+/**
+ * Section eyebrow. The old (01)/(02)/(03) counters were dropped: the order of
+ * these sections encodes nothing, so the numbers were pure decoration. The only
+ * numbers left on this page are wilaya codes, which carry real meaning.
+ */
+function Label({ text, center }: { text: string; center?: boolean }) {
   return (
     <motion.div
       {...rise()}
       className={`flex items-center gap-3 font-mono text-[0.72rem] uppercase tracking-[0.18em] text-muted ${center ? 'justify-center' : ''}`}
     >
-      <span style={{ color: 'var(--accent)' }}>({index})</span>
-      <span className="h-px w-8 bg-[var(--rule)]" />
+      <span className="h-px w-6" style={{ background: 'var(--accent)' }} />
       {text}
     </motion.div>
   );

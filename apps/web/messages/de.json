@@ -221,12 +221,28 @@
       "salaryUnit": "DA/Monat",
       "remote": "Remote",
       "items": {
-        "fullstack": { "title": "Full-Stack-Entwickler", "loc": "Algier · Hybrid" },
-        "data": { "title": "Data Engineer", "loc": "Algier" },
-        "design": { "title": "Produktdesigner", "loc": "Remote · Algerien" },
-        "devops": { "title": "DevOps Engineer", "loc": "Hassi Messaoud" },
-        "mobile": { "title": "Mobile-Entwickler", "loc": "Oran" }
-      }
+        "fullstack": {
+          "title": "Full-Stack-Entwickler",
+          "loc": "Algier · Hybrid"
+        },
+        "data": {
+          "title": "Data Engineer",
+          "loc": "Algier"
+        },
+        "design": {
+          "title": "Produktdesigner",
+          "loc": "Remote · Algerien"
+        },
+        "devops": {
+          "title": "DevOps Engineer",
+          "loc": "Hassi Messaoud"
+        },
+        "mobile": {
+          "title": "Mobile-Entwickler",
+          "loc": "Oran"
+        }
+      },
+      "wilayaLabel": "Wilaya"
     },
     "metrics": {
       "roles": "offene Stellen",

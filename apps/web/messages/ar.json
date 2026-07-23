@@ -221,12 +221,28 @@
       "salaryUnit": "دج/شهر",
       "remote": "عن بُعد",
       "items": {
-        "fullstack": { "title": "مطوّر Full-Stack", "loc": "الجزائر العاصمة · هجين" },
-        "data": { "title": "مهندس بيانات", "loc": "الجزائر العاصمة" },
-        "design": { "title": "مصمّم منتجات", "loc": "عن بُعد · الجزائر" },
-        "devops": { "title": "مهندس DevOps", "loc": "حاسي مسعود" },
-        "mobile": { "title": "مطوّر تطبيقات", "loc": "وهران" }
-      }
+        "fullstack": {
+          "title": "مطوّر Full-Stack",
+          "loc": "الجزائر العاصمة · هجين"
+        },
+        "data": {
+          "title": "مهندس بيانات",
+          "loc": "الجزائر العاصمة"
+        },
+        "design": {
+          "title": "مصمّم منتجات",
+          "loc": "عن بُعد · الجزائر"
+        },
+        "devops": {
+          "title": "مهندس DevOps",
+          "loc": "حاسي مسعود"
+        },
+        "mobile": {
+          "title": "مطوّر تطبيقات",
+          "loc": "وهران"
+        }
+      },
+      "wilayaLabel": "ولاية"
     },
     "metrics": {
       "roles": "وظيفة شاغرة",

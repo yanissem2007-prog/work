@@ -221,12 +221,28 @@
       "salaryUnit": "DA/mois",
       "remote": "Télétravail",
       "items": {
-        "fullstack": { "title": "Développeur Full-Stack", "loc": "Alger · Hybride" },
-        "data": { "title": "Ingénieur Data", "loc": "Alger" },
-        "design": { "title": "Designer Produit", "loc": "Télétravail · Algérie" },
-        "devops": { "title": "Ingénieur DevOps", "loc": "Hassi Messaoud" },
-        "mobile": { "title": "Développeur Mobile", "loc": "Oran" }
-      }
+        "fullstack": {
+          "title": "Développeur Full-Stack",
+          "loc": "Alger · Hybride"
+        },
+        "data": {
+          "title": "Ingénieur Data",
+          "loc": "Alger"
+        },
+        "design": {
+          "title": "Designer Produit",
+          "loc": "Télétravail · Algérie"
+        },
+        "devops": {
+          "title": "Ingénieur DevOps",
+          "loc": "Hassi Messaoud"
+        },
+        "mobile": {
+          "title": "Développeur Mobile",
+          "loc": "Oran"
+        }
+      },
+      "wilayaLabel": "Wilaya"
     },
     "metrics": {
       "roles": "offres ouvertes",
