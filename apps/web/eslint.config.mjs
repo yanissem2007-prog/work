@@ -6,7 +6,7 @@ import { FlatCompat } from '@eslint/eslintrc';
 // bridged into ESLint 9's flat config through FlatCompat.
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
-export default [
+const config = [
   {
     // Globbed with `**/` so the patterns still resolve when ESLint is invoked
     // from the repo root (lint-staged does exactly that).
@@ -41,3 +41,5 @@ export default [
     rules: { '@typescript-eslint/no-explicit-any': 'off' }
   }
 ];
+
+export default config;
