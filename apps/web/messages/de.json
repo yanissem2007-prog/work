@@ -1,0 +1,273 @@
+{
+  "nav": {
+    "home": "Start",
+    "feed": "Feed",
+    "trending": "Trends",
+    "jobs": "Jobs",
+    "matches": "Matches",
+    "messages": "Nachrichten",
+    "communities": "Communities",
+    "network": "Netzwerk",
+    "bookmarks": "Gemerkt",
+    "ai": "KI-Studio",
+    "cvBuilder": "Lebenslauf-Editor",
+    "cvScore": "Lebenslauf-Score",
+    "interview": "Übungsinterview",
+    "marketplace": "Marktplatz",
+    "events": "Events",
+    "roadmaps": "Roadmaps",
+    "coach": "Karriere-Coach",
+    "projects": "Projektideen",
+    "stats": "Statistiken",
+    "profile": "Profil",
+    "settings": "Einstellungen",
+    "search": "Suchen",
+    "notifications": "Benachrichtigungen",
+    "sectionCareer": "Karriere",
+    "sectionNetwork": "Netzwerk",
+    "sectionYou": "Du"
+  },
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "continue": "Weiter",
+    "back": "Zurück",
+    "next": "Weiter",
+    "loading": "Lädt",
+    "submit": "Absenden",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "create": "Erstellen",
+    "search": "Suchen",
+    "follow": "Folgen",
+    "following": "Folgt",
+    "message": "Nachricht",
+    "apply": "Bewerben",
+    "share": "Teilen",
+    "more": "Mehr",
+    "yes": "Ja",
+    "no": "Nein"
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "signUp": "Konto erstellen",
+    "signOut": "Abmelden",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "name": "Vollständiger Name",
+    "handle": "Benutzername",
+    "welcomeBack": "Willkommen zurück",
+    "forgotPassword": "Passwort vergessen?",
+    "noAccount": "Neu hier?",
+    "createAccount": "Konto erstellen",
+    "haveAccount": "Du hast bereits ein Konto?"
+  },
+  "onboarding": {
+    "welcome": {
+      "eyebrow": "Startsequenz",
+      "title": "Willkommen bei WORK.",
+      "body": "Du betrittst das Betriebssystem für deine Karriere.",
+      "guide": "Hallo. Ich bin die WORK-KI. Ich zeige dir alles in unter 2 Minuten."
+    },
+    "skip": "Überspringen",
+    "navigate": "navigieren",
+    "launch": "In WORK starten",
+    "missions": "Erste Schritte",
+    "completeProfile": "Profil vervollständigen",
+    "buildCv": "Ersten Lebenslauf erstellen",
+    "joinCommunity": "Einer Community beitreten",
+    "postFeed": "Im Feed posten",
+    "generateRoadmap": "KI-Roadmap erstellen",
+    "chatAi": "Mit der KI chatten"
+  },
+  "feed": {
+    "title": "Feed",
+    "compose": "Teile etwas mit deinem Netzwerk…",
+    "post": "Posten",
+    "trending": "Trends",
+    "forYou": "Für dich",
+    "following": "Folge ich",
+    "newPosts": "{count, plural, =1 {1 neuer Beitrag} other {# neue Beiträge}}"
+  },
+  "jobs": {
+    "title": "Jobs",
+    "search": "Jobs, Unternehmen, Skills suchen…",
+    "filters": "Filter",
+    "remote": "Remote",
+    "level": "Erfahrung",
+    "region": "Region",
+    "skills": "Skills",
+    "salary": "Gehalt",
+    "apply": "Jetzt bewerben",
+    "applied": "Beworben",
+    "save": "Merken",
+    "match": "{n}% Übereinstimmung",
+    "openRoles": "{count, plural, =1 {1 offene Stelle} other {# offene Stellen}}"
+  },
+  "communities": {
+    "title": "Communities",
+    "discover": "Entdecken",
+    "yourCommunities": "Deine Communities",
+    "create": "Community erstellen",
+    "join": "Beitreten",
+    "members": "{count, plural, =1 {1 Mitglied} other {# Mitglieder}}"
+  },
+  "ai": {
+    "title": "WORK KI",
+    "subtitle": "Dein Karriere-Copilot",
+    "ask": "Frag die WORK-KI alles…",
+    "thinking": "Denkt nach…",
+    "newChat": "Neuer Chat",
+    "stop": "Stopp",
+    "send": "Senden",
+    "disclaimer": "Die WORK-KI kann Fehler machen. Prüfe wichtige Informationen."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "language": "Sprache",
+    "languageHint": "Wir haben deine Browsersprache erkannt. Du kannst sie jederzeit ändern."
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "empty": "Alles erledigt.",
+    "markAllRead": "Alle als gelesen markieren",
+    "archiveAll": "Alle archivieren"
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgelaufen. Versuch es erneut.",
+    "network": "Netzwerkfehler. Prüfe deine Verbindung."
+  },
+  "landing": {
+    "nav": {
+      "platform": "Plattform",
+      "algeria": "Algerien",
+      "jobs": "Jobs",
+      "signIn": "Anmelden",
+      "join": "Kostenlos starten"
+    },
+    "hero": {
+      "eyebrow": "Das Betriebssystem für deine Karriere",
+      "titlePre": "Wo",
+      "rotating": ["Karrieren", "Talente", "Zukunft", "Ambition"],
+      "titlePost": "Gestalt annehmen.",
+      "subtitle": "Recruiting, ein berufliches Netzwerk, ein Studierenden-Ökosystem und ein KI-Karrierementor — in einem einzigen Workspace. Entwickelt in Algier, für Algerien.",
+      "ctaPrimary": "Kostenlos starten",
+      "ctaSecondary": "Jobs entdecken",
+      "scroll": "Scrollen",
+      "searchPlaceholder": "Suchen…",
+      "card": {
+        "name": "Sara Bouali",
+        "role": "Produktdesignerin · 2 Std.",
+        "post": "Neues Onboarding ist live — Aktivierung +38 %. Wir stellen 2 Engineers in Algier ein. 🚀",
+        "jobTitle": "Full-Stack-Entwickler",
+        "location": "Algier · Hybrid"
+      }
+    },
+    "ticker": {
+      "roles": [
+        "Full-Stack-Entwickler",
+        "Produktdesigner",
+        "Data Engineer",
+        "Projektleiter",
+        "Mobile-Entwickler",
+        "Netzwerktechniker",
+        "Growth Manager",
+        "Datenanalyst",
+        "DevOps Engineer",
+        "Community Manager"
+      ]
+    },
+    "capabilities": {
+      "label": "Die Plattform",
+      "titleLine1": "Ein Workspace.",
+      "titleAccent": "Alles",
+      "titleLine2": "was deine Karriere braucht.",
+      "items": {
+        "jobs": {
+          "t": "Jobs, die dich finden",
+          "d": "Die KI sortiert offene Stellen in ganz Algerien nach deinen Skills, deinem Gehalt und deinen Zielen. Bewerbung mit einem Klick, lückenlos nachverfolgt."
+        },
+        "feed": {
+          "t": "Ein Feed mit Substanz",
+          "d": "Posten, folgen, kommentieren, teilen. Beruflicher Inhalt ohne Lärm."
+        },
+        "communities": {
+          "t": "Communities neu gedacht",
+          "d": "Räume nach Fachgebiet und Universität — Kanäle, Rollen, Events und Echtzeit-Chat."
+        },
+        "ai": {
+          "t": "Dein KI-Karrierementor",
+          "d": "Coach, Lebenslauf-Analyse, Roadmaps und Übungsinterviews. Immer verfügbar, immer auf dich zugeschnitten."
+        }
+      }
+    },
+    "algeria": {
+      "label": "Entwickelt in Algerien",
+      "titlePre": "Ein Netzwerk für",
+      "titleAccent": "algerische",
+      "titlePost": "Talente.",
+      "body": "Von Algier bis Tamanrasset — Studierende, Freelancer, Ingenieure und Gründer auf einer Plattform. Lokale Chancen, internationale Standards.",
+      "stats": {
+        "wilayas": "Wilayas abgedeckt",
+        "hubs": "große Zentren",
+        "languages": "auf Arabisch, Französisch & Englisch"
+      }
+    },
+    "jobs": {
+      "label": "Diese Woche im Trend",
+      "titlePre": "Stellen sortiert",
+      "titleAccent": "für dich",
+      "all": "Alle Jobs",
+      "salaryUnit": "DA/Monat",
+      "remote": "Remote",
+      "items": {
+        "fullstack": { "title": "Full-Stack-Entwickler", "loc": "Algier · Hybrid" },
+        "data": { "title": "Data Engineer", "loc": "Algier" },
+        "design": { "title": "Produktdesigner", "loc": "Remote · Algerien" },
+        "devops": { "title": "DevOps Engineer", "loc": "Hassi Messaoud" },
+        "mobile": { "title": "Mobile-Entwickler", "loc": "Oran" }
+      }
+    },
+    "metrics": {
+      "roles": "offene Stellen",
+      "companies": "Unternehmen stellen ein",
+      "wilayas": "Wilayas abgedeckt",
+      "mentor": "KI-Mentor"
+    },
+    "closing": {
+      "label": "Loslegen",
+      "titlePre": "Die Arbeit",
+      "titleAccent": "deines Lebens",
+      "titlePost": "beginnt hier.",
+      "ctaPrimary": "Konto erstellen",
+      "ctaSecondary": "Anmelden"
+    },
+    "footer": {
+      "tagline": "Das Karriere-Betriebssystem der nächsten Generation. Entwickelt in Algier.",
+      "product": "Produkt",
+      "company": "Unternehmen",
+      "resources": "Ressourcen",
+      "legal": "Rechtliches",
+      "links": {
+        "jobs": "Jobs",
+        "feed": "Feed",
+        "communities": "Communities",
+        "ai": "KI-Studio",
+        "cv": "Lebenslauf-Editor",
+        "about": "Über uns",
+        "careers": "Karriere",
+        "press": "Presse",
+        "brand": "Marke",
+        "help": "Hilfe",
+        "blog": "Blog",
+        "api": "API",
+        "status": "Status",
+        "privacy": "Datenschutz",
+        "terms": "AGB",
+        "security": "Sicherheit"
+      },
+      "rights": "Alle Rechte vorbehalten.",
+      "crafted": "Gemacht in Algier 🇩🇿"
+    }
+  }
+}

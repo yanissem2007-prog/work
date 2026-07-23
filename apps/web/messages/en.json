@@ -136,5 +136,138 @@
   "errors": {
     "generic": "Something went wrong. Try again.",
     "network": "Network error. Check your connection."
+  },
+  "landing": {
+    "nav": {
+      "platform": "Platform",
+      "algeria": "Algeria",
+      "jobs": "Jobs",
+      "signIn": "Sign in",
+      "join": "Join free"
+    },
+    "hero": {
+      "eyebrow": "The career operating system",
+      "titlePre": "Where",
+      "rotating": ["careers", "talent", "futures", "ambition"],
+      "titlePost": "take shape",
+      "subtitle": "Hiring, a professional network, a student ecosystem and an AI career mentor — in a single workspace. Built in Algiers, for Algeria.",
+      "ctaPrimary": "Start free",
+      "ctaSecondary": "Explore jobs",
+      "scroll": "Scroll",
+      "searchPlaceholder": "Search…",
+      "card": {
+        "name": "Sara Bouali",
+        "role": "Product Designer · 2h",
+        "post": "We shipped our new onboarding — activation up 38%. We're hiring 2 engineers in Algiers. 🚀",
+        "jobTitle": "Full-Stack Developer",
+        "location": "Algiers · Hybrid"
+      }
+    },
+    "ticker": {
+      "roles": [
+        "Full-Stack Developer",
+        "Product Designer",
+        "Data Engineer",
+        "Project Manager",
+        "Mobile Developer",
+        "Network Engineer",
+        "Growth Manager",
+        "Data Analyst",
+        "DevOps Engineer",
+        "Community Manager"
+      ]
+    },
+    "capabilities": {
+      "label": "The platform",
+      "titleLine1": "One workspace.",
+      "titleAccent": "Everything",
+      "titleLine2": "your career needs.",
+      "items": {
+        "jobs": {
+          "t": "Jobs that find you",
+          "d": "AI ranks live openings across Algeria by your skills, salary and ambitions. Apply in one click, tracked end to end."
+        },
+        "feed": {
+          "t": "A feed that matters",
+          "d": "Post, follow, comment, repost. Professional substance, without the noise."
+        },
+        "communities": {
+          "t": "Communities, reimagined",
+          "d": "Spaces by field and by university — channels, roles, events, real-time chat."
+        },
+        "ai": {
+          "t": "Your AI career mentor",
+          "d": "Coach, CV analyzer, roadmap generator, mock interviews. Always on, always tailored."
+        }
+      }
+    },
+    "algeria": {
+      "label": "Built in Algeria",
+      "titlePre": "A network for",
+      "titleAccent": "Algerian",
+      "titlePost": "talent.",
+      "body": "From Algiers to Tamanrasset — students, freelancers, engineers and founders on one platform. Local opportunities, global standards.",
+      "stats": {
+        "wilayas": "wilayas covered",
+        "hubs": "major hubs",
+        "languages": "in Arabic, French & English"
+      }
+    },
+    "jobs": {
+      "label": "Trending this week",
+      "titlePre": "Roles ranked",
+      "titleAccent": "for you",
+      "all": "All jobs",
+      "salaryUnit": "DA/month",
+      "remote": "Remote",
+      "items": {
+        "fullstack": { "title": "Full-Stack Developer", "loc": "Algiers · Hybrid" },
+        "data": { "title": "Data Engineer", "loc": "Algiers" },
+        "design": { "title": "Product Designer", "loc": "Remote · Algeria" },
+        "devops": { "title": "DevOps Engineer", "loc": "Hassi Messaoud" },
+        "mobile": { "title": "Mobile Developer", "loc": "Oran" }
+      }
+    },
+    "metrics": {
+      "roles": "open roles",
+      "companies": "companies hiring",
+      "wilayas": "wilayas covered",
+      "mentor": "AI mentor"
+    },
+    "closing": {
+      "label": "Get started",
+      "titlePre": "The work of",
+      "titleAccent": "your life",
+      "titlePost": "starts here.",
+      "ctaPrimary": "Create your account",
+      "ctaSecondary": "Sign in"
+    },
+    "footer": {
+      "tagline": "The career operating system for the next generation. Built in Algiers.",
+      "product": "Product",
+      "company": "Company",
+      "resources": "Resources",
+      "legal": "Legal",
+      "links": {
+        "jobs": "Jobs",
+        "feed": "Feed",
+        "communities": "Communities",
+        "ai": "AI Studio",
+        "cv": "CV Builder",
+        "about": "About",
+        "careers": "Careers",
+        "press": "Press",
+        "brand": "Brand",
+        "help": "Help",
+        "blog": "Blog",
+        "api": "API",
+        "status": "Status",
+        "privacy": "Privacy",
+        "terms": "Terms",
+        "security": "Security"
+      },
+      "rights": "All rights reserved.",
+      "crafted": "Crafted in Algiers 🇩🇿"
+    }
   }
 }

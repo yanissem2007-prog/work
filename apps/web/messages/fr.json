@@ -136,5 +136,138 @@
   "errors": {
     "generic": "Une erreur est survenue. Réessayez.",
     "network": "Erreur réseau. Vérifiez votre connexion."
+  },
+  "landing": {
+    "nav": {
+      "platform": "Plateforme",
+      "algeria": "Algérie",
+      "jobs": "Offres",
+      "signIn": "Se connecter",
+      "join": "Rejoindre"
+    },
+    "hero": {
+      "eyebrow": "Le système d'exploitation de ta carrière",
+      "titlePre": "Là où",
+      "rotating": ["les carrières", "les talents", "l'avenir", "l'ambition"],
+      "titlePost": "prennent forme.",
+      "subtitle": "Le recrutement, un réseau professionnel, un écosystème étudiant et un mentor IA — réunis dans un seul espace. Conçu à Alger, pour l'Algérie.",
+      "ctaPrimary": "Commencer gratuitement",
+      "ctaSecondary": "Voir les offres",
+      "scroll": "Défiler",
+      "searchPlaceholder": "Rechercher…",
+      "card": {
+        "name": "Sara Bouali",
+        "role": "Designer Produit · 2h",
+        "post": "Nouveau parcours d'inscription livré — activation +38 %. On recrute 2 ingénieurs à Alger. 🚀",
+        "jobTitle": "Développeur Full-Stack",
+        "location": "Alger · Hybride"
+      }
+    },
+    "ticker": {
+      "roles": [
+        "Développeur Full-Stack",
+        "Designer Produit",
+        "Ingénieur Data",
+        "Chef de Projet",
+        "Développeur Mobile",
+        "Ingénieur Réseau",
+        "Responsable Growth",
+        "Analyste Data",
+        "Ingénieur DevOps",
+        "Community Manager"
+      ]
+    },
+    "capabilities": {
+      "label": "La plateforme",
+      "titleLine1": "Un seul espace.",
+      "titleAccent": "Tout",
+      "titleLine2": "ce dont ta carrière a besoin.",
+      "items": {
+        "jobs": {
+          "t": "Les offres viennent à toi",
+          "d": "L'IA classe les offres partout en Algérie selon tes compétences, ton salaire et tes ambitions. Candidature en un clic, suivie de bout en bout."
+        },
+        "feed": {
+          "t": "Un fil qui a du fond",
+          "d": "Publie, suis, commente, partage. La substance professionnelle, sans le bruit."
+        },
+        "communities": {
+          "t": "Les communautés, repensées",
+          "d": "Des espaces par domaine et par université — salons, rôles, événements, discussion en temps réel."
+        },
+        "ai": {
+          "t": "Ton mentor carrière IA",
+          "d": "Coach, analyse de CV, feuille de route, simulations d'entretien. Disponible en continu, toujours personnalisé."
+        }
+      }
+    },
+    "algeria": {
+      "label": "Conçu en Algérie",
+      "titlePre": "Un réseau pour les talents",
+      "titleAccent": "algériens",
+      "titlePost": ".",
+      "body": "D'Alger à Tamanrasset — étudiants, freelances, ingénieurs et porteurs de projet sur une même plateforme. Des opportunités locales, des standards internationaux.",
+      "stats": {
+        "wilayas": "wilayas couvertes",
+        "hubs": "pôles majeurs",
+        "languages": "en arabe, français & anglais"
+      }
+    },
+    "jobs": {
+      "label": "Tendances cette semaine",
+      "titlePre": "Des offres classées",
+      "titleAccent": "pour toi",
+      "all": "Toutes les offres",
+      "salaryUnit": "DA/mois",
+      "remote": "Télétravail",
+      "items": {
+        "fullstack": { "title": "Développeur Full-Stack", "loc": "Alger · Hybride" },
+        "data": { "title": "Ingénieur Data", "loc": "Alger" },
+        "design": { "title": "Designer Produit", "loc": "Télétravail · Algérie" },
+        "devops": { "title": "Ingénieur DevOps", "loc": "Hassi Messaoud" },
+        "mobile": { "title": "Développeur Mobile", "loc": "Oran" }
+      }
+    },
+    "metrics": {
+      "roles": "offres ouvertes",
+      "companies": "entreprises qui recrutent",
+      "wilayas": "wilayas couvertes",
+      "mentor": "mentor IA"
+    },
+    "closing": {
+      "label": "Commencer",
+      "titlePre": "Le travail de",
+      "titleAccent": "ta vie",
+      "titlePost": "commence ici.",
+      "ctaPrimary": "Créer mon compte",
+      "ctaSecondary": "Se connecter"
+    },
+    "footer": {
+      "tagline": "Le système d'exploitation de carrière de la nouvelle génération. Conçu à Alger.",
+      "product": "Produit",
+      "company": "Entreprise",
+      "resources": "Ressources",
+      "legal": "Légal",
+      "links": {
+        "jobs": "Offres",
+        "feed": "Fil",
+        "communities": "Communautés",
+        "ai": "Studio IA",
+        "cv": "Créateur de CV",
+        "about": "À propos",
+        "careers": "Carrières",
+        "press": "Presse",
+        "brand": "Marque",
+        "help": "Aide",
+        "blog": "Blog",
+        "api": "API",
+        "status": "Statut",
+        "privacy": "Confidentialité",
+        "terms": "Conditions",
+        "security": "Sécurité"
+      },
+      "rights": "Tous droits réservés.",
+      "crafted": "Conçu à Alger 🇩🇿"
+    }
   }
 }

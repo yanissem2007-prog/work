@@ -1,0 +1,273 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "feed": "Novedades",
+    "trending": "Tendencias",
+    "jobs": "Empleos",
+    "matches": "Coincidencias",
+    "messages": "Mensajes",
+    "communities": "Comunidades",
+    "network": "Red",
+    "bookmarks": "Guardados",
+    "ai": "Estudio IA",
+    "cvBuilder": "Creador de CV",
+    "cvScore": "Puntuación de CV",
+    "interview": "Entrevista simulada",
+    "marketplace": "Mercado",
+    "events": "Eventos",
+    "roadmaps": "Hojas de ruta",
+    "coach": "Coach profesional",
+    "projects": "Ideas de proyectos",
+    "stats": "Estadísticas",
+    "profile": "Perfil",
+    "settings": "Ajustes",
+    "search": "Buscar",
+    "notifications": "Notificaciones",
+    "sectionCareer": "Carrera",
+    "sectionNetwork": "Red",
+    "sectionYou": "Tú"
+  },
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "continue": "Continuar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "loading": "Cargando",
+    "submit": "Enviar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "create": "Crear",
+    "search": "Buscar",
+    "follow": "Seguir",
+    "following": "Siguiendo",
+    "message": "Mensaje",
+    "apply": "Postular",
+    "share": "Compartir",
+    "more": "Más",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "auth": {
+    "signIn": "Iniciar sesión",
+    "signUp": "Crear cuenta",
+    "signOut": "Cerrar sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "name": "Nombre completo",
+    "handle": "Usuario",
+    "welcomeBack": "Bienvenido de nuevo",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "noAccount": "¿Nuevo por aquí?",
+    "createAccount": "Crear una cuenta",
+    "haveAccount": "¿Ya tienes una cuenta?"
+  },
+  "onboarding": {
+    "welcome": {
+      "eyebrow": "Secuencia de inicio",
+      "title": "Bienvenido a WORK.",
+      "body": "Estás entrando en el sistema operativo de tu carrera.",
+      "guide": "Hola. Soy la IA de WORK. Te lo explico todo en menos de 2 minutos."
+    },
+    "skip": "Omitir",
+    "navigate": "navegar",
+    "launch": "Entrar en WORK",
+    "missions": "Primeras misiones",
+    "completeProfile": "Completa tu perfil",
+    "buildCv": "Crea tu primer CV",
+    "joinCommunity": "Únete a una comunidad",
+    "postFeed": "Publica en el feed",
+    "generateRoadmap": "Genera una hoja de ruta con IA",
+    "chatAi": "Habla con la IA"
+  },
+  "feed": {
+    "title": "Novedades",
+    "compose": "Comparte algo con tu red…",
+    "post": "Publicar",
+    "trending": "Tendencias",
+    "forYou": "Para ti",
+    "following": "Siguiendo",
+    "newPosts": "{count, plural, =1 {1 publicación nueva} other {# publicaciones nuevas}}"
+  },
+  "jobs": {
+    "title": "Empleos",
+    "search": "Busca empleos, empresas, habilidades…",
+    "filters": "Filtros",
+    "remote": "Remoto",
+    "level": "Experiencia",
+    "region": "Región",
+    "skills": "Habilidades",
+    "salary": "Salario",
+    "apply": "Postular ahora",
+    "applied": "Postulado",
+    "save": "Guardar",
+    "match": "{n}% de afinidad",
+    "openRoles": "{count, plural, =1 {1 vacante} other {# vacantes}}"
+  },
+  "communities": {
+    "title": "Comunidades",
+    "discover": "Descubrir",
+    "yourCommunities": "Tus comunidades",
+    "create": "Crear comunidad",
+    "join": "Unirse",
+    "members": "{count, plural, =1 {1 miembro} other {# miembros}}"
+  },
+  "ai": {
+    "title": "WORK IA",
+    "subtitle": "Tu copiloto profesional",
+    "ask": "Pregúntale lo que sea a WORK IA…",
+    "thinking": "Pensando…",
+    "newChat": "Nuevo chat",
+    "stop": "Detener",
+    "send": "Enviar",
+    "disclaimer": "WORK IA puede cometer errores. Verifica la información importante."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "languageHint": "Detectamos el idioma de tu navegador. Puedes cambiarlo cuando quieras."
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "empty": "Estás al día.",
+    "markAllRead": "Marcar todo como leído",
+    "archiveAll": "Archivar todo"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "network": "Error de red. Revisa tu conexión."
+  },
+  "landing": {
+    "nav": {
+      "platform": "Plataforma",
+      "algeria": "Argelia",
+      "jobs": "Empleos",
+      "signIn": "Iniciar sesión",
+      "join": "Únete gratis"
+    },
+    "hero": {
+      "eyebrow": "El sistema operativo de tu carrera",
+      "titlePre": "Donde",
+      "rotating": ["las carreras", "el talento", "el futuro", "la ambición"],
+      "titlePost": "toman forma.",
+      "subtitle": "Reclutamiento, una red profesional, un ecosistema estudiantil y un mentor de carrera con IA — en un solo espacio. Creado en Argel, para Argelia.",
+      "ctaPrimary": "Empezar gratis",
+      "ctaSecondary": "Ver empleos",
+      "scroll": "Desplázate",
+      "searchPlaceholder": "Buscar…",
+      "card": {
+        "name": "Sara Bouali",
+        "role": "Diseñadora de producto · 2h",
+        "post": "Lanzamos el nuevo onboarding — activación +38 %. Buscamos 2 ingenieros en Argel. 🚀",
+        "jobTitle": "Desarrollador Full-Stack",
+        "location": "Argel · Híbrido"
+      }
+    },
+    "ticker": {
+      "roles": [
+        "Desarrollador Full-Stack",
+        "Diseñador de producto",
+        "Ingeniero de datos",
+        "Jefe de proyecto",
+        "Desarrollador móvil",
+        "Ingeniero de redes",
+        "Responsable de growth",
+        "Analista de datos",
+        "Ingeniero DevOps",
+        "Community manager"
+      ]
+    },
+    "capabilities": {
+      "label": "La plataforma",
+      "titleLine1": "Un solo espacio.",
+      "titleAccent": "Todo",
+      "titleLine2": "lo que tu carrera necesita.",
+      "items": {
+        "jobs": {
+          "t": "Empleos que te encuentran",
+          "d": "La IA ordena las vacantes de toda Argelia según tus habilidades, salario y ambiciones. Postula en un clic, con seguimiento completo."
+        },
+        "feed": {
+          "t": "Un feed con sustancia",
+          "d": "Publica, sigue, comenta, comparte. Contenido profesional real, sin ruido."
+        },
+        "communities": {
+          "t": "Comunidades reinventadas",
+          "d": "Espacios por sector y por universidad — canales, roles, eventos y chat en tiempo real."
+        },
+        "ai": {
+          "t": "Tu mentor de carrera con IA",
+          "d": "Coach, análisis de CV, hojas de ruta y entrevistas simuladas. Siempre disponible, siempre a tu medida."
+        }
+      }
+    },
+    "algeria": {
+      "label": "Creado en Argelia",
+      "titlePre": "Una red para el talento",
+      "titleAccent": "argelino",
+      "titlePost": ".",
+      "body": "De Argel a Tamanrasset — estudiantes, freelancers, ingenieros y emprendedores en una sola plataforma. Oportunidades locales, estándares globales.",
+      "stats": {
+        "wilayas": "wilayas cubiertas",
+        "hubs": "polos principales",
+        "languages": "en árabe, francés e inglés"
+      }
+    },
+    "jobs": {
+      "label": "Tendencia esta semana",
+      "titlePre": "Vacantes ordenadas",
+      "titleAccent": "para ti",
+      "all": "Todos los empleos",
+      "salaryUnit": "DA/mes",
+      "remote": "Remoto",
+      "items": {
+        "fullstack": { "title": "Desarrollador Full-Stack", "loc": "Argel · Híbrido" },
+        "data": { "title": "Ingeniero de datos", "loc": "Argel" },
+        "design": { "title": "Diseñador de producto", "loc": "Remoto · Argelia" },
+        "devops": { "title": "Ingeniero DevOps", "loc": "Hassi Messaoud" },
+        "mobile": { "title": "Desarrollador móvil", "loc": "Orán" }
+      }
+    },
+    "metrics": {
+      "roles": "vacantes abiertas",
+      "companies": "empresas contratando",
+      "wilayas": "wilayas cubiertas",
+      "mentor": "mentor IA"
+    },
+    "closing": {
+      "label": "Empezar",
+      "titlePre": "El trabajo de",
+      "titleAccent": "tu vida",
+      "titlePost": "empieza aquí.",
+      "ctaPrimary": "Crear mi cuenta",
+      "ctaSecondary": "Iniciar sesión"
+    },
+    "footer": {
+      "tagline": "El sistema operativo de carrera para la próxima generación. Creado en Argel.",
+      "product": "Producto",
+      "company": "Empresa",
+      "resources": "Recursos",
+      "legal": "Legal",
+      "links": {
+        "jobs": "Empleos",
+        "feed": "Feed",
+        "communities": "Comunidades",
+        "ai": "Estudio IA",
+        "cv": "Creador de CV",
+        "about": "Sobre nosotros",
+        "careers": "Empleo",
+        "press": "Prensa",
+        "brand": "Marca",
+        "help": "Ayuda",
+        "blog": "Blog",
+        "api": "API",
+        "status": "Estado",
+        "privacy": "Privacidad",
+        "terms": "Términos",
+        "security": "Seguridad"
+      },
+      "rights": "Todos los derechos reservados.",
+      "crafted": "Hecho en Argel 🇩🇿"
+    }
+  }
+}
