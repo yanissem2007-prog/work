@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
 import { logger } from '../config/logger';
+import { captureError } from '../config/sentry';
 
 export class HttpError extends Error {
   constructor(
@@ -27,7 +28,10 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
       error: { code: err.code, message: err.message }
     });
   }
+  // Only unexpected failures reach here — Zod/HttpError above are normal
+  // business outcomes and must not pollute Sentry.
   logger.error(err);
+  captureError(err);
   res.status(500).json({
     success: false,
     data: null,

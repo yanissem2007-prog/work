@@ -10,8 +10,11 @@ import { env } from '../../config/env';
 import { otpRouter } from '../otp/otp.routes';
 import { REFRESH_COOKIE, refreshCookieOpts } from '../../config/cookies';
 
-const tight = rateLimit({ windowMs: 60_000, max: 5, standardHeaders: true, legacyHeaders: false });
-const normal = rateLimit({ windowMs: 60_000, max: 30 });
+// Rate limits are bypassed under test so an integration suite can drive the
+// auth flow repeatedly from one IP without tripping the limiter.
+const skip = () => env.NODE_ENV === 'test';
+const tight = rateLimit({ windowMs: 60_000, max: 5, standardHeaders: true, legacyHeaders: false, skip });
+const normal = rateLimit({ windowMs: 60_000, max: 30, skip });
 
 export const authRouter = Router();
 const passport = initOAuth();

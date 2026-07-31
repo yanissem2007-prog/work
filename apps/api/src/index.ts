@@ -7,8 +7,10 @@ import { attachSockets } from './sockets';
 import { logger } from './config/logger';
 import { env } from './config/env';
 import { startJobs, stopJobs } from './config/jobs';
+import { initSentry } from './config/sentry';
 
 async function main() {
+  initSentry();
   await connectDB();
   await redis.ping();
 

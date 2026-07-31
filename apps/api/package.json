@@ -16,6 +16,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@sentry/node": "^10.69.0",
     "@socket.io/redis-adapter": "^8.3.0",
     "@work/types": "*",
     "bcryptjs": "^2.4.3",
@@ -60,8 +61,12 @@
     "@types/passport-github2": "^1.2.9",
     "@types/passport-google-oauth20": "^2.0.16",
     "@types/pdf-parse": "^1.1.4",
+    "@types/supertest": "^7.2.1",
     "eslint": "^9.39.4",
     "globals": "^14.0.0",
+    "ioredis-mock": "^8.13.1",
+    "mongodb-memory-server": "^11.2.0",
+    "supertest": "^7.2.2",
     "tsx": "^4.19.1",
     "typescript": "^5.6.3",
     "typescript-eslint": "^8.65.0",
