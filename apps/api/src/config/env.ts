@@ -44,7 +44,10 @@ const Env = z.object({
   MAILTRAP_PORT: z.coerce.number().default(2525),
   MAILTRAP_USER: z.string().optional(),
   MAILTRAP_PASS: z.string().optional(),
-  MAIL_FROM: z.string().default('"WORK" <no-reply@work.app>')
+  MAIL_FROM: z.string().default('"WORK" <no-reply@work.app>'),
+  // Resend API key (https://resend.com). Set it → verification & reset emails
+  // are actually delivered in production. Leave blank → console preview only.
+  RESEND_API_KEY: z.string().optional()
 });
 
 export const env = Env.parse(process.env);

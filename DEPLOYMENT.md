@@ -153,8 +153,20 @@ NEXT_PUBLIC_SOCKET_URL=https://work-api.onrender.com
 
 - **Uploads d'avatars** : compte **Cloudinary** (gratuit, https://cloudinary.com) → Dashboard → copie _Cloud name_, _API Key_, _API Secret_ → ajoute `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` **sur Vercel** (c'est la route Next `/api/upload` qui envoie l'image).
   > Obligatoire en prod si tu veux l'upload : le disque de Vercel est en **lecture seule**, l'écriture locale ne marche qu'en dev.
-- **Emails** (vérif/reset) : **Mailtrap** ou un SMTP → `MAILTRAP_*` sur Render.
+- **Emails** (vérif/reset) : compte **Resend** (gratuit, https://resend.com) → crée une clé API → ajoute `RESEND_API_KEY` **sur Render**. Sans domaine vérifié, mets `MAIL_FROM="WORK <onboarding@resend.dev>"`. Sans clé, les emails ne partent pas (log d'erreur, pas de crash).
+- **Suivi d'erreurs** (Sentry) : projet gratuit sur https://sentry.io → `SENTRY_DSN` sur Render **et** `NEXT_PUBLIC_SENTRY_DSN` sur Vercel. Sans, Sentry est désactivé (no-op).
 - **Login Google/GitHub** : créer les OAuth apps → `GOOGLE_*` / `GITHUB_*` sur Render.
+
+## Peupler la base en prod (recommandé)
+
+La base Atlas est vide au lancement → feed/jobs/communautés paraissent morts. Une fois `MONGODB_URI` en place, seed des données de démo réalistes :
+
+```bash
+# en local, avec le MONGODB_URI de prod dans ton .env
+npm run seed
+```
+
+Connexion ensuite : **demo@work.app / password123**. (`npm run seed:reset` repart de zéro.)
 
 ## Alternative payante (si tu veux éviter les cold starts)
 

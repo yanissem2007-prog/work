@@ -1,10 +1,29 @@
 import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok } from '../../utils/response';
+import { env } from '../../config/env';
 import { streamChat } from './services/ai.service';
 import { runTool } from './tools';
+
+// Per-user throttle on the AI endpoints. The model calls cost money / burn the
+// free Groq quota, so one user must not be able to hammer them. Keyed by user
+// id (authRequired runs first, so req.user is always set), bypassed under test.
+const aiLimit = rateLimit({
+  windowMs: 5 * 60_000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user!.sub,
+  skip: () => env.NODE_ENV === 'test',
+  message: {
+    success: false,
+    data: null,
+    error: { code: 'RATE_LIMITED', message: 'Too many AI requests. Please slow down and try again shortly.' }
+  }
+});
 
 const ChatDto = z.object({
   messages: z
@@ -27,6 +46,7 @@ export const aiRouter = Router();
 aiRouter.post(
   '/chat',
   authRequired,
+  aiLimit,
   asyncHandler(async (req, res) => {
     const { messages } = ChatDto.parse(req.body);
     const locale = (
@@ -46,6 +66,7 @@ const CommandDto = z.object({
 aiRouter.post(
   '/command',
   authRequired,
+  aiLimit,
   asyncHandler(async (req, res) => {
     const { name, args } = CommandDto.parse(req.body);
     const result = await runTool(name, args ?? {}, { userId: req.user!.sub });
