@@ -1,15 +1,15 @@
-import * as Sentry from '@sentry/nextjs';
+import type * as SentryType from '@sentry/nextjs';
 
 /**
- * Server/edge error tracking, initialised only when NEXT_PUBLIC_SENTRY_DSN is
- * set — local dev and CI stay silent. Deliberately no `withSentryConfig`
- * wrapper in next.config: runtime capture works without it (we just skip
- * source-map upload), which keeps the production build untouched.
+ * Server/edge error tracking, lazy-loaded. The SDK is imported only when
+ * NEXT_PUBLIC_SENTRY_DSN is set, keeping it out of the middleware/edge bundle
+ * when Sentry is off. No `withSentryConfig` wrapper, so the build is untouched.
  */
-export function register(): void {
+export async function register(): Promise<void> {
   const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
   if (!dsn) return;
   if (process.env.NEXT_RUNTIME === 'nodejs' || process.env.NEXT_RUNTIME === 'edge') {
+    const Sentry = await import('@sentry/nextjs');
     Sentry.init({
       dsn,
       environment: process.env.NODE_ENV,
@@ -19,4 +19,8 @@ export function register(): void {
 }
 
 // Captures errors thrown while rendering React Server Components.
-export const onRequestError = Sentry.captureRequestError;
+export async function onRequestError(...args: Parameters<typeof SentryType.captureRequestError>): Promise<void> {
+  if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
+  const Sentry = await import('@sentry/nextjs');
+  Sentry.captureRequestError(...args);
+}
