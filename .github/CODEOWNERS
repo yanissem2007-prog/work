@@ -1,28 +1,25 @@
 # Code owners are requested for review automatically on every PR that touches
 # their paths, and (once branch protection requires reviews) must approve before merge.
-#
-# ⚠️ REPLACE @your-github-username BELOW with real GitHub usernames or teams
-#    (e.g. @yanissem2007-prog, or @your-org/frontend). Until then these entries
-#    point at an account that does not exist and no reviewer will be assigned.
+# Add teammates or a team (e.g. @your-org/frontend) per path as the team grows.
 
 # Default owner for everything not matched below.
-*                       @your-github-username
+*                       @yanissem2007-prog
 
 # Frontend
-/apps/web/              @your-github-username
+/apps/web/              @yanissem2007-prog
 
 # Backend
-/apps/api/              @your-github-username
+/apps/api/              @yanissem2007-prog
 
 # Shared types — changes here ripple across both apps.
-/packages/types/        @your-github-username
+/packages/types/        @yanissem2007-prog
 
 # Build, CI and repo governance.
-/.github/               @your-github-username
-/package.json           @your-github-username
-/package-lock.json      @your-github-username
-/render.yaml            @your-github-username
-/docker-compose.yml     @your-github-username
+/.github/               @yanissem2007-prog
+/package.json           @yanissem2007-prog
+/package-lock.json      @yanissem2007-prog
+/render.yaml            @yanissem2007-prog
+/docker-compose.yml     @yanissem2007-prog
 
 # Translations — add a locale owner here if someone specific reviews them.
-/apps/web/messages/     @your-github-username
+/apps/web/messages/     @yanissem2007-prog
