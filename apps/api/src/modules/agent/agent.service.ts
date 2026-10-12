@@ -40,7 +40,8 @@ async function gatherMarket(userId: string): Promise<MarketSignals> {
   // Only the fields the scorer reads — descriptions are large and unused here.
   const scoredFields = 'skills experienceLevel remote location createdAt';
 
-  let pool = await JobModel.find(skills.length ? { status: 'open', skills: { $in: skills } } : { status: 'open' })
+  // ctx.skills is already lowercased, so query the normalised copy.
+  let pool = await JobModel.find(skills.length ? { status: 'open', skillsNorm: { $in: skills } } : { status: 'open' })
     .select(scoredFields)
     .sort(byRecent)
     .limit(MARKET_POOL)
@@ -108,28 +109,37 @@ async function gatherTalent(userId: string, persona: 'student' | 'talent'): Prom
 async function gatherRecruiter(userId: string): Promise<RecruiterSignals> {
   // A company *name* is collected at signup, but posting a job needs a real
   // Company record — without one the job form has nothing to attach to.
-  const [user, company, jobs] = await Promise.all([
+  const [user, companies] = await Promise.all([
     UserModel.exists({ _id: userId }),
-    CompanyModel.exists({ $or: [{ ownerId: userId }, { members: userId }] }),
-    JobModel.find({ recruiterId: userId }).select('status').lean()
+    CompanyModel.find({ $or: [{ ownerId: userId }, { members: userId }] })
+      .select('_id')
+      .lean()
   ]);
   if (!user) throw new HttpError(404, 'NOT_FOUND', 'User not found');
 
-  const jobIds = jobs.map((j) => j._id);
+  // Hiring is a team sport: count every job of the user's companies, not only
+  // the ones they posted. Jobs and applications both carry companyId (indexed),
+  // so every figure is a bounded count instead of loading documents.
+  const companyIds = companies.map((c) => c._id);
+  const scope = companyIds.length ? { companyId: { $in: companyIds } } : { recruiterId: userId };
+  const appScope = companyIds.length
+    ? { companyId: { $in: companyIds } }
+    : { jobId: { $in: await JobModel.find({ recruiterId: userId }).distinct('_id') } };
   const since = new Date(Date.now() - NEW_APPLICANT_DAYS * DAY_MS);
-  const [awaitingReview, newApplicants, interviewing] = jobIds.length
-    ? await Promise.all([
-        ApplicationModel.countDocuments({ jobId: { $in: jobIds }, status: 'submitted' }),
-        ApplicationModel.countDocuments({ jobId: { $in: jobIds }, createdAt: { $gte: since } }),
-        ApplicationModel.countDocuments({ jobId: { $in: jobIds }, status: 'interview' })
-      ])
-    : [0, 0, 0];
+
+  const [openJobs, draftJobs, awaitingReview, newApplicants, interviewing] = await Promise.all([
+    JobModel.countDocuments({ ...scope, status: 'open' }),
+    JobModel.countDocuments({ ...scope, status: 'draft' }),
+    ApplicationModel.countDocuments({ ...appScope, status: 'submitted' }),
+    ApplicationModel.countDocuments({ ...appScope, createdAt: { $gte: since } }),
+    ApplicationModel.countDocuments({ ...appScope, status: 'interview' })
+  ]);
 
   return {
     persona: 'recruiter',
-    companyLinked: Boolean(company),
-    openJobs: jobs.filter((j) => j.status === 'open').length,
-    draftJobs: jobs.filter((j) => j.status === 'draft').length,
+    companyLinked: companyIds.length > 0,
+    openJobs,
+    draftJobs,
     awaitingReview,
     newApplicants,
     interviewing

@@ -77,15 +77,20 @@ companyRouter.post(
   })
 );
 
+// Whitelist of editable content. Never ownership, members, counters, the slug
+// (it is the page URL) or `verified` — a trust badge must not be self-granted.
+const UpdateDto = CreateDto.omit({ slug: true }).partial();
+
 companyRouter.patch(
   '/:slug',
   authRequired,
-  requirePermission('company.manage'),
+  // Same gate as creation: whoever may create a company may edit their own.
+  requirePermission('company.manage', 'job.create'),
   asyncHandler(async (req, res) => {
     const c = await CompanyModel.findOneAndUpdate(
       { slug: req.params.slug, ownerId: req.user!.sub },
-      { $set: req.body },
-      { new: true }
+      { $set: UpdateDto.parse(req.body) },
+      { new: true, runValidators: true }
     );
     if (!c) throw new HttpError(404, 'NOT_FOUND', 'Company');
     return ok(res, c);

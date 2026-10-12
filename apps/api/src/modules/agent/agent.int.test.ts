@@ -98,6 +98,31 @@ describe('GET /api/v1/agent/brief', () => {
     expect(res.body.data.missions.map((m: { id: string }) => m.id)).toEqual(['linkCompany', 'postJob']);
   });
 
+  it("counts a teammate's open role for every member of the company", async () => {
+    const subOf = (token: string) => JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).sub;
+    const owner = await register('recruiter', '5');
+    const member = await register('recruiter', '6');
+    const { CompanyModel } = await import('../jobs/company.model');
+    const { JobModel } = await import('../jobs/jobs.model');
+    const company = await CompanyModel.create({
+      slug: 'djezzy',
+      name: 'Djezzy',
+      ownerId: subOf(owner),
+      members: [subOf(member)]
+    });
+    await JobModel.create({
+      title: 'Network Engineer',
+      description: 'Run the core network across Algeria.',
+      companyId: company._id,
+      recruiterId: subOf(owner),
+      status: 'open'
+    });
+
+    const res = await brief(member);
+    expect(res.body.data.hiring).toMatchObject({ companyLinked: true, openJobs: 1 });
+    expect(res.body.data.missions.map((m: { id: string }) => m.id)).not.toContain('postJob');
+  });
+
   it('stops asking for a company once the recruiter owns one', async () => {
     const token = await register('recruiter', '4');
     const userId = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).sub as string;

@@ -168,6 +168,8 @@ npm run seed
 
 Connexion ensuite : **demo@work.app / password123**. (`npm run seed:reset` repart de zéro.)
 
+Si la base contenait déjà des offres **avant** cette version, lance une fois `npm run migrate:skills` (remplit `skillsNorm`, utilisé par le matching insensible à la casse). Idempotent. Inutile sur une base seedée après coup.
+
 ## Alternative payante (si tu veux éviter les cold starts)
 
 **Railway** (~5 $/mois) héberge backend + Redis + Mongo ensemble (always-on). Sinon le combo gratuit ci-dessus reste parfait pour démarrer.

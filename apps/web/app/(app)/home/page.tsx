@@ -27,7 +27,11 @@ export default function HomePage() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['agent-brief'],
     queryFn: async () => (await api.get('/agent/brief')).data.data as AgentBrief,
-    staleTime: 60_000
+    // Always stale: every visit revalidates in the background while the cached
+    // brief renders instantly. Cheaper than invalidating from every mutation
+    // that can move a mission (apply, CV edit, interview, profile…).
+    staleTime: 0,
+    refetchOnMount: 'always'
   });
 
   if (isLoading) return <BriefSkeleton />;

@@ -167,7 +167,8 @@ export const matchService = {
     // Candidate pool: open jobs, prefer matching skills, fall back to recent.
     const filter: Record<string, unknown> = { status: 'open' };
     if (ctx.skills.size > 0) {
-      filter.skills = { $in: [...ctx.skills] };
+      // ctx.skills is lowercased; job skills keep their casing, so match on skillsNorm.
+      filter.skillsNorm = { $in: [...ctx.skills] };
     }
     const pool = await JobModel.find(filter).sort({ createdAt: -1 }).limit(120).lean();
 

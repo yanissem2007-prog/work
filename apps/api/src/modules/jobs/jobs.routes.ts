@@ -7,7 +7,8 @@ import {
   SavedJobModel,
   JOB_TYPES,
   EXPERIENCE_LEVELS,
-  APPLICATION_STATUSES
+  APPLICATION_STATUSES,
+  normSkills
 } from './jobs.model';
 import { CompanyModel, CompanyFollowModel } from './company.model';
 import { authRequired } from '../../middleware/auth';
@@ -33,7 +34,7 @@ function buildFilter(q: Record<string, unknown>) {
   if (q.experience) f.experienceLevel = { $in: String(q.experience).split(',') };
   if (q.remote === 'true') f.remote = true;
   if (q.region) f.region = { $in: String(q.region).split(',') };
-  if (q.skills) f.skills = { $in: String(q.skills).split(',') };
+  if (q.skills) f.skillsNorm = { $in: normSkills(String(q.skills).split(',')) };
   if (q.company) f.companyId = new ObjectId(String(q.company));
   if (q.salaryMin) f.salaryMin = { $gte: Number(q.salaryMin) };
   return f;
@@ -187,6 +188,13 @@ jobRouter.post(
   })
 );
 
+// Whitelist of editable fields. The company cannot change (that would let a
+// recruiter re-badge a job under another company's name), and counters,
+// ownership and embeddings are server-owned.
+const UpdateDto = CreateDto.omit({ companyId: true })
+  .partial()
+  .extend({ status: z.enum(['open', 'closed', 'draft']).optional() });
+
 jobRouter.patch(
   '/:id',
   authRequired,
@@ -194,8 +202,8 @@ jobRouter.patch(
   asyncHandler(async (req, res) => {
     const job = await JobModel.findOneAndUpdate(
       { _id: req.params.id, recruiterId: req.user!.sub },
-      { $set: req.body },
-      { new: true }
+      { $set: UpdateDto.parse(req.body) },
+      { new: true, runValidators: true }
     );
     if (!job) throw new HttpError(404, 'NOT_FOUND', 'Job');
     return ok(res, job);

@@ -22,7 +22,8 @@
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "migrate:skills": "npm run migrate:skills -w @work/api"
   },
   "lint-staged": {
     "apps/web/**/*.{ts,tsx,js,jsx,mjs}": [

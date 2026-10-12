@@ -10,7 +10,7 @@ import { computeHeuristics } from './heuristics';
 import { analyzeCv } from './analyzer.service';
 import { CvReportModel } from './report.model';
 import { awardXp } from '../gamification/xp.service';
-import { JobModel } from '../jobs/jobs.model';
+import { JobModel, normSkills } from '../jobs/jobs.model';
 import { CompanyModel } from '../jobs/company.model';
 
 const upload = multer({
@@ -56,9 +56,9 @@ analyzerRouter.post(
     const report = await analyzeCv(text, heuristics);
 
     // Recommend live jobs based on detected/missing skills
-    const skillsForMatch = [...new Set([...report.detectedSkills, ...report.recommendations.missingSkills])];
+    const skillsForMatch = normSkills([...report.detectedSkills, ...report.recommendations.missingSkills]);
     const jobs = skillsForMatch.length
-      ? await JobModel.find({ status: 'open', skills: { $in: skillsForMatch } })
+      ? await JobModel.find({ status: 'open', skillsNorm: { $in: skillsForMatch } })
           .sort({ createdAt: -1 })
           .limit(6)
           .lean()

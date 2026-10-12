@@ -19,6 +19,9 @@ const JobSchema = new Schema(
     salaryMax: Number,
     currency: { type: String, default: 'USD' },
     skills: { type: [String], index: true },
+    // Lowercased copy of `skills`, kept in sync by the hooks below. Matching
+    // queries this one; `skills` keeps the recruiter's casing for display.
+    skillsNorm: { type: [String], index: true, select: false },
     benefits: [String],
     applyUrl: String,
     status: { type: String, enum: ['open', 'closed', 'draft'], default: 'open', index: true },
@@ -32,6 +35,26 @@ const JobSchema = new Schema(
 JobSchema.index({ title: 'text', description: 'text', skills: 'text' });
 JobSchema.index({ createdAt: -1 });
 JobSchema.index({ status: 1, createdAt: -1 });
+
+/** Canonical form for skill matching: trimmed, lowercased, de-duplicated. */
+export const normSkills = (skills: readonly string[] | null | undefined): string[] => [
+  ...new Set((skills ?? []).map((s) => s.trim().toLowerCase()).filter(Boolean))
+];
+
+JobSchema.pre('save', function () {
+  if (this.isModified('skills')) this.set('skillsNorm', normSkills(this.skills));
+});
+
+JobSchema.pre('insertMany', function (next, docs: Array<{ skills?: string[]; skillsNorm?: string[] }>) {
+  for (const doc of docs) doc.skillsNorm = normSkills(doc.skills);
+  next();
+});
+
+JobSchema.pre('findOneAndUpdate', function () {
+  const update = this.getUpdate() as { $set?: { skills?: string[] } } | null;
+  const skills = update?.$set?.skills;
+  if (Array.isArray(skills)) this.set('skillsNorm', normSkills(skills));
+});
 
 const ApplicationSchema = new Schema(
   {
