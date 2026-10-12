@@ -285,5 +285,129 @@
       "rights": "Tous droits réservés.",
       "crafted": "Conçu à Alger 🇩🇿"
     }
+  },
+  "agent": {
+    "eyebrow": "Agent carrière",
+    "greeting": "Salut {name}.",
+    "headline": {
+      "foundation": "Posons tes fondations.",
+      "building": "Tu prends de l'élan.",
+      "ready": "Tu es prêt·e. À toi de jouer.",
+      "standout": "Tu sors du lot. Reste affûté·e."
+    },
+    "hiringHeadline": "Ton bureau de recrutement.",
+    "readiness": "Préparation",
+    "tiers": {
+      "foundation": "Fondations",
+      "building": "En route",
+      "ready": "Prêt",
+      "standout": "Remarquable"
+    },
+    "dimensions": {
+      "profile": "Profil",
+      "proof": "Preuves",
+      "market": "Adéquation marché",
+      "momentum": "Dynamique",
+      "interview": "Entretien"
+    },
+    "weakest": "Ce qui te freine",
+    "nextMove": "Prochaine action",
+    "queue": "Ensuite",
+    "impact": "+{n} pts",
+    "urgent": "Maintenant",
+    "go": "Y aller",
+    "allClear": "Rien d'urgent. Tu maîtrises.",
+    "market": {
+      "title": "Signal marché",
+      "topMatch": "Meilleur match",
+      "strong": "{n, plural, =0 {Pas encore de match fort} =1 {1 match fort} other {# matchs forts}}",
+      "gap": "{skill} est demandé dans {share} % des postes qui te correspondent le mieux.",
+      "noGap": "Tes compétences couvrent les postes qui te correspondent.",
+      "empty": "Pas encore d'offres à analyser."
+    },
+    "pipeline": {
+      "title": "Candidatures",
+      "active": "En cours",
+      "interview": "Entretien",
+      "offer": "Offre",
+      "stale": "Au point mort"
+    },
+    "hiring": {
+      "title": "Bureau de recrutement",
+      "openJobs": "Postes ouverts",
+      "awaitingReview": "À examiner",
+      "newApplicants": "Nouveaux cette semaine",
+      "interviewing": "En entretien"
+    },
+    "ask": "Demander à l'agent",
+    "askPrompt": "Mon score de préparation est de {score}/100 ({tier}). Mon point faible : {weakest}. Sur quoi me concentrer cette semaine ?",
+    "askHiring": "J'ai {open} postes ouverts et {review} candidatures à examiner. Comment recruter plus vite cette semaine ?",
+    "network": "Fil du réseau",
+    "error": "Impossible de charger ton briefing.",
+    "retry": "Réessayer",
+    "missions": {
+      "verifyEmail": {
+        "title": "Vérifie ton email",
+        "why": "Les recruteurs ne font confiance qu’aux profils vérifiés."
+      },
+      "completeProfile": {
+        "title": "Complète ton profil",
+        "why": "{missing, plural, =1 {1 section manquante} other {# sections manquantes}} — les recruteurs ignorent les profils inachevés."
+      },
+      "addSkills": {
+        "title": "Ajoute tes compétences",
+        "why": "Le matching repose sur tes compétences. Tu en listes {count} sur les 8 recommandées."
+      },
+      "createCv": {
+        "title": "Crée ton CV",
+        "why": "Pas encore de CV — c'est la première chose qu'un recruteur ouvre."
+      },
+      "refreshCv": {
+        "title": "Mets ton CV à jour",
+        "why": "Dernière modification il y a {days} jours."
+      },
+      "learnGap": {
+        "title": "Apprends {skill}",
+        "why": "Demandé dans {share} % des postes qui te correspondent le mieux.",
+        "ask": "Fais-moi un plan de 4 semaines pour apprendre {skill}, avec des ressources gratuites et un projet pour mon portfolio."
+      },
+      "applyTopMatch": {
+        "title": "Postule à ton meilleur match",
+        "why": "Un poste à {match} % de correspondance est ouvert."
+      },
+      "followUp": {
+        "title": "{count, plural, =1 {Relance 1 candidature} other {Relance # candidatures}}",
+        "why": "Aucun mouvement depuis plus de 10 jours. Un message court en relance la plupart."
+      },
+      "prepInterview": {
+        "title": "Prépare ton entretien",
+        "why": "{count, plural, =1 {1 candidature est passée} other {# candidatures sont passées}} à l'étape entretien."
+      },
+      "practiceInterview": {
+        "title": "Fais une simulation d’entretien",
+        "why": "C'est la pratique qui fait le plus monter le score d'entretien.",
+        "whyScore": "Dernier score : {score}/100. Le seuil est à 70."
+      },
+      "startRoadmap": {
+        "title": "Lance une feuille de route",
+        "why": "Un plan transforme tes lacunes en progrès hebdomadaires."
+      },
+      "linkCompany": {
+        "title": "Crée la page de ton entreprise",
+        "why": "Chaque offre publiée y est rattachée."
+      },
+      "postJob": {
+        "title": "Publie ta première offre",
+        "why": "Les candidats des 58 wilayas sont matchés automatiquement."
+      },
+      "reviewApplicants": {
+        "title": "{count, plural, =1 {Examine 1 candidature} other {Examine # candidatures}}",
+        "why": "Répondre vite, c’est décrocher les meilleurs profils."
+      },
+      "publishDrafts": {
+        "title": "{count, plural, =1 {Publie 1 brouillon} other {Publie # brouillons}}",
+        "why": "Un brouillon n'atteint personne."
+      }
+    }
   }
 }

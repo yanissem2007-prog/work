@@ -1,5 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { formatCompact, formatRelative, formatFull } from './utils';
+import { formatCompact, formatRelative, formatFull, slugify } from './utils';
+
+describe('slugify', () => {
+  it('lowercases and dashes words', () => {
+    expect(slugify('Condor Electronics')).toBe('condor-electronics');
+  });
+  it('strips accents', () => {
+    expect(slugify('Algérie Télécom')).toBe('algerie-telecom');
+  });
+  it('collapses symbols and trims dashes', () => {
+    expect(slugify('  NCA -- Rouiba!  ')).toBe('nca-rouiba');
+  });
+  it('caps the length at 40', () => {
+    expect(slugify('a'.repeat(60))).toHaveLength(40);
+  });
+  it('returns an empty string for non-latin names', () => {
+    expect(slugify('سونطراك')).toBe('');
+  });
+});
 
 describe('formatCompact', () => {
   it('keeps small numbers as-is', () => {

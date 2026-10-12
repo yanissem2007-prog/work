@@ -285,5 +285,129 @@
       "rights": "Alle Rechte vorbehalten.",
       "crafted": "Gemacht in Algier 🇩🇿"
     }
+  },
+  "agent": {
+    "eyebrow": "Karriere-Agent",
+    "greeting": "Hallo {name}.",
+    "headline": {
+      "foundation": "Legen wir dein Fundament.",
+      "building": "Du nimmst Fahrt auf.",
+      "ready": "Du bist bereit. Zeit loszulegen.",
+      "standout": "Du stichst heraus. Bleib dran."
+    },
+    "hiringHeadline": "Dein Recruiting-Desk.",
+    "readiness": "Bereitschaft",
+    "tiers": {
+      "foundation": "Fundament",
+      "building": "Im Aufbau",
+      "ready": "Bereit",
+      "standout": "Herausragend"
+    },
+    "dimensions": {
+      "profile": "Profil",
+      "proof": "Nachweise",
+      "market": "Markt-Fit",
+      "momentum": "Schwung",
+      "interview": "Interview"
+    },
+    "weakest": "Bremst dich",
+    "nextMove": "Nächster Schritt",
+    "queue": "Danach",
+    "impact": "+{n} Pkt.",
+    "urgent": "Jetzt",
+    "go": "Los",
+    "allClear": "Nichts Dringendes. Du hast alles im Griff.",
+    "market": {
+      "title": "Marktsignal",
+      "topMatch": "Bester Match",
+      "strong": "{n, plural, =0 {Noch keine starken Matches} =1 {1 starker Match} other {# starke Matches}}",
+      "gap": "{skill} wird in {share} % der Stellen verlangt, die am besten zu dir passen.",
+      "noGap": "Deine Skills decken die Stellen ab, die am besten zu dir passen.",
+      "empty": "Noch keine offenen Stellen zum Auswerten."
+    },
+    "pipeline": {
+      "title": "Bewerbungen",
+      "active": "Aktiv",
+      "interview": "Interview",
+      "offer": "Angebot",
+      "stale": "Stillstand"
+    },
+    "hiring": {
+      "title": "Recruiting-Desk",
+      "openJobs": "Offene Stellen",
+      "awaitingReview": "Zu prüfen",
+      "newApplicants": "Neu diese Woche",
+      "interviewing": "Im Interview"
+    },
+    "ask": "Agent fragen",
+    "askPrompt": "Meine Karriere-Bereitschaft liegt bei {score}/100 ({tier}). Mein schwächster Bereich ist {weakest}. Worauf soll ich mich diese Woche konzentrieren?",
+    "askHiring": "Ich habe {open} offene Stellen und {review} Bewerbungen zu prüfen. Wie stelle ich diese Woche schneller ein?",
+    "network": "Netzwerk-Feed",
+    "error": "Dein Briefing konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "missions": {
+      "verifyEmail": {
+        "title": "Bestätige deine E-Mail",
+        "why": "Recruiter vertrauen nur verifizierten Profilen."
+      },
+      "completeProfile": {
+        "title": "Vervollständige dein Profil",
+        "why": "{missing, plural, =1 {1 Abschnitt fehlt} other {# Abschnitte fehlen}} — Recruiter überspringen unfertige Profile."
+      },
+      "addSkills": {
+        "title": "Trag deine Skills ein",
+        "why": "Das Matching basiert auf Skills. Du hast {count} von 8 empfohlenen."
+      },
+      "createCv": {
+        "title": "Erstelle deinen Lebenslauf",
+        "why": "Noch kein Lebenslauf — das Erste, was Recruiter öffnen."
+      },
+      "refreshCv": {
+        "title": "Aktualisiere deinen Lebenslauf",
+        "why": "Zuletzt vor {days} Tagen bearbeitet."
+      },
+      "learnGap": {
+        "title": "Lerne {skill}",
+        "why": "Gefragt in {share} % der Stellen, die am besten zu dir passen.",
+        "ask": "Erstelle mir einen 4-Wochen-Plan, um {skill} zu lernen – mit kostenlosen Ressourcen und einem Portfolio-Projekt."
+      },
+      "applyTopMatch": {
+        "title": "Bewirb dich auf deinen Top-Match",
+        "why": "Eine Stelle mit {match} % Match ist gerade offen."
+      },
+      "followUp": {
+        "title": "{count, plural, =1 {Hake bei 1 Bewerbung nach} other {Hake bei # Bewerbungen nach}}",
+        "why": "Seit über 10 Tagen keine Bewegung. Eine kurze Nachricht belebt die meisten wieder."
+      },
+      "prepInterview": {
+        "title": "Bereite dein Interview vor",
+        "why": "{count, plural, =1 {1 Bewerbung hat} other {# Bewerbungen haben}} die Interviewphase erreicht."
+      },
+      "practiceInterview": {
+        "title": "Mach ein Übungsinterview",
+        "why": "Übung hebt den Interview-Score am stärksten.",
+        "whyScore": "Letzter Score: {score}/100. Die Messlatte liegt bei 70."
+      },
+      "startRoadmap": {
+        "title": "Starte eine Lern-Roadmap",
+        "why": "Ein Plan macht aus Lücken wöchentlichen Fortschritt."
+      },
+      "linkCompany": {
+        "title": "Lege deine Unternehmensseite an",
+        "why": "Jede Stelle, die du postest, hängt daran."
+      },
+      "postJob": {
+        "title": "Poste deine erste Stelle",
+        "why": "Kandidaten aus 58 Wilayas werden automatisch gematcht."
+      },
+      "reviewApplicants": {
+        "title": "{count, plural, =1 {Prüfe 1 Bewerbung} other {Prüfe # Bewerbungen}}",
+        "why": "Schnelle Antworten gewinnen die besten Kandidaten."
+      },
+      "publishDrafts": {
+        "title": "{count, plural, =1 {Veröffentliche 1 Entwurf} other {Veröffentliche # Entwürfe}}",
+        "why": "Ein Entwurf erreicht niemanden."
+      }
+    }
   }
 }

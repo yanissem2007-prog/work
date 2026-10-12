@@ -23,6 +23,7 @@ import { searchRouter } from './modules/search/search.routes';
 import { coachRouter } from './modules/coach/coach.routes';
 import { projectsRouter } from './modules/projects/projects.routes';
 import { digestRouter } from './modules/digest/digest.routes';
+import { agentRouter } from './modules/agent/agent.routes';
 
 export const router = Router();
 router.use('/auth', authRouter);
@@ -49,3 +50,4 @@ router.use('/search', searchRouter);
 router.use('/coach', coachRouter);
 router.use('/projects', projectsRouter);
 router.use('/digest', digestRouter);
+router.use('/agent', agentRouter);

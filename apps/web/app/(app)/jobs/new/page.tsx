@@ -1,10 +1,12 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Briefcase, Plus, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useAuthStore } from '@/stores/authStore';
+import { CreateCompanyInline } from '@/components/jobs/CreateCompanyInline';
 import { api } from '@/lib/api';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
@@ -21,6 +23,8 @@ export default function NewJobPage() {
   const router = useRouter();
   useAuth({ required: true, roles: ['recruiter', 'company', 'admin'] });
 
+  const queryClient = useQueryClient();
+  const companyName = useAuthStore((s) => s.user?.companyName);
   const { data: companies } = useQuery<Company[]>({
     queryKey: ['companies', 'mine'],
     queryFn: async () => (await api.get('/companies/mine')).data.data
@@ -68,27 +72,13 @@ export default function NewJobPage() {
         skills
       });
       toast.success('Job posted');
+      queryClient.invalidateQueries({ queryKey: ['agent-brief'] });
       router.push(`/jobs/${r.data.data._id}`);
     } catch (e: any) {
       toast.error(e?.response?.data?.error?.message ?? 'Could not post');
     } finally {
       setBusy(false);
     }
-  }
-
-  if (companies && companies.length === 0) {
-    return (
-      <Card variant="glass" className="text-center py-16">
-        <div className="mx-auto size-16 rounded-2xl bg-grad-accent shadow-glow grid place-items-center">
-          <Briefcase size={22} className="text-accent-fg" />
-        </div>
-        <h2 className="mt-5 font-display text-2xl tracking-tighter">Create a company first</h2>
-        <p className="mt-2 text-sm text-muted">You need a company page before posting jobs.</p>
-        <Button variant="accent" magnetic className="mt-6" onClick={() => router.push('/companies/new')}>
-          <Plus size={14} /> Create company
-        </Button>
-      </Card>
-    );
   }
 
   return (
@@ -98,7 +88,18 @@ export default function NewJobPage() {
         <p className="text-sm text-muted mt-1">Reach 240k+ active professionals.</p>
       </header>
 
-      {companies && (
+      {companies?.length === 0 && (
+        <CreateCompanyInline
+          defaultName={companyName}
+          onCreated={(c) => {
+            queryClient.setQueryData<Company[]>(['companies', 'mine'], [c]);
+            queryClient.invalidateQueries({ queryKey: ['agent-brief'] });
+            setCompanyId(c._id);
+          }}
+        />
+      )}
+
+      {companies && companies.length > 0 && (
         <Card variant="glass">
           <p className="text-eyebrow mb-3">Company</p>
           <div className="flex flex-wrap gap-2">

@@ -24,6 +24,8 @@ const CompanySchema = new Schema(
   { timestamps: true }
 );
 CompanySchema.index({ name: 'text', description: 'text', industry: 'text', tags: 'text' });
+// Lets `$or: [{ ownerId }, { members }]` (my companies) use indexes on both branches.
+CompanySchema.index({ members: 1 });
 
 const CompanyFollowSchema = new Schema(
   {

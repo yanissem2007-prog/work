@@ -26,6 +26,22 @@ export const formatFull = (date: string | Date) => {
   });
 };
 
+const SLUG_MAX = 40;
+
+/**
+ * URL slug from a display name: "Algérie Télécom" → "algerie-telecom".
+ * Non-Latin names (e.g. Arabic) yield "" — callers must provide a fallback.
+ */
+export const slugify = (name: string): string =>
+  name
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, SLUG_MAX)
+    .replace(/-+$/, '');
+
 /** Compact metric formatting: 942 → "942", 1240 → "1.2k", 3_400_000 → "3.4M". */
 export const formatCompact = (n: number | undefined | null): string => {
   const v = n ?? 0;

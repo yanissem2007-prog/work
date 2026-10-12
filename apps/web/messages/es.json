@@ -285,5 +285,129 @@
       "rights": "Todos los derechos reservados.",
       "crafted": "Hecho en Argel 🇩🇿"
     }
+  },
+  "agent": {
+    "eyebrow": "Agente de carrera",
+    "greeting": "Hola, {name}.",
+    "headline": {
+      "foundation": "Pongamos tus cimientos.",
+      "building": "Estás ganando impulso.",
+      "ready": "Estás listo. Es hora de moverte.",
+      "standout": "Destacas. Mantente afilado."
+    },
+    "hiringHeadline": "Tu mesa de contratación.",
+    "readiness": "Preparación",
+    "tiers": {
+      "foundation": "Cimientos",
+      "building": "En marcha",
+      "ready": "Listo",
+      "standout": "Destacado"
+    },
+    "dimensions": {
+      "profile": "Perfil",
+      "proof": "Pruebas",
+      "market": "Encaje de mercado",
+      "momentum": "Impulso",
+      "interview": "Entrevista"
+    },
+    "weakest": "Lo que te frena",
+    "nextMove": "Siguiente paso",
+    "queue": "Después",
+    "impact": "+{n} pts",
+    "urgent": "Ahora",
+    "go": "Ir",
+    "allClear": "Nada urgente. Lo tienes bajo control.",
+    "market": {
+      "title": "Señal de mercado",
+      "topMatch": "Mejor coincidencia",
+      "strong": "{n, plural, =0 {Aún no hay coincidencias fuertes} =1 {1 coincidencia fuerte} other {# coincidencias fuertes}}",
+      "gap": "{skill} se pide en el {share}% de los puestos que mejor encajan contigo.",
+      "noGap": "Tus habilidades cubren los puestos que mejor encajan contigo.",
+      "empty": "Aún no hay vacantes que analizar."
+    },
+    "pipeline": {
+      "title": "Postulaciones",
+      "active": "Activas",
+      "interview": "Entrevista",
+      "offer": "Oferta",
+      "stale": "Paradas"
+    },
+    "hiring": {
+      "title": "Mesa de contratación",
+      "openJobs": "Vacantes abiertas",
+      "awaitingReview": "Por revisar",
+      "newApplicants": "Nuevos esta semana",
+      "interviewing": "En entrevista"
+    },
+    "ask": "Preguntar al agente",
+    "askPrompt": "Mi preparación profesional es de {score}/100 ({tier}). Mi punto más débil es {weakest}. ¿En qué debo centrarme esta semana?",
+    "askHiring": "Tengo {open} vacantes abiertas y {review} candidatos por revisar. ¿Cómo contrato más rápido esta semana?",
+    "network": "Feed de la red",
+    "error": "No se pudo cargar tu resumen.",
+    "retry": "Reintentar",
+    "missions": {
+      "verifyEmail": {
+        "title": "Verifica tu correo",
+        "why": "Los reclutadores solo confían en perfiles verificados."
+      },
+      "completeProfile": {
+        "title": "Completa tu perfil",
+        "why": "{missing, plural, =1 {Falta 1 sección} other {Faltan # secciones}} — los reclutadores ignoran los perfiles incompletos."
+      },
+      "addSkills": {
+        "title": "Añade tus habilidades",
+        "why": "El matching se basa en habilidades. Tienes {count} de las 8 recomendadas."
+      },
+      "createCv": {
+        "title": "Crea tu CV",
+        "why": "Aún no tienes CV — es lo primero que abre un reclutador."
+      },
+      "refreshCv": {
+        "title": "Actualiza tu CV",
+        "why": "Última edición hace {days} días."
+      },
+      "learnGap": {
+        "title": "Aprende {skill}",
+        "why": "Se pide en el {share}% de los puestos que mejor encajan contigo.",
+        "ask": "Hazme un plan de 4 semanas para aprender {skill}, con recursos gratuitos y un proyecto para mi portafolio."
+      },
+      "applyTopMatch": {
+        "title": "Postula a tu mejor coincidencia",
+        "why": "Hay un puesto con {match}% de coincidencia abierto ahora."
+      },
+      "followUp": {
+        "title": "{count, plural, =1 {Haz seguimiento de 1 postulación} other {Haz seguimiento de # postulaciones}}",
+        "why": "Sin movimiento desde hace más de 10 días. Un mensaje breve reactiva la mayoría."
+      },
+      "prepInterview": {
+        "title": "Prepara tu entrevista",
+        "why": "{count, plural, =1 {1 postulación llegó} other {# postulaciones llegaron}} a la fase de entrevista."
+      },
+      "practiceInterview": {
+        "title": "Haz una entrevista simulada",
+        "why": "La práctica es lo que más sube la nota de entrevista.",
+        "whyScore": "Última nota: {score}/100. El listón está en 70."
+      },
+      "startRoadmap": {
+        "title": "Empieza una hoja de ruta",
+        "why": "Un plan convierte tus carencias en progreso semanal."
+      },
+      "linkCompany": {
+        "title": "Crea la página de tu empresa",
+        "why": "Cada vacante que publiques va vinculada a ella."
+      },
+      "postJob": {
+        "title": "Publica tu primera vacante",
+        "why": "Los candidatos de las 58 wilayas se emparejan automáticamente."
+      },
+      "reviewApplicants": {
+        "title": "{count, plural, =1 {Revisa 1 candidato} other {Revisa # candidatos}}",
+        "why": "Responder rápido gana a los mejores candidatos."
+      },
+      "publishDrafts": {
+        "title": "{count, plural, =1 {Publica 1 borrador} other {Publica # borradores}}",
+        "why": "Un borrador no llega a nadie."
+      }
+    }
   }
 }

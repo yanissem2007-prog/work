@@ -9,6 +9,9 @@ import { useAIChat } from '@/hooks/useAIChat';
 import { ToolResult } from '@/components/ai/ToolResult';
 import { cn } from '@/lib/utils';
 
+/** Untrusted URL input: cap it well below the API's 8000-char message limit. */
+const MAX_ASK_LENGTH = 2000;
+
 const SUGGESTIONS = [
   { icon: Briefcase, label: 'Match me with jobs', prompt: 'Find me 5 jobs that match my skills and experience.' },
   { icon: FileText, label: 'Rewrite my CV', prompt: 'Rewrite a recent CV bullet with measurable outcomes.' },
@@ -22,6 +25,17 @@ export default function AIPage() {
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
+
+  // Arriving from Mission Control with `?ask=`: pre-fill the question so the
+  // agent starts from the user's real context. Never auto-send — they confirm.
+  // Read from window (not useSearchParams) to avoid a Suspense boundary.
+  useEffect(() => {
+    const ask = new URLSearchParams(window.location.search).get('ask');
+    if (ask) {
+      setInput(ask.slice(0, MAX_ASK_LENGTH));
+      taRef.current?.focus();
+    }
+  }, []);
 
   useEffect(() => {
     const ta = taRef.current;

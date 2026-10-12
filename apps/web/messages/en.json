@@ -285,5 +285,129 @@
       "rights": "All rights reserved.",
       "crafted": "Crafted in Algiers 🇩🇿"
     }
+  },
+  "agent": {
+    "eyebrow": "Career agent",
+    "greeting": "Hello {name}.",
+    "headline": {
+      "foundation": "Let's lay your foundations.",
+      "building": "You're building momentum.",
+      "ready": "You're ready. Time to move.",
+      "standout": "You stand out. Stay sharp."
+    },
+    "hiringHeadline": "Your hiring desk.",
+    "readiness": "Readiness",
+    "tiers": {
+      "foundation": "Foundations",
+      "building": "Building",
+      "ready": "Ready",
+      "standout": "Standout"
+    },
+    "dimensions": {
+      "profile": "Profile",
+      "proof": "Proof",
+      "market": "Market fit",
+      "momentum": "Momentum",
+      "interview": "Interview"
+    },
+    "weakest": "Holding you back",
+    "nextMove": "Next move",
+    "queue": "Then",
+    "impact": "+{n} pts",
+    "urgent": "Now",
+    "go": "Go",
+    "allClear": "Nothing urgent. You're on top of it.",
+    "market": {
+      "title": "Market signal",
+      "topMatch": "Best match",
+      "strong": "{n, plural, =0 {No strong matches yet} =1 {1 strong match} other {# strong matches}}",
+      "gap": "{skill} is asked for in {share}% of your best-fit roles.",
+      "noGap": "Your skills cover your best-fit roles.",
+      "empty": "No open roles to read yet."
+    },
+    "pipeline": {
+      "title": "Pipeline",
+      "active": "Live",
+      "interview": "Interview",
+      "offer": "Offer",
+      "stale": "Idle"
+    },
+    "hiring": {
+      "title": "Hiring desk",
+      "openJobs": "Open roles",
+      "awaitingReview": "To review",
+      "newApplicants": "New this week",
+      "interviewing": "Interviewing"
+    },
+    "ask": "Ask the agent",
+    "askPrompt": "My career readiness is {score}/100 ({tier}). My weakest area is {weakest}. What should I focus on this week?",
+    "askHiring": "I have {open} open roles and {review} applicants to review. How do I hire faster this week?",
+    "network": "Network feed",
+    "error": "Couldn't load your brief.",
+    "retry": "Retry",
+    "missions": {
+      "verifyEmail": {
+        "title": "Verify your email",
+        "why": "Recruiters only trust verified profiles."
+      },
+      "completeProfile": {
+        "title": "Complete your profile",
+        "why": "{missing, plural, =1 {1 section missing} other {# sections missing}} — recruiters skip unfinished profiles."
+      },
+      "addSkills": {
+        "title": "List your skills",
+        "why": "Matching runs on skills. You list {count} of the 8 we recommend."
+      },
+      "createCv": {
+        "title": "Build your CV",
+        "why": "No CV yet — it's the first thing a recruiter opens."
+      },
+      "refreshCv": {
+        "title": "Refresh your CV",
+        "why": "Last edited {days} days ago."
+      },
+      "learnGap": {
+        "title": "Learn {skill}",
+        "why": "Asked for in {share}% of the roles that fit you best.",
+        "ask": "Build me a 4-week plan to learn {skill}, with free resources and one portfolio project."
+      },
+      "applyTopMatch": {
+        "title": "Apply to your top match",
+        "why": "A {match}% match is open right now."
+      },
+      "followUp": {
+        "title": "{count, plural, =1 {Follow up on 1 application} other {Follow up on # applications}}",
+        "why": "No movement for 10+ days. A short message revives most of them."
+      },
+      "prepInterview": {
+        "title": "Prepare your interview",
+        "why": "{count, plural, =1 {1 application reached} other {# applications reached}} interview stage."
+      },
+      "practiceInterview": {
+        "title": "Run a mock interview",
+        "why": "Practice is what moves interview scores most.",
+        "whyScore": "Last score {score}/100. 70 is the bar."
+      },
+      "startRoadmap": {
+        "title": "Start a learning roadmap",
+        "why": "A plan turns your gaps into weekly progress."
+      },
+      "linkCompany": {
+        "title": "Create your company page",
+        "why": "Every role you post is attached to it."
+      },
+      "postJob": {
+        "title": "Post your first role",
+        "why": "Candidates across 58 wilayas are matched automatically."
+      },
+      "reviewApplicants": {
+        "title": "{count, plural, =1 {Review 1 applicant} other {Review # applicants}}",
+        "why": "Fast replies win the best candidates."
+      },
+      "publishDrafts": {
+        "title": "{count, plural, =1 {Publish 1 draft} other {Publish # drafts}}",
+        "why": "Drafts don't reach anyone."
+      }
+    }
   }
 }
