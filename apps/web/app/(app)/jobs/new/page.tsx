@@ -196,14 +196,14 @@ export default function NewJobPage() {
         <div className="grid sm:grid-cols-2 gap-3">
           <Input
             type="number"
-            leading={<span className="text-xs">$</span>}
+            leading={<span className="text-xs">DA</span>}
             placeholder="Min"
             value={salaryMin}
             onChange={(e) => setSalaryMin(e.target.value === '' ? '' : Number(e.target.value))}
           />
           <Input
             type="number"
-            leading={<span className="text-xs">$</span>}
+            leading={<span className="text-xs">DA</span>}
             placeholder="Max"
             value={salaryMax}
             onChange={(e) => setSalaryMax(e.target.value === '' ? '' : Number(e.target.value))}

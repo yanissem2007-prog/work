@@ -14,7 +14,7 @@ const JobSchema = new Schema(
     experienceLevel: { type: String, enum: EXPERIENCE_LEVELS, default: 'mid', index: true },
     remote: { type: Boolean, default: false, index: true },
     location: String,
-    region: String, // e.g. "EMEA", "NA", "APAC", "MENA"
+    region: String, // e.g. "Centre", "Est", "Ouest", "Sud"
     salaryMin: { type: Number, index: true },
     salaryMax: Number,
     currency: { type: String, default: 'DZD' },
