@@ -8,7 +8,7 @@ const LANG_LABEL: Record<string, string> = {
   de: 'German'
 };
 
-export const SYSTEM_PROMPT = (user: Partial<UserDoc>, locale?: string) => {
+export const SYSTEM_PROMPT = (user: Partial<Omit<UserDoc, '_id'>>, locale?: string) => {
   const lang = LANG_LABEL[locale ?? 'en'] ?? 'English';
   return `
 You are WORK AI — the career copilot inside the WORK platform.

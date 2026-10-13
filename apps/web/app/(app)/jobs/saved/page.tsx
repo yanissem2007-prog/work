@@ -1,6 +1,7 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { Bookmark } from 'lucide-react';
 import type { Job } from '@work/types';
 import { api } from '@/lib/api';
@@ -9,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
 
 export default function SavedJobsPage() {
+  const t = useTranslations('jobs');
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ['saved-jobs'],
     queryFn: async () => (await api.get('/jobs/saved')).data.data
@@ -17,8 +19,8 @@ export default function SavedJobsPage() {
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="font-display text-3xl tracking-tighter">Saved jobs</h1>
-        <p className="text-sm text-muted mt-1">Roles you bookmarked.</p>
+        <h1 className="font-display text-3xl tracking-tighter">{t('savedTitle')}</h1>
+        <p className="text-sm text-muted mt-1">{t('savedSubtitle')}</p>
       </header>
 
       {isLoading && (
@@ -27,11 +29,11 @@ export default function SavedJobsPage() {
         </div>
       )}
       {!isLoading && jobs.length === 0 && (
-        <Card variant="glass" className="text-center py-16">
+        <Card variant="panel" className="text-center py-16">
           <Bookmark size={28} className="mx-auto text-muted" />
-          <p className="mt-3 font-medium">Nothing saved yet.</p>
+          <p className="mt-3 font-medium">{t('savedEmpty')}</p>
           <Link href="/jobs" className="text-sm text-accent hover:underline">
-            Browse jobs →
+            {t('browseJobs')}
           </Link>
         </Card>
       )}

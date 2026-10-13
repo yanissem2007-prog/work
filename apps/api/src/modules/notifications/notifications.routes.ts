@@ -10,6 +10,7 @@ import { UserModel } from '../auth/auth.model';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok } from '../../utils/response';
+import { HttpError } from '../../middleware/error';
 
 export const notificationRouter = Router();
 
@@ -81,22 +82,6 @@ notificationRouter.patch(
   })
 );
 
-notificationRouter.patch(
-  '/:id',
-  authRequired,
-  asyncHandler(async (req, res) => {
-    const update: Record<string, unknown> = {};
-    if (typeof req.body?.read === 'boolean') update.read = req.body.read;
-    if (typeof req.body?.archived === 'boolean') update.archived = req.body.archived;
-    const n = await NotificationModel.findOneAndUpdate(
-      { _id: req.params.id, userId: req.user!.sub },
-      { $set: update },
-      { new: true }
-    );
-    return ok(res, n);
-  })
-);
-
 notificationRouter.delete(
   '/',
   authRequired,
@@ -117,11 +102,9 @@ notificationRouter.get(
   '/prefs',
   authRequired,
   asyncHandler(async (req, res) => {
-    let prefs: any = await NotificationPrefsModel.findOne({ userId: req.user!.sub }).lean();
-    if (!prefs) {
-      const created = await NotificationPrefsModel.create({ userId: req.user!.sub });
-      prefs = created.toObject();
-    }
+    const prefs =
+      (await NotificationPrefsModel.findOne({ userId: req.user!.sub }).lean()) ??
+      (await NotificationPrefsModel.create({ userId: req.user!.sub })).toObject();
     return ok(res, { ...prefs, types: NOTIFICATION_TYPES });
   })
 );
@@ -143,5 +126,23 @@ notificationRouter.patch(
       { new: true, upsert: true }
     ).lean();
     return ok(res, prefs);
+  })
+);
+
+// Must stay after the literal '/read' and '/prefs' routes so they are not captured by ':id'.
+notificationRouter.patch(
+  '/:id',
+  authRequired,
+  asyncHandler(async (req, res) => {
+    const update: Record<string, unknown> = {};
+    if (typeof req.body?.read === 'boolean') update.read = req.body.read;
+    if (typeof req.body?.archived === 'boolean') update.archived = req.body.archived;
+    const n = await NotificationModel.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user!.sub },
+      { $set: update },
+      { new: true }
+    );
+    if (!n) throw new HttpError(404, 'NOT_FOUND', 'Notification');
+    return ok(res, n);
   })
 );

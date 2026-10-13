@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { RoomModel, MessageModel } from './chat.model';
+import { RoomModel, MessageModel, type Room } from './chat.model';
 import { UserModel } from '../auth/auth.model';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -15,12 +15,13 @@ const {
 export const chatRouter = Router();
 
 const memberSelect = 'handle name avatar headline';
+const ObjectIdStr = z.string().refine((v) => mongoose.isValidObjectId(v), { message: 'Invalid id' });
+const MemberIdsDto = z.array(ObjectIdStr);
 
-async function hydrateRoom(room: any, viewerId: string) {
+async function hydrateRoom(room: Room, viewerId: string) {
   const members = await UserModel.find({ _id: { $in: room.members } })
     .select(memberSelect)
     .lean();
-  const byId = new Map(members.map((m) => [String(m._id), m]));
 
   let title = room.name;
   let avatar = room.avatar;
@@ -58,6 +59,8 @@ chatRouter.post(
   authRequired,
   asyncHandler(async (req, res) => {
     if (req.params.userId === req.user!.sub) throw new HttpError(400, 'SELF', 'Cannot DM yourself');
+    const otherId = ObjectIdStr.parse(req.params.userId);
+    if (!(await UserModel.exists({ _id: otherId }))) throw new HttpError(404, 'NOT_FOUND', 'User');
     const members = [new ObjectId(req.user!.sub), new ObjectId(req.params.userId)].sort();
     let room = await RoomModel.findOne({ type: 'dm', members: { $all: members, $size: 2 } });
     if (!room) {
@@ -74,7 +77,7 @@ chatRouter.post(
 
 const GroupDto = z.object({
   name: z.string().min(2).max(60),
-  memberIds: z.array(z.string()).min(1).max(40),
+  memberIds: MemberIdsDto.min(1).max(40),
   avatar: z.string().url().optional()
 });
 
@@ -122,7 +125,7 @@ chatRouter.post(
   asyncHandler(async (req, res) => {
     const room = await RoomModel.findOne({ _id: req.params.id, admins: req.user!.sub });
     if (!room) throw new HttpError(403, 'FORBIDDEN', 'Admin only');
-    const ids: string[] = req.body.memberIds ?? [];
+    const ids = MemberIdsDto.max(40).parse(req.body.memberIds ?? []);
     await RoomModel.updateOne(
       { _id: req.params.id },
       { $addToSet: { members: { $each: ids.map((i) => new ObjectId(i)) } } }
@@ -223,7 +226,11 @@ chatRouter.post(
       readBy: [req.user!.sub]
     });
 
-    room.lastMessage = { content: msg.content || '📎 Attachment', senderId: req.user!.sub as any, at: new Date() };
+    room.lastMessage = {
+      content: msg.content || '📎 Attachment',
+      senderId: new ObjectId(req.user!.sub),
+      at: new Date()
+    };
     room.lastMessageAt = new Date();
     await room.save();
 
@@ -239,7 +246,7 @@ chatRouter.patch(
   asyncHandler(async (req, res) => {
     const msg = await MessageModel.findOneAndUpdate(
       { _id: req.params.id, senderId: req.user!.sub },
-      { $set: { content: String(req.body.content ?? ''), edited: true } },
+      { $set: { content: z.string().trim().min(1).max(4000).parse(req.body?.content), edited: true } },
       { new: true }
     );
     if (!msg) throw new HttpError(404, 'NOT_FOUND', 'Message');
@@ -275,15 +282,18 @@ chatRouter.post(
   asyncHandler(async (req, res) => {
     const { emoji } = ReactDto.parse(req.body);
     const msg = await MessageModel.findById(req.params.id);
-    if (!msg) throw new HttpError(404, 'NOT_FOUND', 'Message');
+    if (!msg || !(await RoomModel.exists({ _id: msg.roomId, members: req.user!.sub }))) {
+      throw new HttpError(404, 'NOT_FOUND', 'Message');
+    }
 
-    const existing = msg.reactions.find((r: any) => String(r.userId) === req.user!.sub && r.emoji === emoji);
+    const existing = msg.reactions.find((r) => String(r.userId) === req.user!.sub && r.emoji === emoji);
     if (existing) {
-      msg.reactions = msg.reactions.filter(
-        (r: any) => !(String(r.userId) === req.user!.sub && r.emoji === emoji)
-      ) as any;
+      msg.set(
+        'reactions',
+        msg.reactions.filter((r) => !(String(r.userId) === req.user!.sub && r.emoji === emoji))
+      );
     } else {
-      msg.reactions.push({ emoji, userId: req.user!.sub as any });
+      msg.reactions.push({ emoji, userId: new ObjectId(req.user!.sub) });
     }
     await msg.save();
     getIO()
@@ -297,6 +307,9 @@ chatRouter.post(
   '/rooms/:id/read',
   authRequired,
   asyncHandler(async (req, res) => {
+    if (!(await RoomModel.exists({ _id: req.params.id, members: req.user!.sub }))) {
+      throw new HttpError(404, 'NOT_FOUND', 'Room');
+    }
     await MessageModel.updateMany(
       { roomId: req.params.id, readBy: { $ne: req.user!.sub } },
       { $addToSet: { readBy: req.user!.sub } }

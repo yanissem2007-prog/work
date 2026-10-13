@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import {
   Building2,
   MapPin,
@@ -23,12 +24,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
-import { fmtSalary } from '@/components/jobs/JobCard';
+import { useSalaryFormatter } from '@/components/jobs/JobCard';
 import { ApplyDrawer } from '@/components/jobs/ApplyDrawer';
 import { MatchRing } from '@/components/match/MatchRing';
 import { formatRelative } from '@/lib/utils';
 
 export default function JobDetailPage() {
+  const t = useTranslations('jobs');
+  const formatSalary = useSalaryFormatter();
   const { id } = useParams();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -60,21 +63,21 @@ export default function JobDetailPage() {
         <Spinner />
       </div>
     );
-  if (!job) return <p className="text-muted">Not found.</p>;
+  if (!job) return <p className="text-muted">{t('notFound')}</p>;
 
   const isRecruiter = user?.id === job.recruiterId;
 
   return (
     <div className="space-y-6">
       <Link href="/jobs" className="text-xs text-muted hover:text-fg inline-flex items-center gap-1">
-        <ArrowLeft size={12} /> Back to jobs
+        <ArrowLeft size={12} /> {t('backToJobs')}
       </Link>
 
       {/* Hero */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="glass-strong rounded-2xl p-6 lg:p-8"
+        className="panel rounded-2xl p-6 lg:p-8"
       >
         <div className="flex flex-col sm:flex-row gap-5 items-start">
           <div className="size-16 rounded-2xl bg-bg-elev border border-border grid place-items-center overflow-hidden shrink-0">
@@ -92,7 +95,7 @@ export default function JobDetailPage() {
               </Link>
               {job.company?.verified && <CheckCircle2 size={12} className="text-accent" />}
               <Badge variant="success" dot>
-                {job.applicantsCount ?? 0} applicants
+                {t('applicants', { count: job.applicantsCount ?? 0 })}
               </Badge>
             </div>
             <h1 className="font-display text-3xl tracking-tighter">{job.title}</h1>
@@ -100,7 +103,7 @@ export default function JobDetailPage() {
               <span className="flex items-center gap-1">
                 {job.remote ? (
                   <>
-                    <Globe2 size={14} /> Remote
+                    <Globe2 size={14} /> {t('remote')}
                   </>
                 ) : (
                   <>
@@ -109,48 +112,48 @@ export default function JobDetailPage() {
                 )}
               </span>
               <span className="flex items-center gap-1">
-                <Briefcase size={14} /> {job.type.replace('-', ' ')}
+                <Briefcase size={14} /> {t(`types.${job.type}`)}
               </span>
               <span className="flex items-center gap-1">
-                <GraduationCap size={14} /> {job.experienceLevel}
+                <GraduationCap size={14} /> {t(`levels.${job.experienceLevel}`)}
               </span>
-              <span>· Posted {formatRelative(job.createdAt)}</span>
+              <span>· {t('posted', { time: formatRelative(job.createdAt) })}</span>
             </div>
             {(job.salaryMin || job.salaryMax) && (
-              <p className="mt-3 text-lg font-medium">{fmtSalary(job.salaryMin, job.salaryMax, job.currency)}</p>
+              <p className="mt-3 text-lg font-medium">{formatSalary(job.salaryMin, job.salaryMax, job.currency)}</p>
             )}
           </div>
 
           {matchScore && (
             <div className="hidden sm:flex flex-col items-center gap-1 shrink-0">
               <MatchRing value={matchScore.match} size={96} />
-              <p className="text-2xs uppercase tracking-caps text-muted">your match</p>
+              <p className="text-2xs uppercase tracking-caps text-muted">{t('yourMatch')}</p>
             </div>
           )}
 
           <div className="flex flex-col gap-2 w-full sm:w-auto sm:min-w-[180px]">
             {isRecruiter ? (
               <Link href={`/jobs/manage`}>
-                <Button variant="glass" size="lg" className="w-full">
-                  Manage
+                <Button variant="panel" size="lg" className="w-full">
+                  {t('manage')}
                 </Button>
               </Link>
             ) : applied ? (
-              <Button variant="glass" size="lg" disabled className="w-full">
-                <CheckCircle2 size={16} /> Applied
+              <Button variant="panel" size="lg" disabled className="w-full">
+                <CheckCircle2 size={16} /> {t('applied')}
               </Button>
             ) : (
-              <Button variant="accent" size="lg" magnetic className="w-full" onClick={() => setApplyOpen(true)}>
-                Apply now
+              <Button variant="accent" size="lg" className="w-full" onClick={() => setApplyOpen(true)}>
+                {t('apply')}
               </Button>
             )}
-            <Button variant="glass" size="lg" className="w-full" onClick={save}>
-              <Bookmark size={16} /> Save
+            <Button variant="panel" size="lg" className="w-full" onClick={save}>
+              <Bookmark size={16} /> {t('save')}
             </Button>
             {job.applyUrl && (
               <a href={job.applyUrl} target="_blank" rel="noopener">
                 <Button variant="ghost" size="sm" className="w-full text-xs">
-                  External link <ExternalLink size={12} />
+                  {t('externalLink')} <ExternalLink size={12} />
                 </Button>
               </a>
             )}
@@ -160,14 +163,14 @@ export default function JobDetailPage() {
 
       <div className="grid lg:grid-cols-[1fr_280px] gap-6">
         <section className="space-y-6">
-          <div className="glass rounded-2xl p-6">
-            <h2 className="font-display text-xl tracking-tighter mb-3">About the role</h2>
+          <div className="panel rounded-2xl p-6">
+            <h2 className="font-display text-xl tracking-tighter mb-3">{t('aboutRole')}</h2>
             <p className="text-sm text-fg-soft whitespace-pre-wrap leading-relaxed">{job.description}</p>
           </div>
 
           {job.skills.length > 0 && (
-            <div className="glass rounded-2xl p-6">
-              <h2 className="font-display text-xl tracking-tighter mb-3">Skills</h2>
+            <div className="panel rounded-2xl p-6">
+              <h2 className="font-display text-xl tracking-tighter mb-3">{t('skills')}</h2>
               <div className="flex flex-wrap gap-1.5">
                 {job.skills.map((s) => (
                   <Badge key={s} variant="soft">
@@ -179,8 +182,8 @@ export default function JobDetailPage() {
           )}
 
           {job.benefits && job.benefits.length > 0 && (
-            <div className="glass rounded-2xl p-6">
-              <h2 className="font-display text-xl tracking-tighter mb-3">Benefits</h2>
+            <div className="panel rounded-2xl p-6">
+              <h2 className="font-display text-xl tracking-tighter mb-3">{t('benefits')}</h2>
               <ul className="grid sm:grid-cols-2 gap-2 text-sm">
                 {job.benefits.map((b) => (
                   <li key={b} className="flex items-center gap-2 text-fg-soft">
@@ -193,14 +196,14 @@ export default function JobDetailPage() {
         </section>
 
         <aside className="space-y-3 lg:sticky lg:top-4 h-fit">
-          <div className="glass rounded-2xl p-5">
-            <p className="text-eyebrow mb-3">About {job.company?.name}</p>
+          <div className="panel rounded-2xl p-5">
+            <p className="text-eyebrow mb-3">{t('aboutCompany', { company: job.company?.name ?? '' })}</p>
             {job.company?.description && <p className="text-sm text-muted line-clamp-4">{job.company.description}</p>}
             <div className="mt-3 space-y-1.5 text-xs text-muted">
               {job.company?.industry && <p>{job.company.industry}</p>}
               {job.company?.size && (
                 <p className="flex items-center gap-1">
-                  <Users2 size={11} /> {job.company.size} employees
+                  <Users2 size={11} /> {t('employees', { size: job.company.size })}
                 </p>
               )}
               {job.company?.location && (
@@ -210,8 +213,8 @@ export default function JobDetailPage() {
               )}
             </div>
             <Link href={`/companies/${job.company?.slug}`} className="mt-4 block">
-              <Button variant="glass" size="sm" className="w-full">
-                View company
+              <Button variant="panel" size="sm" className="w-full">
+                {t('viewCompany')}
               </Button>
             </Link>
           </div>

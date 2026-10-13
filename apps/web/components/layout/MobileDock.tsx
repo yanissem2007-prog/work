@@ -1,30 +1,33 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Home, Briefcase, MessageSquare, Sparkles, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const DOCK = [
-  { href: '/home', label: 'Home', icon: Home },
-  { href: '/jobs', label: 'Jobs', icon: Briefcase },
-  { href: '/ai', label: 'AI', icon: Sparkles, hero: true },
-  { href: '/messages', label: 'Chat', icon: MessageSquare },
-  { href: '/profile', label: 'Me', icon: User }
+  { href: '/home', labelKey: 'nav.home', icon: Home },
+  { href: '/jobs', labelKey: 'nav.jobs', icon: Briefcase },
+  { href: '/ai', labelKey: 'shell.ai', icon: Sparkles, hero: true },
+  { href: '/messages', labelKey: 'ui.mobileDock.chat', icon: MessageSquare },
+  { href: '/profile', labelKey: 'ui.mobileDock.me', icon: User }
 ];
 
 export function MobileDock() {
+  const t = useTranslations();
   const path = usePathname();
   return (
-    <nav className="lg:hidden fixed bottom-3 inset-x-3 z-[50] glass-strong rounded-2xl px-2 py-1.5 flex items-center justify-around">
-      {DOCK.map(({ href, label, icon: Icon, hero }) => {
+    <nav className="lg:hidden fixed bottom-3 inset-x-3 z-[50] panel rounded-2xl px-2 py-1.5 flex items-center justify-around">
+      {DOCK.map(({ href, labelKey, icon: Icon, hero }) => {
         const active = path?.startsWith(href);
         if (hero) {
           return (
             <Link
               key={href}
               href={href}
-              className="relative -mt-7 size-14 rounded-2xl bg-grad-accent shadow-glow grid place-items-center text-accent-fg animate-pulse-glow"
+              aria-label={t(labelKey)}
+              className="relative -mt-7 size-14 rounded-2xl bg-accent grid place-items-center text-accent-fg"
             >
               <Icon size={22} />
             </Link>
@@ -47,7 +50,7 @@ export function MobileDock() {
               />
             )}
             <Icon size={18} className="relative z-10" />
-            <span className="relative z-10">{label}</span>
+            <span className="relative z-10">{t(labelKey)}</span>
           </Link>
         );
       })}

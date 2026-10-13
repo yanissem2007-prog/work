@@ -6,7 +6,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="relative min-h-dvh overflow-hidden">
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-6 py-5">
         <Link href="/" className="flex items-center gap-2 font-display text-lg">
-          <span className="inline-block size-6 rounded-md bg-grad-accent shadow-glow" />
+          <span className="inline-block size-6 rounded-md bg-accent" />
           WORK
         </Link>
         <ThemeToggle />

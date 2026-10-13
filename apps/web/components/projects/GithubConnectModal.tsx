@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
@@ -9,6 +10,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { api } from '@/lib/api';
+import { apiErrorMessage } from '@/lib/errors';
 import { formatRelative } from '@/lib/utils';
 
 interface Props {
@@ -33,41 +35,37 @@ interface RepoMeta {
 
 export function GithubConnectModal({ open, onOpenChange, projectId }: Props) {
   const qc = useQueryClient();
+  const t = useTranslations('projects.github');
+  const te = useTranslations('errors');
   const [repo, setRepo] = useState('');
   const [meta, setMeta] = useState<RepoMeta | null>(null);
 
   const preview = useMutation({
     mutationFn: async () => (await api.post('/projects/github/preview', { repo })).data.data as RepoMeta,
     onSuccess: (m) => setMeta(m),
-    onError: (e: any) => toast.error(e?.response?.data?.error?.message ?? 'Could not load repo')
+    onError: (e) => toast.error(apiErrorMessage(e, t('loadFailed')))
   });
 
   const attach = useMutation({
     mutationFn: async () => (await api.post(`/projects/${projectId}/github`, { repo })).data.data,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['project-ideas'] });
-      toast.success('GitHub repo attached');
+      toast.success(t('attached'));
       setRepo('');
       setMeta(null);
       onOpenChange(false);
     },
-    onError: (e: any) => toast.error(e?.response?.data?.error?.message ?? 'Failed')
+    onError: (e) => toast.error(apiErrorMessage(e, te('generic')))
   });
 
   return (
-    <Modal
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Connect GitHub repo"
-      size="md"
-      description="Paste a URL or owner/repo — I'll auto-fill stack, topics, and demo link."
-    >
+    <Modal open={open} onOpenChange={onOpenChange} title={t('title')} size="md" description={t('description')}>
       <div className="space-y-4">
         <div className="flex gap-2">
           <Input
-            variant="glass"
+            variant="panel"
             size="lg"
-            placeholder="vercel/next.js  or  https://github.com/…"
+            placeholder={t('placeholder')}
             value={repo}
             onChange={(e) => {
               setRepo(e.target.value);
@@ -79,8 +77,8 @@ export function GithubConnectModal({ open, onOpenChange, projectId }: Props) {
             leading={<Github size={14} />}
             className="flex-1"
           />
-          <Button variant="glass" onClick={() => preview.mutate()} loading={preview.isPending} disabled={!repo.trim()}>
-            Preview
+          <Button variant="panel" onClick={() => preview.mutate()} loading={preview.isPending} disabled={!repo.trim()}>
+            {t('preview')}
           </Button>
         </div>
 
@@ -105,7 +103,7 @@ export function GithubConnectModal({ open, onOpenChange, projectId }: Props) {
                   target="_blank"
                   rel="noopener"
                   className="text-muted hover:text-fg p-1"
-                  aria-label="Open on GitHub"
+                  aria-label={t('openOnGithub')}
                 >
                   <ExternalLink size={13} />
                 </a>
@@ -120,15 +118,15 @@ export function GithubConnectModal({ open, onOpenChange, projectId }: Props) {
                 </span>
                 {meta.language && <span>· {meta.language}</span>}
                 <span className="flex items-center gap-1">
-                  <Calendar size={11} /> Updated {formatRelative(meta.pushedAt)}
+                  <Calendar size={11} /> {t('updated', { time: formatRelative(meta.pushedAt) })}
                 </span>
               </div>
 
               {meta.topics.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1">
-                  {meta.topics.slice(0, 8).map((t) => (
-                    <Badge key={t} variant="soft">
-                      {t}
+                  {meta.topics.slice(0, 8).map((topic) => (
+                    <Badge key={topic} variant="soft">
+                      {topic}
                     </Badge>
                   ))}
                 </div>
@@ -136,7 +134,7 @@ export function GithubConnectModal({ open, onOpenChange, projectId }: Props) {
 
               {meta.readmeExcerpt && (
                 <div className="mt-3 rounded-xl bg-surface p-3 border border-border">
-                  <p className="text-2xs uppercase tracking-caps text-muted mb-1.5">README excerpt</p>
+                  <p className="text-2xs uppercase tracking-caps text-muted mb-1.5">{t('readmeExcerpt')}</p>
                   <p className="text-xs text-fg-soft line-clamp-6 whitespace-pre-wrap">{meta.readmeExcerpt}</p>
                 </div>
               )}
@@ -144,12 +142,12 @@ export function GithubConnectModal({ open, onOpenChange, projectId }: Props) {
               <Button
                 variant="accent"
                 size="lg"
-                magnetic
+
                 loading={attach.isPending}
                 onClick={() => attach.mutate()}
                 className="w-full mt-4"
               >
-                <Check size={14} /> Attach to project <Sparkles size={13} />
+                <Check size={14} /> {t('attach')} <Sparkles size={13} />
               </Button>
             </motion.div>
           )}
@@ -157,7 +155,7 @@ export function GithubConnectModal({ open, onOpenChange, projectId }: Props) {
 
         {!meta && (
           <p className="text-2xs text-muted">
-            Tip: set <code className="text-fg">GITHUB_TOKEN</code> on the API to lift the public rate limit.
+            {t.rich('tip', { code: (chunks) => <code className="text-fg">{chunks}</code> })}
           </p>
         )}
       </div>

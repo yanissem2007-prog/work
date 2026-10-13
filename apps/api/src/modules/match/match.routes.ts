@@ -36,7 +36,7 @@ matchRouter.post(
     const ctx = await matchService.buildContextForUser(req.user!.sub);
     const { JobModel } = await import('../jobs/jobs.model');
     const jobs = await JobModel.find({ _id: { $in: jobIds } }).lean();
-    const result = jobs.map((j) => matchService.score(ctx, j as any));
+    const result = jobs.map((j) => matchService.score(ctx, j));
     return ok(res, result);
   })
 );

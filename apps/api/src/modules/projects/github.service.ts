@@ -18,6 +18,19 @@ export interface GitHubRepo {
   readmeExcerpt: string | null;
 }
 
+/** Subset of the GitHub `GET /repos/{owner}/{repo}` response that is read here. */
+interface GitHubRepoResponse {
+  description?: string | null;
+  language?: string | null;
+  stargazers_count?: number;
+  forks_count?: number;
+  topics?: string[];
+  homepage?: string | null;
+  default_branch?: string;
+  pushed_at: string;
+  html_url: string;
+}
+
 /**
  * Parse anything resembling a GitHub repo URL/slug.
  * Supports:
@@ -57,7 +70,7 @@ async function gh<T>(path: string): Promise<T> {
 export async function fetchRepoMetadata(input: string): Promise<GitHubRepo> {
   const { owner, repo } = parseRepoIdentifier(input);
 
-  const meta = await gh<any>(`/repos/${owner}/${repo}`);
+  const meta = await gh<GitHubRepoResponse>(`/repos/${owner}/${repo}`);
 
   let readmeExcerpt: string | null = null;
   try {

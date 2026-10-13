@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
+import mongoose from 'mongoose';
 import { logger } from '../config/logger';
 import { captureError } from '../config/sentry';
 
@@ -19,6 +20,15 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
       success: false,
       data: null,
       error: { code: 'VALIDATION', message: 'Invalid input', issues: err.issues }
+    });
+  }
+  // A malformed id in the URL or body (e.g. /jobs/not-an-id) is a client
+  // error, not a server crash.
+  if (err instanceof mongoose.Error.CastError) {
+    return res.status(400).json({
+      success: false,
+      data: null,
+      error: { code: 'VALIDATION', message: `Invalid ${err.path}` }
     });
   }
   if (err instanceof HttpError) {

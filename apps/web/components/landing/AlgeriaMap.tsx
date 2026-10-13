@@ -1,21 +1,24 @@
+import { useTranslations } from 'next-intl';
+
 // Algerian cities WORK is built around (relative coords in a 0–100 box, north
 // at top). Not cartographically exact — a readable schematic of the network.
 // `code` is the official wilaya number.
-type City = { id: string; code: string; label: string; x: number; y: number; hub?: boolean };
+type CityId = 'alger' | 'oran' | 'constantine' | 'annaba' | 'tlemcen' | 'setif' | 'bechar' | 'ouargla' | 'tamanrasset';
+type City = { id: CityId; code: string; x: number; y: number; hub?: boolean };
 const CITIES: City[] = [
-  { id: 'alger', code: '16', label: 'Alger', x: 47, y: 17, hub: true },
-  { id: 'oran', code: '31', label: 'Oran', x: 21, y: 21 },
-  { id: 'constantine', code: '25', label: 'Constantine', x: 63, y: 16 },
-  { id: 'annaba', code: '23', label: 'Annaba', x: 72, y: 12 },
-  { id: 'tlemcen', code: '13', label: 'Tlemcen', x: 15, y: 26 },
-  { id: 'setif', code: '19', label: 'Sétif', x: 57, y: 20 },
-  { id: 'bechar', code: '08', label: 'Béchar', x: 23, y: 47 },
-  { id: 'ouargla', code: '30', label: 'Ouargla', x: 58, y: 49 },
-  { id: 'tamanrasset', code: '11', label: 'Tamanrasset', x: 54, y: 82 }
+  { id: 'alger', code: '16', x: 47, y: 17, hub: true },
+  { id: 'oran', code: '31', x: 21, y: 21 },
+  { id: 'constantine', code: '25', x: 63, y: 16 },
+  { id: 'annaba', code: '23', x: 72, y: 12 },
+  { id: 'tlemcen', code: '13', x: 15, y: 26 },
+  { id: 'setif', code: '19', x: 57, y: 20 },
+  { id: 'bechar', code: '08', x: 23, y: 47 },
+  { id: 'ouargla', code: '30', x: 58, y: 49 },
+  { id: 'tamanrasset', code: '11', x: 54, y: 82 }
 ];
 
 // Links radiate from Alger (the hub) + a few cross-links.
-const LINKS: [string, string][] = [
+const LINKS: [CityId, CityId][] = [
   ['alger', 'oran'],
   ['alger', 'constantine'],
   ['alger', 'setif'],
@@ -41,8 +44,9 @@ interface Props {
 }
 
 export function AlgeriaMap({ active = null }: Props) {
+  const t = useTranslations('map');
   return (
-    <svg viewBox="0 0 90 95" className="h-full w-full overflow-visible" role="img" aria-label="Algerian cities on WORK">
+    <svg viewBox="0 0 90 95" className="h-full w-full overflow-visible" role="img" aria-label={t('ariaLabel')}>
       <path d={ALGERIA_PATH} fill="var(--surface)" stroke="var(--border-strong)" strokeWidth="0.4" />
 
       {LINKS.map(([a, b]) => {
@@ -89,7 +93,7 @@ export function AlgeriaMap({ active = null }: Props) {
               textAnchor={anchorEnd ? 'end' : 'start'}
               style={{ fontSize: '2px', fill: 'var(--muted)' }}
             >
-              {c.label}
+              {t(`cities.${c.id}`)}
             </text>
           </g>
         );

@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import mongoose from 'mongoose';
+import mongoose, { type SortOrder } from 'mongoose';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
 import { HttpError } from '../../middleware/error';
-import { GigModel, OrderModel, ReviewModel, GIG_CATEGORIES, ORDER_STATUSES } from './freelance.model';
+import { GigModel, OrderModel, ReviewModel, GIG_CATEGORIES } from './freelance.model';
 import { UserModel } from '../auth/auth.model';
 import { RoomModel } from '../chat/chat.model';
 import { awardXp } from '../gamification/xp.service';
@@ -26,7 +26,7 @@ freelanceRouter.get(
     if (req.query.category) filter.category = String(req.query.category);
     if (req.query.skills) filter.skills = { $in: String(req.query.skills).split(',') };
     if (req.query.maxPrice) filter.priceFrom = { $lte: Number(req.query.maxPrice) };
-    const sort =
+    const sort: Record<string, SortOrder> =
       req.query.sort === 'rating'
         ? { 'rating.avg': -1 as const }
         : req.query.sort === 'price'
@@ -36,10 +36,7 @@ freelanceRouter.get(
             : { 'rating.avg': -1 as const, 'stats.orders': -1 as const, createdAt: -1 as const };
     const limit = Math.min(40, Number(req.query.limit ?? 20));
 
-    const gigs = await GigModel.find(filter)
-      .sort(sort as any)
-      .limit(limit)
-      .lean();
+    const gigs = await GigModel.find(filter).sort(sort).limit(limit).lean();
     const sellers = await UserModel.find({ _id: { $in: gigs.map((g) => g.sellerId) } })
       .select('handle name avatar headline')
       .lean();
@@ -147,7 +144,7 @@ freelanceRouter.patch(
   authRequired,
   asyncHandler(async (req, res) => {
     const data = PatchGigDto.parse(req.body);
-    const update: any = { ...data };
+    const update: Record<string, unknown> = { ...data };
     if (data.packages) {
       update.priceFrom = Math.min(...data.packages.map((p) => p.price));
       update.deliveryFastest = Math.min(...data.packages.map((p) => p.deliveryDays));
@@ -187,7 +184,7 @@ freelanceRouter.post(
     if (!gig || gig.status !== 'published') throw new HttpError(404, 'NOT_FOUND', 'Gig');
     if (String(gig.sellerId) === req.user!.sub) throw new HttpError(400, 'SELF', 'Cannot order your own gig');
 
-    const pkg = gig.packages.find((p: any) => p.tier === tier);
+    const pkg = gig.packages.find((p) => p.tier === tier);
     if (!pkg) throw new HttpError(400, 'INVALID_TIER', 'Tier not offered');
 
     // Auto-create a DM room scoped to the order
@@ -263,8 +260,11 @@ freelanceRouter.post(
   asyncHandler(async (req, res) => {
     const order = await OrderModel.findOne({ _id: req.params.id, sellerId: req.user!.sub });
     if (!order) throw new HttpError(404, 'NOT_FOUND', 'Order');
+    if (!['in_progress', 'delivered'].includes(order.status)) {
+      throw new HttpError(400, 'NOT_ACTIVE', 'Only active orders can be delivered');
+    }
     const deliverable = z.object({ url: z.string().url(), name: z.string().optional() }).parse(req.body);
-    order.deliverables.push({ ...deliverable, deliveredAt: new Date() } as any);
+    order.deliverables.push({ ...deliverable, deliveredAt: new Date() });
     order.status = 'delivered';
     await order.save();
     getIO()

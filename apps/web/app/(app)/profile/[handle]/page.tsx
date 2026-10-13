@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
@@ -29,16 +30,11 @@ import { cn, formatRelative } from '@/lib/utils';
 
 type Tab = 'posts' | 'about' | 'experience' | 'education' | 'portfolio' | 'cv';
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'posts', label: 'Posts' },
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'education', label: 'Education' },
-  { id: 'portfolio', label: 'Portfolio' },
-  { id: 'cv', label: 'CV' }
-];
+const TABS: Tab[] = ['posts', 'about', 'experience', 'education', 'portfolio', 'cv'];
 
 export default function ProfilePage() {
+  const t = useTranslations('profile');
+  const tc = useTranslations('common');
   const { handle } = useParams();
   const me = useAuthStore((s) => s.user);
   const qc = useQueryClient();
@@ -75,7 +71,7 @@ export default function ProfilePage() {
   });
 
   if (isLoading) return <ProfileSkeleton />;
-  if (!user) return <p className="text-muted">Not found.</p>;
+  if (!user) return <p className="text-muted">{t('notFound')}</p>;
 
   const isMe = me?.id === user.id;
   const profile = user.profile ?? {};
@@ -101,30 +97,30 @@ export default function ProfilePage() {
             <div className="flex gap-2 mt-2">
               {!isMe && (
                 <>
-                  <Button size="sm" variant="glass">
-                    <MessageSquare size={14} /> Message
+                  <Button size="sm" variant="panel">
+                    <MessageSquare size={14} /> {tc('message')}
                   </Button>
                   <Button
                     size="sm"
-                    variant={follow?.following ? 'glass' : 'accent'}
-                    magnetic
+                    variant={follow?.following ? 'panel' : 'accent'}
+
                     onClick={() => followMut.mutate()}
                   >
                     {follow?.following ? (
                       <>
-                        <UserCheck size={14} /> Following
+                        <UserCheck size={14} /> {tc('following')}
                       </>
                     ) : (
                       <>
-                        <UserPlus size={14} /> Follow
+                        <UserPlus size={14} /> {tc('follow')}
                       </>
                     )}
                   </Button>
                 </>
               )}
               {isMe && (
-                <Button size="sm" variant="glass">
-                  Edit profile
+                <Button size="sm" variant="panel">
+                  {t('editProfile')}
                 </Button>
               )}
             </div>
@@ -136,7 +132,7 @@ export default function ProfilePage() {
               {user.emailVerified && <CheckCircle2 size={16} className="text-accent" />}
             </h1>
             <p className="text-sm text-muted">
-              @{user.handle} · {user.headline ?? 'Member at WORK'}
+              @{user.handle} · {user.headline ?? t('defaultHeadline')}
             </p>
             <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
               {user.location && (
@@ -144,38 +140,44 @@ export default function ProfilePage() {
                   <MapPin size={12} /> {user.location}
                 </span>
               )}
-              {(user as any).companyName && (
+              {user.companyName && (
                 <span className="flex items-center gap-1">
-                  <Briefcase size={12} /> {(user as any).companyName}
+                  <Briefcase size={12} /> {user.companyName}
                 </span>
               )}
-              {(user as any).universityName && (
+              {user.universityName && (
                 <span className="flex items-center gap-1">
-                  <GraduationCap size={12} /> {(user as any).universityName}
+                  <GraduationCap size={12} /> {user.universityName}
                 </span>
               )}
-              <span>Joined {formatRelative(user.createdAt)}</span>
+              <span>{t('joined', { time: formatRelative(user.createdAt) })}</span>
             </div>
 
             <div className="mt-3 flex gap-4 text-sm">
               <span>
-                <b className="text-fg">{user.counts.following.toLocaleString()}</b>{' '}
-                <span className="text-muted">following</span>
+                {t.rich('followingCount', {
+                  count: user.counts.following,
+                  b: (chunks) => <b className="text-fg">{chunks}</b>,
+                  muted: (chunks) => <span className="text-muted">{chunks}</span>
+                })}
               </span>
               <span>
-                <b className="text-fg">{user.counts.followers.toLocaleString()}</b>{' '}
-                <span className="text-muted">followers</span>
+                {t.rich('followersCount', {
+                  count: user.counts.followers,
+                  b: (chunks) => <b className="text-fg">{chunks}</b>,
+                  muted: (chunks) => <span className="text-muted">{chunks}</span>
+                })}
               </span>
             </div>
 
             {profile.openToWork && (
               <Badge variant="success" dot className="mt-3">
-                Open to work
+                {t('openToWork')}
               </Badge>
             )}
             {profile.hiring && (
               <Badge variant="accent" dot className="mt-3 ml-2">
-                Hiring
+                {t('hiring')}
               </Badge>
             )}
 
@@ -196,18 +198,18 @@ export default function ProfilePage() {
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-        {TABS.map((t) => {
-          const active = tab === t.id;
+        {TABS.map((id) => {
+          const active = tab === id;
           return (
             <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
+              key={id}
+              onClick={() => setTab(id)}
               className={cn(
                 'relative px-4 py-2.5 text-sm whitespace-nowrap transition',
                 active ? 'text-fg' : 'text-muted hover:text-fg'
               )}
             >
-              {t.label}
+              {t(`tabs.${id}`)}
               {active && <motion.span layoutId="profile-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-fg" />}
             </button>
           );
@@ -218,16 +220,16 @@ export default function ProfilePage() {
       <div>
         {tab === 'posts' && (
           <div className="space-y-3">
-            {posts?.length === 0 && <Empty icon={FileText} text="No posts yet." />}
+            {posts?.length === 0 && <Empty icon={FileText} text={t('empty.posts')} />}
             {posts?.map((p) => (
               <PostCard key={p.id} post={p} />
             ))}
           </div>
         )}
         {tab === 'about' && (
-          <Card variant="glass">
-            <h3 className="font-display text-lg mb-3">About</h3>
-            <p className="text-sm text-fg-soft whitespace-pre-wrap">{user.bio || 'Nothing here yet.'}</p>
+          <Card variant="panel">
+            <h3 className="font-display text-lg mb-3">{t('tabs.about')}</h3>
+            <p className="text-sm text-fg-soft whitespace-pre-wrap">{user.bio || t('empty.about')}</p>
             {profile.socials && Object.values(profile.socials).some(Boolean) && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {Object.entries(profile.socials).map(([k, v]) =>
@@ -249,14 +251,14 @@ export default function ProfilePage() {
         )}
 
         {tab === 'experience' && (
-          <Card variant="glass">
+          <Card variant="panel">
             {!profile.experience || !profile.experience.length ? (
-              <Empty icon={Briefcase} text="No experience added." />
+              <Empty icon={Briefcase} text={t('empty.experience')} />
             ) : (
               <ul className="space-y-5">
                 {profile.experience.map((e, i) => (
                   <li key={i} className="flex gap-4">
-                    <div className="size-10 rounded-xl bg-grad-accent grid place-items-center shrink-0">
+                    <div className="size-10 rounded-xl bg-accent grid place-items-center shrink-0">
                       <Briefcase size={16} className="text-accent-fg" />
                     </div>
                     <div>
@@ -264,7 +266,7 @@ export default function ProfilePage() {
                         {e.role} <span className="text-muted">· {e.company}</span>
                       </p>
                       <p className="text-xs text-muted">
-                        {fmt(e.start)} – {e.current ? 'Present' : fmt(e.end)}
+                        {fmt(e.start)} – {e.current ? t('present') : fmt(e.end)}
                         {e.location && ` · ${e.location}`}
                       </p>
                       {e.description && <p className="mt-1 text-sm text-fg-soft">{e.description}</p>}
@@ -277,14 +279,14 @@ export default function ProfilePage() {
         )}
 
         {tab === 'education' && (
-          <Card variant="glass">
+          <Card variant="panel">
             {!profile.education || !profile.education.length ? (
-              <Empty icon={GraduationCap} text="No education added." />
+              <Empty icon={GraduationCap} text={t('empty.education')} />
             ) : (
               <ul className="space-y-5">
                 {profile.education.map((e, i) => (
                   <li key={i} className="flex gap-4">
-                    <div className="size-10 rounded-xl bg-grad-accent grid place-items-center shrink-0">
+                    <div className="size-10 rounded-xl bg-accent grid place-items-center shrink-0">
                       <GraduationCap size={16} className="text-accent-fg" />
                     </div>
                     <div>
@@ -305,12 +307,12 @@ export default function ProfilePage() {
         {tab === 'portfolio' && (
           <div className="grid sm:grid-cols-2 gap-3">
             {(!profile.portfolio || !profile.portfolio.length) && (
-              <Card variant="glass" className="sm:col-span-2">
-                <Empty icon={ImageIcon} text="No portfolio items." />
+              <Card variant="panel" className="sm:col-span-2">
+                <Empty icon={ImageIcon} text={t('empty.portfolio')} />
               </Card>
             )}
             {profile.portfolio?.map((p, i) => (
-              <Card key={i} variant="glass" interactive>
+              <Card key={i} variant="panel" interactive>
                 {p.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.image} alt={p.title} className="w-full h-40 object-cover rounded-xl mb-3" />
@@ -324,7 +326,7 @@ export default function ProfilePage() {
                     rel="noopener"
                     className="text-xs text-accent inline-flex items-center gap-1 mt-2"
                   >
-                    <LinkIcon size={12} /> Visit
+                    <LinkIcon size={12} /> {t('visit')}
                   </a>
                 )}
               </Card>
@@ -333,8 +335,8 @@ export default function ProfilePage() {
         )}
 
         {tab === 'cv' && (
-          <Card variant="glass">
-            <Empty icon={FileText} text="No CV uploaded yet." />
+          <Card variant="panel">
+            <Empty icon={FileText} text={t('empty.cv')} />
           </Card>
         )}
       </div>

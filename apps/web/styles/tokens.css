@@ -1,6 +1,6 @@
 /* ============================================================
    WORK · Design Tokens
-   Premium · cinematic · minimal · OKLCH-first
+   "Registre" palette · IBM Plex Sans + Archivo
    ============================================================ */
 
 :root {
@@ -122,23 +122,11 @@
     0 1px 1px oklch(15% 0 0 / 0.05), 0 8px 16px -4px oklch(15% 0 0 / 0.08), 0 24px 48px -12px oklch(15% 0 0 / 0.12);
   --shadow-xl:
     0 2px 2px oklch(15% 0 0 / 0.06), 0 16px 32px -8px oklch(15% 0 0 / 0.1), 0 40px 80px -16px oklch(15% 0 0 / 0.18);
-  --shadow-glow: none;
   --shadow-inset: inset 0 1px 0 oklch(100% 0 0 / 0.6), inset 0 -1px 0 oklch(15% 0 0 / 0.04);
-
-  /* — Flat surfaces: no glass, no glow, no decorative gradients — */
-  --glass-bg: var(--bg-elev);
-  --glass-border: var(--border);
-  --glass-highlight: transparent;
-  --glass-shadow: none;
-  --grad-accent: linear-gradient(var(--accent), var(--accent));
-  --grad-aurora: none;
-  --grad-mesh: none;
-  --grad-noise: none;
-  --grad-shine: none;
 }
 
 /* ─────────────────────────────────────────────
-   DARK THEME — cinematic, deep, premium
+   DARK THEME — ink background, lifted accents
    ───────────────────────────────────────────── */
 .dark {
   --bg: var(--encre);
@@ -168,11 +156,7 @@
   --shadow-md: 0 2px 6px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 6px 18px rgb(0 0 0 / 0.5);
   --shadow-xl: 0 12px 32px rgb(0 0 0 / 0.55);
-  --shadow-glow: none;
   --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.04);
-
-  --glass-bg: var(--bg-elev);
-  --glass-border: var(--border);
 }
 
 /* ─────────────────────────────────────────────
@@ -236,34 +220,10 @@ body {
   color: var(--muted);
 }
 
-/* Former "glass" utilities, kept as names so markup stays stable, now render
-   as plain bordered panels — no blur, no translucency. */
-.glass,
-.glass-strong,
-.glass-frost {
+/* Plain bordered panel used for grouped content. */
+.panel {
   background: var(--bg-elev);
   border: 1px solid var(--border);
-}
-
-/* Decorative backdrops are retired. */
-.mesh,
-.aurora {
-  background-image: none;
-}
-.noise::after {
-  content: none;
-}
-
-.gradient-text {
-  color: var(--accent);
-}
-
-.shine {
-  position: relative;
-  overflow: hidden;
-}
-.shine::before {
-  content: none;
 }
 
 .ring-focus:focus-visible {
@@ -276,68 +236,12 @@ body {
 /* ─────────────────────────────────────────────
    Keyframes
    ───────────────────────────────────────────── */
-@keyframes float-y {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-@keyframes pulse-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 oklch(72% 0.2 264 / 0.5);
-  }
-  70% {
-    box-shadow: 0 0 0 18px oklch(72% 0.2 264 / 0);
-  }
-}
 @keyframes shimmer {
   from {
     background-position: -200% 0;
   }
   to {
     background-position: 200% 0;
-  }
-}
-@keyframes aurora-drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(2%, -3%, 0) scale(1.05);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-}
-@keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
   }
 }
 @keyframes dot-bounce {
@@ -353,25 +257,10 @@ body {
   }
 }
 
-.animate-float {
-  animation: float-y 6s var(--ease-in-out-quart) infinite;
-}
-.animate-pulse-glow {
-  animation: pulse-glow 2.4s var(--ease-out-expo) infinite;
-}
-.animate-aurora {
-  animation: aurora-drift 18s var(--ease-in-out-quart) infinite;
-}
 .animate-shimmer {
   background: linear-gradient(90deg, transparent, oklch(100% 0 0 / 0.08), transparent);
   background-size: 200% 100%;
   animation: shimmer 2.2s linear infinite;
-}
-.animate-reveal {
-  animation: reveal-up 0.9s var(--ease-out-expo) both;
-}
-.animate-scale-in {
-  animation: scale-in 0.4s var(--ease-out-expo) both;
 }
 
 /* Arabic gets a real typeface rather than a system fallback — the page ships

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,6 +16,7 @@ import { CreateCommunityModal } from '@/components/communities/CreateCommunityMo
 import type { Community } from '@work/types';
 
 export default function CommunitiesPage() {
+  const t = useTranslations('communities');
   const router = useRouter();
   const qc = useQueryClient();
   const [q, setQ] = useState('');
@@ -40,20 +42,20 @@ export default function CommunitiesPage() {
     <div className="space-y-8">
       <header className="flex items-end justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl tracking-tighter">Communities</h1>
-          <p className="text-sm text-muted mt-1">Find your people. Build with them.</p>
+          <h1 className="font-display text-3xl tracking-tighter">{t('title')}</h1>
+          <p className="text-sm text-muted mt-1">{t('subtitle')}</p>
         </div>
-        <Button variant="accent" magnetic onClick={() => setOpen(true)}>
-          <Plus size={16} /> Create community
+        <Button variant="accent" onClick={() => setOpen(true)}>
+          <Plus size={16} /> {t('create')}
         </Button>
       </header>
 
       {mine.data && mine.data.length > 0 && (
         <section>
-          <p className="text-eyebrow mb-3">Your communities</p>
+          <p className="text-eyebrow mb-3">{t('yourCommunities')}</p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {mine.data.map((c) => (
-              <CommunityCard key={c._id} c={c} cta="Open" />
+              <CommunityCard key={c._id} c={c} cta={t('open')} />
             ))}
           </div>
         </section>
@@ -61,13 +63,13 @@ export default function CommunitiesPage() {
 
       <section>
         <div className="flex items-center justify-between gap-3 mb-3">
-          <p className="text-eyebrow">Discover</p>
+          <p className="text-eyebrow">{t('discover')}</p>
           <div className="w-full max-w-xs">
             <Input
-              variant="glass"
+              variant="panel"
               size="sm"
               leading={<Search size={14} />}
-              placeholder="Search communities…"
+              placeholder={t('search')}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -80,7 +82,7 @@ export default function CommunitiesPage() {
         )}
         <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {discover.data?.map((c) => (
-            <CommunityCard key={c._id} c={c} cta="Join" onJoin={() => join(c.slug)} />
+            <CommunityCard key={c._id} c={c} cta={t('join')} onJoin={() => join(c.slug)} />
           ))}
         </motion.div>
       </section>
@@ -95,8 +97,9 @@ export default function CommunitiesPage() {
 }
 
 function CommunityCard({ c, cta, onJoin }: { c: Community; cta: string; onJoin?: () => void }) {
+  const t = useTranslations('communities');
   return (
-    <Card variant="glass" interactive className="!p-0 overflow-hidden">
+    <Card variant="panel" interactive className="!p-0 overflow-hidden">
       <div className="h-20 relative" style={{ background: c.accent ? c.accent : undefined }}>
         {c.banner ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -120,7 +123,7 @@ function CommunityCard({ c, cta, onJoin }: { c: Community; cta: string; onJoin?:
             <Globe size={12} className="text-muted" />
           )}
         </CardTitle>
-        <CardDescription className="line-clamp-2 mt-1">{c.description ?? 'A community.'}</CardDescription>
+        <CardDescription className="line-clamp-2 mt-1">{c.description ?? t('defaultDescription')}</CardDescription>
         <div className="mt-3 flex items-center justify-between">
           <Badge variant="soft" dot dotColor="var(--accent)">
             <Users2 size={11} /> {c.membersCount.toLocaleString()}
@@ -131,7 +134,7 @@ function CommunityCard({ c, cta, onJoin }: { c: Community; cta: string; onJoin?:
             </Button>
           ) : (
             <Link href={`/communities/${c.slug}`}>
-              <Button size="sm" variant="glass">
+              <Button size="sm" variant="panel">
                 {cta}
               </Button>
             </Link>

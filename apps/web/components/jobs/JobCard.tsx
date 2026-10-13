@@ -2,11 +2,13 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Bookmark, MapPin, Globe2, Building2, Sparkles, CheckCircle2 } from 'lucide-react';
 import type { Job } from '@work/types';
 import { api } from '@/lib/api';
 import { Badge } from '@/components/ui/Badge';
 import { cn, formatRelative } from '@/lib/utils';
+import { REGIONS } from './JobFilters';
 
 interface Props {
   job: Job;
@@ -16,6 +18,8 @@ interface Props {
 }
 
 export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
+  const t = useTranslations('jobs');
+  const formatSalary = useSalaryFormatter();
   const [saved, setSaved] = useState(!!initSaved);
   async function toggleSave(e: React.MouseEvent) {
     e.preventDefault();
@@ -30,7 +34,7 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       onClick={onClick}
-      className="group relative glass rounded-2xl p-5 hover:bg-bg-elev/60 transition cursor-pointer"
+      className="group relative panel rounded-2xl p-5 hover:bg-bg-elev/60 transition cursor-pointer"
     >
       <div className="flex items-start gap-4">
         <div className="size-12 rounded-xl bg-bg-elev border border-border grid place-items-center overflow-hidden shrink-0">
@@ -58,7 +62,7 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
                 'shrink-0 size-9 rounded-full grid place-items-center transition',
                 saved ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-surface hover:text-fg'
               )}
-              aria-label={saved ? 'Saved' : 'Save'}
+              aria-label={saved ? t('saved') : t('save')}
             >
               <Bookmark size={15} className={cn(saved && 'fill-current')} />
             </button>
@@ -68,7 +72,7 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
             <span className="flex items-center gap-1">
               {job.remote ? (
                 <>
-                  <Globe2 size={12} /> Remote
+                  <Globe2 size={12} /> {t('remote')}
                 </>
               ) : (
                 <>
@@ -76,25 +80,25 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
                 </>
               )}
             </span>
-            {job.region && <span>· {job.region}</span>}
+            {job.region && <span>· {regionLabel(job.region, t)}</span>}
             <span>· {formatRelative(job.createdAt)}</span>
           </div>
 
           {(job.salaryMin || job.salaryMax) && (
-            <p className="mt-2 text-sm font-medium">{fmtSalary(job.salaryMin, job.salaryMax, job.currency)}</p>
+            <p className="mt-2 text-sm font-medium">{formatSalary(job.salaryMin, job.salaryMax, job.currency)}</p>
           )}
 
           <div className="mt-3 flex flex-wrap gap-1.5">
             {matchScore !== undefined && (
               <Badge variant="accent" dot>
-                <Sparkles size={10} /> {matchScore}% match
+                <Sparkles size={10} /> {t('match', { n: matchScore })}
               </Badge>
             )}
             <Badge variant="soft" className="capitalize">
-              {job.type.replace('-', ' ')}
+              {t(`types.${job.type}`)}
             </Badge>
             <Badge variant="soft" className="capitalize">
-              {job.experienceLevel}
+              {t(`levels.${job.experienceLevel}`)}
             </Badge>
             {job.skills.slice(0, 3).map((s) => (
               <Badge key={s} variant="outline">
@@ -109,10 +113,26 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
   );
 }
 
-export function fmtSalary(min?: number, max?: number, ccy = 'DZD') {
+export function fmtSalary(
+  min?: number,
+  max?: number,
+  ccy = 'DZD',
+  upTo: (amount: string) => string = (amount) => `Up to ${amount}`
+) {
   const fmt = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
   if (min && max) return `${fmt(min)}–${fmt(max)} ${ccy}`;
   if (min) return `${fmt(min)}+ ${ccy}`;
-  if (max) return `Up to ${fmt(max)} ${ccy}`;
+  if (max) return upTo(`${fmt(max)} ${ccy}`);
   return '';
+}
+
+/** Locale-aware salary formatter for client components. */
+export function useSalaryFormatter() {
+  const t = useTranslations('jobs');
+  return (min?: number, max?: number, ccy?: string) =>
+    fmtSalary(min, max, ccy, (amount) => t('salaryUpTo', { amount }));
+}
+
+export function regionLabel(region: string, t: (key: string) => string) {
+  return (REGIONS as readonly string[]).includes(region) ? t(`regions.${region}`) : region;
 }

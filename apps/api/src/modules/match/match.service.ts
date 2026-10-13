@@ -4,7 +4,6 @@ import { CompanyModel } from '../jobs/company.model';
 import { UserModel } from '../auth/auth.model';
 import { ProfileModel } from '../users/profile.model';
 import { ApplicationModel } from '../jobs/jobs.model';
-import { FollowModel } from '../posts/interactions.model';
 import { openai, MODEL, isAIEnabled } from '../ai/services/openai';
 import { logger } from '../../config/logger';
 import { vectorRerank } from './vector';
@@ -33,6 +32,9 @@ const LEVEL_ORDER: Record<string, number> = Object.fromEntries(EXPERIENCE_LEVELS
 
 const norm = (s: string) => s.trim().toLowerCase();
 
+/** A job as returned by `.lean()`; `id` covers callers passing a virtual-only shape. */
+type ScorableJob = Job & { id?: string };
+
 interface ScoreContext {
   skills: Set<string>;
   desiredLevel?: string;
@@ -46,14 +48,13 @@ export const matchService = {
     const [user, profile, apps] = await Promise.all([
       UserModel.findById(userId).select('skills location').lean(),
       ProfileModel.findOne({ userId }).select('experience openToWork').lean(),
-      ApplicationModel.find({ userId }).limit(40).populate('jobId').lean()
+      ApplicationModel.find({ userId }).limit(40).populate<{ jobId: { skills?: string[] } | null }>('jobId').lean()
     ]);
 
     const profileSkills: string[] = (user?.skills as string[]) ?? [];
     const interest = new Set<string>();
     for (const a of apps) {
-      const j = (a as any).jobId as { skills?: string[] } | null;
-      j?.skills?.forEach((s) => interest.add(norm(s)));
+      a.jobId?.skills?.forEach((s) => interest.add(norm(s)));
     }
 
     // Infer desired level from latest non-current experience role (or default mid)
@@ -68,7 +69,7 @@ export const matchService = {
     };
   },
 
-  score(ctx: ScoreContext, job: Job): MatchResult {
+  score(ctx: ScoreContext, job: ScorableJob): MatchResult {
     const jobSkills = (job.skills ?? []).map(norm);
     const matchedSkills: string[] = [];
     const missingSkills: string[] = [];
@@ -98,7 +99,7 @@ export const matchService = {
           : 70;
 
     // Recency: posted within last 14 days = 100, falls off over 90 days.
-    const ageDays = (Date.now() - new Date(job.createdAt as any).getTime()) / 86_400_000;
+    const ageDays = (Date.now() - new Date(job.createdAt).getTime()) / 86_400_000;
     const recency = Math.max(0, Math.round(100 - Math.max(0, ageDays - 14) * (100 / 76)));
 
     // Interests: overlap with skills user has shown interest in via applications.
@@ -121,7 +122,7 @@ export const matchService = {
     if (recency >= 90) reasons.push('Posted recently');
     if (interestOverlap > 0) reasons.push('Aligns with roles you’ve applied to before');
 
-    return { jobId: String(job._id ?? (job as any).id), match, breakdown, reasons, missingSkills, matchedSkills };
+    return { jobId: String(job._id ?? job.id), match, breakdown, reasons, missingSkills, matchedSkills };
   },
 
   async explainTopWithAI(userId: string, results: MatchResult[]): Promise<MatchResult[]> {
@@ -172,7 +173,7 @@ export const matchService = {
     }
     const pool = await JobModel.find(filter).sort({ createdAt: -1 }).limit(120).lean();
 
-    let scored = pool.map((j) => this.score(ctx, j as any));
+    let scored = pool.map((j) => this.score(ctx, j));
 
     // Blend in vector similarity (cosine) when AI is enabled. Up to +12 pts.
     if (process.env.USE_VECTOR_SEARCH !== 'false') {
@@ -211,20 +212,26 @@ export const matchService = {
           job: { ...j, company: byCompany.get(String(j.companyId)) }
         };
       })
-      .filter(Boolean);
+      .filter((x): x is NonNullable<typeof x> => x !== null);
   },
 
   async scoreSingle(userId: string, jobId: string) {
     const ctx = await this.buildContextForUser(userId);
     const job = await JobModel.findById(jobId).lean();
     if (!job) return null;
-    return this.score(ctx, job as any);
+    return this.score(ctx, job);
   }
 };
 
-function guessLevel(profile: any): string {
+interface ExperienceSpan {
+  start?: Date | null;
+  end?: Date | null;
+  current?: boolean | null;
+}
+
+function guessLevel(profile: { experience?: ExperienceSpan[] } | null): string {
   if (!profile?.experience?.length) return 'mid';
-  const totalMonths = profile.experience.reduce((m: number, e: any) => {
+  const totalMonths = profile.experience.reduce((m: number, e) => {
     const start = e.start ? new Date(e.start).getTime() : 0;
     const end = e.current ? Date.now() : e.end ? new Date(e.end).getTime() : 0;
     if (!start || !end) return m;

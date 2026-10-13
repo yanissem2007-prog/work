@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { PostModel } from './posts.model';
+import { PostModel, type Post } from './posts.model';
 import { ReactionModel, BookmarkModel, FollowModel } from './interactions.model';
 import { UserModel } from '../auth/auth.model';
 import { HttpError } from '../../middleware/error';
@@ -19,6 +19,12 @@ export interface FeedQuery {
 const authorSelect = 'handle name avatar headline role';
 
 export const postsService = {
+  /** Throws 404 unless `postId` is a live (non-deleted) post. */
+  async assertExists(postId: string) {
+    const found = mongoose.isValidObjectId(postId) && (await PostModel.exists({ _id: postId, deletedAt: null }));
+    if (!found) throw new HttpError(404, 'NOT_FOUND', 'Post');
+  },
+
   async create(
     authorId: string,
     input: {
@@ -79,7 +85,7 @@ export const postsService = {
     const myFollows = await FollowModel.find({ followerId: userId }).select('followingId').lean();
     const myIds = myFollows.map((f) => String(f.followingId));
 
-    let posts: any[] = [];
+    let posts: Post[] = [];
     if (myIds.length) {
       const fof = await FollowModel.find({ followerId: { $in: myIds } })
         .select('followingId')
@@ -128,7 +134,7 @@ export const postsService = {
     return { bookmarked: true };
   },
 
-  async hydrate(posts: any[], viewerId?: string) {
+  async hydrate(posts: Post[], viewerId?: string) {
     if (!posts.length) return [];
     const authorIds = [...new Set(posts.map((p) => String(p.authorId)))];
     const repostIds = posts.map((p) => p.repostOf).filter(Boolean);

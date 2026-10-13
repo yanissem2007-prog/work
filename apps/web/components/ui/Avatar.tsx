@@ -17,6 +17,8 @@ const sizes = {
   xl: 'size-20 text-lg'
 };
 
+const pixelSizes = { xs: 24, sm: 32, md: 40, lg: 56, xl: 80 };
+
 const statusColors = {
   online: 'bg-success',
   idle: 'bg-warning',
@@ -35,12 +37,23 @@ export function Avatar({ src, name, size = 'md', status, ring, className }: Avat
       <div
         className={cn(
           'rounded-full overflow-hidden grid place-items-center font-medium',
-          'bg-grad-accent text-accent-fg',
+          'bg-accent text-accent-fg',
           ring && 'ring-2 ring-bg shadow-md',
           sizes[size]
         )}
       >
-        {src ? <img src={src} alt={name ?? ''} className="size-full object-cover" /> : <span>{initials}</span>}
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element -- avatars are user-provided URLs from arbitrary hosts
+          <img
+            src={src}
+            alt={name ?? ''}
+            width={pixelSizes[size]}
+            height={pixelSizes[size]}
+            className="size-full object-cover"
+          />
+        ) : (
+          <span>{initials}</span>
+        )}
       </div>
       {status && (
         <span

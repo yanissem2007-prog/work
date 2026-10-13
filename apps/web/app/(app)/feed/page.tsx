@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { Flame, Home, UserPlus2 } from 'lucide-react';
@@ -16,17 +17,18 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
-import type { Post, User } from '@work/types';
+import type { User } from '@work/types';
 
 type Scope = 'home' | 'trending' | 'following';
 
-const TABS: { id: Scope; label: string; icon: LucideIcon }[] = [
-  { id: 'home', label: 'For you', icon: Home },
-  { id: 'trending', label: 'Trending', icon: Flame },
-  { id: 'following', label: 'Following', icon: UserPlus2 }
+const TABS: { id: Scope; labelKey: 'forYou' | 'trending' | 'following'; icon: LucideIcon }[] = [
+  { id: 'home', labelKey: 'forYou', icon: Home },
+  { id: 'trending', labelKey: 'trending', icon: Flame },
+  { id: 'following', labelKey: 'following', icon: UserPlus2 }
 ];
 
 export default function FeedPage() {
+  const t = useTranslations('feed');
   const [scope, setScope] = useState<Scope>('home');
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteFeed(scope);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -71,12 +73,12 @@ export default function FeedPage() {
         {/* Tabs */}
         <div className="sticky top-14 z-10 -mx-4 sm:mx-0 px-4 sm:px-0 backdrop-blur-md bg-bg/70 border-b border-border">
           <div className="flex gap-1 py-2">
-            {TABS.map((t) => {
-              const active = scope === t.id;
+            {TABS.map((tab) => {
+              const active = scope === tab.id;
               return (
                 <button
-                  key={t.id}
-                  onClick={() => setScope(t.id)}
+                  key={tab.id}
+                  onClick={() => setScope(tab.id)}
                   className={cn(
                     'relative flex items-center gap-2 px-4 py-2 rounded-pill text-sm transition',
                     active ? 'text-fg' : 'text-muted hover:text-fg'
@@ -89,8 +91,8 @@ export default function FeedPage() {
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
-                  <t.icon size={14} />
-                  <span className="relative z-10">{t.label}</span>
+                  <tab.icon size={14} />
+                  <span className="relative z-10">{t(tab.labelKey)}</span>
                 </button>
               );
             })}
@@ -104,9 +106,9 @@ export default function FeedPage() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -8, opacity: 0 }}
               onClick={loadNew}
-              className="sticky top-14 z-10 mx-auto block glass-strong rounded-pill px-4 py-2 text-xs font-medium shadow-glow"
+              className="sticky top-14 z-10 mx-auto block panel rounded-pill px-4 py-2 text-xs font-medium"
             >
-              ↑ {newCount} new {newCount === 1 ? 'post' : 'posts'}
+              ↑ {t('newPosts', { count: newCount })}
             </motion.button>
           )}
         </AnimatePresence>
@@ -134,7 +136,7 @@ export default function FeedPage() {
           </div>
         )}
         {!hasNextPage && posts.length > 0 && (
-          <p className="text-center text-2xs text-muted py-6">You're all caught up · {posts.length} posts</p>
+          <p className="text-center text-2xs text-muted py-6">{t('caughtUp', { count: posts.length })}</p>
         )}
       </div>
 
@@ -148,7 +150,7 @@ export default function FeedPage() {
 
 function FeedSkeleton() {
   return (
-    <div className="glass rounded-2xl p-5 space-y-3">
+    <div className="panel rounded-2xl p-5 space-y-3">
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 rounded-full" />
         <div className="flex-1 space-y-1.5">
@@ -163,6 +165,7 @@ function FeedSkeleton() {
 }
 
 function TrendingTopics() {
+  const t = useTranslations('feed');
   const tags = [
     { tag: 'AI', count: '24.1k' },
     { tag: 'frontend', count: '18.2k' },
@@ -171,17 +174,17 @@ function TrendingTopics() {
     { tag: 'design', count: '11.3k' }
   ];
   return (
-    <Card variant="glass" size="md">
-      <CardTitle className="text-base">Trending</CardTitle>
-      <CardDescription className="mt-1">What people are talking about</CardDescription>
+    <Card variant="panel" size="md">
+      <CardTitle className="text-base">{t('trending')}</CardTitle>
+      <CardDescription className="mt-1">{t('trendingSubtitle')}</CardDescription>
       <ul className="mt-4 space-y-2">
-        {tags.map((t) => (
+        {tags.map((tag) => (
           <li
-            key={t.tag}
+            key={tag.tag}
             className="flex items-center justify-between hover:bg-surface rounded-lg px-2 py-1.5 cursor-pointer"
           >
-            <span className="text-sm">#{t.tag}</span>
-            <span className="text-2xs text-muted">{t.count}</span>
+            <span className="text-sm">#{tag.tag}</span>
+            <span className="text-2xs text-muted">{tag.count}</span>
           </li>
         ))}
       </ul>
@@ -190,6 +193,8 @@ function TrendingTopics() {
 }
 
 function SuggestedPeople() {
+  const t = useTranslations('feed');
+  const tc = useTranslations('common');
   const { data } = useQuery<User[]>({
     queryKey: ['suggestions'],
     queryFn: async () => (await api.get('/users/suggestions')).data.data
@@ -202,8 +207,8 @@ function SuggestedPeople() {
   }
 
   return (
-    <Card variant="glass" size="md">
-      <CardTitle className="text-base">Suggested for you</CardTitle>
+    <Card variant="panel" size="md">
+      <CardTitle className="text-base">{t('suggested')}</CardTitle>
       <ul className="mt-4 space-y-3">
         {data?.map((u) => (
           <li key={u.id} className="flex items-center gap-2">
@@ -212,8 +217,8 @@ function SuggestedPeople() {
               <p className="text-sm font-medium truncate">{u.name}</p>
               <p className="text-2xs text-muted truncate">{u.headline ?? `@${u.handle}`}</p>
             </div>
-            <Button size="xs" variant="glass" onClick={() => follow(u.id)}>
-              Follow
+            <Button size="xs" variant="panel" onClick={() => follow(u.id)}>
+              {tc('follow')}
             </Button>
           </li>
         ))}

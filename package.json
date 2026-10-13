@@ -23,7 +23,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "migrate:skills": "npm run migrate:skills -w @work/api"
+    "migrate:skills": "npm run migrate:skills -w @work/api",
+    "test:coverage": "npm run test:coverage --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w @work/web"
   },
   "lint-staged": {
     "apps/web/**/*.{ts,tsx,js,jsx,mjs}": [
@@ -37,6 +39,7 @@
     ]
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.9",
     "concurrently": "^9.0.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.1.1",

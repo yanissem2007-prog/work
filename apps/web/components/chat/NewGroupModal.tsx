@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { Search, Check } from 'lucide-react';
 import { toast } from 'sonner';
@@ -18,6 +19,8 @@ interface Props {
 }
 
 export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
+  const t = useTranslations('chat.newGroup');
+  const tc = useTranslations('common');
   const [step, setStep] = useState<'members' | 'meta'>('members');
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState<User[]>([]);
@@ -45,7 +48,7 @@ export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
       reset();
       onOpenChange(false);
     } catch {
-      toast.error('Could not create group');
+      toast.error(t('createFailed'));
     } finally {
       setBusy(false);
     }
@@ -65,16 +68,16 @@ export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
         if (!v) reset();
         onOpenChange(v);
       }}
-      title={step === 'members' ? 'New group' : 'Name your group'}
-      description={step === 'members' ? `${selected.length} selected` : undefined}
+      title={step === 'members' ? t('title') : t('nameTitle')}
+      description={step === 'members' ? t('selected', { count: selected.length }) : undefined}
       size="md"
     >
       {step === 'members' ? (
         <>
           <Input
-            variant="glass"
+            variant="panel"
             leading={<Search size={14} />}
-            placeholder="Search friends…"
+            placeholder={t('search')}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -85,7 +88,7 @@ export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
                 <button
                   key={u.id}
                   onClick={() => toggle(u)}
-                  className="glass rounded-pill px-2 py-1 text-xs flex items-center gap-1.5"
+                  className="panel rounded-pill px-2 py-1 text-xs flex items-center gap-1.5"
                 >
                   <Avatar src={u.avatar} name={u.name} size="xs" /> {u.name}
                 </button>
@@ -94,7 +97,7 @@ export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
           )}
 
           <ul className="mt-4 max-h-80 overflow-y-auto -mx-2">
-            {list.length === 0 && <li className="px-2 py-4 text-center text-xs text-muted">No friends yet.</li>}
+            {list.length === 0 && <li className="px-2 py-4 text-center text-xs text-muted">{t('empty')}</li>}
             {list.map((u) => {
               const checked = !!selected.find((x) => x.id === u.id);
               return (
@@ -127,24 +130,24 @@ export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
 
           <Button
             variant="accent"
-            magnetic
+
             className="w-full mt-5"
             disabled={selected.length === 0}
             onClick={() => setStep('meta')}
           >
-            Next
+            {tc('next')}
           </Button>
         </>
       ) : (
         <>
-          <Input label="Group name" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
-          <p className="mt-3 text-xs text-muted">{selected.length} members will be invited.</p>
+          <Input label={t('nameLabel')} autoFocus value={name} onChange={(e) => setName(e.target.value)} />
+          <p className="mt-3 text-xs text-muted">{t('invited', { count: selected.length })}</p>
           <div className="mt-5 flex gap-2">
-            <Button variant="glass" onClick={() => setStep('members')}>
-              Back
+            <Button variant="panel" onClick={() => setStep('members')}>
+              {tc('back')}
             </Button>
-            <Button variant="accent" magnetic loading={busy} className="flex-1" onClick={create}>
-              Create group
+            <Button variant="accent" loading={busy} className="flex-1" onClick={create}>
+              {t('create')}
             </Button>
           </div>
         </>

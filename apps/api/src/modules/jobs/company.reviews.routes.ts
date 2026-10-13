@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import mongoose from 'mongoose';
+import mongoose, { type SortOrder } from 'mongoose';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
@@ -50,7 +50,7 @@ companyReviewsRouter.get(
     if (req.query.minRating) filter.rating = { $gte: Number(req.query.minRating) };
     if (req.query.status) filter.employmentStatus = String(req.query.status);
 
-    const sort =
+    const sort: Record<string, SortOrder> =
       req.query.sort === 'top'
         ? { helpfulBy: -1 as const, createdAt: -1 as const }
         : req.query.sort === 'low'
@@ -60,10 +60,7 @@ companyReviewsRouter.get(
             : { createdAt: -1 as const };
 
     const limit = Math.min(40, Number(req.query.limit ?? 20));
-    const rows = await CompanyReviewModel.find(filter)
-      .sort(sort as any)
-      .limit(limit)
-      .lean();
+    const rows = await CompanyReviewModel.find(filter).sort(sort).limit(limit).lean();
 
     // Hydrate authors only for non-anonymous reviews
     const visibleAuthorIds = rows.filter((r) => !r.anonymous).map((r) => r.authorId);
@@ -183,9 +180,15 @@ companyReviewsRouter.post(
     const r = await CompanyReviewModel.findById(req.params.id);
     if (!r) throw new HttpError(404, 'NOT_FOUND', 'Review');
     const uid = req.user!.sub;
-    const has = r.helpfulBy?.some((x: any) => String(x) === uid);
-    if (has) (r.helpfulBy as any) = (r.helpfulBy as any).filter((x: any) => String(x) !== uid);
-    else (r.helpfulBy as any).push(uid);
+    const has = r.helpfulBy?.some((x) => String(x) === uid);
+    if (has) {
+      r.set(
+        'helpfulBy',
+        r.helpfulBy.filter((x) => String(x) !== uid)
+      );
+    } else {
+      r.helpfulBy.push(new mongoose.Types.ObjectId(uid));
+    }
     await r.save();
     return ok(res, { helpfulCount: r.helpfulBy?.length ?? 0, helpful: !has });
   })

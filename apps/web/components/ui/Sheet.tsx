@@ -2,6 +2,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 
 interface SheetProps {
@@ -33,6 +34,7 @@ export function Sheet({
   size = 'md',
   className
 }: SheetProps) {
+  const t = useTranslations('ui');
   const offscreen = side === 'right' ? '100%' : '-100%';
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -55,7 +57,7 @@ export function Sheet({
                 exit={{ x: offscreen }}
                 transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 className={cn(
-                  'fixed inset-y-0 z-[61] flex w-[92vw] flex-col glass-strong',
+                  'fixed inset-y-0 z-[61] flex w-[92vw] flex-col panel',
                   side === 'right' ? 'right-0 border-l border-border' : 'left-0 border-r border-border',
                   widths[size],
                   className
@@ -66,14 +68,14 @@ export function Sheet({
                     {title ? (
                       <Dialog.Title className="font-display text-xl tracking-snug truncate">{title}</Dialog.Title>
                     ) : (
-                      <Dialog.Title className="sr-only">Panel</Dialog.Title>
+                      <Dialog.Title className="sr-only">{t('panel')}</Dialog.Title>
                     )}
                     {description && (
                       <Dialog.Description className="mt-1 text-sm text-muted">{description}</Dialog.Description>
                     )}
                   </div>
                   <Dialog.Close
-                    aria-label="Close"
+                    aria-label={t('close')}
                     className="-mr-1 rounded-lg p-1.5 text-muted transition-colors hover:bg-surface hover:text-fg"
                   >
                     <X size={18} />

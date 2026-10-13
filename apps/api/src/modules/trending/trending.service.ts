@@ -1,12 +1,10 @@
 import mongoose from 'mongoose';
-import { PostModel } from '../posts/posts.model';
-import { ReactionModel } from '../posts/interactions.model';
+import { PostModel, type Post } from '../posts/posts.model';
 import { JobModel, ApplicationModel } from '../jobs/jobs.model';
 import { CompanyModel } from '../jobs/company.model';
 import { CommunityModel, MembershipModel } from '../communities/communities.model';
 import { UserModel } from '../auth/auth.model';
 import { redis } from '../../config/redis';
-import { logger } from '../../config/logger';
 
 const CACHE_KEY = 'trending:overview';
 const CACHE_TTL_SECONDS = 60;
@@ -14,13 +12,14 @@ const WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export interface TrendingPost {
   id: string;
-  content: string;
+  /** Absent on plain reposts, which carry no text of their own. */
+  content?: string | null;
   createdAt: string;
   score: number;
   likes: number;
   comments: number;
   reposts: number;
-  author?: { handle?: string; name?: string; avatar?: string | null } | Record<string, any>;
+  author?: { handle?: string; name?: string; avatar?: string | null } | Record<string, unknown>;
 }
 export interface TrendingJob {
   id: string;
@@ -29,7 +28,7 @@ export interface TrendingJob {
   viewsCount: number;
   createdAt: string;
   applicantsLastDay: number;
-  company?: { name?: string; slug?: string; logo?: string | null } | Record<string, any>;
+  company?: { name?: string; slug?: string; logo?: string | null } | Record<string, unknown>;
 }
 export interface TrendingSkill {
   skill: string;
@@ -151,7 +150,7 @@ export const trendingService = {
       { $sort: { score: -1, createdAt: -1 } },
       { $limit: 10 }
     ];
-    const rows = await PostModel.aggregate<any>(pipeline);
+    const rows = await PostModel.aggregate<Post & { score: number }>(pipeline);
     const authorIds = [...new Set(rows.map((r) => String(r.authorId)))];
     const authors = await UserModel.find({ _id: { $in: authorIds } })
       .select('handle name avatar')
@@ -160,7 +159,7 @@ export const trendingService = {
     return rows.map((r) => ({
       id: String(r._id),
       content: r.content,
-      createdAt: r.createdAt,
+      createdAt: r.createdAt.toISOString(),
       score: Math.round(r.score * 100) / 100,
       likes: r.stats?.likes ?? 0,
       comments: r.stats?.comments ?? 0,
@@ -184,7 +183,7 @@ export const trendingService = {
     const scored = jobs
       .map((j) => {
         const last24 = appCount.get(String(j._id)) ?? 0;
-        const ageDays = Math.max(1, (Date.now() - new Date(j.createdAt as any).getTime()) / 86_400_000);
+        const ageDays = Math.max(1, (Date.now() - new Date(j.createdAt).getTime()) / 86_400_000);
         const score = last24 * 6 + (j.viewsCount ?? 0) / Math.pow(ageDays + 1, 0.6);
         return { ...j, _score: score, _last24: last24 };
       })
@@ -201,7 +200,7 @@ export const trendingService = {
       title: j.title,
       applicantsCount: j.applicantsCount ?? 0,
       viewsCount: j.viewsCount ?? 0,
-      createdAt: (j.createdAt as any).toISOString?.() ?? String(j.createdAt),
+      createdAt: j.createdAt instanceof Date ? j.createdAt.toISOString() : String(j.createdAt),
       applicantsLastDay: j._last24,
       company: byCompany.get(String(j.companyId))
     }));
@@ -216,25 +215,23 @@ export const trendingService = {
       { $sort: { count: -1 } },
       { $limit: 40 }
     ]);
-    const skillJobMap = new Map(jobSkills.map((s) => [s._id, s.count]));
 
     // Posts: count occurrences of these skill terms in recent content.
     const top = jobSkills.map((s) => s._id).slice(0, 15);
     const postMap = new Map<string, number>();
     if (top.length) {
-      const rows = await PostModel.aggregate<{ _id: string; count: number }>([
+      const rows = await PostModel.aggregate<Record<string, unknown>>([
         { $match: { deletedAt: null, createdAt: { $gte: since } } },
         { $project: { content: { $toLower: '$content' } } },
-        ...top.map<mongoose.PipelineStage>((skill) => ({
-          $set: {
-            [`m_${skill.replace(/\s+/g, '_')}`]: { $regexMatch: { input: '$content', regex: escapeRegExp(skill) } }
-          }
+        // Index-based field names: skills like "node.js" or "$" would otherwise
+        // be read as nested paths / operators.
+        ...top.map<mongoose.PipelineStage>((skill, i) => ({
+          $set: { [`m_${i}`]: { $regexMatch: { input: '$content', regex: escapeRegExp(skill) } } }
         }))
       ]);
-      for (const skill of top) {
-        const key = `m_${skill.replace(/\s+/g, '_')}` as keyof (typeof rows)[number];
-        postMap.set(skill, rows.filter((r) => r[key]).length);
-      }
+      top.forEach((skill, i) => {
+        postMap.set(skill, rows.filter((r) => r[`m_${i}`]).length);
+      });
     }
 
     return jobSkills

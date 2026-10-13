@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { Compass, Plus } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function ServerRail({ onCreate }: Props) {
+  const t = useTranslations('communities');
   const path = usePathname();
   const { data: mine = [] } = useQuery<Community[]>({
     queryKey: ['communities', 'mine'],
@@ -21,11 +23,11 @@ export function ServerRail({ onCreate }: Props) {
 
   return (
     <nav className="hidden md:flex w-16 shrink-0 flex-col items-center gap-2 py-3 border-r border-border bg-bg-elev/40">
-      <Link href="/communities" className="relative group">
+      <Link href="/communities" className="relative group" aria-label={t('discover')}>
         <div
           className={cn(
             'size-11 rounded-2xl bg-surface grid place-items-center transition',
-            path === '/communities' && 'bg-grad-accent text-accent-fg shadow-glow'
+            path === '/communities' && 'bg-accent text-accent-fg'
           )}
         >
           <Compass size={18} />
@@ -42,7 +44,7 @@ export function ServerRail({ onCreate }: Props) {
               className={cn(
                 'size-11 grid place-items-center font-display text-lg overflow-hidden transition-all duration-fast',
                 'rounded-3xl group-hover:rounded-2xl',
-                active && 'rounded-2xl ring-2 ring-accent shadow-glow'
+                active && 'rounded-2xl ring-2 ring-accent'
               )}
               style={{ background: c.accent ?? 'var(--surface-2)' }}
             >
@@ -69,7 +71,7 @@ export function ServerRail({ onCreate }: Props) {
       <button
         onClick={onCreate}
         className="size-11 rounded-2xl border border-dashed border-border text-muted hover:border-accent hover:text-accent transition grid place-items-center"
-        aria-label="Create community"
+        aria-label={t('create')}
       >
         <Plus size={16} />
       </button>

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import mongoose from 'mongoose';
+import mongoose, { type SortOrder } from 'mongoose';
 import {
   JobModel,
   ApplicationModel,
@@ -10,7 +10,7 @@ import {
   APPLICATION_STATUSES,
   normSkills
 } from './jobs.model';
-import { CompanyModel, CompanyFollowModel } from './company.model';
+import { CompanyModel } from './company.model';
 import { authRequired } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -35,7 +35,10 @@ function buildFilter(q: Record<string, unknown>) {
   if (q.remote === 'true') f.remote = true;
   if (q.region) f.region = { $in: String(q.region).split(',') };
   if (q.skills) f.skillsNorm = { $in: normSkills(String(q.skills).split(',')) };
-  if (q.company) f.companyId = new ObjectId(String(q.company));
+  if (q.company) {
+    if (!ObjectId.isValid(String(q.company))) throw new HttpError(400, 'VALIDATION', 'Invalid company');
+    f.companyId = new ObjectId(String(q.company));
+  }
   if (q.salaryMin) f.salaryMin = { $gte: Number(q.salaryMin) };
   return f;
 }
@@ -45,11 +48,11 @@ jobRouter.get(
   '/',
   asyncHandler(async (req, res) => {
     const filter = buildFilter(req.query);
-    if (req.query.cursor) (filter as any).createdAt = { $lt: new Date(String(req.query.cursor)) };
+    if (req.query.cursor) filter.createdAt = { $lt: new Date(String(req.query.cursor)) };
     const limit = Math.min(40, Number(req.query.limit ?? 20));
-    const sort = req.query.sort === 'salary' ? { salaryMin: -1 } : { createdAt: -1 };
+    const sort: Record<string, SortOrder> = req.query.sort === 'salary' ? { salaryMin: -1 } : { createdAt: -1 };
     const jobs = await JobModel.find(filter)
-      .sort(sort as any)
+      .sort(sort)
       .limit(limit + 1)
       .lean();
     const hasMore = jobs.length > limit;
@@ -259,7 +262,7 @@ jobRouter.post(
       companyId: job.companyId,
       cvUrl: data.cvUrl,
       coverLetter: data.coverLetter,
-      timeline: [{ status: 'submitted', at: new Date(), byUserId: req.user!.sub as any }]
+      timeline: [{ status: 'submitted', at: new Date(), byUserId: new ObjectId(req.user!.sub) }]
     });
     await JobModel.updateOne({ _id: job._id }, { $inc: { applicantsCount: 1 } });
     void awardXp(req.user!.sub, 'job.apply', { jobId: String(job._id) });
@@ -311,8 +314,8 @@ jobRouter.patch(
     if (String(job?.recruiterId) !== req.user!.sub) throw new HttpError(403, 'FORBIDDEN', 'Not your job');
 
     const { status, note } = StatusDto.parse(req.body);
-    app.status = status as any;
-    app.timeline.push({ status, at: new Date(), note, byUserId: req.user!.sub as any } as any);
+    app.status = status;
+    app.timeline.push({ status, at: new Date(), note, byUserId: new ObjectId(req.user!.sub) });
     await app.save();
     void notify({
       userId: String(app.userId),

@@ -7,10 +7,7 @@
  *
  * Login afterwards with:  demo@work.app  /  password123
  */
-import 'dotenv/config';
-import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
-import { connectDB } from '../config/db';
 import { logger } from '../config/logger';
 
 import { UserModel } from '../modules/auth/auth.model';
@@ -210,11 +207,10 @@ const COMMUNITIES = [
   }
 ];
 
-async function seed() {
-  await connectDB();
+/** Inserts the Algerian demo data set. Expects an open Mongoose connection. */
+export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
   logger.info('seeding…');
 
-  const reset = process.argv.includes('--reset');
   if (reset) {
     await Promise.all([
       UserModel.deleteMany({}),
@@ -231,7 +227,7 @@ async function seed() {
   const passwordHash = await bcrypt.hash(PASSWORD, 12);
 
   // Users (upsert by email)
-  const users: Record<string, any> = {};
+  const users: Record<string, InstanceType<typeof UserModel>> = {};
   for (const p of PEOPLE) {
     const u = await UserModel.findOneAndUpdate(
       { email: p.email },
@@ -257,7 +253,7 @@ async function seed() {
   logger.info('follows wired');
 
   // Companies (owned by recruiter yanis)
-  const companies: Record<string, any> = {};
+  const companies: Record<string, InstanceType<typeof CompanyModel>> = {};
   for (const c of COMPANIES) {
     const co = await CompanyModel.findOneAndUpdate(
       { slug: c.slug },
@@ -356,12 +352,4 @@ async function seed() {
   logger.info('✅ Seed complete.');
   logger.info('   Login:  demo@work.app  /  password123');
   logger.info('────────────────────────────────────────');
-
-  await mongoose.disconnect();
-  process.exit(0);
 }
-
-seed().catch((e) => {
-  logger.error(e);
-  process.exit(1);
-});

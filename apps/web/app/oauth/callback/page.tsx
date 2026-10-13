@@ -2,11 +2,13 @@
 import { useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Spinner } from '@/components/ui/Spinner';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 
 function OAuthInner() {
+  const t = useTranslations('auth');
   const router = useRouter();
   const setUser = useAuthStore((s) => s.setUser);
   const setToken = useAuthStore((s) => s.setAccessToken);
@@ -34,10 +36,10 @@ function OAuthInner() {
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="glass-strong rounded-3xl p-10 text-center"
+        className="panel rounded-3xl p-10 text-center"
       >
         <Spinner size={28} className="mx-auto text-accent" />
-        <p className="mt-4 text-sm text-muted">Signing you in…</p>
+        <p className="mt-4 text-sm text-muted">{t('oauth.signingIn')}</p>
       </motion.div>
     </main>
   );

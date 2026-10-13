@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
   try {
     const url = hasCloudinary ? await uploadToCloudinary(file) : await uploadToDisk(file);
     return NextResponse.json({ url });
-  } catch (e) {
+  } catch {
     // A read-only filesystem in production means Cloudinary simply isn't set up.
     if (!hasCloudinary && process.env.NODE_ENV === 'production') {
       return NextResponse.json(

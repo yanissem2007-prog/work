@@ -1,14 +1,15 @@
 'use client';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ThumbsUp, Flag, Eye, EyeOff, CheckCircle2, XCircle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { ThumbsUp, Flag, EyeOff, CheckCircle2, XCircle } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Stars } from '@/components/freelance/Stars';
 import { api } from '@/lib/api';
 import { cn, formatRelative } from '@/lib/utils';
 
-interface Review {
+export interface Review {
   _id: string;
   rating: number;
   breakdown: { culture: number; comp: number; worklife: number; management: number; growth: number };
@@ -28,6 +29,7 @@ interface Review {
 }
 
 export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
+  const t = useTranslations('reviews');
   const [helpful, setHelpful] = useState(review.helpfulCount);
   const [voted, setVoted] = useState(false);
 
@@ -46,7 +48,7 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className="glass rounded-2xl p-5"
+      className="panel rounded-2xl p-5"
     >
       <header className="flex items-center gap-3 mb-3">
         {review.anonymous ? (
@@ -58,12 +60,12 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
         )}
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium">
-            {review.anonymous ? 'Anonymous reviewer' : review.author?.name}
-            <span className="text-2xs text-muted ml-2 capitalize">· {review.employmentStatus}</span>
+            {review.anonymous ? t('anonymousReviewer') : review.author?.name}
+            <span className="text-2xs text-muted ml-2 capitalize">· {employmentLabel(review.employmentStatus, t)}</span>
           </p>
           <p className="text-2xs text-muted">
             {review.role ?? '—'}
-            {review.tenureYears ? ` · ${review.tenureYears}y tenure` : ''}
+            {review.tenureYears ? ` · ${t('tenure', { years: review.tenureYears })}` : ''}
             {review.location ? ` · ${review.location}` : ''}
             <span> · {formatRelative(review.createdAt)}</span>
           </p>
@@ -78,24 +80,24 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
           >
             {review.recommend ? (
               <>
-                <CheckCircle2 size={10} /> Recommends
+                <CheckCircle2 size={10} /> {t('recommends')}
               </>
             ) : (
               <>
-                <XCircle size={10} /> Doesn't recommend
+                <XCircle size={10} /> {t('doesNotRecommend')}
               </>
             )}
           </Badge>
         </div>
       </header>
 
-      <h3 className="font-display text-lg tracking-tight leading-snug">"{review.title}"</h3>
+      <h3 className="font-display text-lg tracking-tight leading-snug">{t('quotedTitle', { title: review.title })}</h3>
 
       <div className="mt-3 grid sm:grid-cols-2 gap-3">
-        {review.pros && <Section title="Pros" tone="var(--success)" text={review.pros} />}
-        {review.cons && <Section title="Cons" tone="var(--danger)" text={review.cons} />}
+        {review.pros && <Section title={t('pros')} tone="var(--success)" text={review.pros} />}
+        {review.cons && <Section title={t('cons')} tone="var(--danger)" text={review.cons} />}
         {review.advice && (
-          <Section title="Advice to management" tone="var(--accent)" text={review.advice} className="sm:col-span-2" />
+          <Section title={t('advice')} tone="var(--accent)" text={review.advice} className="sm:col-span-2" />
         )}
       </div>
 
@@ -109,7 +111,7 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
             >
               {v}
             </p>
-            <p className="text-[10px] uppercase tracking-caps text-muted truncate">{k}</p>
+            <p className="text-[10px] uppercase tracking-caps text-muted truncate">{t(`dimsShort.${k}`)}</p>
           </div>
         ))}
       </div>
@@ -122,14 +124,20 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
             voted ? 'bg-accent/10 text-accent' : 'text-muted hover:text-fg hover:bg-surface'
           )}
         >
-          <ThumbsUp size={12} className={cn(voted && 'fill-current')} /> Helpful · {helpful}
+          <ThumbsUp size={12} className={cn(voted && 'fill-current')} /> {t('helpful', { count: helpful })}
         </button>
         <button onClick={flag} className="ml-auto text-2xs text-muted hover:text-danger inline-flex items-center gap-1">
-          <Flag size={11} /> Flag
+          <Flag size={11} /> {t('flag')}
         </button>
       </footer>
     </motion.article>
   );
+}
+
+const EMPLOYMENT_STATUSES = ['current', 'former', 'intern', 'contractor'];
+
+function employmentLabel(status: string, t: (key: string) => string) {
+  return EMPLOYMENT_STATUSES.includes(status) ? t(`employment.${status}`) : status;
 }
 
 function Section({ title, tone, text, className }: { title: string; tone: string; text: string; className?: string }) {

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, MessageCircle, Repeat2, Bookmark, Share2, MoreHorizontal, BadgeCheck, Eye } from 'lucide-react';
@@ -13,6 +14,8 @@ import { cn, formatRelative, formatFull, formatCompact } from '@/lib/utils';
 import { RichText } from './RichText';
 import { CommentThread } from './CommentThread';
 
+type PostViewer = NonNullable<Post['viewer']> & { reposted?: boolean };
+
 interface Props {
   post: Post;
 }
@@ -21,6 +24,7 @@ interface Props {
 const VERIFIED_ROLES = new Set(['recruiter', 'company', 'university', 'admin']);
 
 export function PostCard({ post }: Props) {
+  const t = useTranslations('feed.card');
   const qc = useQueryClient();
   const [openComments, setOpenComments] = useState(false);
 
@@ -29,7 +33,7 @@ export function PostCard({ post }: Props) {
   // keep authoritative UI state here and patch both caches best-effort.
   const [liked, setLiked] = useState(!!post.viewer?.liked);
   const [bookmarked, setBookmarked] = useState(!!post.viewer?.bookmarked);
-  const [reposted, setReposted] = useState(!!(post.viewer as any)?.reposted);
+  const [reposted, setReposted] = useState(!!(post.viewer as PostViewer | undefined)?.reposted);
   const [likes, setLikes] = useState(post.stats?.likes ?? 0);
   const [reposts, setReposts] = useState(post.stats?.reposts ?? 0);
   const [busyRepost, setBusyRepost] = useState(false);
@@ -57,7 +61,7 @@ export function PostCard({ post }: Props) {
         viewer: { liked: prevLiked, bookmarked: !!p.viewer?.bookmarked },
         stats: { ...p.stats, likes: prevLikes }
       }));
-      toast.error('Could not update like');
+      toast.error(t('likeFailed'));
     }
   }
 
@@ -68,11 +72,11 @@ export function PostCard({ post }: Props) {
     patchCaches(qc, post.id, (p) => ({ ...p, viewer: { liked: !!p.viewer?.liked, bookmarked: next } }));
     try {
       await api.post(`/posts/${post.id}/bookmark`);
-      toast.success(next ? 'Saved to bookmarks' : 'Removed from bookmarks');
+      toast.success(next ? t('bookmarkAdded') : t('bookmarkRemoved'));
     } catch {
       setBookmarked(prev);
       patchCaches(qc, post.id, (p) => ({ ...p, viewer: { liked: !!p.viewer?.liked, bookmarked: prev } }));
-      toast.error('Could not update bookmark');
+      toast.error(t('bookmarkFailed'));
     }
   }
 
@@ -87,11 +91,11 @@ export function PostCard({ post }: Props) {
       await api.post(`/posts/${post.id}/repost`);
       qc.invalidateQueries({ queryKey: ['feed'] });
       qc.invalidateQueries({ queryKey: ['home-feed'] });
-      toast.success('Reposted to your network');
+      toast.success(t('reposted'));
     } catch {
       setReposted(false);
       setReposts((n) => Math.max(0, n - 1));
-      toast.error('Could not repost');
+      toast.error(t('repostFailed'));
     } finally {
       setBusyRepost(false);
     }
@@ -99,13 +103,13 @@ export function PostCard({ post }: Props) {
 
   async function share() {
     const url = `${window.location.origin}/p/${post.id}`;
-    const data = { title: `${post.author.name} on WORK`, text: post.content.slice(0, 120), url };
+    const data = { title: t('shareTitle', { name: post.author.name }), text: post.content.slice(0, 120), url };
     try {
       if (navigator.share && navigator.canShare?.(data)) {
         await navigator.share(data);
       } else {
         await navigator.clipboard.writeText(url);
-        toast.success('Link copied to clipboard');
+        toast.success(t('linkCopied'));
       }
     } catch {
       /* user dismissed the share sheet — not an error */
@@ -117,10 +121,7 @@ export function PostCard({ post }: Props) {
       initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
       animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative glass rounded-2xl p-5 transition-colors hover:bg-bg-elev/60
-                 before:absolute before:inset-y-5 before:left-0 before:w-px before:-translate-x-[1px]
-                 before:bg-grad-accent before:opacity-0 before:transition-opacity before:duration-300
-                 hover:before:opacity-60"
+      className="group relative panel rounded-2xl p-5 transition-colors hover:bg-bg-elev/60 before:absolute before:inset-y-5 before:left-0 before:w-px before:-translate-x-[1px] before:bg-accent before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-60"
     >
       <header className="flex items-center gap-3">
         <Link href={`/profile/${post.author.handle}`} className="shrink-0">
@@ -132,7 +133,7 @@ export function PostCard({ post }: Props) {
             className="flex items-center gap-1.5 text-sm font-medium hover:underline underline-offset-2 w-fit"
           >
             <span className="truncate">{post.author.name}</span>
-            {verified && <BadgeCheck size={14} className="text-accent shrink-0" aria-label="Verified" />}
+            {verified && <BadgeCheck size={14} className="text-accent shrink-0" aria-label={t('verified')} />}
           </Link>
           <p className="text-xs text-muted truncate">
             <span>@{post.author.handle}</span>
@@ -144,7 +145,7 @@ export function PostCard({ post }: Props) {
           </p>
         </div>
         <button
-          aria-label="Post options"
+          aria-label={t('options')}
           className="text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface transition-colors"
         >
           <MoreHorizontal size={16} />
@@ -184,7 +185,7 @@ export function PostCard({ post }: Props) {
         <Action
           icon={<Heart size={17} className={cn(liked && 'fill-current text-danger')} />}
           label={formatCompact(likes)}
-          ariaLabel={liked ? 'Unlike' : 'Like'}
+          ariaLabel={liked ? t('unlike') : t('like')}
           pressed={liked}
           active={liked}
           tone="danger"
@@ -193,7 +194,7 @@ export function PostCard({ post }: Props) {
         <Action
           icon={<MessageCircle size={17} className={cn(openComments && 'text-info')} />}
           label={formatCompact(post.stats?.comments ?? 0)}
-          ariaLabel="Comments"
+          ariaLabel={t('comments')}
           pressed={openComments}
           active={openComments}
           tone="info"
@@ -202,7 +203,7 @@ export function PostCard({ post }: Props) {
         <Action
           icon={<Repeat2 size={17} className={cn(reposted && 'text-success')} />}
           label={formatCompact(reposts)}
-          ariaLabel={reposted ? 'Reposted' : 'Repost'}
+          ariaLabel={reposted ? t('repostedLabel') : t('repost')}
           pressed={reposted}
           active={reposted}
           tone="success"
@@ -210,13 +211,13 @@ export function PostCard({ post }: Props) {
         />
         <Action
           icon={<Bookmark size={17} className={cn(bookmarked && 'fill-current text-accent')} />}
-          ariaLabel={bookmarked ? 'Remove bookmark' : 'Bookmark'}
+          ariaLabel={bookmarked ? t('removeBookmark') : t('bookmark')}
           pressed={bookmarked}
           active={bookmarked}
           tone="accent"
           onClick={toggleBookmark}
         />
-        <Action icon={<Share2 size={17} />} ariaLabel="Share" tone="accent" onClick={share} />
+        <Action icon={<Share2 size={17} />} ariaLabel={t('share')} tone="accent" onClick={share} />
 
         {(post.stats?.views ?? 0) > 0 && (
           <span className="ml-auto hidden xs:flex items-center gap-1 px-2 text-2xs text-muted-2 tabular-nums">

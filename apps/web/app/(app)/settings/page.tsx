@@ -28,6 +28,7 @@ import {
   Briefcase
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/Button';
@@ -35,36 +36,37 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Input, Textarea } from '@/components/ui/Input';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { cn } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/errors';
 
 type TabId = 'profile' | 'connections' | 'account' | 'security' | 'appearance' | 'notifications';
 
-const TABS: { id: TabId; label: string; icon: typeof UserIcon }[] = [
-  { id: 'profile', label: 'Profile', icon: UserIcon },
-  { id: 'connections', label: 'Connections', icon: Link2 },
-  { id: 'account', label: 'Account', icon: Briefcase },
-  { id: 'security', label: 'Security', icon: Shield },
-  { id: 'appearance', label: 'Appearance', icon: Sun },
-  { id: 'notifications', label: 'Notifications', icon: Bell }
+const TABS: { id: TabId; icon: typeof UserIcon }[] = [
+  { id: 'profile', icon: UserIcon },
+  { id: 'connections', icon: Link2 },
+  { id: 'account', icon: Briefcase },
+  { id: 'security', icon: Shield },
+  { id: 'appearance', icon: Sun },
+  { id: 'notifications', icon: Bell }
 ];
 
 export default function SettingsPage() {
+  const t = useTranslations('settings');
   const [tab, setTab] = useState<TabId>('profile');
-  const user = useAuthStore((s) => s.user);
 
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <h1 className="font-display text-3xl tracking-tighter">Settings</h1>
-      <p className="mt-1 text-sm text-muted">Manage your profile, account and preferences.</p>
+      <h1 className="font-display text-3xl tracking-tighter">{t('title')}</h1>
+      <p className="mt-1 text-sm text-muted">{t('subtitle')}</p>
 
       <div className="mt-6 grid gap-6 sm:grid-cols-[200px_1fr]">
         {/* Vertical tab nav */}
         <nav className="flex sm:flex-col gap-1 overflow-x-auto sm:overflow-visible -mx-1 px-1 pb-1 sm:pb-0">
-          {TABS.map((t) => {
-            const active = tab === t.id;
+          {TABS.map((item) => {
+            const active = tab === item.id;
             return (
               <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
+                key={item.id}
+                onClick={() => setTab(item.id)}
                 className={cn(
                   'relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm whitespace-nowrap transition-colors shrink-0',
                   active ? 'text-fg' : 'text-muted hover:text-fg hover:bg-surface'
@@ -77,8 +79,8 @@ export default function SettingsPage() {
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
                 )}
-                <t.icon size={16} className="relative z-10 shrink-0" />
-                <span className="relative z-10 font-medium">{t.label}</span>
+                <item.icon size={16} className="relative z-10 shrink-0" />
+                <span className="relative z-10 font-medium">{t(`tabs.${item.id}`)}</span>
               </button>
             );
           })}
@@ -112,7 +114,7 @@ function Panel({
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="glass rounded-2xl p-5 sm:p-6">
+    <div className="panel rounded-2xl p-5 sm:p-6">
       <h2 className="font-display text-lg tracking-tight">{title}</h2>
       {desc && <p className="mt-0.5 text-sm text-muted">{desc}</p>}
       <div className="mt-5 space-y-4">{children}</div>
@@ -131,7 +133,7 @@ async function uploadImage(file: File): Promise<string> {
   });
   if (!res.ok) {
     const j = await res.json().catch(() => ({}));
-    throw new Error(j.error ?? 'Upload failed');
+    throw new Error(j.error ?? '');
   }
   return (await res.json()).url as string;
 }
@@ -139,6 +141,7 @@ async function uploadImage(file: File): Promise<string> {
 /* ─────────────── Profile ─────────────── */
 
 function ProfileTab() {
+  const t = useTranslations('settings');
   const qc = useQueryClient();
   const storeUser = useAuthStore((s) => s.user);
   const setStoreUser = useAuthStore((s) => s.setUser);
@@ -189,9 +192,9 @@ function ProfileTab() {
       const url = await uploadImage(file);
       if (kind === 'avatar') setForm((f) => ({ ...f, avatar: url }));
       else setProfile((p) => ({ ...p, cover: url }));
-      toast.success('Image uploaded');
-    } catch (e: any) {
-      toast.error(e.message ?? 'Upload failed');
+      toast.success(t('profile.imageUploaded'));
+    } catch (e) {
+      toast.error(e instanceof Error && e.message ? e.message : t('profile.uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -222,12 +225,12 @@ function ProfileTab() {
         hiring: profile.hiring
       });
       // reflect immediately in topbar/sidebar
-      if (updated?.data) setStoreUser({ ...(storeUser as any), ...updated.data });
+      if (updated?.data) setStoreUser({ ...storeUser, ...updated.data });
       qc.invalidateQueries({ queryKey: ['profile', handle] });
       qc.invalidateQueries({ queryKey: ['settings-profile', handle] });
-      toast.success('Profile saved');
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Could not save');
+      toast.success(t('profile.saved'));
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('couldNotSave')));
     } finally {
       setSaving(false);
     }
@@ -235,7 +238,7 @@ function ProfileTab() {
 
   if (isLoading)
     return (
-      <Panel title="Profile">
+      <Panel title={t('tabs.profile')}>
         <div className="grid place-items-center py-10">
           <Loader2 className="animate-spin text-muted" />
         </div>
@@ -244,11 +247,11 @@ function ProfileTab() {
 
   return (
     <Panel
-      title="Profile"
-      desc="This is how you appear across WORK."
+      title={t('tabs.profile')}
+      desc={t('profile.desc')}
       footer={
-        <Button variant="accent" magnetic loading={saving} onClick={save}>
-          <Check size={14} /> Save changes
+        <Button variant="accent" loading={saving} onClick={save}>
+          <Check size={14} /> {t('profile.saveChanges')}
         </Button>
       }
     >
@@ -256,16 +259,19 @@ function ProfileTab() {
       <div className="relative">
         <button
           onClick={() => coverInput.current?.click()}
-          className="group relative block w-full h-32 rounded-xl overflow-hidden border border-border bg-grad-aurora"
-          aria-label="Change banner"
+          className="group relative block w-full h-32 rounded-xl overflow-hidden border border-border"
+          aria-label={t('profile.changeBanner')}
         >
-          {profile.cover && <img src={profile.cover} alt="" className="w-full h-full object-cover" />}
+          {profile.cover && (
+            // eslint-disable-next-line @next/next/no-img-element -- cover is a user-provided URL from an arbitrary host
+            <img src={profile.cover} alt="" width={1200} height={128} className="w-full h-full object-cover" />
+          )}
           <span className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 group-hover:opacity-100 transition text-white text-xs">
             {uploading === 'cover' ? (
               <Loader2 size={18} className="animate-spin" />
             ) : (
               <>
-                <Camera size={16} className="mr-1.5" /> Change banner
+                <Camera size={16} className="mr-1.5" /> {t('profile.changeBanner')}
               </>
             )}
           </span>
@@ -282,9 +288,9 @@ function ProfileTab() {
           <button
             onClick={() => avatarInput.current?.click()}
             className="group relative rounded-full ring-4 ring-bg"
-            aria-label="Change photo"
+            aria-label={t('profile.changePhoto')}
           >
-            <Avatar src={form.avatar} name={form.name || 'You'} size="xl" />
+            <Avatar src={form.avatar} name={form.name || t('profile.you')} size="xl" />
             <span className="absolute inset-0 grid place-items-center rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition text-white">
               {uploading === 'avatar' ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
             </span>
@@ -300,22 +306,26 @@ function ProfileTab() {
       </div>
       <div className="h-6" />
 
-      <Input label="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
       <Input
-        label="Headline"
-        placeholder="e.g. Senior Frontend Engineer"
+        label={t('profile.fullName')}
+        value={form.name}
+        onChange={(e) => setForm({ ...form, name: e.target.value })}
+      />
+      <Input
+        label={t('profile.headline')}
+        placeholder={t('profile.headlinePlaceholder')}
         value={form.headline}
         onChange={(e) => setForm({ ...form, headline: e.target.value })}
       />
       <Input
-        label="Location"
-        placeholder="e.g. Algiers, Algeria"
+        label={t('profile.location')}
+        placeholder={t('profile.locationPlaceholder')}
         value={form.location}
         onChange={(e) => setForm({ ...form, location: e.target.value })}
       />
       <Textarea
-        label="Bio"
-        placeholder="Tell people who you are…"
+        label={t('profile.bio')}
+        placeholder={t('profile.bioPlaceholder')}
         value={form.bio}
         onChange={(e) => setForm({ ...form, bio: e.target.value })}
         className="min-h-28"
@@ -323,7 +333,7 @@ function ProfileTab() {
 
       {/* Skills */}
       <div>
-        <label className="text-xs font-medium text-fg-soft tracking-snug">Skills</label>
+        <label className="text-xs font-medium text-fg-soft tracking-snug">{t('profile.skills')}</label>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {form.skills.map((s) => (
             <span
@@ -333,7 +343,7 @@ function ProfileTab() {
               {s}
               <button
                 onClick={() => setForm((f) => ({ ...f, skills: f.skills.filter((x) => x !== s) }))}
-                aria-label={`Remove ${s}`}
+                aria-label={t('profile.removeSkill', { skill: s })}
                 className="text-muted hover:text-danger"
               >
                 <X size={11} />
@@ -344,7 +354,7 @@ function ProfileTab() {
         <div className="mt-2 flex gap-2">
           <Input
             value={skillInput}
-            placeholder="Add a skill…"
+            placeholder={t('profile.addSkill')}
             onChange={(e) => setSkillInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -353,7 +363,7 @@ function ProfileTab() {
               }
             }}
           />
-          <Button variant="glass" onClick={addSkill}>
+          <Button variant="panel" onClick={addSkill}>
             <Plus size={14} />
           </Button>
         </div>
@@ -362,12 +372,12 @@ function ProfileTab() {
       {/* Status toggles */}
       <div className="flex flex-wrap gap-3 pt-1">
         <Toggle
-          label="Open to work"
+          label={t('profile.openToWork')}
           checked={profile.openToWork}
           onChange={() => setProfile((p) => ({ ...p, openToWork: !p.openToWork }))}
         />
         <Toggle
-          label="Hiring"
+          label={t('profile.hiring')}
           checked={profile.hiring}
           onChange={() => setProfile((p) => ({ ...p, hiring: !p.hiring }))}
         />
@@ -378,15 +388,16 @@ function ProfileTab() {
 
 /* ─────────────── Connections ─────────────── */
 
-const SOCIALS: { key: string; label: string; icon: typeof Github; ph: string }[] = [
+const SOCIALS: { key: string; label?: string; icon: typeof Github; ph: string }[] = [
   { key: 'github', label: 'GitHub', icon: Github, ph: 'https://github.com/you' },
   { key: 'linkedin', label: 'LinkedIn', icon: Linkedin, ph: 'https://linkedin.com/in/you' },
   { key: 'twitter', label: 'Twitter / X', icon: Twitter, ph: 'https://x.com/you' },
-  { key: 'website', label: 'Website', icon: Globe, ph: 'https://yoursite.com' },
+  { key: 'website', icon: Globe, ph: 'https://yoursite.com' },
   { key: 'dribbble', label: 'Dribbble', icon: Dribbble, ph: 'https://dribbble.com/you' }
 ];
 
 function ConnectionsTab() {
+  const t = useTranslations('settings');
   const qc = useQueryClient();
   const handle = useAuthStore((s) => s.user?.handle);
   const { data, isLoading } = useQuery({
@@ -406,9 +417,9 @@ function ConnectionsTab() {
     try {
       await api.patch('/users/me/profile', { socials });
       qc.invalidateQueries({ queryKey: ['profile', handle] });
-      toast.success('Links saved');
+      toast.success(t('connections.saved'));
     } catch {
-      toast.error('Could not save');
+      toast.error(t('couldNotSave'));
     } finally {
       setSaving(false);
     }
@@ -416,7 +427,7 @@ function ConnectionsTab() {
 
   if (isLoading)
     return (
-      <Panel title="Connections">
+      <Panel title={t('tabs.connections')}>
         <div className="grid place-items-center py-10">
           <Loader2 className="animate-spin text-muted" />
         </div>
@@ -425,18 +436,18 @@ function ConnectionsTab() {
 
   return (
     <Panel
-      title="Connections"
-      desc="Links shown on your public profile."
+      title={t('tabs.connections')}
+      desc={t('connections.desc')}
       footer={
-        <Button variant="accent" magnetic loading={saving} onClick={save}>
-          <Check size={14} /> Save links
+        <Button variant="accent" loading={saving} onClick={save}>
+          <Check size={14} /> {t('connections.save')}
         </Button>
       }
     >
       {SOCIALS.map((s) => (
         <Input
           key={s.key}
-          label={s.label}
+          label={s.label ?? t('connections.website')}
           leading={<s.icon size={15} />}
           placeholder={s.ph}
           value={socials[s.key] ?? ''}
@@ -450,6 +461,7 @@ function ConnectionsTab() {
 /* ─────────────── Account ─────────────── */
 
 function AccountTab() {
+  const t = useTranslations('settings');
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const logoutStore = useAuthStore((s) => s.logout);
@@ -465,18 +477,18 @@ function AccountTab() {
   }
 
   return (
-    <Panel title="Account" desc="Your account details.">
-      <Field label="Email" value={user?.email ?? '—'} />
-      <Field label="Username" value={`@${user?.handle ?? ''}`} />
-      <Field label="Role" value={user?.role ?? '—'} />
+    <Panel title={t('tabs.account')} desc={t('account.desc')}>
+      <Field label={t('account.email')} value={user?.email ?? '—'} />
+      <Field label={t('account.username')} value={`@${user?.handle ?? ''}`} />
+      <Field label={t('account.role')} value={user?.role ?? '—'} />
       <div className="flex flex-wrap gap-2 pt-2">
-        <Button variant="glass" asChild>
+        <Button variant="panel" asChild>
           <Link href={`/profile/${user?.handle}`}>
-            View public profile <ArrowUpRight size={14} />
+            {t('account.viewPublicProfile')} <ArrowUpRight size={14} />
           </Link>
         </Button>
-        <Button variant="glass" onClick={logout} className="text-danger hover:text-danger">
-          <LogOut size={14} /> Log out
+        <Button variant="panel" onClick={logout} className="text-danger hover:text-danger">
+          <LogOut size={14} /> {t('account.logOut')}
         </Button>
       </div>
     </Panel>
@@ -495,23 +507,24 @@ function Field({ label, value }: { label: string; value: string }) {
 /* ─────────────── Security ─────────────── */
 
 function SecurityTab() {
+  const t = useTranslations('settings');
   const [cur, setCur] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
   const [saving, setSaving] = useState(false);
 
   async function submit() {
-    if (next.length < 8) return toast.error('New password must be at least 8 characters');
-    if (next !== confirm) return toast.error('Passwords do not match');
+    if (next.length < 8) return toast.error(t('security.minLength'));
+    if (next !== confirm) return toast.error(t('security.mismatch'));
     setSaving(true);
     try {
       await api.post('/auth/change-password', { currentPassword: cur, newPassword: next });
       setCur('');
       setNext('');
       setConfirm('');
-      toast.success('Password changed');
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Could not change password');
+      toast.success(t('security.changed'));
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('security.changeFailed')));
     } finally {
       setSaving(false);
     }
@@ -519,28 +532,28 @@ function SecurityTab() {
 
   return (
     <Panel
-      title="Security"
-      desc="Change your password. This signs out other devices."
+      title={t('tabs.security')}
+      desc={t('security.desc')}
       footer={
-        <Button variant="accent" magnetic loading={saving} disabled={!cur || !next || !confirm} onClick={submit}>
-          Update password
+        <Button variant="accent" loading={saving} disabled={!cur || !next || !confirm} onClick={submit}>
+          {t('security.submit')}
         </Button>
       }
     >
-      <Input label="Current password" type="password" value={cur} onChange={(e) => setCur(e.target.value)} />
+      <Input label={t('security.current')} type="password" value={cur} onChange={(e) => setCur(e.target.value)} />
       <Input
-        label="New password"
+        label={t('security.new')}
         type="password"
-        hint="At least 8 characters."
+        hint={t('security.hint')}
         value={next}
         onChange={(e) => setNext(e.target.value)}
       />
       <Input
-        label="Confirm new password"
+        label={t('security.confirm')}
         type="password"
         value={confirm}
         onChange={(e) => setConfirm(e.target.value)}
-        error={confirm && next !== confirm ? 'Does not match' : undefined}
+        error={confirm && next !== confirm ? t('security.doesNotMatch') : undefined}
       />
     </Panel>
   );
@@ -549,14 +562,15 @@ function SecurityTab() {
 /* ─────────────── Appearance ─────────────── */
 
 function AppearanceTab() {
+  const t = useTranslations('settings');
   const { theme, setTheme } = useTheme();
   return (
-    <Panel title="Appearance" desc="How WORK looks for you.">
-      <Row label="Theme" hint="Light like LinkedIn, dark like X.">
+    <Panel title={t('tabs.appearance')} desc={t('appearance.desc')}>
+      <Row label={t('appearance.theme')} hint={t('appearance.themeHint')}>
         <div className="inline-flex rounded-pill border border-border p-0.5">
           {[
-            { id: 'light', label: 'Light', icon: <Sun size={14} /> },
-            { id: 'dark', label: 'Dark', icon: <Moon size={14} /> }
+            { id: 'light', label: t('appearance.light'), icon: <Sun size={14} /> },
+            { id: 'dark', label: t('appearance.dark'), icon: <Moon size={14} /> }
           ].map((o) => {
             const active = theme === o.id;
             return (
@@ -583,7 +597,7 @@ function AppearanceTab() {
           })}
         </div>
       </Row>
-      <Row label="Language" hint="Interface language.">
+      <Row label={t('language')} hint={t('appearance.languageHint')}>
         <LanguageSwitcher />
       </Row>
     </Panel>
@@ -592,42 +606,21 @@ function AppearanceTab() {
 
 /* ─────────────── Notifications ─────────────── */
 
-const NOTIF_GROUPS: { label: string; types: { id: string; label: string }[] }[] = [
-  {
-    label: 'Social',
-    types: [
-      { id: 'like', label: 'Likes on your posts' },
-      { id: 'comment', label: 'Comments' },
-      { id: 'follow', label: 'New followers' },
-      { id: 'friend_request', label: 'Connection requests' }
-    ]
-  },
-  {
-    label: 'Messages & jobs',
-    types: [
-      { id: 'message', label: 'Direct messages' },
-      { id: 'job_match', label: 'New job matches' },
-      { id: 'application_status', label: 'Application updates' }
-    ]
-  },
-  {
-    label: 'System',
-    types: [
-      { id: 'badge_unlocked', label: 'Badges unlocked' },
-      { id: 'level_up', label: 'Level ups' },
-      { id: 'system', label: 'Product updates' }
-    ]
-  }
+const NOTIF_GROUPS: { id: string; types: string[] }[] = [
+  { id: 'social', types: ['like', 'comment', 'follow', 'friend_request'] },
+  { id: 'messagesJobs', types: ['message', 'job_match', 'application_status'] },
+  { id: 'system', types: ['badge_unlocked', 'level_up', 'system'] }
 ];
 const MUTE_OPTIONS = [
-  { label: 'Off', hours: 0 },
-  { label: '1h', hours: 1 },
-  { label: '8h', hours: 8 },
-  { label: '24h', hours: 24 },
-  { label: '1 week', hours: 168 }
-];
+  { key: 'off', hours: 0 },
+  { key: 'h1', hours: 1 },
+  { key: 'h8', hours: 8 },
+  { key: 'h24', hours: 24 },
+  { key: 'week', hours: 168 }
+] as const;
 
 function NotificationsTab() {
+  const t = useTranslations('settings');
   const { data } = useQuery<{ push?: Record<string, boolean>; mutedUntil?: string | null }>({
     queryKey: ['notif-prefs'],
     queryFn: async () => (await api.get('/notifications/prefs')).data.data
@@ -653,9 +646,9 @@ function NotificationsTab() {
     try {
       await api.patch('/notifications/prefs', { push });
       setDirty(false);
-      toast.success('Preferences saved');
+      toast.success(t('notifications.saved'));
     } catch {
-      toast.error('Could not save');
+      toast.error(t('couldNotSave'));
     } finally {
       setSaving(false);
     }
@@ -663,25 +656,31 @@ function NotificationsTab() {
   async function setMute(hours: number) {
     try {
       await api.patch('/notifications/prefs', { mutedHours: hours });
-      toast.success(hours ? `Muted ${hours >= 24 ? hours / 24 + 'd' : hours + 'h'}` : 'Unmuted');
+      toast.success(
+        hours
+          ? hours >= 24
+            ? t('notifications.mutedDays', { count: hours / 24 })
+            : t('notifications.mutedHours', { count: hours })
+          : t('notifications.unmuted')
+      );
     } catch {
-      toast.error('Could not update');
+      toast.error(t('couldNotUpdate'));
     }
   }
 
   return (
     <Panel
-      title="Notifications"
-      desc="Choose what reaches you."
+      title={t('tabs.notifications')}
+      desc={t('notifications.desc')}
       footer={
         dirty ? (
-          <Button variant="accent" magnetic loading={saving} onClick={savePush}>
-            <Check size={14} /> Save
+          <Button variant="accent" loading={saving} onClick={savePush}>
+            <Check size={14} /> {t('notifications.save')}
           </Button>
         ) : undefined
       }
     >
-      <Row label="Pause all" hint="Temporarily mute everything.">
+      <Row label={t('notifications.pauseAll')} hint={t('notifications.pauseAllHint')}>
         <div className="flex flex-wrap gap-1.5">
           {MUTE_OPTIONS.map((o) => (
             <button
@@ -695,25 +694,27 @@ function NotificationsTab() {
               )}
             >
               {o.hours > 0 && o.hours === mutedHours && <BellOff size={11} />}
-              {o.label}
+              {t(`notifications.mute.${o.key}`)}
             </button>
           ))}
         </div>
       </Row>
       {NOTIF_GROUPS.map((g) => (
-        <div key={g.label}>
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-caps text-muted-2">{g.label}</p>
+        <div key={g.id}>
+          <p className="mb-2 font-mono text-[10px] uppercase tracking-caps text-muted-2">
+            {t(`notifications.groups.${g.id}`)}
+          </p>
           <div className="divide-y divide-border rounded-xl border border-border">
-            {g.types.map((t) => (
-              <div key={t.id} className="flex items-center justify-between gap-4 px-3.5 py-2.5">
-                <span className="text-sm">{t.label}</span>
+            {g.types.map((typeId) => (
+              <div key={typeId} className="flex items-center justify-between gap-4 px-3.5 py-2.5">
+                <span className="text-sm">{t(`notifications.types.${typeId}`)}</span>
                 <Switch
-                  checked={push[t.id] !== false}
+                  checked={push[typeId] !== false}
                   onChange={() => {
-                    setPush((p) => ({ ...p, [t.id]: !(p[t.id] !== false) }));
+                    setPush((p) => ({ ...p, [typeId]: !(p[typeId] !== false) }));
                     setDirty(true);
                   }}
-                  label={t.label}
+                  label={t(`notifications.types.${typeId}`)}
                 />
               </div>
             ))}

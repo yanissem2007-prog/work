@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useAuthStore } from '@/stores/authStore';
@@ -13,13 +14,12 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
+import { JOB_TYPES, EXPERIENCE_LEVELS, REGIONS } from '@/components/jobs/JobFilters';
 import type { Company, JobType, ExperienceLevel } from '@work/types';
-
-const TYPES: JobType[] = ['full-time', 'part-time', 'internship', 'contract'];
-const LEVELS: ExperienceLevel[] = ['intern', 'entry', 'mid', 'senior', 'staff', 'principal'];
-const REGIONS = ['Centre', 'Est', 'Ouest', 'Sud', 'Hauts-Plateaux'];
+import { apiErrorMessage } from '@/lib/errors';
 
 export default function NewJobPage() {
+  const t = useTranslations('jobs');
   const router = useRouter();
   useAuth({ required: true, roles: ['recruiter', 'company', 'admin'] });
 
@@ -53,7 +53,7 @@ export default function NewJobPage() {
 
   async function submit() {
     if (!companyId || !title.trim() || description.length < 20) {
-      toast.error('Fill in company, title and at least a short description');
+      toast.error(t('form.missingFields'));
       return;
     }
     setBusy(true);
@@ -71,11 +71,11 @@ export default function NewJobPage() {
         salaryMax: salaryMax || undefined,
         skills
       });
-      toast.success('Job posted');
+      toast.success(t('form.posted'));
       queryClient.invalidateQueries({ queryKey: ['agent-brief'] });
       router.push(`/jobs/${r.data.data._id}`);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Could not post');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('form.postFailed')));
     } finally {
       setBusy(false);
     }
@@ -84,8 +84,8 @@ export default function NewJobPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <header>
-        <h1 className="font-display text-3xl tracking-tighter">Post a job</h1>
-        <p className="text-sm text-muted mt-1">Reach 240k+ active professionals.</p>
+        <h1 className="font-display text-3xl tracking-tighter">{t('postJob')}</h1>
+        <p className="text-sm text-muted mt-1">{t('form.subtitle')}</p>
       </header>
 
       {companies?.length === 0 && (
@@ -100,8 +100,8 @@ export default function NewJobPage() {
       )}
 
       {companies && companies.length > 0 && (
-        <Card variant="glass">
-          <p className="text-eyebrow mb-3">Company</p>
+        <Card variant="panel">
+          <p className="text-eyebrow mb-3">{t('form.company')}</p>
           <div className="flex flex-wrap gap-2">
             {companies.map((c) => (
               <button
@@ -122,48 +122,48 @@ export default function NewJobPage() {
         </Card>
       )}
 
-      <Card variant="glass" className="space-y-4">
+      <Card variant="panel" className="space-y-4">
         <Input
-          label="Job title"
+          label={t('form.jobTitle')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Senior Product Engineer"
+          placeholder={t('form.jobTitlePlaceholder')}
         />
         <Textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="What does this role do? What does success look like in 90 days?"
+          placeholder={t('form.descriptionPlaceholder')}
           className="min-h-48"
         />
         <p className="text-2xs text-muted text-right">{description.length} / 20000</p>
       </Card>
 
-      <Card variant="glass" className="grid sm:grid-cols-2 gap-4">
+      <Card variant="panel" className="grid sm:grid-cols-2 gap-4">
         <div>
-          <p className="text-2xs uppercase tracking-caps text-muted mb-2">Type</p>
+          <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('form.type')}</p>
           <div className="flex flex-wrap gap-1.5">
-            {TYPES.map((t) => (
-              <Chip key={t} active={type === t} onClick={() => setType(t)}>
-                {t.replace('-', ' ')}
+            {JOB_TYPES.map((jt) => (
+              <Chip key={jt} active={type === jt} onClick={() => setType(jt)}>
+                {t(`types.${jt}`)}
               </Chip>
             ))}
           </div>
         </div>
         <div>
-          <p className="text-2xs uppercase tracking-caps text-muted mb-2">Experience</p>
+          <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('level')}</p>
           <div className="flex flex-wrap gap-1.5">
-            {LEVELS.map((l) => (
+            {EXPERIENCE_LEVELS.map((l) => (
               <Chip key={l} active={experienceLevel === l} onClick={() => setExperienceLevel(l)}>
-                {l}
+                {t(`levels.${l}`)}
               </Chip>
             ))}
           </div>
         </div>
       </Card>
 
-      <Card variant="glass" className="space-y-4">
+      <Card variant="panel" className="space-y-4">
         <label className="flex items-center justify-between cursor-pointer">
-          <span className="text-sm font-medium">Remote</span>
+          <span className="text-sm font-medium">{t('remote')}</span>
           <input
             type="checkbox"
             checked={remote}
@@ -173,17 +173,17 @@ export default function NewJobPage() {
         </label>
         <div className="grid sm:grid-cols-2 gap-3">
           <Input
-            label="Location"
-            placeholder="Alger / Oran / Constantine"
+            label={t('form.location')}
+            placeholder={t('form.locationPlaceholder')}
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           />
           <div>
-            <p className="text-2xs uppercase tracking-caps text-muted mb-2">Region</p>
+            <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('region')}</p>
             <div className="flex flex-wrap gap-1.5">
               {REGIONS.map((r) => (
                 <Chip key={r} active={region === r} onClick={() => setRegion(region === r ? '' : r)}>
-                  {r}
+                  {t(`regions.${r}`)}
                 </Chip>
               ))}
             </div>
@@ -191,30 +191,30 @@ export default function NewJobPage() {
         </div>
       </Card>
 
-      <Card variant="glass">
-        <p className="text-eyebrow mb-3">Monthly salary range (DZD)</p>
+      <Card variant="panel">
+        <p className="text-eyebrow mb-3">{t('form.salaryRange')}</p>
         <div className="grid sm:grid-cols-2 gap-3">
           <Input
             type="number"
             leading={<span className="text-xs">DA</span>}
-            placeholder="Min"
+            placeholder={t('form.min')}
             value={salaryMin}
             onChange={(e) => setSalaryMin(e.target.value === '' ? '' : Number(e.target.value))}
           />
           <Input
             type="number"
             leading={<span className="text-xs">DA</span>}
-            placeholder="Max"
+            placeholder={t('form.max')}
             value={salaryMax}
             onChange={(e) => setSalaryMax(e.target.value === '' ? '' : Number(e.target.value))}
           />
         </div>
       </Card>
 
-      <Card variant="glass">
-        <p className="text-eyebrow mb-3">Skills</p>
+      <Card variant="panel">
+        <p className="text-eyebrow mb-3">{t('skills')}</p>
         <Input
-          placeholder="Type a skill, press Enter"
+          placeholder={t('form.skillPlaceholder')}
           value={skillInput}
           onChange={(e) => setSkillInput(e.target.value)}
           onKeyDown={(e) => {
@@ -238,13 +238,13 @@ export default function NewJobPage() {
       <Button
         variant="accent"
         size="lg"
-        magnetic
+
         className="w-full"
         loading={busy}
         onClick={submit}
         disabled={!companyId || !title.trim() || description.length < 20}
       >
-        Publish job <ArrowRight size={16} />
+        {t('form.publish')} <ArrowRight size={16} />
       </Button>
     </div>
   );

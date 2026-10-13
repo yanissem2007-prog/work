@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import { UserModel } from '../auth/auth.model';
 import { CoachSessionModel } from '../coach/coach.model';
 import { RoadmapModel } from '../roadmap/roadmap.model';
@@ -36,7 +35,7 @@ async function buildPayload(userId: string, name: string): Promise<DigestPayload
   const inSevenDays = new Date(Date.now() + 7 * 86_400_000);
   const upcomingSteps: DigestPayload['upcomingSteps'] = [];
   for (const s of sessions) {
-    for (const step of (s.plan ?? []) as any[]) {
+    for (const step of s.plan ?? []) {
       if (!step.done && step.due && new Date(step.due) <= inSevenDays) {
         upcomingSteps.push({
           title: step.title,
@@ -46,7 +45,7 @@ async function buildPayload(userId: string, name: string): Promise<DigestPayload
     }
   }
   for (const rm of roadmaps) {
-    for (const phase of (rm.phases ?? []) as any[]) {
+    for (const phase of rm.phases ?? []) {
       for (const step of phase.steps ?? []) {
         if (!step.done) upcomingSteps.push({ title: `${phase.title} · ${step.title}`, due: 'this week' });
       }
@@ -58,7 +57,7 @@ async function buildPayload(userId: string, name: string): Promise<DigestPayload
   let topMatches: DigestPayload['topMatches'] = [];
   try {
     const m = await matchService.topForUser(userId, 3);
-    topMatches = m.map((x: any) => ({
+    topMatches = m.map((x) => ({
       title: x.job?.title ?? 'Role',
       company: x.job?.company?.name,
       href: `${SITE}/jobs/${x.jobId ?? x.job?._id}`

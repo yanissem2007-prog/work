@@ -1,4 +1,4 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 
 const RoomSchema = new Schema(
   {
@@ -58,5 +58,6 @@ const MessageSchema = new Schema(
 );
 MessageSchema.index({ roomId: 1, createdAt: -1 });
 
+export type Room = InferSchemaType<typeof RoomSchema> & { _id: Types.ObjectId };
 export const RoomModel = model('Room', RoomSchema);
 export const MessageModel = model('Message', MessageSchema);

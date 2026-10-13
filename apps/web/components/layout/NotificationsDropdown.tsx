@@ -5,21 +5,18 @@ import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Settings as SettingsIcon, CheckCheck } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
 import { useSocket } from '@/providers/SocketProvider';
 import { Button } from '@/components/ui/Button';
 import { NotificationRow, type NotificationRowData } from '@/components/notifications/NotificationRow';
 import { cn } from '@/lib/utils';
 
-const TABS = [
-  { id: 'all', label: 'All' },
-  { id: 'social', label: 'Social' },
-  { id: 'jobs', label: 'Jobs' },
-  { id: 'messages', label: 'Messages' }
-] as const;
+const TABS = [{ id: 'all' }, { id: 'social' }, { id: 'jobs' }, { id: 'messages' }] as const;
 type Tab = (typeof TABS)[number]['id'];
 
 export function NotificationsDropdown() {
+  const t = useTranslations('notifications');
   const qc = useQueryClient();
   const socket = useSocket();
   const [open, setOpen] = useState(false);
@@ -64,7 +61,7 @@ export function NotificationsDropdown() {
   return (
     <Dropdown.Root open={open} onOpenChange={setOpen}>
       <Dropdown.Trigger asChild>
-        <Button size="icon" variant="ghost" aria-label="Notifications" className="relative">
+        <Button size="icon" variant="ghost" aria-label={t('title')} className="relative">
           <motion.span
             key={unread}
             initial={{ scale: 1 }}
@@ -80,7 +77,7 @@ export function NotificationsDropdown() {
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
-                className="absolute top-1 right-1 size-4 text-[10px] grid place-items-center rounded-full bg-accent text-accent-fg font-medium tabular-nums shadow-glow"
+                className="absolute top-1 right-1 size-4 text-[10px] grid place-items-center rounded-full bg-accent text-accent-fg font-medium tabular-nums"
               >
                 {unread > 9 ? '9+' : unread}
               </motion.span>
@@ -95,15 +92,15 @@ export function NotificationsDropdown() {
             initial={{ opacity: 0, y: -8, scale: 0.97, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="w-[400px] max-w-[92vw] glass-strong rounded-2xl shadow-xl border border-border z-[80] overflow-hidden"
+            className="w-[400px] max-w-[92vw] panel rounded-2xl shadow-xl border border-border z-[80] overflow-hidden"
           >
             <header className="px-4 py-3 border-b border-border flex items-center gap-2">
-              <p className="font-medium text-sm flex-1">Notifications</p>
+              <p className="font-medium text-sm flex-1">{t('title')}</p>
               <button
                 onClick={markAllRead}
                 className="text-2xs text-accent hover:underline inline-flex items-center gap-1"
               >
-                <CheckCheck size={11} /> Mark read
+                <CheckCheck size={11} /> {t('markRead')}
               </button>
               <Link
                 href="/settings"
@@ -115,13 +112,13 @@ export function NotificationsDropdown() {
             </header>
 
             <div className="px-2 pt-2 flex gap-1">
-              {TABS.map((t) => {
-                const active = tab === t.id;
-                const count = t.id === 'all' ? counts.data?.total : counts.data?.byCategory[t.id as string];
+              {TABS.map((item) => {
+                const active = tab === item.id;
+                const count = item.id === 'all' ? counts.data?.total : counts.data?.byCategory[item.id as string];
                 return (
                   <button
-                    key={t.id}
-                    onClick={() => setTab(t.id)}
+                    key={item.id}
+                    onClick={() => setTab(item.id)}
                     className={cn(
                       'relative rounded-pill px-2.5 py-1 text-xs flex items-center gap-1 transition',
                       active ? 'text-fg' : 'text-muted hover:text-fg'
@@ -134,7 +131,7 @@ export function NotificationsDropdown() {
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                       />
                     )}
-                    <span className="relative z-10">{t.label}</span>
+                    <span className="relative z-10">{t(`categories.${item.id}`)}</span>
                     {count !== undefined && count > 0 && (
                       <span className="relative z-10 text-[10px] px-1 rounded-full bg-accent text-accent-fg tabular-nums">
                         {count}
@@ -146,9 +143,9 @@ export function NotificationsDropdown() {
             </div>
 
             <div className="max-h-[420px] overflow-y-auto px-2 py-2">
-              {list.isLoading && <p className="text-center text-xs text-muted py-6">Loading…</p>}
+              {list.isLoading && <p className="text-center text-xs text-muted py-6">{t('loading')}</p>}
               {!list.isLoading && (list.data?.length ?? 0) === 0 && (
-                <p className="text-center text-xs text-muted py-10">Nothing here.</p>
+                <p className="text-center text-xs text-muted py-10">{t('nothingHere')}</p>
               )}
               <div className="space-y-1">
                 <AnimatePresence initial={false}>
@@ -181,7 +178,7 @@ export function NotificationsDropdown() {
                 onClick={() => setOpen(false)}
                 className="block text-center py-2.5 text-xs text-accent hover:bg-surface transition"
               >
-                View all notifications →
+                {t('viewAll')}
               </Link>
             </footer>
           </motion.div>

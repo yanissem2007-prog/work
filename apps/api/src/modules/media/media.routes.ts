@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import crypto from 'crypto';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -7,6 +8,16 @@ import { env } from '../../config/env';
 import { HttpError } from '../../middleware/error';
 
 export const mediaRouter = Router();
+
+// The folder is concatenated into the signed string, so it must not be able to
+// smuggle extra parameters (`&overwrite=true`, `&public_id=�`) into the signature.
+const SignDto = z.object({
+  folder: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/)
+    .max(100)
+    .optional()
+});
 
 /**
  * Sign a Cloudinary unsigned-direct-upload request.
@@ -20,7 +31,7 @@ mediaRouter.post(
       throw new HttpError(503, 'NOT_CONFIGURED', 'Cloudinary not configured');
     }
     const timestamp = Math.floor(Date.now() / 1000);
-    const folder = (req.body.folder as string | undefined) ?? `work/${req.user!.sub}`;
+    const folder = SignDto.parse(req.body ?? {}).folder ?? `work/${req.user!.sub}`;
     const params = `folder=${folder}&timestamp=${timestamp}`;
     const signature = crypto
       .createHash('sha1')

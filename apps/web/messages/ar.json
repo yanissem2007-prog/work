@@ -23,7 +23,9 @@
     "notifications": "الإشعارات",
     "sectionCareer": "المسار المهني",
     "sectionNetwork": "الشبكة",
-    "sectionYou": "أنت"
+    "sectionYou": "أنت",
+    "level": "المستوى {level}",
+    "replayTour": "إعادة الجولة"
   },
   "common": {
     "save": "حفظ",
@@ -58,7 +60,110 @@
     "forgotPassword": "هل نسيت كلمة المرور؟",
     "noAccount": "جديد هنا؟",
     "createAccount": "إنشاء حساب",
-    "haveAccount": "لديك حساب بالفعل؟"
+    "haveAccount": "لديك حساب بالفعل؟",
+    "or": "أو",
+    "enterApp": "ادخل إلى WORK",
+    "backToSignIn": "العودة إلى تسجيل الدخول",
+    "checkInbox": "تحقّق من بريدك الوارد.",
+    "login": {
+      "title": "مرحبًا بعودتك.",
+      "subtitle": "سجّل الدخول لمواصلة مسيرتك المهنية.",
+      "invalidCredentials": "بيانات الاعتماد غير صحيحة"
+    },
+    "register": {
+      "steps": {
+        "you": "أنت",
+        "account": "الحساب",
+        "details": "التفاصيل",
+        "done": "تم"
+      },
+      "stepOf": "الخطوة {current} / {total}",
+      "welcomeTitle": "مرحبًا بك في <brand>WORK</brand>.",
+      "welcomeSubtitle": "اختر صفتك، وسنكيّف التجربة وفقًا لها.",
+      "roles": {
+        "student": {
+          "label": "طالب",
+          "desc": "ابحث عن تدريبات، وأنشئ سيرتك الذاتية، وتعلّم."
+        },
+        "recruiter": {
+          "label": "مسؤول توظيف",
+          "desc": "وظّف أفضل الكفاءات بسرعة."
+        },
+        "company": {
+          "label": "شركة",
+          "desc": "أدِر الوظائف وصفحة علامتك التجارية."
+        },
+        "university": {
+          "label": "جامعة",
+          "desc": "وثّق طلابك وشارك برامجك."
+        }
+      },
+      "accountTitle": "أنشئ حسابك",
+      "accountSubtitle": "استخدم اسمك الحقيقي ليتمكّن معارفك من العثور عليك.",
+      "passwordHint": "8 أحرف على الأقل.",
+      "detailsTitle": "بعض التفاصيل الأخيرة",
+      "detailsStudent": "أخبرنا أين تدرس.",
+      "detailsCompany": "ما الشركة التي تمثّلها؟",
+      "detailsUniversity": "ما المؤسسة التي تسجّلها؟",
+      "universityOptional": "الجامعة (اختياري)",
+      "yearOfStudy": "السنة الدراسية",
+      "companyName": "اسم الشركة",
+      "universityName": "اسم الجامعة",
+      "headlineOptional": "المسمّى المهني (اختياري)",
+      "createMyAccount": "أنشئ حسابي",
+      "doneTitle": "تم التسجيل.",
+      "doneSubtitle": "أرسلنا رابط تحقّق إلى <strong>{email}</strong>.",
+      "genericError": "حدث خطأ ما"
+    },
+    "validation": {
+      "tooShort": "قصير جدًا",
+      "handleTooShort": "3 أحرف على الأقل",
+      "handleFormat": "أحرف لاتينية صغيرة وأرقام وشرطات سفلية فقط",
+      "invalidEmail": "بريد إلكتروني غير صالح",
+      "passwordMin": "8 أحرف على الأقل"
+    },
+    "forgot": {
+      "subtitle": "أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة التعيين.",
+      "send": "إرسال رابط إعادة التعيين",
+      "sentBody": "إذا كان <strong>{email}</strong> مرتبطًا بحساب، فإن رابط إعادة التعيين في طريقه إليك. تنتهي صلاحيته خلال 30 دقيقة."
+    },
+    "reset": {
+      "title": "عيّن كلمة مرور جديدة",
+      "subtitle": "اختر كلمة مرور قوية يسهل تذكّرها.",
+      "newPassword": "كلمة المرور الجديدة",
+      "confirmPassword": "تأكيد كلمة المرور",
+      "submit": "إعادة تعيين كلمة المرور",
+      "mismatch": "كلمتا المرور غير متطابقتين",
+      "success": "تمت إعادة تعيين كلمة المرور. يُرجى تسجيل الدخول.",
+      "invalidLink": "الرابط غير صالح أو منتهي الصلاحية"
+    },
+    "verifyEmail": {
+      "verifying": "جارٍ التحقق من بريدك الإلكتروني…",
+      "successTitle": "تم التحقق من البريد الإلكتروني.",
+      "successBody": "تم تفعيل حسابك بالكامل. أهلًا بك.",
+      "failTitle": "الرابط غير صالح أو منتهي الصلاحية.",
+      "failBody": "سجّل الدخول واطلب رسالة تحقّق جديدة."
+    },
+    "otp": {
+      "eyebrow": "تحقّق آمن",
+      "sentTo": "أُرسل الرمز إلى <strong>{email}</strong>",
+      "verifying": "جارٍ التحقق…",
+      "verified": "تم التحقق — جارٍ الدخول إلى WORK",
+      "expiresIn": "تنتهي الصلاحية خلال {time}",
+      "expired": "انتهت صلاحية الرمز",
+      "resend": "إعادة الإرسال",
+      "resendIn": "إعادة الإرسال بعد {seconds} ث",
+      "submit": "تحقّق وتابع",
+      "warning": "لا تشارك هذا الرمز أبدًا. لن يطلبه منك فريق WORK إطلاقًا.",
+      "noSession": "لا توجد جلسة تحقّق نشطة.",
+      "wrongCode": "رمز خاطئ",
+      "failed": "فشل التحقق",
+      "resent": "تم إرسال رمز جديد",
+      "resendFailed": "تعذّرت إعادة الإرسال"
+    },
+    "oauth": {
+      "signingIn": "جارٍ تسجيل دخولك…"
+    }
   },
   "onboarding": {
     "welcome": {
@@ -76,7 +181,115 @@
     "joinCommunity": "انضم إلى مجتمع",
     "postFeed": "انشر في المستجدات",
     "generateRoadmap": "أنشئ خريطة طريق بالذكاء الاصطناعي",
-    "chatAi": "تحدّث مع الذكاء الاصطناعي"
+    "chatAi": "تحدّث مع الذكاء الاصطناعي",
+    "stepEyebrow": "الخطوة {number} · {label}",
+    "skipAria": "تخطي التعريف",
+    "skipHint": "تخطٍّ",
+    "goToStep": "الانتقال إلى الخطوة {number}",
+    "previous": "السابق",
+    "xp": "{xp} XP",
+    "xpGain": "+{xp} XP",
+    "earnAll": "اكسب <strong>{xp}</strong> XP بإتمامها جميعًا.",
+    "steps": {
+      "welcome": {
+        "eyebrow": "بدء التشغيل",
+        "title": "مرحبًا بك في <accent>WORK</accent>.",
+        "body": "أنت على وشك دخول نظام تشغيل مسارك المهني. وظائف، مجتمعات، ذكاء اصطناعي، تحفيز باللعب — كل ذلك في مكان واحد.",
+        "guide": "مرحبًا. أنا WORK AI. سأرشدك عبر كل شيء في أقل من دقيقتين."
+      },
+      "identity": {
+        "eyebrow": "الهوية",
+        "title": "أنشئ <accent>هويتك</accent>.",
+        "body": "الملف الشخصي، الصورة، النبذة، المهارات، معرض الأعمال، السيرة الذاتية — يرى مسؤولو التوظيف كل ذلك.",
+        "guide": "الملف الشخصي المكتمل يسهّل على مسؤولي التوظيف ملاحظتك."
+      },
+      "jobs": {
+        "eyebrow": "الفرص",
+        "title": "اكتشف <accent>وظائف</accent> تختارك.",
+        "body": "ابحث في الوظائف المتاحة. يقترح الذكاء الاصطناعي الوظائف المناسبة ويشرح سبب ملاءمة كل منها لك.",
+        "guide": "توقّف عن تصفّح مواقع التوظيف بلا نهاية. دع الفرص تأتي إليك."
+      },
+      "social": {
+        "eyebrow": "الشبكة",
+        "title": "العالم <accent>الاجتماعي</accent>.",
+        "body": "انشر، أعجب، علّق، أعد النشر، احفظ. تابع من يصنعون المستقبل.",
+        "guide": "قيمة العلاقات تتراكم مع الوقت. ابنِها قبل أن تحتاج إليها."
+      },
+      "communities": {
+        "eyebrow": "المجتمعات",
+        "title": "اعثر على <accent>مجتمعك</accent>.",
+        "body": "مساحات على غرار Discord بقنوات وفعاليات وإشراف — للمهندسين والمصممين والطلاب ورواد الأعمال.",
+        "guide": "أفضل الفرص توجد داخل المجتمع المناسب. انضم إلى مجتمعين اليوم."
+      },
+      "ai": {
+        "eyebrow": "الذكاء الاصطناعي",
+        "title": "<accent>مساعدك</accent> الذكي.",
+        "body": "منشئ السيرة الذاتية، مولّد خرائط الطريق، أفكار المشاريع، مدرّب المسار المهني. متاح دائمًا. مصمّم لك دائمًا.",
+        "guide": "اضغط ⌘I من أي مكان — أنا على بُعد ضغطة زر."
+      },
+      "messaging": {
+        "eyebrow": "المراسلة",
+        "title": "تحدّث مع <accent>أي شخص</accent>.",
+        "body": "رسائل خاصة، محادثات جماعية، صندوق مسؤولي التوظيف. تفاعلات، مرفقات، حالة الاتصال، مؤشر الكتابة — كل ذلك في الوقت الفعلي.",
+        "guide": "تواصل مباشرة مع مسؤولي التوظيف — لا مزيد من الرسائل التي تضيع دون رد."
+      },
+      "gamification": {
+        "eyebrow": "التقدّم",
+        "title": "اكسب <accent>XP</accent>. افتح الشارات.",
+        "body": "كل إجراء يرفع مستواك ويطيل سلسلة نشاطك — مؤشر واضح يتراكم مع الوقت.",
+        "guide": "لديك بالفعل <strong><num>{xp}</num> XP</strong> — واصل التقدّم."
+      },
+      "mission": {
+        "eyebrow": "المهمة الأولى",
+        "title": "<accent>مهمتك الأولى</accent> تبدأ الآن.",
+        "body": "ست خطوات سريعة لفتح المنصة. كل خطوة تمنحك XP. وكل خطوة تُحدث فرقًا.",
+        "guide": "عشر دقائق فقط. وستشكر نفسك لاحقًا."
+      }
+    },
+    "scenes": {
+      "systemOnline": "النظام متصل",
+      "yourName": "اسمك",
+      "identityHeadline": "مهندس أول · الجزائر",
+      "cvScore": "تقييم الذكاء الاصطناعي لسيرتك: <b>{score}</b>",
+      "portfolioAttached": "تم إرفاق معرض الأعمال",
+      "match": "تطابق {percent}%",
+      "liveRoles": "وظائف متاحة",
+      "authorTime": "{name} · منذ {hours} س",
+      "socialPost": "أطلقنا اليوم تجربة التعريف المبنية على الذكاء الاصطناعي. 🚀",
+      "newFollowers": "متابعون جدد: +{count}",
+      "communityMeta": "قنوات · أعضاء",
+      "aiPrompt": "اقترح 5 وظائف تناسب مهاراتي.",
+      "aiReply": "وجدت 12 — أفضل 3 منها تطابق مهاراتك بنسبة 92%.",
+      "recruiterMessage": "مرحبًا سارة — هل أنتِ متاحة هذا الأسبوع؟",
+      "you": "أنت",
+      "replyThursday": "الخميس الساعة 3 مساءً؟",
+      "online": "متصل",
+      "stepComplete": "+{xp} XP — اكتملت الخطوة",
+      "streak": "سلسلة النشاط: {days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+      "missionUnlocked": "تم فتح المهمة {number}",
+      "profileXp": "الملف الشخصي +{xp} XP",
+      "aiGuideReady": "المرشد الذكي جاهز",
+      "roles": {
+        "seniorEngineer": "مهندس أول",
+        "foundingEngineer": "مهندس مؤسس",
+        "designEngineer": "مهندس تصميم",
+        "seniorProductDesigner": "مصمم منتجات أول",
+        "hrManager": "مسؤولة الموارد البشرية"
+      },
+      "remote": "عن بُعد",
+      "aiRewrote": "أعاد الذكاء الاصطناعي الصياغة",
+      "bulletsSharpened": "تم تحسين {count} نقطة.",
+      "atsReady": "متوافق مع ATS · {score}/100",
+      "membersShort": "{count} عضو",
+      "recruiterPortfolio": "مرحبًا سارة — أعجبني معرض أعمالك. هل أنتِ متاحة هذا الأسبوع؟",
+      "replyYes": "نعم! الخميس الساعة 3؟",
+      "recruitersViewed": "مسؤولو توظيف شاهدوا ملفك: {count}",
+      "cvPrompt": "أعد كتابة سيرتي الذاتية لمنصب مدير منتج أول.",
+      "cvReply": "أعدت صياغة {count} نقطة بنتائج قابلة للقياس.",
+      "founderMeta": "مؤسس · Atlas · منذ {hours} س",
+      "feedPost": "نطلق اليوم أول تجربة تعريف مبنية على الذكاء الاصطناعي. الفريق أبدع. 🚀",
+      "composing": "جارٍ كتابة منشور…"
+    }
   },
   "feed": {
     "title": "المستجدات",
@@ -85,7 +298,52 @@
     "trending": "الأكثر رواجًا",
     "forYou": "مقترح لك",
     "following": "أتابعهم",
-    "newPosts": "{count, plural, =1 {منشور جديد} other {# منشورات جديدة}}"
+    "newPosts": "{count, plural, =1 {منشور جديد} other {# منشورات جديدة}}",
+    "caughtUp": "{count, plural, zero {لقد اطّلعت على كل شيء} one {لقد اطّلعت على كل شيء · منشور واحد} two {لقد اطّلعت على كل شيء · منشوران} few {لقد اطّلعت على كل شيء · # منشورات} many {لقد اطّلعت على كل شيء · # منشورًا} other {لقد اطّلعت على كل شيء · # منشور}}",
+    "trendingSubtitle": "ما يتحدث عنه الناس",
+    "suggested": "مقترحات لك",
+    "composer": {
+      "posted": "تم النشر على شبكتك",
+      "publishFailed": "تعذّر نشر منشورك",
+      "uploadFailed": "فشل الرفع",
+      "you": "أنت",
+      "removeMedia": "إزالة الوسائط",
+      "addMedia": "إضافة صورة أو فيديو",
+      "visibilityPublic": "الجميع",
+      "visibilityConnections": "جهات الاتصال",
+      "shortcutHint": "<kbd>⌘</kbd>+<kbd>Enter</kbd> للنشر"
+    },
+    "card": {
+      "likeFailed": "تعذّر تحديث الإعجاب",
+      "bookmarkAdded": "تم الحفظ في المحفوظات",
+      "bookmarkRemoved": "تمت الإزالة من المحفوظات",
+      "bookmarkFailed": "تعذّر تحديث المحفوظات",
+      "reposted": "تمت إعادة النشر على شبكتك",
+      "repostFailed": "تعذّرت إعادة النشر",
+      "shareTitle": "{name} على WORK",
+      "linkCopied": "تم نسخ الرابط إلى الحافظة",
+      "verified": "موثّق",
+      "options": "خيارات المنشور",
+      "unlike": "إلغاء الإعجاب",
+      "like": "إعجاب",
+      "comments": "التعليقات",
+      "repostedLabel": "تمت إعادة النشر",
+      "repost": "إعادة النشر",
+      "removeBookmark": "إزالة من المحفوظات",
+      "bookmark": "حفظ",
+      "share": "مشاركة"
+    },
+    "comments": {
+      "placeholder": "اكتب ردًّا…",
+      "send": "إرسال الرد"
+    },
+    "permalink": {
+      "back": "رجوع",
+      "title": "منشور",
+      "notFound": "المنشور غير موجود",
+      "notFoundHint": "ربما حُذف أو أصبح خاصًّا.",
+      "backHome": "العودة إلى الرئيسية"
+    }
   },
   "jobs": {
     "title": "الوظائف",
@@ -100,7 +358,117 @@
     "applied": "تم التقديم",
     "save": "حفظ",
     "match": "توافق {n}%",
-    "openRoles": "{count, plural, =1 {وظيفة شاغرة} other {# وظائف شاغرة}}"
+    "openRoles": "{count, plural, =1 {وظيفة شاغرة} other {# وظائف شاغرة}}",
+    "saved": "المحفوظة",
+    "myApplications": "طلباتي",
+    "postJob": "نشر وظيفة",
+    "loadingEllipsis": "جارٍ التحميل…",
+    "remoteCount": "{count, plural, other {# عن بُعد}}",
+    "emptyFiltered": "لا توجد وظائف تطابق هذه الفلاتر.",
+    "emptyFilteredHint": "جرّب إزالة بعض الفلاتر أو توسيع نطاق البحث.",
+    "endOfResults": "نهاية النتائج · {count, plural, zero {لا وظائف} one {وظيفة واحدة} two {وظيفتان} few {# وظائف} many {# وظيفة} other {# وظيفة}}",
+    "notFound": "الوظيفة غير موجودة.",
+    "backToJobs": "العودة إلى الوظائف",
+    "applicants": "{count, plural, zero {لا يوجد مترشحون} one {مترشح واحد} two {مترشحان} few {# مترشحين} many {# مترشحًا} other {# مترشح}}",
+    "posted": "نُشرت {time}",
+    "yourMatch": "نسبة توافقك",
+    "manage": "إدارة",
+    "externalLink": "رابط خارجي",
+    "aboutRole": "عن الوظيفة",
+    "benefits": "المزايا",
+    "aboutCompany": "عن {company}",
+    "employees": "{size} موظف",
+    "viewCompany": "عرض الشركة",
+    "salaryUpTo": "حتى {amount}",
+    "clearFilters": "مسح ({count})",
+    "remoteOnly": "عن بُعد فقط",
+    "jobType": "نوع الوظيفة",
+    "salaryMin": "الراتب (الحد الأدنى)",
+    "salaryAny": "أي راتب",
+    "types": {
+      "full-time": "دوام كامل",
+      "part-time": "دوام جزئي",
+      "internship": "تدريب",
+      "contract": "عقد محدد المدة"
+    },
+    "levels": {
+      "intern": "متدرب",
+      "entry": "مبتدئ",
+      "mid": "متوسط الخبرة",
+      "senior": "خبير",
+      "staff": "خبير أول",
+      "principal": "رئيسي"
+    },
+    "regions": {
+      "Centre": "الوسط",
+      "Est": "الشرق",
+      "Ouest": "الغرب",
+      "Sud": "الجنوب",
+      "Hauts-Plateaux": "الهضاب العليا"
+    },
+    "jobStatus": {
+      "open": "مفتوحة",
+      "closed": "مغلقة",
+      "draft": "مسودة"
+    },
+    "applicationStatus": {
+      "submitted": "مُرسَل",
+      "reviewing": "قيد المراجعة",
+      "interview": "مقابلة",
+      "offer": "عرض عمل",
+      "rejected": "مرفوض",
+      "withdrawn": "مسحوب"
+    },
+    "applyForm": {
+      "title": "التقدّم · {title}",
+      "you": "أنت",
+      "position": "المنصب",
+      "cv": "السيرة الذاتية",
+      "uploadCv": "ارفع سيرتك الذاتية",
+      "cvHint": "PDF أو DOC أو DOCX · حتى 10 ميغابايت",
+      "coverLetter": "رسالة التحفيز (اختياري)",
+      "coverLetterPlaceholder": "لماذا {company}؟",
+      "coverLetterPlaceholderGeneric": "لماذا هذا الفريق؟",
+      "submit": "إرسال الطلب",
+      "sent": "تم إرسال الطلب!",
+      "failed": "تعذّر إرسال الطلب",
+      "uploadFailed": "فشل الرفع"
+    },
+    "form": {
+      "subtitle": "تواصل مع مهنيين مؤهلين في جميع أنحاء الجزائر.",
+      "company": "الشركة",
+      "jobTitle": "المسمى الوظيفي",
+      "jobTitlePlaceholder": "مهندس منتجات أول",
+      "descriptionPlaceholder": "ما مهام هذه الوظيفة؟ وكيف يبدو النجاح فيها بعد 90 يومًا؟",
+      "type": "النوع",
+      "location": "الموقع",
+      "locationPlaceholder": "الجزائر العاصمة / وهران / قسنطينة",
+      "salaryRange": "نطاق الراتب الشهري (دج)",
+      "min": "الأدنى",
+      "max": "الأقصى",
+      "skillPlaceholder": "اكتب مهارة ثم اضغط Enter",
+      "publish": "نشر الوظيفة",
+      "missingFields": "أدخل الشركة والمسمى الوظيفي ووصفًا قصيرًا على الأقل",
+      "posted": "تم نشر الوظيفة",
+      "postFailed": "تعذّر نشر الوظيفة"
+    },
+    "manageTitle": "وظائفك",
+    "manageSubtitle": "أدِر إعلاناتك وراجع الطلبات.",
+    "newJob": "وظيفة جديدة",
+    "manageEmpty": "لا توجد وظائف بعد.",
+    "manageEmptyHint": "انشر أول وظيفة وابدأ التوظيف.",
+    "views": "{count, plural, zero {لا مشاهدات} one {مشاهدة واحدة} two {مشاهدتان} few {# مشاهدات} many {# مشاهدة} other {# مشاهدة}}",
+    "view": "عرض",
+    "noApplicants": "لا يوجد مترشحون بعد.",
+    "messageApplicant": "مراسلة المترشح",
+    "savedTitle": "الوظائف المحفوظة",
+    "savedSubtitle": "الوظائف التي حفظتها.",
+    "savedEmpty": "لا يوجد شيء محفوظ بعد.",
+    "browseJobs": "تصفّح الوظائف ←",
+    "applicationsSubtitle": "تابع كل وظيفة تقدّمت إليها.",
+    "applicationsEmpty": "لا توجد طلبات بعد.",
+    "jobFallback": "وظيفة",
+    "appliedAgo": "تقدّمت {time}"
   },
   "communities": {
     "title": "المجتمعات",
@@ -108,7 +476,85 @@
     "yourCommunities": "مجتمعاتك",
     "create": "إنشاء مجتمع",
     "join": "انضمام",
-    "members": "{count, plural, =1 {عضو واحد} other {# أعضاء}}"
+    "members": "{count, plural, =1 {عضو واحد} other {# أعضاء}}",
+    "subtitle": "اعثر على من يشبهونك، وابنِ معهم.",
+    "open": "فتح",
+    "search": "ابحث في المجتمعات…",
+    "defaultDescription": "مجتمع.",
+    "notFound": "غير موجود.",
+    "joinCommunity": "انضم إلى المجتمع",
+    "pickChannel": "اختر قناة",
+    "createModal": {
+      "createFailed": "تعذّر إنشاء المجتمع",
+      "title": "إنشاء مجتمع",
+      "description": "أنشئ مساحة لمجتمعك. تُضاف لك ثلاث قنوات أولية تلقائيًا.",
+      "nameLabel": "الاسم",
+      "namePlaceholder": "عشّاق الواجهات الأمامية",
+      "slugLabel": "معرّف الرابط",
+      "descriptionPlaceholder": "عمّ يدور هذا المجتمع؟",
+      "accent": "لون التمييز",
+      "visibility": "الظهور",
+      "public": "عام",
+      "private": "خاص",
+      "publicHint": "يمكن لأي شخص الانضمام",
+      "privateHint": "بالدعوة فقط",
+      "submit": "إنشاء المجتمع"
+    },
+    "channelModal": {
+      "createFailed": "تعذّر إنشاء القناة",
+      "title": "إنشاء قناة",
+      "type": "النوع",
+      "types": {
+        "text": {
+          "label": "نصية",
+          "desc": "نقاش حر"
+        },
+        "announcement": {
+          "label": "إعلانات",
+          "desc": "للقراءة فقط بالنسبة للأعضاء"
+        },
+        "resource": {
+          "label": "موارد",
+          "desc": "روابط ومستندات ومراجع"
+        },
+        "event": {
+          "label": "فعالية",
+          "desc": "جدولة + تأكيد الحضور"
+        }
+      },
+      "nameLabel": "اسم القناة",
+      "topicLabel": "الموضوع (اختياري)",
+      "submit": "إنشاء القناة"
+    },
+    "channel": {
+      "welcome": "مرحبًا بك في #{name}",
+      "start": "هذه بداية القناة.",
+      "readOnly": "قناة للقراءة فقط",
+      "muted": "تم كتم صوتك",
+      "uploadFailed": "فشل الرفع",
+      "sendFailed": "فشل الإرسال",
+      "cannotSend": "لا يمكنك إرسال رسائل هنا.",
+      "removeAttachment": "إزالة المرفق",
+      "attach": "إرفاق ملفات",
+      "placeholder": "راسل #{name}",
+      "send": "إرسال"
+    },
+    "memberList": {
+      "header": "الأعضاء · {count}",
+      "roles": {
+        "owner": "المالكون — {count}",
+        "admin": "المشرفون العامّون — {count}",
+        "moderator": "المشرفون — {count}",
+        "member": "الأعضاء — {count}"
+      },
+      "manage": "إدارة العضو",
+      "makeModerator": "تعيين مشرفًا",
+      "makeAdmin": "تعيين مشرفًا عامًّا",
+      "demote": "إعادة إلى عضو",
+      "mute": "كتم لمدة ساعة",
+      "kick": "طرد",
+      "ban": "حظر"
+    }
   },
   "ai": {
     "title": "ذكاء WORK",
@@ -118,22 +564,211 @@
     "newChat": "محادثة جديدة",
     "stop": "إيقاف",
     "send": "إرسال",
-    "disclaimer": "قد يُنتج ذكاء WORK معلومات غير دقيقة. تحقّق من المعلومات المهمة."
+    "disclaimer": "قد يُنتج ذكاء WORK معلومات غير دقيقة. تحقّق من المعلومات المهمة.",
+    "streamError": "حدث خطأ. حاول مرة أخرى.",
+    "openFullPage": "فتح في صفحة كاملة",
+    "close": "إغلاق",
+    "openAssistant": "فتح WORK AI",
+    "askAi": "اسأل الذكاء الاصطناعي",
+    "you": "أنت",
+    "panelEmptyTitle": "اسألني <accent>أي شيء</accent>.",
+    "panelEmptyBody": "أرى ملفك الشخصي والوظائف المتاحة وطلباتك.",
+    "pageEmptyTitle": "بماذا يمكنني مساعدتك في <accent>البناء</accent>؟",
+    "pageEmptyBody": "اسأل عن أي شيء يتعلق بمسارك المهني. أرى ملفك الشخصي وطلباتك والوظائف المتاحة.",
+    "quick": {
+      "matchJobs": {
+        "label": "اعثر لي على وظائف مناسبة",
+        "prompt": "اعثر لي على 5 وظائف تناسب مهاراتي."
+      },
+      "rewriteBullets": {
+        "label": "أعد صياغة نقاط سيرتي",
+        "prompt": "أعد صياغة نقطة حديثة من سيرتي الذاتية بنتائج قابلة للقياس."
+      },
+      "addSkills": {
+        "label": "مهارات يجب أن أضيفها",
+        "prompt": "اقترح مهارات أضيفها إلى ملفي الشخصي لمنصب أول في إدارة المنتجات."
+      },
+      "interview": {
+        "label": "التحضير لمقابلة",
+        "prompt": "ساعدني في التحضير لمقابلة عمل: الأسئلة المتوقعة وكيفية الإجابة عنها."
+      }
+    },
+    "suggestions": {
+      "matchJobs": {
+        "label": "اعثر لي على وظائف مناسبة",
+        "prompt": "اعثر لي على 5 وظائف تناسب مهاراتي وخبرتي."
+      },
+      "rewriteCv": {
+        "label": "أعد صياغة سيرتي الذاتية",
+        "prompt": "أعد صياغة نقطة حديثة من سيرتي الذاتية بنتائج قابلة للقياس."
+      },
+      "mockInterview": {
+        "label": "مقابلة تجريبية",
+        "prompt": "اطرح عليّ سؤال مقابلة سلوكية لمنصب مهندس أول."
+      },
+      "negotiate": {
+        "label": "التفاوض على الراتب",
+        "prompt": "ساعدني في التفاوض على عرضي لمنصب مدير منتج أول."
+      }
+    },
+    "tools": {
+      "noMatches": "لا توجد نتائج مطابقة حاليًا. هل تريد توسيع البحث؟",
+      "matchingJobs": "وظائف مطابقة: {count}",
+      "rewriteSuggestions": "اقتراحات إعادة الصياغة",
+      "recommendedSkills": "مهارات موصى بها",
+      "practiceQuestion": "سؤال للتدريب",
+      "profileSnapshot": "لمحة عن ملفك الشخصي",
+      "latestCv": "أحدث سيرة ذاتية · {title}"
+    }
   },
   "settings": {
     "title": "الإعدادات",
     "language": "اللغة",
-    "languageHint": "اكتشفنا لغة متصفحك. يمكنك تغييرها في أي وقت."
+    "languageHint": "اكتشفنا لغة متصفحك. يمكنك تغييرها في أي وقت.",
+    "subtitle": "أدِر ملفك الشخصي وحسابك وتفضيلاتك.",
+    "changeLanguage": "تغيير اللغة",
+    "languageAutoDetected": "تم اكتشافها تلقائيًا من متصفحك.",
+    "couldNotSave": "تعذّر الحفظ",
+    "couldNotUpdate": "تعذّر التحديث",
+    "tabs": {
+      "profile": "الملف الشخصي",
+      "connections": "الروابط",
+      "account": "الحساب",
+      "security": "الأمان",
+      "appearance": "المظهر",
+      "notifications": "الإشعارات"
+    },
+    "profile": {
+      "desc": "هكذا تظهر للآخرين على WORK.",
+      "saveChanges": "حفظ التغييرات",
+      "saved": "تم حفظ الملف الشخصي",
+      "imageUploaded": "تم رفع الصورة",
+      "uploadFailed": "فشل الرفع",
+      "changeBanner": "تغيير صورة الغلاف",
+      "changePhoto": "تغيير الصورة",
+      "you": "أنت",
+      "fullName": "الاسم الكامل",
+      "headline": "المسمّى المهني",
+      "headlinePlaceholder": "مثال: مهندس واجهات أمامية أول",
+      "location": "الموقع",
+      "locationPlaceholder": "مثال: الجزائر العاصمة، الجزائر",
+      "bio": "نبذة",
+      "bioPlaceholder": "عرّف الناس بنفسك…",
+      "skills": "المهارات",
+      "addSkill": "أضف مهارة…",
+      "removeSkill": "إزالة {skill}",
+      "openToWork": "متاح للعمل",
+      "hiring": "يوظّف"
+    },
+    "connections": {
+      "desc": "روابط تظهر في ملفك الشخصي العام.",
+      "save": "حفظ الروابط",
+      "saved": "تم حفظ الروابط",
+      "website": "الموقع الإلكتروني"
+    },
+    "account": {
+      "desc": "تفاصيل حسابك.",
+      "email": "البريد الإلكتروني",
+      "username": "اسم المستخدم",
+      "role": "الدور",
+      "viewPublicProfile": "عرض الملف العام",
+      "logOut": "تسجيل الخروج"
+    },
+    "security": {
+      "desc": "غيّر كلمة المرور. سيؤدي ذلك إلى تسجيل خروج أجهزتك الأخرى.",
+      "current": "كلمة المرور الحالية",
+      "new": "كلمة المرور الجديدة",
+      "confirm": "تأكيد كلمة المرور الجديدة",
+      "hint": "8 أحرف على الأقل.",
+      "submit": "تحديث كلمة المرور",
+      "minLength": "يجب أن تتكوّن كلمة المرور الجديدة من 8 أحرف على الأقل",
+      "mismatch": "كلمتا المرور غير متطابقتين",
+      "doesNotMatch": "غير متطابقة",
+      "changed": "تم تغيير كلمة المرور",
+      "changeFailed": "تعذّر تغيير كلمة المرور"
+    },
+    "appearance": {
+      "desc": "كيف يبدو WORK بالنسبة إليك.",
+      "theme": "السمة",
+      "themeHint": "اختر واجهة فاتحة أو داكنة.",
+      "light": "فاتح",
+      "dark": "داكن",
+      "languageHint": "لغة الواجهة."
+    },
+    "notifications": {
+      "desc": "اختر ما يصلك من إشعارات.",
+      "save": "حفظ",
+      "saved": "تم حفظ التفضيلات",
+      "pauseAll": "إيقاف الكل مؤقتًا",
+      "pauseAllHint": "كتم جميع الإشعارات مؤقتًا.",
+      "mutedHours": "تم الكتم لمدة {count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+      "mutedDays": "تم الكتم لمدة {count, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}",
+      "unmuted": "تم إلغاء الكتم",
+      "mute": {
+        "off": "إيقاف",
+        "h1": "ساعة",
+        "h8": "8 ساعات",
+        "h24": "24 ساعة",
+        "week": "أسبوع"
+      },
+      "groups": {
+        "social": "اجتماعي",
+        "messagesJobs": "الرسائل والوظائف",
+        "system": "النظام"
+      },
+      "types": {
+        "like": "الإعجابات بمنشوراتك",
+        "comment": "التعليقات",
+        "follow": "متابعون جدد",
+        "friend_request": "طلبات التواصل",
+        "message": "الرسائل المباشرة",
+        "job_match": "وظائف جديدة مطابقة",
+        "application_status": "تحديثات الطلبات",
+        "badge_unlocked": "الشارات المكتسبة",
+        "level_up": "الارتقاء في المستوى",
+        "system": "تحديثات المنتج"
+      }
+    }
   },
   "notifications": {
     "title": "الإشعارات",
     "empty": "لا جديد لديك.",
     "markAllRead": "تعليم الكل كمقروء",
-    "archiveAll": "أرشفة الكل"
+    "archiveAll": "أرشفة الكل",
+    "markRead": "تعليم كمقروء",
+    "loading": "جارٍ التحميل…",
+    "nothingHere": "لا شيء هنا.",
+    "viewAll": "عرض كل الإشعارات ←",
+    "unreadCount": "{count, plural, zero {لا إشعارات غير مقروءة} one {إشعار واحد غير مقروء} two {إشعاران غير مقروءين} few {# إشعارات غير مقروءة} many {# إشعارًا غير مقروء} other {# إشعار غير مقروء}}",
+    "allCaughtUp": "لا جديد لديك",
+    "settings": "الإعدادات",
+    "unreadOnly": "غير المقروءة فقط",
+    "emptyHint": "ستظهر الأنشطة الجديدة هنا فورًا.",
+    "categories": {
+      "all": "الكل",
+      "social": "اجتماعي",
+      "messages": "الرسائل",
+      "jobs": "الوظائف",
+      "events": "الفعاليات",
+      "communities": "المجتمعات",
+      "system": "النظام"
+    }
   },
   "errors": {
     "generic": "حدث خطأ ما. حاول مجددًا.",
-    "network": "خطأ في الشبكة. تحقّق من اتصالك."
+    "network": "خطأ في الشبكة. تحقّق من اتصالك.",
+    "page": {
+      "eyebrow": "خطأ",
+      "title": "حدث عطل ما.",
+      "body": "حدثت مشكلة من جهتنا. حاول مرة أخرى أو عُد إلى الصفحة الرئيسية.",
+      "retry": "حاول مرة أخرى",
+      "home": "الرئيسية"
+    },
+    "notFound": {
+      "title": "تائه في <em>الفضاء</em>.",
+      "body": "هذه الصفحة غير موجودة — حتى الآن.",
+      "cta": "خذني إلى الرئيسية"
+    }
   },
   "landing": {
     "nav": {
@@ -190,8 +825,8 @@
       "body": "من الجزائر العاصمة إلى تمنراست — طلبة ومستقلّون ومهندسون وأصحاب مشاريع على منصّة واحدة. فرص محلية بمعايير عالمية.",
       "stats": {
         "wilayas": "ولاية مغطّاة",
-        "hubs": "أقطاب رئيسية",
-        "languages": "بالعربية والفرنسية والإنجليزية"
+        "regions": "مناطق: الوسط، الشرق، الغرب، الجنوب",
+        "languages": "لغات، مع دعم الكتابة من اليمين إلى اليسار"
       }
     },
     "jobs": {
@@ -226,10 +861,10 @@
       "wilayaLabel": "ولاية"
     },
     "metrics": {
-      "roles": "وظيفة شاغرة",
-      "companies": "شركة توظّف",
       "wilayas": "ولاية مغطّاة",
-      "mentor": "مرشد ذكي"
+      "languages": "لغات للواجهة، منها العربية",
+      "price": "للمترشحين، دائمًا",
+      "mentor": "وكيل مهني"
     },
     "closing": {
       "label": "ابدأ الآن",
@@ -387,6 +1022,924 @@
         "title": "{count, plural, =1 {انشر مسودة واحدة} other {انشر # مسودات}}",
         "why": "المسودة لا تصل إلى أحد."
       }
+    }
+  },
+  "missions": {
+    "unlocked": "تم إنجاز المهمة — {label} · +{xp} XP",
+    "profile": "اكتمل الملف الشخصي",
+    "cv": "أول سيرة ذاتية",
+    "community": "الانضمام إلى مجتمع",
+    "firstPost": "أول منشور",
+    "generateRoadmap": "تم إنشاء خارطة الطريق",
+    "aiInteract": "أول محادثة مع الوكيل"
+  },
+  "chat": {
+    "typingName": "{name} يكتب…",
+    "typingAnon": "يكتب…",
+    "composer": {
+      "uploadFailed": "فشل الرفع",
+      "sendFailed": "فشل الإرسال",
+      "removeAttachment": "إزالة المرفق",
+      "attachImage": "إرفاق صورة",
+      "attachFile": "إرفاق ملف",
+      "placeholder": "اكتب رسالة…",
+      "emoji": "رموز تعبيرية",
+      "send": "إرسال"
+    },
+    "rooms": {
+      "newGroup": "مجموعة جديدة",
+      "search": "ابحث في المحادثات…",
+      "empty": "لا توجد محادثات بعد.",
+      "sayHi": "قل مرحبًا 👋"
+    },
+    "newGroup": {
+      "createFailed": "تعذّر إنشاء المجموعة",
+      "title": "مجموعة جديدة",
+      "nameTitle": "سمِّ مجموعتك",
+      "selected": "{count, plural, zero {لم يُحدَّد أحد} one {محدَّد واحد} two {محدَّدان} few {# محدَّدين} many {# محدَّدًا} other {# محدَّد}}",
+      "search": "ابحث عن أصدقاء…",
+      "empty": "لا يوجد أصدقاء بعد.",
+      "nameLabel": "اسم المجموعة",
+      "invited": "{count, plural, zero {لن تتم دعوة أي عضو.} one {ستتم دعوة عضو واحد.} two {ستتم دعوة عضوين.} few {ستتم دعوة # أعضاء.} many {ستتم دعوة # عضوًا.} other {ستتم دعوة # عضو.}}",
+      "create": "إنشاء المجموعة"
+    },
+    "conversation": {
+      "back": "العودة إلى المحادثات",
+      "online": "متصل الآن",
+      "offline": "غير متصل",
+      "members": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
+      "call": "اتصال",
+      "video": "مكالمة فيديو",
+      "info": "معلومات المحادثة",
+      "start": "هذه بداية محادثتكم."
+    },
+    "message": {
+      "file": "ملف",
+      "edited": "معدَّلة",
+      "react": "تفاعل",
+      "more": "المزيد"
+    },
+    "empty": {
+      "title": "رسائلك",
+      "subtitle": "اختر محادثة، أو أنشئ مجموعة جديدة."
+    }
+  },
+  "search": {
+    "eyebrow": "بحث شامل",
+    "title": "اعثر على <em>أي شيء</em> في WORK.",
+    "placeholder": "مهندس واجهات أمامية أول عن بُعد",
+    "aiModeOn": "وضع الذكاء الاصطناعي مفعّل",
+    "aiModeOff": "وضع الذكاء الاصطناعي متوقف",
+    "aiUnderstood": "فهم الذكاء الاصطناعي",
+    "intentType": "النوع: {type}",
+    "intentRewritten": "إعادة الصياغة: {query}",
+    "all": "الكل",
+    "types": {
+      "jobs": "الوظائف",
+      "users": "الأشخاص",
+      "companies": "الشركات",
+      "communities": "المجتمعات",
+      "posts": "المنشورات",
+      "events": "الفعاليات",
+      "gigs": "المهام الحرة"
+    },
+    "noResults": "لا توجد نتائج لـ «{query}».",
+    "noResultsHint": "جرّب وضع الذكاء الاصطناعي للاستعلامات باللغة الطبيعية.",
+    "resultCount": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+    "overlay": {
+      "placeholder": "ابحث عن وظائف وأشخاص وشركات ومجتمعات ومنشورات…",
+      "aiSearch": "بحث بالذكاء الاصطناعي",
+      "searching": "جارٍ البحث…",
+      "emptyHint": "اكتب للبحث · ⌘K لإظهار هذه النافذة أو إخفائها",
+      "navigate": "تنقّل",
+      "open": "فتح",
+      "toggle": "إظهار/إخفاء"
+    }
+  },
+  "shell": {
+    "homeLink": "الصفحة الرئيسية لـ WORK",
+    "openSearch": "فتح البحث",
+    "searchPlaceholder": "ابحث عن أشخاص ووظائف ومجتمعات…",
+    "yourProfile": "ملفك الشخصي",
+    "you": "أنت",
+    "user": "مستخدم",
+    "ai": "الذكاء الاصطناعي",
+    "getPro": "اشترك في Pro"
+  },
+  "companies": {
+    "writeReview": "اكتب تقييمًا",
+    "writeReviewLink": "اكتب تقييمًا ←",
+    "founded": "تأسست عام {year}",
+    "website": "الموقع الإلكتروني",
+    "recommendLabel": "يوصون بها",
+    "reviewsLabel": "{count, plural, zero {تقييم} one {تقييم} two {تقييمان} few {تقييمات} many {تقييمًا} other {تقييم}}",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "jobs": "الوظائف",
+      "jobsCount": "الوظائف ({count})",
+      "reviews": "التقييمات",
+      "reviewsCount": "التقييمات ({count})"
+    },
+    "about": "نبذة",
+    "noDescription": "لا يوجد وصف بعد.",
+    "ratingDistribution": "توزيع التقييمات",
+    "breakdown": "التفاصيل",
+    "noOpenRoles": "لا توجد وظائف شاغرة حاليًا.",
+    "overall": "التقييم العام",
+    "reviewsCount": "{count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}",
+    "recommendPct": "{pct}% يوصون بها",
+    "stars": "النجوم",
+    "reviewsEmpty": "كن أول من يشارك تجربته."
+  },
+  "reviews": {
+    "anonymousReviewer": "مُقيِّم مجهول",
+    "tenure": "{years, plural, one {سنة واحدة في الشركة} two {سنتان في الشركة} few {# سنوات في الشركة} many {# سنة في الشركة} other {# سنة في الشركة}}",
+    "recommends": "يوصي بها",
+    "doesNotRecommend": "لا يوصي بها",
+    "quotedTitle": "«{title}»",
+    "pros": "الإيجابيات",
+    "cons": "السلبيات",
+    "advice": "نصائح للإدارة",
+    "helpful": "مفيد · {count}",
+    "flag": "إبلاغ",
+    "employment": {
+      "current": "موظف حالي",
+      "former": "موظف سابق",
+      "intern": "متدرب",
+      "contractor": "متعاقد"
+    },
+    "dims": {
+      "culture": "الثقافة والقيم",
+      "worklife": "التوازن بين العمل والحياة",
+      "comp": "الأجر والمكافآت",
+      "management": "الإدارة",
+      "growth": "التطور المهني"
+    },
+    "dimsShort": {
+      "culture": "الثقافة",
+      "worklife": "التوازن",
+      "comp": "الأجر",
+      "management": "الإدارة",
+      "growth": "التطور"
+    },
+    "form": {
+      "backTo": "العودة إلى {name}",
+      "eyebrow": "شارك تجربتك",
+      "title": "قيّم هذه الشركة",
+      "subtitle": "تساعد التقييمات الصادقة الطلاب ومسؤولي التوظيف على اتخاذ قرارات أفضل.",
+      "overallRating": "التقييم العام",
+      "outOfFive": "{rating} / 5",
+      "headline": "العنوان",
+      "headlinePlaceholder": "مثال: «ثقافة هندسية قوية وإيقاع عمل سريع»",
+      "employmentStatus": "الوضع الوظيفي",
+      "role": "المنصب",
+      "rolePlaceholder": "مهندس أول",
+      "tenure": "مدة العمل (بالسنوات)",
+      "location": "الموقع",
+      "locationPlaceholder": "عن بُعد / الجزائر العاصمة",
+      "detailedRatings": "تقييمات مفصّلة",
+      "prosPlaceholder": "ما الذي يميّز العمل هنا؟",
+      "consPlaceholder": "ما الذي لا يعجبك؟",
+      "advicePlaceholder": "نصائح للإدارة (اختياري)",
+      "recommend": "أوصي بهذه الشركة لصديق",
+      "anonymous": "النشر دون الكشف عن هويتي",
+      "anonymousHint": "لن تظهر هويتك، لكن WORK تحتفظ بسجل داخلي لأغراض الإشراف.",
+      "publish": "نشر التقييم",
+      "titleRequired": "أضف عنوانًا",
+      "published": "تم نشر التقييم",
+      "failed": "تعذّر نشر تقييمك"
+    }
+  },
+  "matches": {
+    "eyebrow": "مطابقة الوظائف بالذكاء الاصطناعي",
+    "heading": "وظائف <accent>مختارة لك</accent>.",
+    "subtitle": "تُقيَّم حسب المهارات والخبرة والموقع وحداثة الإعلان ونشاطك السابق. التفسيرات مقدّمة من WORK AI.",
+    "refresh": "تحديث",
+    "stats": {
+      "average": "متوسط التوافق",
+      "topTier": "أفضل التطابقات",
+      "ranked": "وظائف نشطة مصنّفة"
+    },
+    "filters": {
+      "all": "الكل",
+      "top": "أفضل التطابقات (80+)",
+      "remote": "عن بُعد"
+    },
+    "empty": "لا توجد تطابقات بعد.",
+    "emptyHint": "أضف مهارات إلى ملفك الشخصي للحصول على توصيات.",
+    "skillGaps": "المهارات الناقصة",
+    "skillGapsHint": "تظهر هذه المهارات بكثرة في الوظائف التي لا تطابقك بعد. أضفها إلى ملفك الشخصي أو سيرتك الذاتية للحصول على مزيد من التطابقات.",
+    "quickWins": "خطوات سريعة",
+    "quickWin1": "أضف 3 إنجازات مدعومة بالأرقام إلى سيرتك الذاتية.",
+    "quickWin2": "فعّل خيار «متاح للعمل» في ملفك الشخصي.",
+    "quickWin3": "تقدّم اليوم إلى أفضل 3 وظائف مطابقة لك.",
+    "breakdown": {
+      "skills": "المهارات",
+      "experience": "الخبرة",
+      "location": "الموقع",
+      "recency": "الحداثة",
+      "interests": "الاهتمامات"
+    },
+    "matchedSkills": "المهارات المتطابقة",
+    "noOverlap": "لا يوجد تطابق",
+    "gap": "الفجوة",
+    "complete": "مكتمل",
+    "viewRole": "عرض الوظيفة"
+  },
+  "bookmarks": {
+    "title": "المحفوظات",
+    "subtitle": "المنشورات التي حفظتها لوقت لاحق.",
+    "empty": "لا يوجد شيء محفوظ بعد",
+    "emptyHint": "اضغط على أيقونة الحفظ في أي منشور لحفظه هنا."
+  },
+  "home": {
+    "pickedForYou": "مختارة لك",
+    "remote": "عن بُعد",
+    "peopleToFollow": "أشخاص قد ترغب في متابعتهم",
+    "basedOnNetwork": "بناءً على شبكتك",
+    "communitiesForYou": "مجتمعات تناسبك",
+    "trendingInSpace": "الأكثر رواجًا في مجالك",
+    "members": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}",
+    "join": "انضمام",
+    "course": "تكوين",
+    "generateRoadmap": "إنشاء خريطة طريق"
+  },
+  "coach": {
+    "goalTooShort": "أخبرني بما تريد تحقيقه",
+    "badge": "مدرّبك المهني الشخصي بالذكاء الاصطناعي",
+    "title": "تميّزك، <accent>بوتيرة أسرع</accent>.",
+    "intro": "أخبرني بهدفك. سأعدّ لك خطة أسبوعية، ثم أتابع معك لأرافقك في تنفيذها.",
+    "pickFocus": "اختر محورًا",
+    "foci": {
+      "career": {
+        "label": "تطوير المسار المهني",
+        "desc": "الترقية، الأجر، التموضع"
+      },
+      "learning": {
+        "label": "خطة التعلّم",
+        "desc": "المهارات + الإيقاع"
+      },
+      "profile": {
+        "label": "تحسين الملف الشخصي",
+        "desc": "السيرة الذاتية، معرض الأعمال، الحضور"
+      },
+      "tech": {
+        "label": "اختيار التقنية",
+        "desc": "أي تقنية أو دور تراهن عليه"
+      },
+      "interview": {
+        "label": "التحضير للمقابلات",
+        "desc": "الأهداف، مقابلات تجريبية، قصص"
+      }
+    },
+    "focusNames": {
+      "career": "المسار المهني",
+      "learning": "التعلّم",
+      "profile": "الملف الشخصي",
+      "tech": "التقنية",
+      "interview": "المقابلات"
+    },
+    "yourGoal": "هدفك",
+    "goalPlaceholder": "مثال: «الحصول على وظيفة مطوّر واجهات أمامية في Yassir خلال 3 أشهر»",
+    "horizon": "المدة",
+    "weeks": "{count, plural, zero {# أسبوع} one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}",
+    "building": "جارٍ الإعداد…",
+    "buildPlan": "أعدّ خطتي",
+    "pastSessions": "الجلسات السابقة",
+    "stepsCount": "{done}/{total} خطوات",
+    "allSessions": "كل الجلسات",
+    "focusCoach": "مدرّب {focus}",
+    "progress": "التقدّم",
+    "progressValue": "<strong>{done}</strong> / {total} · {pct}%",
+    "plan": "الخطة",
+    "due": "الموعد {when}",
+    "aiInsights": "ملاحظات الذكاء الاصطناعي",
+    "checkInHistory": "سجل المتابعات",
+    "feeling": "{when} · الحالة: {mood}",
+    "moods": {
+      "stuck": "متعثّر",
+      "okay": "لا بأس",
+      "great": "ممتاز"
+    },
+    "weeklyCheckIn": "المتابعة الأسبوعية",
+    "winPlaceholder": "إنجاز واحد هذا الأسبوع",
+    "blockPlaceholder": "ما الذي أعاقك؟",
+    "nextPlaceholder": "الخطوة التالية المخطط لها",
+    "sendCheckIn": "أرسل واحصل على نصيحة",
+    "coachLabel": "المدرّب"
+  },
+  "roadmap": {
+    "goalTooShort": "أخبرني بما تريد أن تصبح",
+    "badge": "مولّد خرائط الطريق بالذكاء الاصطناعي",
+    "titleLead": "أخبرني إلى أين تريد الوصول.",
+    "titleAccent": "وسأرسم لك الطريق.",
+    "intro": "احصل على خريطة طريق مقسّمة إلى مراحل بخطوات قابلة للقياس ومشاريع وموارد — مصمّمة وفق مستواك ووقتك.",
+    "prompts": {
+      "fullStack": "أريد أن أصبح مطوّر Full Stack",
+      "productDesigner": "أريد أن أصبح مصمم منتجات أول",
+      "mlEngineer": "أريد أن أصبح مهندس تعلّم آلي",
+      "foundingEngineer": "أريد أن أصبح مهندسًا مؤسسًا",
+      "devRel": "أريد دخول مجال علاقات المطوّرين (DevRel)"
+    },
+    "levels": {
+      "beginner": "مبتدئ",
+      "intermediate": "متوسط",
+      "advanced": "متقدّم"
+    },
+    "hoursPerWeek": "ساعات / أسبوع",
+    "hoursValue": "{hours} س",
+    "generate": "إنشاء خريطة الطريق",
+    "yourRoadmaps": "خرائط الطريق الخاصة بك",
+    "savedCount": "المحفوظة: {count}",
+    "complete": "مكتملة",
+    "allRoadmaps": "كل خرائط الطريق",
+    "roadmapBadge": "خريطة طريق",
+    "weeks": "{count, plural, zero {# أسبوع} one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}",
+    "progress": "التقدّم",
+    "progressValue": "{done} / {total} خطوات · {pct}%",
+    "careerPaths": "المسارات المهنية التي تفتحها",
+    "finalProject": "المشروع النهائي",
+    "phaseLabel": "المرحلة {number} · {weeks, plural, zero {# أسبوع} one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}"
+  },
+  "friends": {
+    "tabs": {
+      "friends": "الأصدقاء",
+      "requests": "الطلبات",
+      "discover": "اكتشف"
+    },
+    "count": "{count, plural, zero {لا أصدقاء} one {صديق واحد} two {صديقان} few {# أصدقاء} many {# صديقًا} other {# صديق}}",
+    "countUnknown": "— أصدقاء",
+    "emptyFriends": "لا يوجد أصدقاء بعد. جرّب قسم «اكتشف».",
+    "emptyRequests": "لا توجد طلبات معلّقة.",
+    "accept": "قبول",
+    "decline": "رفض",
+    "addFriend": "إضافة صديق"
+  },
+  "profile": {
+    "notFound": "غير موجود.",
+    "editProfile": "تعديل الملف الشخصي",
+    "defaultHeadline": "عضو في WORK",
+    "joined": "انضم: {time}",
+    "followingCount": "{count, plural, other {<b>#</b> <muted>متابَع</muted>}}",
+    "followersCount": "{count, plural, zero {<b>#</b> <muted>متابِع</muted>} one {<b>#</b> <muted>متابِع</muted>} two {<b>#</b> <muted>متابِعان</muted>} few {<b>#</b> <muted>متابِعين</muted>} many {<b>#</b> <muted>متابِعًا</muted>} other {<b>#</b> <muted>متابِع</muted>}}",
+    "openToWork": "متاح للعمل",
+    "hiring": "يوظّف",
+    "tabs": {
+      "posts": "المنشورات",
+      "about": "نبذة",
+      "experience": "الخبرة",
+      "education": "التعليم",
+      "portfolio": "معرض الأعمال",
+      "cv": "السيرة الذاتية"
+    },
+    "empty": {
+      "posts": "لا توجد منشورات بعد.",
+      "about": "لا شيء هنا بعد.",
+      "experience": "لم تُضف أي خبرة.",
+      "education": "لم يُضف أي تعليم.",
+      "portfolio": "لا توجد عناصر في معرض الأعمال.",
+      "cv": "لم تُرفع أي سيرة ذاتية بعد."
+    },
+    "present": "حتى الآن",
+    "visit": "زيارة"
+  },
+  "cv": {
+    "dashboard": {
+      "subtitle": "سيرة ذاتية تكاد تكتب نفسها.",
+      "newCv": "سيرة ذاتية جديدة",
+      "emptyTitle": "أنشئ سيرتك الذاتية الأولى في دقائق.",
+      "emptySubtitle": "اختر قالبًا. يكتب الذكاء الاصطناعي النقاط الرئيسية. صدّرها بصيغة PDF.",
+      "createFirst": "أنشئ سيرتي الذاتية",
+      "edited": "عُدِّلت: {time}",
+      "duplicate": "تكرار",
+      "open": "فتح",
+      "confirmDelete": "هل تريد حذف هذه السيرة الذاتية؟"
+    },
+    "public": {
+      "notFound": "السيرة الذاتية غير موجودة.",
+      "print": "طباعة"
+    },
+    "editor": {
+      "autosaveFailed": "فشل الحفظ التلقائي",
+      "linkCopied": "تم نسخ الرابط العام",
+      "back": "العودة إلى سيري الذاتية",
+      "titleLabel": "عنوان السيرة الذاتية",
+      "saving": "جارٍ الحفظ…",
+      "saved": "تم الحفظ",
+      "allSaved": "تم حفظ جميع التغييرات",
+      "share": "مشاركة",
+      "exportPdf": "تصدير PDF",
+      "template": "القالب",
+      "templates": {
+        "minimal": "بسيط",
+        "editorial": "تحريري",
+        "brutalist": "جريء",
+        "mono": "أحادي"
+      },
+      "accent": "لون التمييز",
+      "addSection": "إضافة قسم"
+    },
+    "sectionTypes": {
+      "personal": "المعلومات الشخصية",
+      "summary": "الملخص",
+      "experience": "الخبرة",
+      "education": "التعليم",
+      "skills": "المهارات",
+      "projects": "المشاريع",
+      "certifications": "الشهادات",
+      "languages": "اللغات",
+      "links": "الروابط"
+    },
+    "sectionEditor": {
+      "aiFailed": "فشل اقتراح الذكاء الاصطناعي",
+      "sectionTitle": "عنوان القسم",
+      "toggleVisibility": "إظهار أو إخفاء",
+      "collapse": "طيّ القسم",
+      "expand": "توسيع القسم",
+      "removeSection": "حذف القسم",
+      "summaryPlaceholder": "ملخص مؤثر في جملتين…",
+      "aiRewrite": "إعادة صياغة بالذكاء الاصطناعي",
+      "company": "الشركة",
+      "role": "المنصب",
+      "start": "البداية",
+      "end": "النهاية",
+      "currentlyWorking": "أعمل هنا حاليًا",
+      "experiencePlaceholder": "ماذا أنجزت؟ استخدم الأرقام.",
+      "aiBullets": "نقاط بالذكاء الاصطناعي",
+      "remove": "إزالة",
+      "addExperience": "إضافة خبرة",
+      "school": "المؤسسة التعليمية",
+      "degree": "الشهادة",
+      "field": "التخصص",
+      "addEducation": "إضافة تعليم",
+      "projectTitle": "عنوان المشروع",
+      "urlOptional": "الرابط (اختياري)",
+      "projectPlaceholder": "ما الذي يميّزه؟",
+      "addProject": "إضافة مشروع",
+      "label": "التسمية",
+      "url": "الرابط",
+      "addLink": "إضافة رابط",
+      "fullName": "الاسم الكامل",
+      "headline": "المسمّى المهني",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "location": "الموقع",
+      "website": "الموقع الإلكتروني",
+      "skillPlaceholder": "اكتب مهارة ثم اضغط Enter",
+      "aiSkills": "اقتراح مهارات بالذكاء الاصطناعي"
+    }
+  },
+  "map": {
+    "ariaLabel": "المدن الجزائرية على WORK",
+    "cities": {
+      "alger": "الجزائر",
+      "oran": "وهران",
+      "constantine": "قسنطينة",
+      "annaba": "عنابة",
+      "tlemcen": "تلمسان",
+      "setif": "سطيف",
+      "bechar": "بشار",
+      "ouargla": "ورقلة",
+      "tamanrasset": "تمنراست"
+    }
+  },
+  "badges": {
+    "rarity": {
+      "common": "عادي",
+      "rare": "نادر",
+      "epic": "ملحمي",
+      "legendary": "أسطوري"
+    }
+  },
+  "events": {
+    "hostCta": "نظّم فعالية",
+    "hostedBy": "من تنظيم",
+    "online": "عبر الإنترنت",
+    "typePlural": {
+      "hackathon": "هاكاثونات",
+      "workshop": "ورش عمل",
+      "conference": "مؤتمرات",
+      "meetup": "لقاءات",
+      "webinar": "ندوات عبر الإنترنت"
+    },
+    "type": {
+      "hackathon": "هاكاثون",
+      "workshop": "ورشة عمل",
+      "conference": "مؤتمر",
+      "meetup": "لقاء",
+      "webinar": "ندوة عبر الإنترنت"
+    },
+    "scope": {
+      "upcoming": "القادمة",
+      "live": "مباشر الآن",
+      "past": "السابقة"
+    },
+    "list": {
+      "eyebrow": "الفعاليات والهاكاثونات",
+      "title": "حيث تُصنع المسيرات المهنية <accent>على الهواء مباشرة</accent>.",
+      "subtitle": "هاكاثونات وورش عمل ومؤتمرات ولقاءات تنظمها المجتمعات والجامعات. سجّل حضورك بنقرة واحدة، واحصل على التذكيرات، ولا يفوتك شيء.",
+      "yourEvents": "فعالياتك",
+      "upcomingCount": "{count, plural, zero {لا فعاليات قادمة} one {فعالية قادمة واحدة} two {فعاليتان قادمتان} few {# فعاليات قادمة} many {# فعالية قادمة} other {# فعالية قادمة}}",
+      "browse": "تصفّح",
+      "emptyTitle": "لا شيء هنا بعد.",
+      "emptyBody": "جرّب نطاقًا آخر أو كن أول من ينظّم."
+    },
+    "countdown": {
+      "ended": "انتهت",
+      "liveNow": "مباشر الآن",
+      "days": "أيام",
+      "hours": "ساعات",
+      "minutes": "دقائق",
+      "seconds": "ثوانٍ",
+      "daysShort": "ي",
+      "hoursShort": "س",
+      "minutesShort": "د",
+      "secondsShort": "ث"
+    },
+    "card": {
+      "live": "مباشر",
+      "host": "المنظِّم"
+    },
+    "create": {
+      "title": "إنشاء فعالية",
+      "subtitle": "هاكاثونات وورش عمل ومؤتمرات — اجمع جمهورك.",
+      "hostCommunity": "مجتمع",
+      "hostYou": "أنت",
+      "community": "المجتمع",
+      "noAdminCommunities": "لست مشرفًا على أي مجتمع بعد.",
+      "titleLabel": "العنوان",
+      "titlePlaceholder": "WORK x Yassir — هاكاثون 48 ساعة",
+      "typeLabel": "النوع",
+      "descriptionLabel": "الوصف",
+      "descriptionPlaceholder": "ما موضوع الفعالية؟ ما البرنامج؟ من الجمهور المستهدف؟",
+      "bannerLabel": "رابط صورة الغلاف (اختياري)",
+      "onlineEvent": "فعالية عبر الإنترنت",
+      "meetingUrl": "رابط الاجتماع",
+      "location": "المكان",
+      "locationPlaceholder": "الجزائر العاصمة / The Block · 12 شارع X",
+      "startsAt": "تبدأ في",
+      "endsAt": "تنتهي في",
+      "capacity": "السعة (0 = غير محدودة)",
+      "prizesOptional": "الجوائز (اختياري)",
+      "prizeTitle": "العنوان",
+      "prizeValue": "القيمة",
+      "removePrize": "إزالة الجائزة",
+      "addPrize": "إضافة جائزة",
+      "tags": "الوسوم",
+      "tagPlaceholder": "اكتب وسمًا ثم اضغط Enter",
+      "publish": "نشر الفعالية",
+      "requiredFields": "العنوان ووقت البداية ووقت النهاية حقول مطلوبة",
+      "pickCommunity": "اختر مجتمعًا منظِّمًا"
+    },
+    "detail": {
+      "rsvpSaved": "تم حفظ ردّك",
+      "allEvents": "كل الفعاليات",
+      "cancelled": "ملغاة",
+      "goingCount": "{going, plural, zero {لا أحد سيحضر} one {شخص واحد سيحضر} two {شخصان سيحضران} few {# أشخاص سيحضرون} many {# شخصًا سيحضرون} other {# شخص سيحضرون}}",
+      "goingWithCapacity": "{going, plural, zero {لا أحد سيحضر} one {شخص واحد سيحضر} two {شخصان سيحضران} few {# أشخاص سيحضرون} many {# شخصًا سيحضرون} other {# شخص سيحضرون}} / {capacity}",
+      "wrapsIn": "تنتهي خلال",
+      "startsIn": "تبدأ خلال",
+      "joinNow": "انضم الآن",
+      "about": "نبذة",
+      "prizes": "الجوائز",
+      "speakers": "المتحدثون",
+      "rules": "القواعد",
+      "sponsors": "الرعاة",
+      "rsvp": "تأكيد الحضور",
+      "cancelledNotice": "أُلغيت هذه الفعالية.",
+      "myStatus": {
+        "going": "ستحضر",
+        "maybe": "ربما تحضر",
+        "waitlist": "على قائمة الانتظار"
+      },
+      "changeToMaybe": "التغيير إلى «ربما»",
+      "changeToGoing": "التغيير إلى «سأحضر»",
+      "imGoing": "سأحضر",
+      "maybe": "ربما",
+      "statGoing": "سيحضرون",
+      "statMaybe": "ربما",
+      "statWaitlist": "انتظار",
+      "hostType": {
+        "community": "مجتمع",
+        "university": "جامعة",
+        "user": "عضو"
+      },
+      "attendingCount": "{count, plural, zero {لا حضور} one {حاضر واحد} two {حاضران} few {# حاضرين} many {# حاضرًا} other {# حاضر}}",
+      "organizerTools": "أدوات المنظِّم",
+      "managing": "أنت تدير هذه الفعالية.",
+      "editEvent": "تعديل الفعالية"
+    },
+    "announcements": {
+      "title": "الإعلانات",
+      "placeholder": "شارك تحديثًا مع جميع الحاضرين…",
+      "publishToAll": "النشر لجميع الحاضرين",
+      "publishToFeed": "النشر في الخلاصة",
+      "empty": "لا توجد إعلانات بعد.",
+      "posted": "تم نشر الإعلان"
+    }
+  },
+  "projects": {
+    "eyebrow": "أفكار مشاريع بالذكاء الاصطناعي",
+    "title": "ابنِ المشروع الذي <accent>يمنحك الوظيفة</accent>.",
+    "subtitle": "اكتب هدفك المهني، واختر الأنواع التي تريدها، واحصل على أفكار قابلة للتنفيذ مصمّمة وفق مهاراتك.",
+    "goalLabel": "هدفك المهني (اختياري)",
+    "goalPlaceholder": "مثال: «مهندس واجهات أمامية أول في أنظمة التصميم»",
+    "filterKinds": "تصفية الأنواع (اختياري)",
+    "generating": "جارٍ التوليد…",
+    "generate": "توليد أفكار",
+    "ideasGenerated": "تم توليد الأفكار",
+    "empty": "لا توجد أفكار بعد — ولّد دفعتك الأولى.",
+    "estimatedWeeks": "~{count, plural, zero {# أسبوع} one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}",
+    "build": "ابدأ البناء",
+    "markBuilt": "وضع علامة منجز",
+    "shipped": "تم الإطلاق",
+    "reconnectRepo": "إعادة ربط المستودع",
+    "connectGithub": "ربط GitHub",
+    "openRepo": "فتح المستودع",
+    "kind": {
+      "portfolio": "معرض أعمال",
+      "github": "مفتوح المصدر",
+      "startup": "شركة ناشئة",
+      "challenge": "تحدٍّ",
+      "realworld": "واقعي"
+    },
+    "status": {
+      "all": "الكل",
+      "suggested": "مقترح",
+      "saved": "محفوظ",
+      "inProgress": "قيد التنفيذ",
+      "built": "منجز"
+    },
+    "difficulty": {
+      "easy": "سهل",
+      "medium": "متوسط",
+      "hard": "صعب",
+      "extreme": "صعب جدًا"
+    },
+    "github": {
+      "title": "ربط مستودع GitHub",
+      "description": "الصق رابطًا أو owner/repo لملء التقنيات والمواضيع ورابط العرض تلقائيًا.",
+      "placeholder": "vercel/next.js  أو  https://github.com/…",
+      "preview": "معاينة",
+      "loadFailed": "تعذّر تحميل المستودع",
+      "attached": "تم ربط مستودع GitHub",
+      "openOnGithub": "فتح على GitHub",
+      "updated": "آخر تحديث {time}",
+      "readmeExcerpt": "مقتطف من README",
+      "attach": "ربط بالمشروع",
+      "tip": "نصيحة: عيّن <code>GITHUB_TOKEN</code> في واجهة البرمجة لرفع حدّ الطلبات العام."
+    }
+  },
+  "stats": {
+    "eyebrow": "إحصائياتك",
+    "title": "حافظ على <accent>استمرار سلسلتك</accent>.",
+    "streakDays": "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+    "currentStreak": "السلسلة الحالية · الأفضل {best}",
+    "badgesUnlocked": "الشارات المفتوحة",
+    "badges": "الشارات",
+    "badgesProgress": "{owned} مكتسبة · {remaining} متبقية",
+    "recentActivity": "النشاط الأخير",
+    "eventsCount": "{count, plural, zero {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}",
+    "noActivity": "لا يوجد نشاط بعد — واصل التقدّم.",
+    "xpGain": "+{xp} XP",
+    "leaderboard": "لوحة الصدارة",
+    "topCount": "أفضل {count}",
+    "levelBadges": "المستوى {level} · {badges, plural, zero {لا شارات} one {شارة واحدة} two {شارتان} few {# شارات} many {# شارة} other {# شارة}}",
+    "xpTotal": "{xp} XP"
+  },
+  "trending": {
+    "eyebrow": "الرائج الآن",
+    "title": "ما الذي <accent>يشتعل الآن</accent>.",
+    "subtitle": "آخر 24 ساعة · يُحدَّث كل دقيقة.",
+    "live": "مباشر · {time}",
+    "stat": {
+      "engagements": "التفاعلات",
+      "newApplications": "طلبات جديدة",
+      "newJoins": "انضمامات جديدة للمجتمعات"
+    },
+    "section": {
+      "posts": {
+        "title": "المنشورات الرائجة",
+        "subtitle": "سرعة التفاعل"
+      },
+      "jobs": {
+        "title": "الوظائف الرائجة",
+        "subtitle": "سرعة التقديم"
+      },
+      "skills": {
+        "title": "المهارات الرائجة",
+        "subtitle": "عبر الوظائف والمنشورات"
+      },
+      "tech": {
+        "title": "التقنيات الرائجة",
+        "subtitle": "إشارات عبر المنصة"
+      },
+      "communities": {
+        "title": "المجتمعات الرائجة",
+        "subtitle": "الأسرع نموًا"
+      }
+    },
+    "perDay": "+{count} / 24 ساعة",
+    "mentions": "{jobs, plural, zero {لا وظائف} one {وظيفة واحدة} two {وظيفتان} few {# وظائف} many {# وظيفة} other {# وظيفة}} · {posts, plural, zero {لا منشورات} one {منشور واحد} two {منشوران} few {# منشورات} many {# منشورًا} other {# منشور}}",
+    "members": "{count, plural, zero {لا أعضاء} one {عضو واحد} two {عضوان} few {# أعضاء} many {# عضوًا} other {# عضو}}"
+  },
+  "freelance": {
+    "price": "{price} دج",
+    "categories": {
+      "all": "الكل",
+      "design": "التصميم",
+      "development": "البرمجة",
+      "editing": "المونتاج",
+      "writing": "الكتابة",
+      "marketing": "التسويق"
+    },
+    "tiers": {
+      "basic": "أساسي",
+      "standard": "قياسي",
+      "premium": "مميز"
+    },
+    "orderStatus": {
+      "pending": "قيد الانتظار",
+      "in_progress": "قيد التنفيذ",
+      "delivered": "تم التسليم",
+      "completed": "مكتمل",
+      "cancelled": "ملغى"
+    },
+    "gigStatus": {
+      "draft": "مسودة",
+      "published": "منشور",
+      "paused": "متوقف مؤقتًا"
+    },
+    "browse": {
+      "eyebrow": "سوق العمل الحر",
+      "title": "وظّف <accent>المواهب</accent> · بِع مهاراتك.",
+      "subtitle": "طلاب مستقلون في التصميم والبرمجة والمونتاج والكتابة والتسويق.",
+      "searchPlaceholder": "ما الذي تريد إنجازه؟",
+      "becomeSeller": "كن بائعًا",
+      "dashboard": "لوحة التحكم",
+      "categories": "الفئات",
+      "sort": "الترتيب",
+      "sorts": {
+        "relevance": "الأكثر ملاءمة",
+        "rating": "الأعلى تقييمًا",
+        "price": "الأقل سعرًا",
+        "delivery": "الأسرع"
+      },
+      "emptyTitle": "لا توجد خدمات هنا بعد.",
+      "emptyHint": "جرّب فئة أخرى — أو كن أول من يقدّم خدمة."
+    },
+    "card": {
+      "daysShort": "{days} ي",
+      "from": "ابتداءً من"
+    },
+    "package": {
+      "delivery": "{days, plural, zero {تسليم فوري} one {تسليم خلال يوم واحد} two {تسليم خلال يومين} few {تسليم خلال # أيام} many {تسليم خلال # يومًا} other {تسليم خلال # يوم}}",
+      "revisions": "{count, plural, zero {بدون مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}",
+      "continue": "متابعة ({price} دج)"
+    },
+    "stars": {
+      "label": "{count, plural, zero {لا نجوم} one {نجمة واحدة} two {نجمتان} few {# نجوم} many {# نجمة} other {# نجمة}}"
+    },
+    "new": {
+      "eyebrow": "كن بائعًا",
+      "title": "أنشئ خدمة",
+      "subtitle": "عنوان جيد، ووصف واضح، وثلاث باقات — هذا كل شيء.",
+      "titleLabel": "العنوان",
+      "titlePlaceholder": "سأصمم صفحة هبوط مميزة لمنتج SaaS خلال 5 أيام",
+      "category": "الفئة",
+      "description": "الوصف",
+      "descriptionPlaceholder": "ماذا يحصل المشتري؟ ما النتائج؟ ما المشمول وما غير المشمول؟",
+      "coverLabel": "رابط صورة الغلاف (اختياري)",
+      "skills": "المهارات",
+      "skillPlaceholder": "اكتب مهارة ثم اضغط Enter",
+      "removeSkill": "إزالة {skill}",
+      "packages": "الباقات",
+      "packageTitle": "عنوان الباقة",
+      "packageDescription": "ماذا تتضمن هذه الباقة؟",
+      "priceLabel": "السعر (دج)",
+      "currencyShort": "دج",
+      "days": "الأيام",
+      "revisions": "المراجعات",
+      "features": "المزايا",
+      "removeFeature": "إزالة الميزة",
+      "addFeature": "إضافة ميزة",
+      "publish": "نشر الخدمة",
+      "tooShort": "أضف عنوانًا ووصفًا أطول.",
+      "publishFailed": "تعذّر نشر خدمتك",
+      "starter": {
+        "basic": "إنجاز سريع",
+        "standard": "باقة كاملة",
+        "premium": "مميزة"
+      }
+    },
+    "dashboard": {
+      "title": "لوحة تحكم البائع",
+      "subtitle": "خدماتك وطلباتك وإيراداتك.",
+      "newService": "خدمة جديدة",
+      "revenue": "الإيرادات",
+      "orders": "الطلبات",
+      "views": "المشاهدات",
+      "avgRating": "متوسط التقييم",
+      "funnel": "مسار الطلبات",
+      "yourServices": "خدماتك",
+      "servicesCount": "{published} منشورة · {total} إجمالًا",
+      "noServices": "لا توجد خدمات بعد.",
+      "createFirst": "أنشئ خدمتك الأولى ←",
+      "viewsCount": "{count, plural, zero {لا مشاهدات} one {مشاهدة واحدة} two {مشاهدتان} few {# مشاهدات} many {# مشاهدة} other {# مشاهدة}}",
+      "fromPrice": "ابتداءً من <price>{amount} دج</price>",
+      "recentOrders": "أحدث الطلبات",
+      "viewAll": "عرض الكل",
+      "noOrders": "لا توجد طلبات بعد.",
+      "orderFallback": "طلب"
+    },
+    "orders": {
+      "title": "الطلبات",
+      "subtitle": "تابع كل ما اشتريته أو بعته.",
+      "roles": {
+        "buyer": "كمشترٍ",
+        "seller": "كبائع"
+      },
+      "empty": "لا توجد طلبات بعد.",
+      "browse": "تصفّح السوق ←",
+      "chat": "محادثة",
+      "complete": "إتمام",
+      "leaveReview": "اترك تقييمًا",
+      "completed": "اكتمل الطلب",
+      "completeFailed": "تعذّر إتمام الطلب",
+      "reviewTitle": "اترك تقييمًا",
+      "rating": "التقييم",
+      "reviewPlaceholder": "أخبر المشترين الآخرين كيف كانت التجربة…",
+      "submitReview": "إرسال التقييم",
+      "reviewSubmitted": "تم إرسال التقييم",
+      "reviewFailed": "تعذّر إرسال تقييمك"
+    },
+    "gig": {
+      "back": "العودة إلى السوق",
+      "about": "حول هذه الخدمة",
+      "reviews": "التقييمات",
+      "reviewsTotal": "{count} إجمالًا",
+      "noReviews": "لا توجد تقييمات بعد — كن الأول.",
+      "orderPlaced": "تم تقديم الطلب — فُتحت محادثة مع البائع",
+      "orderFailed": "تعذّر تقديم طلبك",
+      "ownGig": "لا يمكن للبائعين طلب خدماتهم الخاصة.",
+      "clarifications": "تحتاج إلى توضيحات أولًا؟",
+      "messageSeller": "راسل البائع",
+      "contact": "تواصل",
+      "placeOrder": "قدّم طلبك",
+      "package": "الباقة",
+      "packageMeta": "{days, plural, zero {تسليم فوري} one {تسليم خلال يوم واحد} two {تسليم خلال يومين} few {تسليم خلال # أيام} many {تسليم خلال # يومًا} other {تسليم خلال # يوم}} · {revisions, plural, zero {بدون مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}",
+      "brief": "ملخص المشروع (اختياري)",
+      "briefPlaceholder": "شارك أهداف مشروعك والمراجع والمواعيد النهائية…",
+      "confirm": "تأكيد الطلب",
+      "chatHint": "تُفتح محادثة مع البائع تلقائيًا."
+    }
+  },
+  "ui": {
+    "close": "إغلاق",
+    "panel": "لوحة",
+    "toggleTheme": "تبديل المظهر",
+    "skipToContent": "انتقل إلى المحتوى",
+    "commandPalette": {
+      "placeholder": "ابحث أو انتقل إلى…",
+      "empty": "لا توجد نتائج.",
+      "navigation": "التنقل",
+      "openFeed": "فتح الموجز",
+      "browseJobs": "تصفّح الوظائف",
+      "openMessages": "فتح الرسائل"
+    },
+    "oauthButtons": {
+      "continueWith": "المتابعة باستخدام {provider}"
+    },
+    "levelBar": {
+      "level": "المستوى {level}",
+      "totalXp": "{xp} XP",
+      "toNext": "{current} / {needed} للوصول إلى المستوى {level}"
+    },
+    "xpToaster": {
+      "levelUp": "🎉 ارتقيت مستوى — المستوى {level}",
+      "badgeUnlocked": "🏆 تم فتح شارة — {name}"
+    },
+    "mobileDock": {
+      "chat": "المحادثات",
+      "me": "أنا"
+    },
+    "notificationRow": {
+      "someone": "شخص ما",
+      "grouped": "<b>{name}</b> و<b>{count, plural, zero {لا أحد آخر} one {شخص آخر} two {شخصان آخران} few {# أشخاص آخرين} many {# شخصًا آخر} other {# شخص آخر}}</b>"
+    },
+    "timelineNode": {
+      "markDone": "وضع علامة كمنجز",
+      "markNotDone": "وضع علامة كغير منجز",
+      "weeksShort": "{weeks} أسبوع",
+      "kinds": {
+        "skill": "مهارة",
+        "project": "مشروع",
+        "resource": "مورد",
+        "milestone": "محطة رئيسية"
+      }
+    },
+    "cvTemplate": {
+      "yourName": "اسمك"
     }
   }
 }

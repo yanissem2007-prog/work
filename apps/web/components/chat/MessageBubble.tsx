@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Smile, FileText, Download, MoreHorizontal } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
@@ -32,6 +33,7 @@ interface MessageProps {
 const QUICK = ['❤️', '🔥', '👍', '🎉', '😂', '💡'];
 
 export function MessageBubble(m: MessageProps) {
+  const t = useTranslations('chat.message');
   const [showPicker, setShowPicker] = useState(false);
 
   async function react(emoji: string) {
@@ -72,13 +74,13 @@ export function MessageBubble(m: MessageProps) {
                 href={a.url}
                 target="_blank"
                 rel="noopener"
-                className="flex items-center gap-3 glass rounded-2xl p-3 hover:bg-surface-2 transition"
+                className="flex items-center gap-3 panel rounded-2xl p-3 hover:bg-surface-2 transition"
               >
-                <div className="size-10 rounded-xl bg-grad-accent grid place-items-center">
+                <div className="size-10 rounded-xl bg-accent grid place-items-center">
                   <FileText size={16} className="text-accent-fg" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium truncate">{a.name ?? 'File'}</p>
+                  <p className="text-xs font-medium truncate">{a.name ?? t('file')}</p>
                   {a.size && <p className="text-2xs text-muted">{fmtSize(a.size)}</p>}
                 </div>
                 <Download size={14} className="text-muted" />
@@ -91,7 +93,7 @@ export function MessageBubble(m: MessageProps) {
           <div
             className={cn(
               'relative inline-block px-3.5 py-2 text-sm rounded-2xl break-words whitespace-pre-wrap',
-              m.mine ? 'bg-grad-accent text-accent-fg rounded-tr-sm shadow-glow' : 'bg-surface-2 text-fg rounded-tl-sm'
+              m.mine ? 'bg-accent text-accent-fg rounded-tr-sm' : 'bg-surface-2 text-fg rounded-tl-sm'
             )}
           >
             {m.content}
@@ -100,7 +102,7 @@ export function MessageBubble(m: MessageProps) {
 
         <div className={cn('flex items-center gap-1.5 mt-0.5 text-2xs text-muted', m.mine && 'justify-end')}>
           <span>{formatRelative(m.createdAt)}</span>
-          {m.edited && <span>· edited</span>}
+          {m.edited && <span>· {t('edited')}</span>}
         </div>
 
         {Object.keys(grouped).length > 0 && (
@@ -109,7 +111,7 @@ export function MessageBubble(m: MessageProps) {
               <button
                 key={emoji}
                 onClick={() => react(emoji)}
-                className="glass rounded-pill px-2 py-0.5 text-2xs flex items-center gap-1 hover:scale-105 transition"
+                className="panel rounded-pill px-2 py-0.5 text-2xs flex items-center gap-1 hover:scale-105 transition"
               >
                 <span>{emoji}</span> <span className="tabular-nums">{n}</span>
               </button>
@@ -126,12 +128,12 @@ export function MessageBubble(m: MessageProps) {
         >
           <button
             onClick={() => setShowPicker((v) => !v)}
-            className="size-7 rounded-full glass grid place-items-center hover:scale-110 transition"
-            aria-label="React"
+            className="size-7 rounded-full panel grid place-items-center hover:scale-110 transition"
+            aria-label={t('react')}
           >
             <Smile size={13} />
           </button>
-          <button className="size-7 rounded-full glass grid place-items-center" aria-label="More">
+          <button className="size-7 rounded-full panel grid place-items-center" aria-label={t('more')}>
             <MoreHorizontal size={13} />
           </button>
         </div>
@@ -141,7 +143,7 @@ export function MessageBubble(m: MessageProps) {
             initial={{ opacity: 0, y: 4, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             className={cn(
-              'absolute z-10 -top-10 glass-strong rounded-pill px-1.5 py-1 flex gap-0.5',
+              'absolute z-10 -top-10 panel rounded-pill px-1.5 py-1 flex gap-0.5',
               m.mine ? 'right-0' : 'left-0'
             )}
           >

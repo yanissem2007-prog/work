@@ -97,7 +97,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
   }
 }
 
-async function recommendJobs(args: any, ctx: { userId: string }) {
+async function recommendJobs(args: Record<string, unknown>, ctx: { userId: string }) {
   const filter: Record<string, unknown> = { status: 'open' };
   if (args.query) filter.$text = { $search: String(args.query) };
   if (args.remote === true) filter.remote = true;
@@ -133,7 +133,7 @@ async function recommendJobs(args: any, ctx: { userId: string }) {
   }));
 }
 
-function improveCvBullets(args: any) {
+function improveCvBullets(args: Record<string, unknown>) {
   const role = String(args.role ?? 'professional');
   return {
     bullets: [
@@ -145,7 +145,7 @@ function improveCvBullets(args: any) {
   };
 }
 
-function suggestSkills(args: any) {
+function suggestSkills(args: Record<string, unknown>) {
   const role = String(args.targetRole ?? '').toLowerCase();
   const map: Record<string, string[]> = {
     frontend: ['TypeScript', 'React', 'Next.js', 'CSS', 'Tailwind', 'GSAP', 'Framer Motion', 'Web performance'],
@@ -158,9 +158,9 @@ function suggestSkills(args: any) {
   return { skills: map[key ?? 'frontend'] };
 }
 
-function interviewQuestion(args: any) {
+function interviewQuestion(args: Record<string, unknown>) {
   const role = String(args.role ?? 'engineer');
-  const kind = args.kind ?? 'behavioral';
+  const kind = String(args.kind ?? 'behavioral');
   const samples: Record<string, string> = {
     behavioral: `Tell me about a time you had to ship a ${role} project under significant ambiguity. What did you do, what was the outcome, and what would you do differently?`,
     'system-design': `Design a notification system for a social network with 50M users. Walk me through the data model, fan-out strategy, and read path.`,

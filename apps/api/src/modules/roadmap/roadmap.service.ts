@@ -127,7 +127,6 @@ function addIds(rm: Roadmap): Roadmap {
 /* ─── Deterministic stub for offline mode ─── */
 function stub(input: { goal: string; level: string }): Roadmap {
   const goal = input.goal.toLowerCase();
-  const isFs = goal.includes('full stack') || goal.includes('fullstack');
   const isData = goal.includes('data') || goal.includes('ml') || goal.includes('ai');
   const isDesign = goal.includes('design');
 
@@ -286,13 +285,17 @@ function stub(input: { goal: string; level: string }): Roadmap {
   return addIds(fs);
 }
 
-export function progressOf(roadmap: any): { stepsTotal: number; stepsDone: number } {
+interface ProgressSource {
+  phases?: ReadonlyArray<{ steps?: ReadonlyArray<object> | null }> | null;
+}
+
+export function progressOf(roadmap: ProgressSource): { stepsTotal: number; stepsDone: number } {
   let total = 0;
   let done = 0;
   for (const p of roadmap.phases ?? []) {
     for (const s of p.steps ?? []) {
       total++;
-      if (s.done) done++;
+      if ('done' in s && s.done) done++;
     }
   }
   return { stepsTotal: total, stepsDone: done };

@@ -2,16 +2,10 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { useOnboardingStore, type MissionState } from '@/stores/onboardingStore';
 
-const LABEL: Record<keyof MissionState, string> = {
-  profile: 'Profile completed',
-  cv: 'First CV built',
-  community: 'Joined a community',
-  firstPost: 'First post published',
-  generateRoadmap: 'AI roadmap generated',
-  aiInteract: 'Chatted with AI'
-};
+const MISSION_XP = 25;
 
 /**
  * Listens to global mutation success events from React Query and unlocks
@@ -21,6 +15,7 @@ const LABEL: Record<keyof MissionState, string> = {
  * Plus URL-pattern fallbacks for endpoints we don't own.
  */
 export function useMissionTracker() {
+  const t = useTranslations('missions');
   const qc = useQueryClient();
   const completeMission = useOnboardingStore((s) => s.completeMission);
   const awardXp = useOnboardingStore((s) => s.awardXp);
@@ -49,8 +44,8 @@ export function useMissionTracker() {
       if (missions[unlocked]) return; // already done
 
       completeMission(unlocked);
-      awardXp(25);
-      toast.success(`Mission unlocked — ${LABEL[unlocked]} · +25 XP`);
+      awardXp(MISSION_XP);
+      toast.success(t('unlocked', { label: t(unlocked), xp: MISSION_XP }));
     });
-  }, [qc, completeMission, awardXp, missions]);
+  }, [qc, completeMission, awardXp, missions, t]);
 }

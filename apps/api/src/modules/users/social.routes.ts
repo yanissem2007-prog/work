@@ -5,7 +5,6 @@ import { ok, created } from '../../utils/response';
 import { FollowModel, FriendshipModel } from '../posts/interactions.model';
 import { UserModel } from '../auth/auth.model';
 import { HttpError } from '../../middleware/error';
-import { getIO } from '../../sockets/registry';
 import { awardXp } from '../gamification/xp.service';
 import { notify } from '../notifications/notify.service';
 

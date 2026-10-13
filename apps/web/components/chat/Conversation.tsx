@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Info, Phone, Video, Users2 } from 'lucide-react';
@@ -19,7 +20,7 @@ interface Member {
   avatar?: string;
   handle: string;
 }
-interface Room {
+export interface ConversationRoom {
   id: string;
   type: 'dm' | 'group' | 'community';
   title: string;
@@ -32,6 +33,7 @@ interface Message {
   _id: string;
   content: string;
   senderId: string;
+  roomId?: string;
   createdAt: string;
   attachments?: { url: string; type: 'image' | 'video' | 'file'; name?: string; size?: number; mime?: string }[];
   reactions?: { emoji: string; userId: string }[];
@@ -39,11 +41,12 @@ interface Message {
 }
 
 interface Props {
-  room: Room;
+  room: ConversationRoom;
   onBack: () => void;
 }
 
 export function Conversation({ room, onBack }: Props) {
+  const t = useTranslations('chat.conversation');
   const me = useAuthStore((s) => s.user);
   const qc = useQueryClient();
   const socket = useSocket();
@@ -62,7 +65,7 @@ export function Conversation({ room, onBack }: Props) {
     if (!socket) return;
     const onNew = (m: Message) => {
       if (String(m.senderId) === me?.id) return;
-      if (String((m as any).roomId) !== room.id) return;
+      if (String(m.roomId) !== room.id) return;
       qc.setQueryData<Message[]>(['messages', room.id], (old) => [...(old ?? []), m]);
     };
     const onEdit = (p: { id: string; content: string }) =>
@@ -115,12 +118,12 @@ export function Conversation({ room, onBack }: Props) {
     <section className="flex-1 flex flex-col h-full">
       {/* Header */}
       <header className="flex items-center gap-3 px-3 sm:px-4 h-16 border-b border-border">
-        <button onClick={onBack} className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-surface">
+        <button onClick={onBack} className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-surface" aria-label={t('back')}>
           <ArrowLeft size={18} />
         </button>
         <div className="relative">
           {room.type === 'group' ? (
-            <div className="size-10 rounded-full bg-grad-accent grid place-items-center text-accent-fg shadow-glow">
+            <div className="size-10 rounded-full bg-accent grid place-items-center text-accent-fg">
               <Users2 size={16} />
             </div>
           ) : (
@@ -130,16 +133,20 @@ export function Conversation({ room, onBack }: Props) {
         <div className="flex-1 min-w-0">
           <p className="font-medium truncate">{room.title}</p>
           <p className="text-2xs text-muted">
-            {room.type === 'dm' ? (dmOnline ? 'Online now' : 'Offline') : `${room.members.length} members`}
+            {room.type === 'dm'
+              ? dmOnline
+                ? t('online')
+                : t('offline')
+              : t('members', { count: room.members.length })}
           </p>
         </div>
-        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label="Call">
+        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label={t('call')}>
           <Phone size={16} />
         </button>
-        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label="Video">
+        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label={t('video')}>
           <Video size={16} />
         </button>
-        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label="Info">
+        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label={t('info')}>
           <Info size={16} />
         </button>
       </header>
@@ -157,10 +164,10 @@ export function Conversation({ room, onBack }: Props) {
             animate={{ opacity: 1, y: 0 }}
             className="grid place-items-center py-20 text-center text-muted"
           >
-            <div className="size-16 rounded-2xl bg-grad-accent shadow-glow grid place-items-center mb-4">
+            <div className="size-16 rounded-2xl bg-accent grid place-items-center mb-4">
               <Users2 size={22} className="text-accent-fg" />
             </div>
-            <p className="text-sm">This is the start of your conversation.</p>
+            <p className="text-sm">{t('start')}</p>
           </motion.div>
         )}
         {messages.map((m, i) => {

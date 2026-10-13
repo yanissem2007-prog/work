@@ -130,7 +130,7 @@ cvRouter.post(
       title: `${original.title} — Copy`,
       template: original.template,
       accent: original.accent,
-      sections: (original.sections ?? []).map((s: any) => ({ ...s, id: crypto.randomUUID() }))
+      sections: (original.sections ?? []).map((s) => ({ ...s, id: crypto.randomUUID() }))
     });
     return created(res, dup);
   })

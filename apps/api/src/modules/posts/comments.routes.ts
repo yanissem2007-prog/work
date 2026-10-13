@@ -8,6 +8,7 @@ import { PostModel } from './posts.model';
 import { UserModel } from '../auth/auth.model';
 import { getIO } from '../../sockets/registry';
 import { notify } from '../notifications/notify.service';
+import { postsService } from './posts.service';
 
 const Dto = z.object({ content: z.string().min(1).max(2000), parentId: z.string().optional() });
 
@@ -18,6 +19,7 @@ commentsRouter.get(
   authRequired,
   asyncHandler(async (req, res) => {
     const { postId } = req.params as { postId: string };
+    await postsService.assertExists(postId);
     const comments = await CommentModel.find({ postId, deletedAt: null }).sort({ createdAt: -1 }).limit(60).lean();
     const ids = [...new Set(comments.map((c) => String(c.authorId)))];
     const authors = await UserModel.find({ _id: { $in: ids } })
@@ -45,6 +47,7 @@ commentsRouter.post(
   asyncHandler(async (req, res) => {
     const { postId } = req.params as { postId: string };
     const { content, parentId } = Dto.parse(req.body);
+    await postsService.assertExists(postId);
     const c = await CommentModel.create({ postId, authorId: req.user!.sub, content, parentId });
     await PostModel.updateOne({ _id: postId }, { $inc: { 'stats.comments': 1, trendingScore: 2 } });
     const author = await UserModel.findById(req.user!.sub).select('handle name avatar headline').lean();

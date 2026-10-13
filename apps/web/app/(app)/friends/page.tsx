@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
@@ -22,6 +23,9 @@ interface FriendRequest {
 }
 
 export default function FriendsPage() {
+  const t = useTranslations('friends');
+  const tc = useTranslations('common');
+  const tn = useTranslations('nav');
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('friends');
 
@@ -63,33 +67,33 @@ export default function FriendsPage() {
   });
 
   const TABS: { id: Tab; label: string; count?: number }[] = [
-    { id: 'friends', label: 'Friends', count: friends.data?.length },
-    { id: 'requests', label: 'Requests', count: requests.data?.requests.length },
-    { id: 'suggestions', label: 'Discover' }
+    { id: 'friends', label: t('tabs.friends'), count: friends.data?.length },
+    { id: 'requests', label: t('tabs.requests'), count: requests.data?.requests.length },
+    { id: 'suggestions', label: t('tabs.discover') }
   ];
 
   return (
     <div className="space-y-4">
       <header className="flex items-center justify-between">
-        <h1 className="font-display text-3xl tracking-tighter">Network</h1>
-        <Badge variant="soft">{friends.data?.length ?? '—'} friends</Badge>
+        <h1 className="font-display text-3xl tracking-tighter">{tn('network')}</h1>
+        <Badge variant="soft">{friends.data ? t('count', { count: friends.data.length }) : t('countUnknown')}</Badge>
       </header>
 
       <div className="flex gap-1 border-b border-border">
-        {TABS.map((t) => {
-          const active = tab === t.id;
+        {TABS.map((item) => {
+          const active = tab === item.id;
           return (
             <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
+              key={item.id}
+              onClick={() => setTab(item.id)}
               className={cn(
                 'relative px-4 py-2.5 text-sm transition flex items-center gap-2',
                 active ? 'text-fg' : 'text-muted hover:text-fg'
               )}
             >
-              {t.label}
-              {t.count !== undefined && t.count > 0 && (
-                <span className="text-2xs px-1.5 py-0.5 rounded-full bg-surface-2">{t.count}</span>
+              {item.label}
+              {item.count !== undefined && item.count > 0 && (
+                <span className="text-2xs px-1.5 py-0.5 rounded-full bg-surface-2">{item.count}</span>
               )}
               {active && <motion.span layoutId="friends-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-fg" />}
             </button>
@@ -99,10 +103,10 @@ export default function FriendsPage() {
 
       {tab === 'friends' && (
         <>
-          {friends.data?.length === 0 && <Empty icon={Users} text="No friends yet. Try Discover." />}
+          {friends.data?.length === 0 && <Empty icon={Users} text={t('emptyFriends')} />}
           <div className="grid sm:grid-cols-2 gap-3">
             {friends.data?.map((u) => (
-              <Card key={u.id} variant="glass" className="flex items-center gap-3">
+              <Card key={u.id} variant="panel" className="flex items-center gap-3">
                 <Avatar src={u.avatar} name={u.name} ring />
                 <div className="flex-1 min-w-0">
                   <Link href={`/profile/${u.handle}`} className="font-medium text-sm hover:underline">
@@ -110,8 +114,8 @@ export default function FriendsPage() {
                   </Link>
                   <p className="text-2xs text-muted truncate">{u.headline ?? `@${u.handle}`}</p>
                 </div>
-                <Button size="sm" variant="glass">
-                  Message
+                <Button size="sm" variant="panel">
+                  {tc('message')}
                 </Button>
               </Card>
             ))}
@@ -121,7 +125,7 @@ export default function FriendsPage() {
 
       {tab === 'requests' && (
         <>
-          {requests.data?.requests.length === 0 && <Empty icon={UserPlus} text="No pending requests." />}
+          {requests.data?.requests.length === 0 && <Empty icon={UserPlus} text={t('emptyRequests')} />}
           <div className="space-y-2">
             {requests.data?.requests.map((r) => {
               const u = requests.data?.users.find((x) => x.id === r.requesterId);
@@ -131,7 +135,7 @@ export default function FriendsPage() {
                   key={r._id}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="glass rounded-2xl p-4 flex items-center gap-3"
+                  className="panel rounded-2xl p-4 flex items-center gap-3"
                 >
                   <Avatar src={u.avatar} name={u.name} ring />
                   <div className="flex-1 min-w-0">
@@ -141,9 +145,9 @@ export default function FriendsPage() {
                     <p className="text-2xs text-muted truncate">{u.headline ?? `@${u.handle}`}</p>
                   </div>
                   <Button size="sm" variant="accent" onClick={() => accept.mutate(r._id)}>
-                    <UserCheck size={14} /> Accept
+                    <UserCheck size={14} /> {t('accept')}
                   </Button>
-                  <Button size="icon" variant="glass" onClick={() => decline.mutate(r._id)} aria-label="Decline">
+                  <Button size="icon" variant="panel" onClick={() => decline.mutate(r._id)} aria-label={t('decline')}>
                     <X size={14} />
                   </Button>
                 </motion.div>
@@ -156,7 +160,7 @@ export default function FriendsPage() {
       {tab === 'suggestions' && (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {suggestions.data?.map((u) => (
-            <Card key={u.id} variant="glass" interactive>
+            <Card key={u.id} variant="panel" interactive>
               <div className="flex items-center gap-3 mb-3">
                 <Avatar src={u.avatar} name={u.name} ring />
                 <div className="min-w-0">
@@ -168,10 +172,10 @@ export default function FriendsPage() {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="accent" className="flex-1" onClick={() => follow.mutate(u.id)}>
-                  <UserPlus size={14} /> Follow
+                  <UserPlus size={14} /> {tc('follow')}
                 </Button>
-                <Button size="sm" variant="glass" onClick={() => sendRequest.mutate(u.id)}>
-                  Add friend
+                <Button size="sm" variant="panel" onClick={() => sendRequest.mutate(u.id)}>
+                  {t('addFriend')}
                 </Button>
               </div>
             </Card>
@@ -184,7 +188,7 @@ export default function FriendsPage() {
 
 function Empty({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
   return (
-    <div className="glass rounded-2xl py-16 text-center">
+    <div className="panel rounded-2xl py-16 text-center">
       <div className="mx-auto size-14 rounded-2xl bg-surface-2 grid place-items-center">
         <Icon size={20} />
       </div>

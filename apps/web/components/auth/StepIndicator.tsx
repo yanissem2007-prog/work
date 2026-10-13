@@ -17,7 +17,7 @@ export function StepIndicator({ steps, current }: { steps: string[]; current: nu
                 className={cn(
                   'size-7 rounded-full grid place-items-center text-2xs font-medium border transition-colors duration-normal',
                   done && 'bg-fg text-bg border-fg',
-                  active && 'border-accent text-accent shadow-glow',
+                  active && 'border-accent text-accent',
                   !active && !done && 'border-border text-muted'
                 )}
               >

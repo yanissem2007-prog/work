@@ -61,7 +61,7 @@ export const JOBS: JobRow[] = [
 /** The job card floating in the hero mock-up. */
 export const HERO_JOB = { company: 'Yassir', wilaya: '16', salary: '130 000 – 190 000', match: 96 };
 
-/** Employers scrolled in the marquee — real companies hiring in Algeria. */
+/** Employers listed on the landing page — real companies hiring in Algeria. */
 export const COMPANIES = [
   'Yassir',
   'Djezzy',
@@ -79,15 +79,16 @@ export const COMPANIES = [
   'Temtem One'
 ];
 
+/** Product facts only — no usage figures the demo cannot back up. */
 export const METRICS = [
-  { id: 'roles', v: '3 400+' },
-  { id: 'companies', v: '850+' },
   { id: 'wilayas', v: '58' },
+  { id: 'languages', v: '5' },
+  { id: 'price', v: '0 DA' },
   { id: 'mentor', v: '24/7' }
 ];
 
 export const ALGERIA_STATS = [
   { id: 'wilayas', v: '58' },
-  { id: 'hubs', v: '9+' },
-  { id: 'languages', v: '100%' }
+  { id: 'regions', v: '4' },
+  { id: 'languages', v: '5' }
 ];

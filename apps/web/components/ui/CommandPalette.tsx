@@ -2,21 +2,23 @@
 import { Command } from 'cmdk';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Briefcase, Home, MessageSquare, Sparkles, Users, FileText, Settings } from 'lucide-react';
 import { useUIStore } from '@/stores/uiStore';
 
 const COMMANDS = [
-  { label: 'Open Feed', href: '/feed', icon: Home },
-  { label: 'Browse Jobs', href: '/jobs', icon: Briefcase },
-  { label: 'Open Messages', href: '/messages', icon: MessageSquare },
-  { label: 'AI Studio', href: '/ai', icon: Sparkles },
-  { label: 'Communities', href: '/communities', icon: Users },
-  { label: 'CV Builder', href: '/cv-builder', icon: FileText },
-  { label: 'Settings', href: '/settings', icon: Settings }
+  { labelKey: 'ui.commandPalette.openFeed', href: '/feed', icon: Home },
+  { labelKey: 'ui.commandPalette.browseJobs', href: '/jobs', icon: Briefcase },
+  { labelKey: 'ui.commandPalette.openMessages', href: '/messages', icon: MessageSquare },
+  { labelKey: 'nav.ai', href: '/ai', icon: Sparkles },
+  { labelKey: 'nav.communities', href: '/communities', icon: Users },
+  { labelKey: 'nav.cvBuilder', href: '/cv-builder', icon: FileText },
+  { labelKey: 'nav.settings', href: '/settings', icon: Settings }
 ];
 
 export function CommandPalette() {
+  const t = useTranslations();
   const router = useRouter();
   const { cmdkOpen, setCmdk } = useUIStore();
 
@@ -49,19 +51,24 @@ export function CommandPalette() {
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             className="fixed left-1/2 top-[18%] z-[71] w-[92vw] max-w-xl -translate-x-1/2"
           >
-            <Command className="glass-strong rounded-2xl overflow-hidden border border-glass">
+            <Command className="panel rounded-2xl overflow-hidden border border-panel">
               <div className="flex items-center gap-2 px-4 border-b border-border">
                 <Search size={16} className="text-muted" />
                 <Command.Input
-                  placeholder="Search or jump to…"
+                  placeholder={t('ui.commandPalette.placeholder')}
                   className="flex-1 h-12 bg-transparent outline-none text-sm"
                 />
                 <kbd className="text-2xs text-muted px-1.5 py-0.5 rounded border border-border">ESC</kbd>
               </div>
               <Command.List className="max-h-80 overflow-auto p-2">
-                <Command.Empty className="px-3 py-6 text-center text-sm text-muted">No results.</Command.Empty>
-                <Command.Group heading="Navigation" className="text-2xs uppercase tracking-caps text-muted px-2 py-1">
-                  {COMMANDS.map(({ label, href, icon: Icon }) => (
+                <Command.Empty className="px-3 py-6 text-center text-sm text-muted">
+                  {t('ui.commandPalette.empty')}
+                </Command.Empty>
+                <Command.Group
+                  heading={t('ui.commandPalette.navigation')}
+                  className="text-2xs uppercase tracking-caps text-muted px-2 py-1"
+                >
+                  {COMMANDS.map(({ labelKey, href, icon: Icon }) => (
                     <Command.Item
                       key={href}
                       onSelect={() => {
@@ -70,7 +77,7 @@ export function CommandPalette() {
                       }}
                       className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm cursor-pointer data-[selected=true]:bg-surface-2"
                     >
-                      <Icon size={16} className="text-muted" /> {label}
+                      <Icon size={16} className="text-muted" /> {t(labelKey)}
                     </Command.Item>
                   ))}
                 </Command.Group>

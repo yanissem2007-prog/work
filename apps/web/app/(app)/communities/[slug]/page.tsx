@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Users2 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -15,6 +16,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { useRouter, useParams } from 'next/navigation';
 
 export default function CommunityPage() {
+  const t = useTranslations('communities');
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const qc = useQueryClient();
@@ -40,15 +42,15 @@ export default function CommunityPage() {
         <Spinner />
       </div>
     );
-  if (!community) return <p className="text-muted">Not found.</p>;
+  if (!community) return <p className="text-muted">{t('notFound')}</p>;
 
   // Not a member yet → join CTA
   if (!community.viewer?.role) {
     return (
       <div className="-mx-4 sm:-mx-6 -my-6 min-h-[80dvh] grid place-items-center">
-        <div className="glass-strong rounded-3xl p-10 max-w-md text-center">
+        <div className="panel rounded-3xl p-10 max-w-md text-center">
           <div
-            className="size-16 rounded-2xl bg-grad-accent mx-auto grid place-items-center shadow-glow mb-5"
+            className="size-16 rounded-2xl bg-accent mx-auto grid place-items-center mb-5"
             style={{
               background: community.accent ? community.accent : undefined
             }}
@@ -57,10 +59,10 @@ export default function CommunityPage() {
           </div>
           <h1 className="font-display text-3xl tracking-tighter">{community.name}</h1>
           <p className="text-sm text-muted mt-2">{community.description}</p>
-          <p className="text-xs text-muted mt-3">{community.membersCount.toLocaleString()} members</p>
+          <p className="text-xs text-muted mt-3">{t('members', { count: community.membersCount })}</p>
           <Button
             variant="accent"
-            magnetic
+
             className="mt-6 w-full"
             onClick={async () => {
               await api.post(`/communities/${slug}/join`);
@@ -68,7 +70,7 @@ export default function CommunityPage() {
               qc.invalidateQueries({ queryKey: ['communities', 'mine'] });
             }}
           >
-            Join community
+            {t('joinCommunity')}
           </Button>
         </div>
       </div>
@@ -90,7 +92,7 @@ export default function CommunityPage() {
       {activeChannel ? (
         <ChannelView community={community} channel={activeChannel} />
       ) : (
-        <div className="flex-1 grid place-items-center text-muted text-sm">Pick a channel</div>
+        <div className="flex-1 grid place-items-center text-muted text-sm">{t('pickChannel')}</div>
       )}
       <MemberList community={community} />
 

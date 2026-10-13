@@ -1,5 +1,6 @@
 'use client';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Check, Clock, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
@@ -30,6 +31,7 @@ const TONE: Record<Pkg['tier'], string> = {
 };
 
 export function PackageCard({ pkg, selected, onSelect, onBuy, busy }: Props) {
+  const t = useTranslations('freelance');
   const tone = TONE[pkg.tier];
   return (
     <motion.div
@@ -38,33 +40,33 @@ export function PackageCard({ pkg, selected, onSelect, onBuy, busy }: Props) {
       whileHover={{ y: -2 }}
       className={cn(
         'relative rounded-2xl border p-5 cursor-pointer transition-all',
-        selected ? 'border-accent shadow-glow bg-bg-elev/80' : 'border-border bg-bg-elev/40 hover:border-border-strong'
+        selected ? 'border-accent bg-bg-elev/80' : 'border-border bg-bg-elev/40 hover:border-border-strong'
       )}
     >
       {selected && (
         <motion.div
-          layoutId="pkg-glow"
+          layoutId="pkg-selected"
           className="absolute inset-0 -z-10 rounded-2xl blur-2xl opacity-40"
           style={{ background: `radial-gradient(circle, ${tone}, transparent 60%)` }}
         />
       )}
       <p className="text-2xs uppercase tracking-caps capitalize" style={{ color: tone }}>
-        {pkg.tier}
+        {t(`tiers.${pkg.tier}`)}
       </p>
       <p className="mt-1 font-medium leading-tight">{pkg.title}</p>
       {pkg.description && <p className="mt-2 text-sm text-muted line-clamp-3">{pkg.description}</p>}
 
       <p className="mt-4 font-display text-3xl tracking-tightest tabular-nums">
-        ${pkg.price}
+        {pkg.price}
         <span className="text-2xs text-muted ml-1 tracking-normal">{pkg.currency ?? 'DZD'}</span>
       </p>
 
       <div className="mt-3 flex gap-3 text-2xs text-muted">
         <span className="flex items-center gap-1">
-          <Clock size={11} /> {pkg.deliveryDays}d delivery
+          <Clock size={11} /> {t('package.delivery', { days: pkg.deliveryDays })}
         </span>
         <span className="flex items-center gap-1">
-          <RotateCcw size={11} /> {pkg.revisions} revisions
+          <RotateCcw size={11} /> {t('package.revisions', { count: pkg.revisions })}
         </span>
       </div>
 
@@ -79,16 +81,15 @@ export function PackageCard({ pkg, selected, onSelect, onBuy, busy }: Props) {
       )}
 
       <Button
-        variant={selected ? 'accent' : 'glass'}
+        variant={selected ? 'accent' : 'panel'}
         className="w-full mt-5"
-        magnetic={selected}
         loading={busy && selected}
         onClick={(e) => {
           e.stopPropagation();
           onBuy();
         }}
       >
-        Continue (${pkg.price})
+        {t('package.continue', { price: pkg.price })}
       </Button>
     </motion.div>
   );

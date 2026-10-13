@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { Crown, Shield, ShieldCheck, User as UserIcon, MoreHorizontal, UserX, VolumeX, ShieldOff } from 'lucide-react';
@@ -32,6 +32,7 @@ const ROLE_COLOR: Record<CommunityRole, string> = {
 };
 
 export function MemberList({ community }: { community: Community }) {
+  const t = useTranslations('communities.memberList');
   const qc = useQueryClient();
   const online = useChatStore((s) => s.online);
   const myRole = community.viewer?.role;
@@ -45,10 +46,9 @@ export function MemberList({ community }: { community: Community }) {
   members.forEach((m) => byRole[m.role].push(m));
 
   async function action(verb: 'kick' | 'ban' | 'mute' | 'promote-mod' | 'promote-admin' | 'demote', m: MemberRow) {
-    const userId = (m.user as any)._id ?? m.user.id;
+    const userId = m.user._id ?? m.user.id;
     if (verb === 'kick') await api.delete(`/communities/${community.slug}/members/${userId}`);
-    else if (verb === 'ban')
-      await api.post(`/communities/${community.slug}/members/${userId}/ban`, { reason: 'No reason given' });
+    else if (verb === 'ban') await api.post(`/communities/${community.slug}/members/${userId}/ban`);
     else if (verb === 'mute') await api.post(`/communities/${community.slug}/members/${userId}/mute`, { minutes: 60 });
     else if (verb === 'promote-mod')
       await api.patch(`/communities/${community.slug}/members/${userId}/role`, { role: 'moderator' });
@@ -62,7 +62,7 @@ export function MemberList({ community }: { community: Community }) {
   return (
     <aside className="hidden xl:flex w-60 shrink-0 border-l border-border bg-bg-elev/30 flex-col">
       <header className="h-16 border-b border-border flex items-center px-4">
-        <p className="text-eyebrow">Members · {community.membersCount}</p>
+        <p className="text-eyebrow">{t('header', { count: community.membersCount })}</p>
       </header>
       <div className="flex-1 overflow-y-auto py-2 px-2 space-y-3">
         {(Object.keys(byRole) as CommunityRole[]).map((role) => {
@@ -72,10 +72,10 @@ export function MemberList({ community }: { community: Community }) {
           return (
             <div key={role}>
               <p className="px-2 py-1 text-2xs uppercase tracking-caps text-muted flex items-center gap-1">
-                <Icon size={11} className={ROLE_COLOR[role]} /> {role}s — {list.length}
+                <Icon size={11} className={ROLE_COLOR[role]} /> {t(`roles.${role}`, { count: list.length })}
               </p>
               {list.map((m) => {
-                const uid = (m.user as any)._id ?? m.user.id;
+                const uid = m.user._id ?? m.user.id;
                 const isOnline = online.has(uid);
                 return (
                   <div key={m.id} className="group flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-surface">
@@ -88,7 +88,7 @@ export function MemberList({ community }: { community: Community }) {
                         <Dropdown.Trigger asChild>
                           <button
                             className="opacity-0 group-hover:opacity-100 p-1 rounded text-muted hover:text-fg"
-                            aria-label="Manage member"
+                            aria-label={t('manage')}
                           >
                             <MoreHorizontal size={14} />
                           </button>
@@ -97,36 +97,36 @@ export function MemberList({ community }: { community: Community }) {
                           <Dropdown.Content
                             align="end"
                             sideOffset={4}
-                            className="glass-strong rounded-xl p-1 z-50 min-w-[180px] text-sm"
+                            className="panel rounded-xl p-1 z-50 min-w-[180px] text-sm"
                           >
                             {can(myRole, 'member.role') && role === 'member' && (
                               <Item onClick={() => action('promote-mod', m)} icon={<Shield size={13} />}>
-                                Make moderator
+                                {t('makeModerator')}
                               </Item>
                             )}
                             {can(myRole, 'member.role') && role !== 'admin' && (
                               <Item onClick={() => action('promote-admin', m)} icon={<ShieldCheck size={13} />}>
-                                Make admin
+                                {t('makeAdmin')}
                               </Item>
                             )}
                             {can(myRole, 'member.role') && role !== 'member' && (
                               <Item onClick={() => action('demote', m)} icon={<ShieldOff size={13} />}>
-                                Demote to member
+                                {t('demote')}
                               </Item>
                             )}
                             {can(myRole, 'member.mute') && (
                               <Item onClick={() => action('mute', m)} icon={<VolumeX size={13} />}>
-                                Mute 1h
+                                {t('mute')}
                               </Item>
                             )}
                             {can(myRole, 'member.kick') && (
                               <Item onClick={() => action('kick', m)} icon={<UserX size={13} />}>
-                                Kick
+                                {t('kick')}
                               </Item>
                             )}
                             {can(myRole, 'member.ban') && (
                               <Item onClick={() => action('ban', m)} icon={<UserX size={13} />} danger>
-                                Ban
+                                {t('ban')}
                               </Item>
                             )}
                           </Dropdown.Content>

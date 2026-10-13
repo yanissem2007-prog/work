@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import {
   Search,
   Sparkles,
@@ -28,14 +29,14 @@ import { cn } from '@/lib/utils';
 
 type Type = 'jobs' | 'users' | 'companies' | 'communities' | 'posts' | 'events' | 'gigs';
 
-const TYPES: { id: Type; label: string; icon: LucideIcon; tone: string }[] = [
-  { id: 'jobs', label: 'Jobs', icon: Briefcase, tone: 'var(--accent)' },
-  { id: 'users', label: 'People', icon: UserIcon, tone: 'var(--accent)' },
-  { id: 'companies', label: 'Companies', icon: Building2, tone: 'var(--success)' },
-  { id: 'communities', label: 'Communities', icon: Users, tone: 'var(--stamp)' },
-  { id: 'posts', label: 'Posts', icon: MessageSquare, tone: 'var(--warning)' },
-  { id: 'events', label: 'Events', icon: Calendar, tone: 'var(--warning)' },
-  { id: 'gigs', label: 'Gigs', icon: ShoppingBag, tone: 'var(--stamp)' }
+const TYPES: { id: Type; icon: LucideIcon; tone: string }[] = [
+  { id: 'jobs', icon: Briefcase, tone: 'var(--accent)' },
+  { id: 'users', icon: UserIcon, tone: 'var(--accent)' },
+  { id: 'companies', icon: Building2, tone: 'var(--success)' },
+  { id: 'communities', icon: Users, tone: 'var(--stamp)' },
+  { id: 'posts', icon: MessageSquare, tone: 'var(--warning)' },
+  { id: 'events', icon: Calendar, tone: 'var(--warning)' },
+  { id: 'gigs', icon: ShoppingBag, tone: 'var(--stamp)' }
 ];
 
 interface Hit {
@@ -58,6 +59,7 @@ interface Result {
 }
 
 function SearchInner() {
+  const t = useTranslations('search');
   const router = useRouter();
   const sp = useSearchParams();
   const initial = sp.get('q') ?? '';
@@ -91,35 +93,32 @@ function SearchInner() {
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-3xl glass-strong overflow-hidden p-6 sm:p-8"
+        className="relative rounded-3xl panel overflow-hidden p-6 sm:p-8"
       >
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
-          <Search size={11} /> Universal search
+          <Search size={11} /> {t('eyebrow')}
         </div>
         <h1 className="mt-3 font-display text-3xl md:text-4xl tracking-tightest">
-          Find <span className="text-accent italic">anything</span> on WORK.
+          {t.rich('title', {
+            em: (chunks) => <span className="text-accent italic">{chunks}</span>
+          })}
         </h1>
 
         <div className="mt-5 flex gap-2 flex-wrap">
           <div className="flex-1 min-w-[260px] relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <Input
-              variant="glass"
+              variant="panel"
               size="lg"
               autoFocus
-              placeholder="Senior frontend engineer remote in EMEA"
+              placeholder={t('placeholder')}
               className="pl-10"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
           </div>
-          <Button
-            variant={aiMode ? 'accent' : 'glass'}
-            size="lg"
-            magnetic={aiMode}
-            onClick={() => setAiMode((v) => !v)}
-          >
-            <Sparkles size={14} /> AI mode {aiMode ? 'on' : 'off'}
+          <Button variant={aiMode ? 'accent' : 'panel'} size="lg" onClick={() => setAiMode((v) => !v)}>
+            <Sparkles size={14} /> {aiMode ? t('aiModeOn') : t('aiModeOff')}
           </Button>
         </div>
 
@@ -130,14 +129,16 @@ function SearchInner() {
             className="mt-4 flex flex-wrap items-center gap-2"
           >
             <Badge variant="soft" dot dotColor="var(--accent)">
-              <Sparkles size={11} /> AI understood
+              <Sparkles size={11} /> {t('aiUnderstood')}
             </Badge>
             {intent.primaryType && (
               <Badge variant="soft" className="capitalize">
-                type: {intent.primaryType}
+                {t('intentType', { type: intent.primaryType })}
               </Badge>
             )}
-            {intent.rewrittenQuery && <Badge variant="soft">rewritten: {intent.rewrittenQuery}</Badge>}
+            {intent.rewrittenQuery && (
+              <Badge variant="soft">{t('intentRewritten', { query: intent.rewrittenQuery })}</Badge>
+            )}
             {Object.entries(intent.filters ?? {}).map(([k, v]) => (
               <Badge key={k} variant="soft">
                 {k}: {String(v)}
@@ -151,16 +152,16 @@ function SearchInner() {
       <div className="flex gap-1.5 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
         <Chip
           active={activeType === 'all'}
-          label={`All${total ? ` · ${total}` : ''}`}
+          label={`${t('all')}${total ? ` · ${total}` : ''}`}
           onClick={() => setActiveType('all')}
         />
-        {TYPES.map((t) => (
+        {TYPES.map((type) => (
           <Chip
-            key={t.id}
-            active={activeType === t.id}
-            label={`${t.label}${groups?.[t.id]?.length ? ` · ${groups[t.id].length}` : ''}`}
-            icon={t.icon}
-            onClick={() => setActiveType(t.id)}
+            key={type.id}
+            active={activeType === type.id}
+            label={`${t(`types.${type.id}`)}${groups?.[type.id]?.length ? ` · ${groups[type.id].length}` : ''}`}
+            icon={type.icon}
+            onClick={() => setActiveType(type.id)}
           />
         ))}
       </div>
@@ -171,31 +172,26 @@ function SearchInner() {
         </div>
       )}
       {!result.isLoading && total === 0 && q.trim().length >= 2 && (
-        <Card variant="glass" className="text-center py-16">
+        <Card variant="panel" className="text-center py-16">
           <Search size={26} className="mx-auto text-muted" />
-          <p className="mt-3 font-medium">No results for "{q}".</p>
-          <p className="text-xs text-muted mt-1">Try the AI mode for natural language queries.</p>
+          <p className="mt-3 font-medium">{t('noResults', { query: q })}</p>
+          <p className="text-xs text-muted mt-1">{t('noResultsHint')}</p>
         </Card>
       )}
 
       {/* Grouped results */}
       <div className="space-y-6">
-        {TYPES.filter((t) => activeType === 'all' || activeType === t.id).map((t) => {
-          const hits = groups?.[t.id] ?? [];
+        {TYPES.filter((type) => activeType === 'all' || activeType === type.id).map((type) => {
+          const hits = groups?.[type.id] ?? [];
           if (hits.length === 0) return null;
           return (
-            <section key={t.id}>
+            <section key={type.id}>
               <header className="flex items-center gap-2 mb-3">
-                <div
-                  className="size-8 rounded-xl grid place-items-center shadow-glow"
-                  style={{ background: 'var(--accent)' }}
-                >
-                  <t.icon size={13} />
+                <div className="size-8 rounded-xl grid place-items-center" style={{ background: 'var(--accent)' }}>
+                  <type.icon size={13} />
                 </div>
-                <h2 className="font-display tracking-tighter">{t.label}</h2>
-                <span className="text-2xs text-muted ml-auto">
-                  {hits.length} result{hits.length === 1 ? '' : 's'}
-                </span>
+                <h2 className="font-display tracking-tighter">{t(`types.${type.id}`)}</h2>
+                <span className="text-2xs text-muted ml-auto">{t('resultCount', { count: hits.length })}</span>
               </header>
               <div className="grid sm:grid-cols-2 gap-3">
                 {hits.map((h, i) => (
@@ -206,7 +202,7 @@ function SearchInner() {
                     transition={{ delay: i * 0.03 }}
                   >
                     <Link href={h.href}>
-                      <Card variant="glass" interactive className="hover-lift !p-0 overflow-hidden h-full">
+                      <Card variant="panel" interactive className="hover-border !p-0 overflow-hidden h-full">
                         <div className="p-4 flex items-start gap-3">
                           {h.image ? (
                             <div className="size-10 rounded-lg overflow-hidden border border-border shrink-0">
@@ -215,10 +211,10 @@ function SearchInner() {
                             </div>
                           ) : (
                             <div
-                              className="size-10 rounded-lg shadow-glow grid place-items-center shrink-0"
+                              className="size-10 rounded-lg grid place-items-center shrink-0"
                               style={{ background: 'var(--accent)' }}
                             >
-                              <t.icon size={13} />
+                              <type.icon size={13} />
                             </div>
                           )}
                           <div className="flex-1 min-w-0">

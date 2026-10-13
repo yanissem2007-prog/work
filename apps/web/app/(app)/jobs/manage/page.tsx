@@ -3,7 +3,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Eye, Users2, ChevronDown, ChevronUp, Check, X, Mail } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Plus, Eye, Users2, ChevronDown, ChevronUp, Mail } from 'lucide-react';
 import type { Application, Job, ApplicationStatus } from '@work/types';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
@@ -16,6 +17,7 @@ import { formatRelative, cn } from '@/lib/utils';
 
 export default function ManageJobsPage() {
   useAuth({ required: true, roles: ['recruiter', 'company', 'admin'] });
+  const t = useTranslations('jobs');
 
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
     queryKey: ['my-jobs'],
@@ -26,12 +28,12 @@ export default function ManageJobsPage() {
     <div className="space-y-6">
       <header className="flex items-end justify-between">
         <div>
-          <h1 className="font-display text-3xl tracking-tighter">Your jobs</h1>
-          <p className="text-sm text-muted mt-1">Manage postings and review applications.</p>
+          <h1 className="font-display text-3xl tracking-tighter">{t('manageTitle')}</h1>
+          <p className="text-sm text-muted mt-1">{t('manageSubtitle')}</p>
         </div>
         <Link href="/jobs/new">
-          <Button variant="accent" magnetic>
-            <Plus size={14} /> New job
+          <Button variant="accent">
+            <Plus size={14} /> {t('newJob')}
           </Button>
         </Link>
       </header>
@@ -43,9 +45,9 @@ export default function ManageJobsPage() {
       )}
 
       {!isLoading && jobs.length === 0 && (
-        <Card variant="glass" className="text-center py-16">
-          <p className="font-medium">No jobs yet.</p>
-          <p className="text-sm text-muted mt-1">Post your first role and start hiring.</p>
+        <Card variant="panel" className="text-center py-16">
+          <p className="font-medium">{t('manageEmpty')}</p>
+          <p className="text-sm text-muted mt-1">{t('manageEmptyHint')}</p>
         </Card>
       )}
 
@@ -59,12 +61,13 @@ export default function ManageJobsPage() {
 }
 
 function JobRow({ job }: { job: Job }) {
+  const t = useTranslations('jobs');
   const [open, setOpen] = useState(false);
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="glass rounded-2xl overflow-hidden"
+      className="panel rounded-2xl overflow-hidden"
     >
       <button
         onClick={() => setOpen((v) => !v)}
@@ -74,17 +77,17 @@ function JobRow({ job }: { job: Job }) {
           <div className="flex items-center gap-2 mb-1">
             <p className="font-medium">{job.title}</p>
             <Badge variant={job.status === 'open' ? 'success' : 'soft'} dot>
-              {job.status}
+              {t(`jobStatus.${job.status}`)}
             </Badge>
           </div>
           <p className="text-xs text-muted">
-            {formatRelative(job.createdAt)} · {job.viewsCount ?? 0} views
+            {formatRelative(job.createdAt)} · {t('views', { count: job.viewsCount ?? 0 })}
           </p>
         </div>
         <Badge variant="soft" dot dotColor="var(--accent)">
-          <Users2 size={11} /> {job.applicantsCount ?? 0} applicants
+          <Users2 size={11} /> {t('applicants', { count: job.applicantsCount ?? 0 })}
         </Badge>
-        <Link href={`/jobs/${job._id}`} className="text-muted hover:text-fg p-1" aria-label="View">
+        <Link href={`/jobs/${job._id}`} className="text-muted hover:text-fg p-1" aria-label={t('view')}>
           <Eye size={14} />
         </Link>
         {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -110,6 +113,7 @@ function JobRow({ job }: { job: Job }) {
 const STATUS_FLOW: ApplicationStatus[] = ['submitted', 'reviewing', 'interview', 'offer', 'rejected'];
 
 function ApplicantsList({ jobId }: { jobId: string }) {
+  const t = useTranslations('jobs');
   const qc = useQueryClient();
   const { data: apps = [], isLoading } = useQuery<Application[]>({
     queryKey: ['job-applications', jobId],
@@ -128,7 +132,7 @@ function ApplicantsList({ jobId }: { jobId: string }) {
         <Spinner size={18} />
       </div>
     );
-  if (apps.length === 0) return <p className="text-center text-sm text-muted py-6">No applicants yet.</p>;
+  if (apps.length === 0) return <p className="text-center text-sm text-muted py-6">{t('noApplicants')}</p>;
 
   return (
     <div className="divide-y divide-border">
@@ -140,7 +144,7 @@ function ApplicantsList({ jobId }: { jobId: string }) {
             <p className="text-xs text-muted truncate">{a.applicant?.headline ?? '—'}</p>
           </div>
           <Badge variant="soft" className="capitalize">
-            {a.status}
+            {t(`applicationStatus.${a.status}`)}
           </Badge>
           <div className="flex gap-1">
             {STATUS_FLOW.map((s) => (
@@ -152,16 +156,16 @@ function ApplicantsList({ jobId }: { jobId: string }) {
                   a.status === s ? 'border-accent text-accent bg-accent/10' : 'border-border text-muted hover:text-fg'
                 )}
               >
-                {s}
+                {t(`applicationStatus.${s}`)}
               </button>
             ))}
           </div>
           {a.cvUrl && (
             <a href={a.cvUrl} target="_blank" rel="noopener" className="text-2xs text-accent hover:underline">
-              CV
+              {t('applyForm.cv')}
             </a>
           )}
-          <Button size="icon" variant="ghost" aria-label="Message">
+          <Button size="icon" variant="ghost" aria-label={t('messageApplicant')}>
             <Mail size={14} />
           </Button>
         </div>

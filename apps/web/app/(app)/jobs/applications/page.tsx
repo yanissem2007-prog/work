@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Briefcase, MapPin, Globe2, ExternalLink, CheckCircle2 } from 'lucide-react';
 import type { Application, ApplicationStatus } from '@work/types';
 import { api } from '@/lib/api';
@@ -22,6 +23,7 @@ const STATUS_COLOR: Record<ApplicationStatus, string> = {
 };
 
 export default function ApplicationsPage() {
+  const t = useTranslations('jobs');
   const { data: apps = [], isLoading } = useQuery<Application[]>({
     queryKey: ['my-applications'],
     queryFn: async () => (await api.get('/jobs/applications')).data.data
@@ -36,8 +38,8 @@ export default function ApplicationsPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-display text-3xl tracking-tighter">My applications</h1>
-        <p className="text-sm text-muted mt-1">Track every role you applied to.</p>
+        <h1 className="font-display text-3xl tracking-tighter">{t('myApplications')}</h1>
+        <p className="text-sm text-muted mt-1">{t('applicationsSubtitle')}</p>
       </header>
 
       {isLoading && (
@@ -46,11 +48,11 @@ export default function ApplicationsPage() {
         </div>
       )}
       {!isLoading && apps.length === 0 && (
-        <Card variant="glass" className="text-center py-16">
+        <Card variant="panel" className="text-center py-16">
           <Briefcase size={28} className="mx-auto text-muted" />
-          <p className="mt-3 font-medium">No applications yet.</p>
+          <p className="mt-3 font-medium">{t('applicationsEmpty')}</p>
           <Link href="/jobs" className="text-sm text-accent hover:underline">
-            Browse jobs →
+            {t('browseJobs')}
           </Link>
         </Card>
       )}
@@ -61,13 +63,13 @@ export default function ApplicationsPage() {
             key={a._id}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="glass rounded-2xl p-5"
+            className="panel rounded-2xl p-5"
           >
             <div className="flex items-start gap-4 flex-wrap">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <Link href={`/jobs/${a.jobId}`} className="font-medium hover:underline">
-                    {a.job?.title ?? 'Job'}
+                    {a.job?.title ?? t('jobFallback')}
                   </Link>
                   {a.status === 'offer' && <CheckCircle2 size={14} className="text-success" />}
                 </div>
@@ -76,7 +78,7 @@ export default function ApplicationsPage() {
                   <span className="flex items-center gap-1">
                     {a.job?.remote ? (
                       <>
-                        <Globe2 size={11} /> Remote
+                        <Globe2 size={11} /> {t('remote')}
                       </>
                     ) : (
                       <>
@@ -84,17 +86,17 @@ export default function ApplicationsPage() {
                       </>
                     )}
                   </span>
-                  <span>Applied {formatRelative(a.createdAt)}</span>
+                  <span>{t('appliedAgo', { time: formatRelative(a.createdAt) })}</span>
                 </div>
               </div>
 
               <Badge variant="soft" dot dotColor={STATUS_COLOR[a.status]} className="capitalize">
-                {a.status}
+                {t(`applicationStatus.${a.status}`)}
               </Badge>
 
               <Link href={`/jobs/${a.jobId}`}>
                 <Badge variant="outline" className="flex items-center gap-1">
-                  View <ExternalLink size={10} />
+                  {t('view')} <ExternalLink size={10} />
                 </Badge>
               </Link>
             </div>
@@ -107,10 +109,7 @@ export default function ApplicationsPage() {
                   return (
                     <div key={stage} className="flex-1 flex items-center gap-1">
                       <div
-                        className={cn(
-                          'flex-1 h-1 rounded-full transition-colors',
-                          reached ? 'bg-grad-accent' : 'bg-border'
-                        )}
+                        className={cn('flex-1 h-1 rounded-full transition-colors', reached ? 'bg-accent' : 'bg-border')}
                       />
                       <span
                         className={cn(
@@ -118,7 +117,7 @@ export default function ApplicationsPage() {
                           reached ? 'text-fg' : 'text-muted'
                         )}
                       >
-                        {stage}
+                        {t(`applicationStatus.${stage}`)}
                       </span>
                     </div>
                   );

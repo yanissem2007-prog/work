@@ -1,4 +1,4 @@
-import { Queue, Worker } from 'bullmq';
+import { Queue, Worker, type ConnectionOptions } from 'bullmq';
 import IORedis from 'ioredis';
 import { env } from './env';
 import { logger } from './logger';
@@ -24,6 +24,9 @@ const JOB_OPTS = { removeOnComplete: { count: 20 }, removeOnFail: { count: 50 } 
 // Worker must use SEPARATE connections — a shared one deadlocks because the
 // worker's BRPOPLPUSH blocks every other command on that socket.
 const newConn = () => new IORedis(env.REDIS_URL, { maxRetriesPerRequest: null });
+// BullMQ bundles its own ioredis copy, so the app's (structurally identical)
+// instance needs a nominal bridge to BullMQ's ConnectionOptions type.
+const asBullConnection = (conn: IORedis): ConnectionOptions => conn as unknown as ConnectionOptions;
 const queueConn = newConn();
 const workerConn = newConn();
 const digestEnabled = env.NODE_ENV === 'production' || process.env.RUN_DIGEST_LOOP === 'true';
@@ -32,8 +35,7 @@ let queue: Queue | null = null;
 let worker: Worker | null = null;
 
 export async function startJobs(): Promise<void> {
-  // `as any`: a valid IORedis instance, but BullMQ's bundled types differ.
-  queue = new Queue(QUEUE, { connection: queueConn as any });
+  queue = new Queue(QUEUE, { connection: asBullConnection(queueConn) });
 
   // Recurring schedules (deduped across instances).
   await queue.upsertJobScheduler('reminders', { every: 60_000 }, { name: 'reminders', opts: JOB_OPTS });
@@ -62,7 +64,7 @@ export async function startJobs(): Promise<void> {
           return;
       }
     },
-    { connection: workerConn as any, concurrency: 2 }
+    { connection: asBullConnection(workerConn), concurrency: 2 }
   );
 
   worker.on('failed', (job, err) => logger.error(err, `job ${job?.name ?? '?'} failed`));

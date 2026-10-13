@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import {
   NotificationModel,
   NotificationPrefsModel,
@@ -73,7 +72,7 @@ export async function notify(input: NotifyInput): Promise<void> {
         {
           $set: { lastAt: new Date(), read: false, title: input.title, href: input.href, category },
           $inc: { groupCount: 1 },
-          $addToSet: input.actorId ? { actorIds: input.actorId as any } : {}
+          $addToSet: input.actorId ? { actorIds: input.actorId } : {}
         },
         { new: true }
       );

@@ -11,7 +11,7 @@ const WINDOWS: { key: Window; minMs: number; maxMs: number }[] = [
   { key: 'live', minMs: -10 * 60_000, maxMs: 5 * 60_000 }
 ];
 
-async function fanOut(eventId: string, eventTitle: string, kind: Window) {
+async function fanOut(eventId: string, eventTitle: string, eventSlug: string, kind: Window) {
   const rsvps = await RsvpModel.find({ eventId, status: { $in: ['going', 'maybe'] } })
     .select('userId')
     .lean();
@@ -19,8 +19,12 @@ async function fanOut(eventId: string, eventTitle: string, kind: Window) {
   for (const r of rsvps) {
     await NotificationModel.create({
       userId: r.userId,
-      type: 'job-match',
-      payload: { kind: 'event-reminder', eventId, title: eventTitle, window: kind },
+      type: 'event_reminder',
+      category: 'events',
+      title: eventTitle,
+      body: kind === 'live' ? 'Starting now' : `Starts in ${kind}`,
+      target: { kind: 'event', id: eventId, slug: eventSlug },
+      href: `/events/${eventSlug}`,
       read: false
     });
     io?.to(`user:${r.userId}`).emit('notif:push', {
@@ -47,11 +51,11 @@ export async function tickReminders(): Promise<void> {
         startsAt: { $gte: start, $lte: end },
         [`reminderSent.${w.key}`]: { $ne: true }
       })
-        .select('_id title')
+        .select('_id title slug')
         .lean();
 
       for (const e of events) {
-        await fanOut(String(e._id), e.title, w.key);
+        await fanOut(String(e._id), e.title, e.slug, w.key);
         await EventModel.updateOne({ _id: e._id }, { $set: { [`reminderSent.${w.key}`]: true } });
       }
     }

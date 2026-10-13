@@ -3,11 +3,24 @@ import { UserModel } from '../auth/auth.model';
 import { embedText, cosine } from '../ai/services/embeddings';
 import { logger } from '../../config/logger';
 
-function userBlurb(u: any): string {
+type BlurbField = string | null | undefined;
+
+function userBlurb(u: {
+  name?: BlurbField;
+  headline?: BlurbField;
+  bio?: BlurbField;
+  location?: BlurbField;
+  skills?: string[] | null;
+}): string {
   return [u.name, u.headline, u.bio, u.location, (u.skills ?? []).join(', ')].filter(Boolean).join('\n');
 }
 
-function jobBlurb(j: any): string {
+function jobBlurb(j: {
+  title?: BlurbField;
+  description?: BlurbField;
+  location?: BlurbField;
+  skills?: string[] | null;
+}): string {
   return [j.title, j.description, j.location, (j.skills ?? []).join(', ')].filter(Boolean).join('\n');
 }
 

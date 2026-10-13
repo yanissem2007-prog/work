@@ -1,4 +1,5 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import type { Cv, CvSection } from '@work/types';
 
 type Personal = {
@@ -38,14 +39,22 @@ interface PreviewProps {
   cv: Cv;
 }
 
+/** Heading for a section: the user's own title, else the localised section type. */
+function useSectionHeading() {
+  const t = useTranslations('cv.sectionTypes');
+  return (s: CvSection) => s.title ?? t(s.type);
+}
+
 /* ─── MINIMAL ─── */
 export function MinimalTemplate({ cv }: PreviewProps) {
   const visible = cv.sections.filter((s) => s.visible);
   const p = personal(visible.find((s) => s.type === 'personal'));
+  const t = useTranslations('ui.cvTemplate');
+  const heading = useSectionHeading();
   return (
     <article className="p-12 text-black font-sans leading-relaxed" style={{ fontSize: 11 }}>
       <header className="mb-6">
-        <h1 className="text-3xl tracking-tight font-semibold">{p.name || 'Your Name'}</h1>
+        <h1 className="text-3xl tracking-tight font-semibold">{p.name || t('yourName')}</h1>
         <p className="text-base text-neutral-600 mt-1">{p.headline}</p>
         <p className="text-xs text-neutral-500 mt-2">
           {[p.email, p.phone, p.location, p.website].filter(Boolean).join(' · ')}
@@ -60,7 +69,7 @@ export function MinimalTemplate({ cv }: PreviewProps) {
               className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 font-medium mb-2"
               style={{ borderBottom: `2px solid ${cv.accent}`, paddingBottom: 4 }}
             >
-              {s.title ?? s.type}
+              {heading(s)}
             </h2>
             <SectionBody section={s} />
           </section>
@@ -74,13 +83,15 @@ export function MinimalTemplate({ cv }: PreviewProps) {
 export function EditorialTemplate({ cv }: PreviewProps) {
   const visible = cv.sections.filter((s) => s.visible);
   const p = personal(visible.find((s) => s.type === 'personal'));
+  const t = useTranslations('ui.cvTemplate');
+  const heading = useSectionHeading();
   const main = visible.filter((s) => ['summary', 'experience', 'projects'].includes(s.type));
   const side = visible.filter((s) => ['skills', 'education', 'languages', 'certifications', 'links'].includes(s.type));
 
   return (
     <article className="text-black font-serif leading-relaxed" style={{ fontSize: 11 }}>
       <div className="p-10 text-white" style={{ background: cv.accent }}>
-        <h1 className="text-4xl tracking-tighter font-bold">{p.name || 'Your Name'}</h1>
+        <h1 className="text-4xl tracking-tighter font-bold">{p.name || t('yourName')}</h1>
         <p className="text-lg mt-1 opacity-90">{p.headline}</p>
       </div>
       <div className="grid grid-cols-[1fr_180px] gap-8 p-10">
@@ -91,7 +102,7 @@ export function EditorialTemplate({ cv }: PreviewProps) {
           {main.map((s) => (
             <section key={s.id} className="mb-6">
               <h2 className="font-bold text-base mb-2 italic" style={{ color: cv.accent }}>
-                {s.title ?? s.type}
+                {heading(s)}
               </h2>
               <SectionBody section={s} />
             </section>
@@ -100,9 +111,7 @@ export function EditorialTemplate({ cv }: PreviewProps) {
         <aside className="space-y-6">
           {side.map((s) => (
             <section key={s.id}>
-              <h3 className="text-[10px] uppercase tracking-caps text-neutral-500 font-bold mb-2">
-                {s.title ?? s.type}
-              </h3>
+              <h3 className="text-[10px] uppercase tracking-caps text-neutral-500 font-bold mb-2">{heading(s)}</h3>
               <SectionBody section={s} dense />
             </section>
           ))}
@@ -116,10 +125,12 @@ export function EditorialTemplate({ cv }: PreviewProps) {
 export function BrutalistTemplate({ cv }: PreviewProps) {
   const visible = cv.sections.filter((s) => s.visible);
   const p = personal(visible.find((s) => s.type === 'personal'));
+  const t = useTranslations('ui.cvTemplate');
+  const heading = useSectionHeading();
   return (
     <article className="p-10 text-black bg-white font-mono leading-snug" style={{ fontSize: 10.5 }}>
       <header className="border-4 border-black p-4 mb-6">
-        <h1 className="text-3xl font-black uppercase tracking-tighter">{p.name || 'YOUR NAME'}</h1>
+        <h1 className="text-3xl font-black uppercase tracking-tighter">{p.name || t('yourName')}</h1>
         <p className="text-sm uppercase mt-1">{p.headline}</p>
         <p className="text-[10px] mt-2">{[p.email, p.phone, p.location].filter(Boolean).join(' / ')}</p>
       </header>
@@ -127,7 +138,7 @@ export function BrutalistTemplate({ cv }: PreviewProps) {
         if (s.type === 'personal') return null;
         return (
           <section key={s.id} className="mb-5 border-l-4 pl-3" style={{ borderColor: cv.accent }}>
-            <h2 className="text-xs font-black uppercase tracking-tight mb-1">— {s.title ?? s.type}</h2>
+            <h2 className="text-xs font-black uppercase tracking-tight mb-1">— {heading(s)}</h2>
             <SectionBody section={s} mono />
           </section>
         );
@@ -140,6 +151,7 @@ export function BrutalistTemplate({ cv }: PreviewProps) {
 export function MonoTemplate({ cv }: PreviewProps) {
   const visible = cv.sections.filter((s) => s.visible);
   const p = personal(visible.find((s) => s.type === 'personal'));
+  const heading = useSectionHeading();
   return (
     <article className="p-12 text-neutral-900 bg-[#fafaf7] leading-relaxed" style={{ fontSize: 11 }}>
       <header className="flex items-end justify-between mb-8 pb-4 border-b border-neutral-200">
@@ -158,7 +170,7 @@ export function MonoTemplate({ cv }: PreviewProps) {
         if (s.type === 'personal') return null;
         return (
           <section key={s.id} className="mb-6 grid grid-cols-[110px_1fr] gap-4">
-            <h2 className="text-[10px] uppercase tracking-[0.2em] text-neutral-500 pt-1">{s.title ?? s.type}</h2>
+            <h2 className="text-[10px] uppercase tracking-[0.2em] text-neutral-500 pt-1">{heading(s)}</h2>
             <div>
               <SectionBody section={s} />
             </div>
@@ -171,6 +183,7 @@ export function MonoTemplate({ cv }: PreviewProps) {
 
 /* ─── Body renderer ─── */
 function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: boolean; mono?: boolean }) {
+  const tProfile = useTranslations('profile');
   switch (s.type) {
     case 'summary':
       return <p className="text-sm">{s.content || '—'}</p>;
@@ -185,7 +198,7 @@ function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: 
                   {it.role || '—'} <span className="text-neutral-500">· {it.company}</span>
                 </p>
                 <p className="text-[10px] text-neutral-500 shrink-0">
-                  {fmtDate(it.start)} – {it.current ? 'Present' : fmtDate(it.end)}
+                  {fmtDate(it.start)} – {it.current ? tProfile('present') : fmtDate(it.end)}
                 </p>
               </div>
               {it.location && <p className="text-[10px] text-neutral-500">{it.location}</p>}

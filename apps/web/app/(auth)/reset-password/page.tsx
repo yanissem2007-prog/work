@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Lock, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { api } from '@/lib/api';
+import { apiErrorMessage } from '@/lib/errors';
 
 function ResetForm() {
+  const t = useTranslations('auth');
   const router = useRouter();
   const search = useSearchParams();
   const token = search.get('token') ?? '';
@@ -19,15 +22,15 @@ function ResetForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 8) return toast.error('At least 8 characters');
-    if (password !== confirm) return toast.error('Passwords do not match');
+    if (password.length < 8) return toast.error(t('validation.passwordMin'));
+    if (password !== confirm) return toast.error(t('reset.mismatch'));
     setLoading(true);
     try {
       await api.post('/auth/reset-password', { token, password });
-      toast.success('Password reset. Please sign in.');
+      toast.success(t('reset.success'));
       router.push('/login');
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Invalid or expired link');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('reset.invalidLink')));
     } finally {
       setLoading(false);
     }
@@ -40,12 +43,12 @@ function ResetForm() {
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className="w-full max-w-md"
     >
-      <div className="glass-strong rounded-3xl p-7 sm:p-9">
-        <h1 className="font-display text-3xl tracking-tighter">Set a new password</h1>
-        <p className="mt-2 text-sm text-muted">Choose something strong and memorable.</p>
+      <div className="panel rounded-3xl p-7 sm:p-9">
+        <h1 className="font-display text-3xl tracking-tighter">{t('reset.title')}</h1>
+        <p className="mt-2 text-sm text-muted">{t('reset.subtitle')}</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <Input
-            label="New password"
+            label={t('reset.newPassword')}
             type="password"
             leading={<Lock size={16} />}
             value={password}
@@ -53,20 +56,20 @@ function ResetForm() {
             required
           />
           <Input
-            label="Confirm password"
+            label={t('reset.confirmPassword')}
             type="password"
             leading={<Lock size={16} />}
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             required
           />
-          <Button type="submit" variant="accent" size="lg" magnetic loading={loading} className="w-full">
-            Reset password <ArrowRight size={16} />
+          <Button type="submit" variant="accent" size="lg" loading={loading} className="w-full">
+            {t('reset.submit')} <ArrowRight size={16} />
           </Button>
         </form>
         <p className="mt-6 text-center text-xs text-muted">
           <Link href="/login" className="text-fg underline-offset-4 hover:underline">
-            Back to sign in
+            {t('backToSignIn')}
           </Link>
         </p>
       </div>

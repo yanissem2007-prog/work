@@ -52,10 +52,7 @@ video {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .animate-aurora,
-  .animate-pulse-glow,
-  .animate-shimmer,
-  .animate-float {
+  .animate-shimmer {
     animation: none !important;
   }
 }
@@ -74,10 +71,10 @@ video {
 }
 
 /* Hover feedback: a firmer border, nothing moves. */
-.hover-lift {
+.hover-border {
   transition: border-color 150ms ease;
 }
-.hover-lift:hover {
+.hover-border:hover {
   border-color: var(--border-strong);
 }
 

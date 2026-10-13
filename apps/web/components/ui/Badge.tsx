@@ -13,7 +13,7 @@ const badgeVariants = cva(
         success: 'bg-success/10 text-success border border-success/20',
         warning: 'bg-warning/10 text-warning border border-warning/20',
         danger: 'bg-danger/10 text-danger border border-danger/20',
-        glass: 'glass text-fg'
+        panel: 'panel text-fg'
       },
       dot: { true: '', false: '' }
     },
@@ -28,9 +28,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, Varia
 export function Badge({ className, variant, dot, dotColor, children, ...p }: BadgeProps) {
   return (
     <span className={cn(badgeVariants({ variant }), className)} {...p}>
-      {dot && (
-        <span className="size-1.5 rounded-full animate-pulse-glow" style={{ background: dotColor ?? 'currentColor' }} />
-      )}
+      {dot && <span className="size-1.5 rounded-full" style={{ background: dotColor ?? 'currentColor' }} />}
       {children}
     </span>
   );

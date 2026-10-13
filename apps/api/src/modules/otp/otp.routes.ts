@@ -80,7 +80,7 @@ otpRouter.post(
 
     const tokens = await authService.issueTokens(user.id, user.role);
     res.cookie('work_rt', tokens.refreshToken, cookieOpts);
-    return ok(res, { ok: true, accessToken: tokens.accessToken, user: (user as any).toPublic() });
+    return ok(res, { ok: true, accessToken: tokens.accessToken, user: user.toPublic() });
   })
 );
 

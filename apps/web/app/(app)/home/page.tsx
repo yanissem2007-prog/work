@@ -114,7 +114,7 @@ export default function HomePage() {
           {askText && (
             <Link
               href={`/ai?ask=${encodeURIComponent(askText)}`}
-              className="flex items-center gap-3 rounded-2xl bg-grad-accent p-5 text-accent-fg shadow-glow transition-opacity hover:opacity-95"
+              className="flex items-center gap-3 rounded-2xl bg-accent p-5 text-accent-fg transition-opacity hover:opacity-95"
             >
               <Sparkles size={18} />
               <span className="text-sm font-medium">{t('ask')}</span>

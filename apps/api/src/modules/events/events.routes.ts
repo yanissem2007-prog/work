@@ -50,8 +50,8 @@ eventRouter.get(
     const now = new Date();
     if (scope === 'upcoming') filter.startsAt = { $gte: now };
     else if (scope === 'live') {
-      (filter as any).startsAt = { $lte: now };
-      (filter as any).endsAt = { $gte: now };
+      filter.startsAt = { $lte: now };
+      filter.endsAt = { $gte: now };
     } else if (scope === 'past') filter.endsAt = { $lt: now };
     else filter.endsAt = { $gte: now };
 
@@ -99,9 +99,7 @@ eventRouter.get(
     const event = await EventModel.findOne(filter).lean();
     if (!event) throw new HttpError(404, 'NOT_FOUND', 'Event');
     const [host] = await hydrate([event]);
-    const rsvp = (req as any).user
-      ? await RsvpModel.findOne({ eventId: event._id, userId: (req as any).user.sub }).lean()
-      : null;
+    const rsvp = req.user ? await RsvpModel.findOne({ eventId: event._id, userId: req.user.sub }).lean() : null;
     return ok(res, { ...host, viewer: { rsvp } });
   })
 );
@@ -169,7 +167,7 @@ eventRouter.post(
       if (!c) throw new HttpError(404, 'NOT_FOUND', 'Community');
       const m = await MembershipModel.findOne({ communityId: c._id, userId: req.user!.sub }).lean();
       if (!m || !['owner', 'admin'].includes(m.role)) throw new HttpError(403, 'FORBIDDEN', 'Admin only');
-      hostId = c._id as any;
+      hostId = c._id;
       hostRef = 'Community';
     } else {
       hostId = new ObjectId(req.user!.sub);
@@ -228,7 +226,7 @@ eventRouter.patch(
       throw new HttpError(403, 'FORBIDDEN', 'Cannot edit');
     }
     const data = CreateDto.partial().parse(req.body);
-    const update: any = { ...data };
+    const update: Record<string, unknown> = { ...data };
     if (data.startsAt) update.startsAt = new Date(data.startsAt);
     if (data.endsAt) update.endsAt = new Date(data.endsAt);
     if (data.rsvpDeadline) update.rsvpDeadline = new Date(data.rsvpDeadline);
@@ -257,8 +255,11 @@ eventRouter.post(
     for (const r of rsvps) {
       await NotificationModel.create({
         userId: r.userId,
-        type: 'job-match',
-        payload: { kind: 'event-cancelled', eventId: req.params.id, title: ev?.title },
+        type: 'event_cancelled',
+        category: 'events',
+        title: ev?.title,
+        target: { kind: 'event', id: ev?._id, slug: ev?.slug },
+        href: ev ? `/events/${ev.slug}` : undefined,
         read: false
       });
       io?.to(`user:${r.userId}`).emit('notif:push', { type: 'event', kind: 'cancelled', eventId: req.params.id });
@@ -285,14 +286,16 @@ eventRouter.post(
     const existing = await RsvpModel.findOne({ eventId: event._id, userId: req.user!.sub });
 
     // Capacity handling for "going"
+    // An attendee who already holds a seat keeps it.
     let final = status;
-    if (status === 'going' && event.capacity && (event.counts?.going ?? 0) >= event.capacity) {
+    const holdsSeat = existing?.status === 'going';
+    if (status === 'going' && !holdsSeat && event.capacity && (event.counts?.going ?? 0) >= event.capacity) {
       final = 'waitlist';
     }
 
     if (existing) {
       const before = existing.status;
-      existing.status = final as any;
+      existing.status = final;
       await existing.save();
       if (before !== final) {
         await EventModel.updateOne(
@@ -412,7 +415,12 @@ eventRouter.post(
 
 /* ─── Hydration ─── */
 
-async function hydrate(events: any[]): Promise<any[]> {
+interface HostedEvent {
+  hostType?: string | null;
+  hostId?: unknown;
+}
+
+async function hydrate<T extends HostedEvent>(events: T[]) {
   if (!events.length) return [];
   const communityIds = events.filter((e) => e.hostType === 'community').map((e) => e.hostId);
   const userIds = events.filter((e) => e.hostType === 'user' || e.hostType === 'university').map((e) => e.hostId);

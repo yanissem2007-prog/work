@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { ArrowLeft, EyeOff, Sparkles, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Card } from '@/components/ui/Card';
@@ -10,21 +11,17 @@ import { Input, Textarea } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Stars } from '@/components/freelance/Stars';
 import { cn } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/errors';
 
 type Status = 'current' | 'former' | 'intern' | 'contractor';
 const STATUSES: Status[] = ['current', 'former', 'intern', 'contractor'];
 
-const DIMS = [
-  { key: 'culture', label: 'Culture & values' },
-  { key: 'worklife', label: 'Work-life balance' },
-  { key: 'comp', label: 'Compensation' },
-  { key: 'management', label: 'Management' },
-  { key: 'growth', label: 'Career growth' }
-] as const;
+const DIMS = ['culture', 'worklife', 'comp', 'management', 'growth'] as const;
 
 export default function WriteReviewPage() {
   const { slug } = useParams();
   const router = useRouter();
+  const t = useTranslations('reviews');
 
   const [rating, setRating] = useState(4);
   const [breakdown, setBreakdown] = useState({ culture: 4, worklife: 4, comp: 4, management: 4, growth: 4 });
@@ -42,7 +39,7 @@ export default function WriteReviewPage() {
 
   async function submit() {
     if (title.length < 4) {
-      toast.error('Add a title');
+      toast.error(t('form.titleRequired'));
       return;
     }
     setBusy(true);
@@ -61,10 +58,10 @@ export default function WriteReviewPage() {
         location: location || undefined,
         anonymous
       });
-      toast.success('Review published');
+      toast.success(t('form.published'));
       router.push(`/companies/${slug}?tab=reviews`);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Failed');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('form.failed')));
     } finally {
       setBusy(false);
     }
@@ -74,39 +71,39 @@ export default function WriteReviewPage() {
     <div className="max-w-3xl mx-auto space-y-6">
       <Button asChild variant="ghost" size="sm" className="w-fit text-muted">
         <a href={`/companies/${slug}`}>
-          <ArrowLeft size={12} /> Back to {slug}
+          <ArrowLeft size={12} /> {t('form.backTo', { name: String(slug) })}
         </a>
       </Button>
 
       <header>
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
-          <Sparkles size={11} /> Share your experience
+          <Sparkles size={11} /> {t('form.eyebrow')}
         </div>
-        <h1 className="mt-3 font-display text-4xl tracking-tightest">Review this company</h1>
-        <p className="mt-2 text-sm text-muted">Honest reviews help students and recruiters make better decisions.</p>
+        <h1 className="mt-3 font-display text-4xl tracking-tightest">{t('form.title')}</h1>
+        <p className="mt-2 text-sm text-muted">{t('form.subtitle')}</p>
       </header>
 
       {/* Overall rating */}
       <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-        <Card variant="glass" className="text-center">
-          <p className="text-eyebrow mb-3">Overall rating</p>
+        <Card variant="panel" className="text-center">
+          <p className="text-eyebrow mb-3">{t('form.overallRating')}</p>
           <div className="flex justify-center">
             <Stars value={rating} size={36} interactive onChange={setRating} />
           </div>
-          <p className="mt-2 text-sm text-muted">{rating} / 5</p>
+          <p className="mt-2 text-sm text-muted">{t('form.outOfFive', { rating })}</p>
         </Card>
       </motion.section>
 
-      <Card variant="glass" className="space-y-4">
+      <Card variant="panel" className="space-y-4">
         <Input
-          label="Headline"
+          label={t('form.headline')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder='e.g. "Strong engineering culture, ship-or-die intensity"'
+          placeholder={t('form.headlinePlaceholder')}
         />
 
         <div>
-          <p className="text-eyebrow mb-2">Employment status</p>
+          <p className="text-eyebrow mb-2">{t('form.employmentStatus')}</p>
           <div className="flex flex-wrap gap-1.5">
             {STATUSES.map((s) => (
               <button
@@ -119,7 +116,7 @@ export default function WriteReviewPage() {
                     : 'border-border bg-surface hover:border-border-strong'
                 )}
               >
-                {s}
+                {t(`employment.${s}`)}
               </button>
             ))}
           </div>
@@ -127,79 +124,79 @@ export default function WriteReviewPage() {
 
         <div className="grid sm:grid-cols-3 gap-3">
           <Input
-            variant="glass"
+            variant="panel"
             size="sm"
-            label="Role"
+            label={t('form.role')}
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            placeholder="Senior Engineer"
+            placeholder={t('form.rolePlaceholder')}
           />
           <Input
-            variant="glass"
+            variant="panel"
             size="sm"
-            label="Tenure (years)"
+            label={t('form.tenure')}
             type="number"
             min={0}
             value={tenureYears}
             onChange={(e) => setTenureYears(e.target.value === '' ? '' : Number(e.target.value))}
           />
           <Input
-            variant="glass"
+            variant="panel"
             size="sm"
-            label="Location"
+            label={t('form.location')}
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            placeholder="Télétravail / Alger"
+            placeholder={t('form.locationPlaceholder')}
           />
         </div>
       </Card>
 
-      <Card variant="glass">
-        <p className="text-eyebrow mb-3">Detailed ratings</p>
+      <Card variant="panel">
+        <p className="text-eyebrow mb-3">{t('form.detailedRatings')}</p>
         <div className="space-y-3">
           {DIMS.map((d) => (
-            <div key={d.key} className="flex items-center justify-between">
-              <span className="text-sm">{d.label}</span>
+            <div key={d} className="flex items-center justify-between">
+              <span className="text-sm">{t(`dims.${d}`)}</span>
               <Stars
-                value={(breakdown as any)[d.key]}
+                value={breakdown[d]}
                 size={20}
                 interactive
-                onChange={(v) => setBreakdown({ ...breakdown, [d.key]: v })}
+                onChange={(v) => setBreakdown({ ...breakdown, [d]: v })}
               />
             </div>
           ))}
         </div>
       </Card>
 
-      <Card variant="glass" className="space-y-3">
+      <Card variant="panel" className="space-y-3">
         <Textarea
           value={pros}
           onChange={(e) => setPros(e.target.value)}
-          placeholder="What's great about working here?"
+          placeholder={t('form.prosPlaceholder')}
           className="min-h-28"
         />
         <Textarea
           value={cons}
           onChange={(e) => setCons(e.target.value)}
-          placeholder="What's not great?"
+          placeholder={t('form.consPlaceholder')}
           className="min-h-28"
         />
         <Textarea
           value={advice}
           onChange={(e) => setAdvice(e.target.value)}
-          placeholder="Advice to management (optional)"
+          placeholder={t('form.advicePlaceholder')}
           className="min-h-20"
         />
       </Card>
 
-      <Card variant="glass" className="space-y-3">
+      <Card variant="panel" className="space-y-3">
         <button
           onClick={() => setRecommend(!recommend)}
           className="w-full flex items-center justify-between gap-3 p-3 rounded-xl border border-border hover:border-border-strong transition"
         >
           <span className="flex items-center gap-2 text-sm">
             <CheckCircle2 size={14} className={cn(recommend ? 'text-success' : 'text-muted')} />
-            I'd recommend this company to a friend
+            {t('form.recommend')}
           </span>
           <span className={cn('relative w-10 h-5 rounded-full transition', recommend ? 'bg-success' : 'bg-surface-2')}>
             <motion.span
@@ -216,7 +213,7 @@ export default function WriteReviewPage() {
         >
           <span className="flex items-center gap-2 text-sm">
             <EyeOff size={14} className={cn(anonymous ? 'text-accent' : 'text-muted')} />
-            Post anonymously
+            {t('form.anonymous')}
           </span>
           <span className={cn('relative w-10 h-5 rounded-full transition', anonymous ? 'bg-accent' : 'bg-surface-2')}>
             <motion.span
@@ -228,7 +225,7 @@ export default function WriteReviewPage() {
         </button>
         {anonymous && (
           <p className="text-2xs text-muted flex items-center gap-1.5">
-            <ShieldCheck size={11} /> Your identity won't appear — but WORK keeps an internal record for moderation.
+            <ShieldCheck size={11} /> {t('form.anonymousHint')}
           </p>
         )}
       </Card>
@@ -236,13 +233,13 @@ export default function WriteReviewPage() {
       <Button
         variant="accent"
         size="xl"
-        magnetic
+
         className="w-full"
         loading={busy}
         onClick={submit}
         disabled={title.length < 4}
       >
-        Publish review
+        {t('form.publish')}
       </Button>
     </div>
   );

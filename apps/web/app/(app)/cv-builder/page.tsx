@@ -1,8 +1,9 @@
 'use client';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Plus, FileText, Copy, Trash2, ExternalLink, Sparkles } from 'lucide-react';
+import { Plus, Copy, Trash2, ExternalLink, Sparkles } from 'lucide-react';
 import type { Cv } from '@work/types';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
@@ -12,6 +13,9 @@ import { Spinner } from '@/components/ui/Spinner';
 import { formatRelative } from '@/lib/utils';
 
 export default function CvDashboardPage() {
+  const t = useTranslations('cv.dashboard');
+  const tn = useTranslations('nav');
+  const tc = useTranslations('common');
   const router = useRouter();
   const qc = useQueryClient();
 
@@ -39,11 +43,11 @@ export default function CvDashboardPage() {
     <div className="space-y-6">
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="font-display text-3xl tracking-tighter">CV Builder</h1>
-          <p className="text-sm text-muted mt-1">Build a CV that writes itself.</p>
+          <h1 className="font-display text-3xl tracking-tighter">{tn('cvBuilder')}</h1>
+          <p className="text-sm text-muted mt-1">{t('subtitle')}</p>
         </div>
-        <Button variant="accent" magnetic loading={create.isPending} onClick={() => create.mutate()}>
-          <Plus size={14} /> New CV
+        <Button variant="accent" loading={create.isPending} onClick={() => create.mutate()}>
+          <Plus size={14} /> {t('newCv')}
         </Button>
       </header>
 
@@ -54,14 +58,14 @@ export default function CvDashboardPage() {
       )}
 
       {!isLoading && cvs.length === 0 && (
-        <Card variant="glass" className="text-center py-16">
-          <div className="mx-auto size-16 rounded-2xl bg-grad-accent shadow-glow grid place-items-center animate-pulse-glow">
+        <Card variant="panel" className="text-center py-16">
+          <div className="mx-auto size-16 rounded-2xl bg-accent grid place-items-center">
             <Sparkles size={22} className="text-accent-fg" />
           </div>
-          <h2 className="mt-5 font-display text-2xl tracking-tighter">Your first CV in 5 minutes.</h2>
-          <p className="text-sm text-muted mt-1">Pick a template. AI writes the bullets. Export PDF.</p>
-          <Button variant="accent" magnetic className="mt-6" onClick={() => create.mutate()}>
-            Create my CV
+          <h2 className="mt-5 font-display text-2xl tracking-tighter">{t('emptyTitle')}</h2>
+          <p className="text-sm text-muted mt-1">{t('emptySubtitle')}</p>
+          <Button variant="accent" className="mt-6" onClick={() => create.mutate()}>
+            {t('createFirst')}
           </Button>
         </Card>
       )}
@@ -74,7 +78,7 @@ export default function CvDashboardPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Card variant="glass" interactive className="group !p-0 overflow-hidden">
+            <Card variant="panel" interactive className="group !p-0 overflow-hidden">
               <button onClick={() => router.push(`/cv-builder/${cv._id}`)} className="block w-full">
                 <div className="relative aspect-[3/4] overflow-hidden" style={{ background: cv.accent }}>
                   <div className="absolute inset-3 rounded-lg bg-white/95 p-4 text-black overflow-hidden">
@@ -99,7 +103,7 @@ export default function CvDashboardPage() {
               <div className="p-4 flex items-center justify-between">
                 <div className="min-w-0">
                   <p className="font-medium text-sm truncate">{cv.title}</p>
-                  <p className="text-2xs text-muted">Edited {formatRelative(cv.lastEditedAt)}</p>
+                  <p className="text-2xs text-muted">{t('edited', { time: formatRelative(cv.lastEditedAt) })}</p>
                 </div>
                 <div className="flex items-center gap-1">
                   <Badge variant="soft" className="capitalize">
@@ -109,13 +113,13 @@ export default function CvDashboardPage() {
               </div>
 
               <div className="px-4 pb-4 flex gap-2 opacity-0 group-hover:opacity-100 transition">
-                <Button size="xs" variant="glass" onClick={() => duplicate.mutate(cv._id)}>
-                  <Copy size={11} /> Duplicate
+                <Button size="xs" variant="panel" onClick={() => duplicate.mutate(cv._id)}>
+                  <Copy size={11} /> {t('duplicate')}
                 </Button>
                 {cv.publicSlug && (
                   <a href={`/cv/${cv.publicSlug}`} target="_blank" rel="noopener">
-                    <Button size="xs" variant="glass">
-                      <ExternalLink size={11} /> Open
+                    <Button size="xs" variant="panel">
+                      <ExternalLink size={11} /> {t('open')}
                     </Button>
                   </a>
                 )}
@@ -123,7 +127,8 @@ export default function CvDashboardPage() {
                   size="xs"
                   variant="ghost"
                   className="text-danger ml-auto"
-                  onClick={() => confirm('Delete this CV?') && remove.mutate(cv._id)}
+                  aria-label={tc('delete')}
+                  onClick={() => confirm(t('confirmDelete')) && remove.mutate(cv._id)}
                 >
                   <Trash2 size={11} />
                 </Button>

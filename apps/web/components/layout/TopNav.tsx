@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { Search, Sparkles } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { NotificationsDropdown } from './NotificationsDropdown';
@@ -11,16 +12,17 @@ import { useSearchStore } from '@/stores/searchStore';
 import { cn } from '@/lib/utils';
 
 const LINKS = [
-  { href: '/feed', label: 'Feed' },
-  { href: '/jobs', label: 'Jobs' },
-  { href: '/communities', label: 'Communities' },
-  { href: '/ai', label: 'AI' }
-];
+  { href: '/feed', labelKey: 'nav.feed' },
+  { href: '/jobs', labelKey: 'nav.jobs' },
+  { href: '/communities', labelKey: 'nav.communities' },
+  { href: '/ai', labelKey: 'shell.ai' }
+] as const;
 
 export function TopNav() {
+  const t = useTranslations();
   const openSearch = useSearchStore((s) => s.toggle);
   const { scrollY } = useScroll();
-  const bg = useTransform(scrollY, [0, 80], ['color-mix(in srgb, var(--muted) 0%, transparent)', 'var(--glass-bg)']);
+  const bg = useTransform(scrollY, [0, 80], ['color-mix(in srgb, var(--muted) 0%, transparent)', 'var(--panel-bg)']);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export function TopNav() {
     >
       <nav className="mx-auto max-w-7xl flex items-center justify-between px-6 h-16">
         <Link href="/" className="flex items-center gap-2 font-display text-lg tracking-tight">
-          <span className="inline-block size-6 rounded-md bg-grad-accent shadow-glow" />
+          <span className="inline-block size-6 rounded-md bg-accent" />
           WORK
         </Link>
         <div className="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
@@ -50,20 +52,20 @@ export function TopNav() {
               href={l.href}
               className="relative px-3 py-1.5 text-sm text-muted hover:text-fg transition rounded-pill hover:bg-surface"
             >
-              {l.label}
+              {t(l.labelKey)}
             </Link>
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <Button size="icon" variant="ghost" aria-label="Search" onClick={openSearch}>
+          <Button size="icon" variant="ghost" aria-label={t('common.search')} onClick={openSearch}>
             <Search size={18} />
           </Button>
           <LanguageSwitcher />
           <NotificationsDropdown />
-          <Button size="sm" variant="accent" magnetic className="hidden sm:inline-flex">
-            <Sparkles size={14} /> Get Pro
+          <Button size="sm" variant="accent" className="hidden sm:inline-flex">
+            <Sparkles size={14} /> {t('shell.getPro')}
           </Button>
-          <Avatar name="User" size="sm" status="online" />
+          <Avatar name={t('shell.user')} size="sm" status="online" />
         </div>
       </nav>
     </motion.header>

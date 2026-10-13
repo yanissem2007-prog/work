@@ -2,6 +2,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 
 interface ModalProps {
@@ -11,7 +12,7 @@ interface ModalProps {
   description?: string;
   children: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  variant?: 'glass' | 'surface';
+  variant?: 'panel' | 'surface';
   className?: string;
 }
 
@@ -29,9 +30,10 @@ export function Modal({
   description,
   children,
   size = 'md',
-  variant = 'glass',
+  variant = 'panel',
   className
 }: ModalProps) {
+  const t = useTranslations('ui');
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <AnimatePresence>
@@ -55,7 +57,7 @@ export function Modal({
                 className={cn(
                   'fixed left-1/2 top-1/2 z-[61] w-[92vw] -translate-x-1/2 -translate-y-1/2',
                   'rounded-2xl p-7',
-                  variant === 'glass' ? 'glass-strong' : 'bg-bg-elev border border-border shadow-xl',
+                  variant === 'panel' ? 'panel' : 'bg-bg-elev border border-border shadow-xl',
                   sizes[size],
                   className
                 )}
@@ -67,7 +69,10 @@ export function Modal({
                       <Dialog.Description className="text-sm text-muted mt-1">{description}</Dialog.Description>
                     )}
                   </div>
-                  <Dialog.Close className="text-muted hover:text-fg transition rounded-lg p-1 -mr-1 -mt-1">
+                  <Dialog.Close
+                    aria-label={t('close')}
+                    className="text-muted hover:text-fg transition rounded-lg p-1 -mr-1 -mt-1"
+                  >
                     <X size={18} />
                   </Dialog.Close>
                 </div>

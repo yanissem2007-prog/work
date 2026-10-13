@@ -61,7 +61,7 @@ coachRouter.patch(
     const done = z.boolean().parse(req.body?.done);
     const s = await CoachSessionModel.findOne({ _id: req.params.id, userId: req.user!.sub });
     if (!s) throw new HttpError(404, 'NOT_FOUND', 'Session');
-    const step = s.plan.find((p: any) => p.id === req.params.stepId);
+    const step = s.plan.find((p) => p.id === req.params.stepId);
     if (!step) throw new HttpError(404, 'NOT_FOUND', 'Step');
     step.done = done;
     step.doneAt = done ? new Date() : undefined;
@@ -84,8 +84,8 @@ coachRouter.post(
     const data = CheckInDto.parse(req.body);
     const s = await CoachSessionModel.findOne({ _id: req.params.id, userId: req.user!.sub });
     if (!s) throw new HttpError(404, 'NOT_FOUND', 'Session');
-    const insight = await generateCheckInInsight({ goal: s.goal, focus: s.focus as any, recent: data });
-    s.checkIns.push({ at: new Date(), ...data, insight } as any);
+    const insight = await generateCheckInInsight({ goal: s.goal, focus: s.focus, recent: data });
+    s.checkIns.push({ at: new Date(), ...data, insight });
     await s.save();
     return created(res, { insight, count: s.checkIns.length });
   })

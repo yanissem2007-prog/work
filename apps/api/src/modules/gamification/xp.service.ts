@@ -1,10 +1,15 @@
-import { XP_EVENTS, BADGES, levelFromXp, type XpEventId } from './catalog';
+import { XP_EVENTS, BADGES, levelFromXp, type XpEventId, type UserStats } from './catalog';
 import { XpEventModel, ProfileGameModel } from './gamification.model';
 import { getIO } from '../../sockets/registry';
 import { NotificationModel } from '../notifications/notifications.model';
 import { logger } from '../../config/logger';
 
 const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);
+
+/** Mongo map keys cannot contain dots, so event ids are stored with ':' instead. */
+export const countKey = (type: string) => type.replace(/\./g, ':');
+const decodeCounts = (counts?: Map<string, number>): UserStats['counts'] =>
+  Object.fromEntries([...(counts ?? new Map<string, number>())].map(([k, v]) => [k.replace(/:/g, '.'), v]));
 
 export interface AwardResult {
   awarded: number;
@@ -54,7 +59,7 @@ export async function awardXp(
     const profile = await ProfileGameModel.findOneAndUpdate(
       { userId },
       {
-        $inc: { totalXp: rule.xp, [`counts.${type}`]: 1 }
+        $inc: { totalXp: rule.xp, [`counts.${countKey(type)}`]: 1 }
       },
       { new: true, upsert: true }
     );
@@ -65,11 +70,11 @@ export async function awardXp(
     if (last !== today) {
       const yesterday = dayKey(new Date(Date.now() - 86_400_000));
       const next = last === yesterday ? (profile.streak?.current ?? 0) + 1 : 1;
-      profile.streak = {
+      profile.set('streak', {
         current: next,
         best: Math.max(profile.streak?.best ?? 0, next),
         lastActiveDay: today
-      } as any;
+      });
     }
 
     // Level
@@ -79,18 +84,18 @@ export async function awardXp(
     const leveledUp = level > prevLevel;
 
     // Badges
-    const stats = {
+    const stats: UserStats = {
       level: profile.level,
       totalXp: profile.totalXp,
-      counts: Object.fromEntries(profile.counts ?? new Map()) as any,
+      counts: decodeCounts(profile.counts),
       bestStreak: profile.streak?.best ?? 0,
       currentStreak: profile.streak?.current ?? 0
-    } as any;
-    const owned = new Set((profile.badges ?? []).map((b: any) => b.id));
+    };
+    const owned = new Set((profile.badges ?? []).map((b) => b.id));
     const newBadges: string[] = [];
     for (const b of BADGES) {
       if (!owned.has(b.id) && b.check(stats)) {
-        profile.badges.push({ id: b.id, awardedAt: new Date() } as any);
+        profile.badges.push({ id: b.id, awardedAt: new Date() });
         newBadges.push(b.id);
       }
     }
@@ -100,15 +105,23 @@ export async function awardXp(
     // Side effects: notification + socket push
     const io = getIO();
     if (leveledUp) {
-      await NotificationModel.create({ userId, type: 'job-match', payload: { kind: 'level-up', level }, read: false });
+      await NotificationModel.create({
+        userId,
+        type: 'level_up',
+        category: 'system',
+        title: `Level ${level} reached`,
+        read: false
+      });
       io?.to(`user:${userId}`).emit('notif:push', { kind: 'gamification', event: 'level-up', level });
     }
     for (const id of newBadges) {
       const def = BADGES.find((b) => b.id === id);
       await NotificationModel.create({
         userId,
-        type: 'job-match',
-        payload: { kind: 'badge', badge: def },
+        type: 'badge_unlocked',
+        category: 'system',
+        title: `Badge unlocked: ${def?.name ?? id}`,
+        body: def?.description,
         read: false
       });
       io?.to(`user:${userId}`).emit('notif:push', { kind: 'gamification', event: 'badge', badge: def });

@@ -1,7 +1,7 @@
 'use client';
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import {
   Heart,
   MessageCircle,
@@ -83,24 +83,21 @@ interface Props {
 }
 
 export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
+  const t = useTranslations('ui.notificationRow');
   const Icon = ICON[notif.type] ?? Bell;
   const tone = CATEGORY_TONE[notif.category] ?? 'var(--accent)';
   const grouped = notif.groupCount > 1;
   const visibleActors = (notif.actors ?? []).slice(0, 3);
-  const headline = buildHeadline(notif, grouped, visibleActors);
+  const headline = buildHeadline(notif, grouped, visibleActors, t);
 
-  const Wrapper = notif.href ? (Link as any) : 'div';
-  const wrapperProps = notif.href ? { href: notif.href, onClick } : { onClick };
+  const className = cn(
+    'group block transition relative',
+    variant === 'row' ? 'panel rounded-2xl p-4 hover-border' : 'rounded-xl p-3 hover:bg-surface'
+  );
 
-  return (
-    <Wrapper
-      {...wrapperProps}
-      className={cn(
-        'group block transition relative',
-        variant === 'row' ? 'glass rounded-2xl p-4 hover-lift' : 'rounded-xl p-3 hover:bg-surface'
-      )}
-    >
-      {!notif.read && <span className="absolute top-3 right-3 size-2 rounded-full bg-accent shadow-glow" />}
+  const content = (
+    <>
+      {!notif.read && <span className="absolute top-3 right-3 size-2 rounded-full bg-accent" />}
 
       <div className="flex items-start gap-3">
         {/* Stacked actor avatars or category icon */}
@@ -114,16 +111,13 @@ export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
               ))}
             </div>
           ) : (
-            <div
-              className="size-9 rounded-xl grid place-items-center shadow-glow"
-              style={{ background: 'var(--accent)' }}
-            >
+            <div className="size-9 rounded-xl grid place-items-center" style={{ background: 'var(--accent)' }}>
               <Icon size={14} />
             </div>
           )}
           {visibleActors.length > 0 && (
             <div
-              className="absolute -bottom-1 -right-1 size-5 rounded-full grid place-items-center shadow-glow"
+              className="absolute -bottom-1 -right-1 size-5 rounded-full grid place-items-center"
               style={{ background: tone }}
             >
               <Icon size={10} className="text-white" />
@@ -137,12 +131,27 @@ export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
           <p className="mt-1 text-2xs text-muted">{formatRelative(notif.lastAt)}</p>
         </div>
       </div>
-    </Wrapper>
+    </>
+  );
+
+  return notif.href ? (
+    <Link href={notif.href} onClick={onClick} className={className}>
+      {content}
+    </Link>
+  ) : (
+    <div onClick={onClick} className={className}>
+      {content}
+    </div>
   );
 }
 
-function buildHeadline(n: NotificationRowData, grouped: boolean, actors: Actor[]): React.ReactNode {
-  const firstName = n.actor?.name ?? actors[0]?.name ?? 'Someone';
+function buildHeadline(
+  n: NotificationRowData,
+  grouped: boolean,
+  actors: Actor[],
+  t: ReturnType<typeof useTranslations<'ui.notificationRow'>>
+): React.ReactNode {
+  const firstName = n.actor?.name ?? actors[0]?.name ?? t('someone');
   const verb = n.title ?? n.type.replaceAll('_', ' ');
 
   if (!grouped) {
@@ -155,11 +164,11 @@ function buildHeadline(n: NotificationRowData, grouped: boolean, actors: Actor[]
   const others = n.groupCount - 1;
   return (
     <>
-      <span className="font-medium">{firstName}</span>
-      {' and '}
-      <span className="font-medium">
-        {others} other{others > 1 ? 's' : ''}
-      </span>{' '}
+      {t.rich('grouped', {
+        name: firstName,
+        count: others,
+        b: (chunks) => <span className="font-medium">{chunks}</span>
+      })}{' '}
       {verb}
     </>
   );

@@ -1,11 +1,13 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Modal } from '@/components/ui/Modal';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/errors';
 
 const ACCENTS = ['var(--accent)', 'var(--stamp)', 'var(--accent)', 'var(--success)', 'var(--warning)', 'var(--danger)'];
 
@@ -18,6 +20,7 @@ export function CreateCommunityModal({
   onOpenChange: (v: boolean) => void;
   onCreated: (slug: string) => void;
 }) {
+  const t = useTranslations('communities.createModal');
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
@@ -38,8 +41,8 @@ export function CreateCommunityModal({
       onCreated(r.data.data.slug);
       reset();
       onOpenChange(false);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Could not create');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('createFailed')));
     } finally {
       setBusy(false);
     }
@@ -60,8 +63,8 @@ export function CreateCommunityModal({
         if (!v) reset();
         onOpenChange(v);
       }}
-      title="Create a community"
-      description="Spin up a space for your people. Three starter channels are added for you."
+      title={t('title')}
+      description={t('description')}
       size="md"
     >
       <div className="space-y-4">
@@ -73,9 +76,14 @@ export function CreateCommunityModal({
         </div>
 
         <div className="pt-10 grid sm:grid-cols-2 gap-3">
-          <Input label="Name" value={name} onChange={(e) => autoSlug(e.target.value)} placeholder="Frontend Cult" />
           <Input
-            label="URL slug"
+            label={t('nameLabel')}
+            value={name}
+            onChange={(e) => autoSlug(e.target.value)}
+            placeholder={t('namePlaceholder')}
+          />
+          <Input
+            label={t('slugLabel')}
             value={slug}
             onChange={(e) => setSlug(slugify(e.target.value))}
             leading={<span className="text-muted text-xs">/c/</span>}
@@ -84,14 +92,14 @@ export function CreateCommunityModal({
         </div>
 
         <Textarea
-          placeholder="What's this community about?"
+          placeholder={t('descriptionPlaceholder')}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           className="min-h-20"
         />
 
         <div>
-          <p className="text-2xs uppercase tracking-caps text-muted mb-2">Accent</p>
+          <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('accent')}</p>
           <div className="flex gap-2">
             {ACCENTS.map((a) => (
               <button
@@ -109,7 +117,7 @@ export function CreateCommunityModal({
         </div>
 
         <div>
-          <p className="text-2xs uppercase tracking-caps text-muted mb-2">Visibility</p>
+          <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('visibility')}</p>
           <div className="grid grid-cols-2 gap-2">
             {(['public', 'private'] as const).map((v) => (
               <button
@@ -117,11 +125,11 @@ export function CreateCommunityModal({
                 onClick={() => setVisibility(v)}
                 className={cn(
                   'rounded-xl border p-3 text-left text-sm transition',
-                  visibility === v ? 'border-accent bg-surface-2 shadow-glow' : 'border-border bg-surface'
+                  visibility === v ? 'border-accent bg-surface-2' : 'border-border bg-surface'
                 )}
               >
-                <p className="font-medium capitalize">{v}</p>
-                <p className="text-2xs text-muted">{v === 'public' ? 'Anyone can join' : 'Invite only'}</p>
+                <p className="font-medium capitalize">{t(v)}</p>
+                <p className="text-2xs text-muted">{v === 'public' ? t('publicHint') : t('privateHint')}</p>
               </button>
             ))}
           </div>
@@ -129,13 +137,13 @@ export function CreateCommunityModal({
 
         <Button
           variant="accent"
-          magnetic
+
           className="w-full"
           loading={busy}
           onClick={create}
           disabled={!name.trim() || !slug.trim()}
         >
-          Create community
+          {t('submit')}
         </Button>
       </div>
     </Modal>

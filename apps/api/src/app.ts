@@ -19,7 +19,8 @@ export function createApp() {
   app.use(express.json({ limit: '2mb' }));
   app.use(cookieParser());
   app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
-  app.use('/api', rateLimit({ windowMs: 60_000, max: 300 }));
+  // Automated test runs replay hundreds of requests in seconds from one address.
+  app.use('/api', rateLimit({ windowMs: 60_000, max: 300, skip: () => env.NODE_ENV === 'test' }));
 
   app.get('/health', (_req, res) => res.json({ ok: true, ts: Date.now() }));
   app.use('/api/v1', router);

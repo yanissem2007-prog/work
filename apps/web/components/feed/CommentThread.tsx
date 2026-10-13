@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Send } from 'lucide-react';
@@ -11,6 +12,7 @@ import { formatRelative } from '@/lib/utils';
 import type { Comment } from '@work/types';
 
 export function CommentThread({ postId }: { postId: string }) {
+  const t = useTranslations('feed.comments');
   const qc = useQueryClient();
   const [content, setContent] = useState('');
 
@@ -40,10 +42,16 @@ export function CommentThread({ postId }: { postId: string }) {
         <input
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="Reply…"
+          placeholder={t('placeholder')}
           className="flex-1 bg-surface rounded-pill px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-accent/40"
         />
-        <Button type="submit" size="icon" variant="accent" disabled={!content.trim() || send.isPending}>
+        <Button
+          type="submit"
+          size="icon"
+          variant="accent"
+          aria-label={t('send')}
+          disabled={!content.trim() || send.isPending}
+        >
           <Send size={14} />
         </Button>
       </form>

@@ -26,7 +26,7 @@ export function RatingDistribution({ distribution, count }: Props) {
                 whileInView={{ scaleX: pct / 100 }}
                 viewport={{ once: true }}
                 transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                className="h-full origin-left bg-grad-accent shadow-glow"
+                className="h-full origin-left bg-accent"
               />
             </div>
             <span className="text-2xs text-muted tabular-nums text-right">{sharePct}%</span>

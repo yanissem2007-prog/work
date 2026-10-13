@@ -12,8 +12,6 @@ const ACCESS_OPTS: SignOptions = { expiresIn: env.JWT_ACCESS_TTL as SignOptions[
 const REFRESH_OPTS: SignOptions = { expiresIn: env.JWT_REFRESH_TTL as SignOptions['expiresIn'] };
 const BCRYPT_ROUNDS = 12;
 
-const SAFE = '-passwordHash -oauth';
-
 export interface RegisterInput {
   email: string;
   password: string;
@@ -41,7 +39,7 @@ export const authService = {
     await this.sendVerificationEmail(user.id, user.email);
 
     const t = await this.issueTokens(user.id, user.role);
-    return { tokens: t, user: (user as any).toPublic() };
+    return { tokens: t, user: user.toPublic() };
   },
 
   async login(email: string, password: string) {
@@ -57,7 +55,7 @@ export const authService = {
     await user.save();
 
     const t = await this.issueTokens(user.id, user.role);
-    return { tokens: t, user: (user as any).toPublic() };
+    return { tokens: t, user: user.toPublic() };
   },
 
   async issueTokens(userId: string, role: string) {
@@ -172,9 +170,8 @@ export const authService = {
       (await UserModel.findOne({ email: p.email }));
 
     if (match) {
-      match.oauth = match.oauth ?? ({} as any);
-      (match.oauth as any)[p.provider] =
-        p.provider === 'google' ? { id: p.providerId, email: p.email } : { id: p.providerId, username: p.username };
+      if (p.provider === 'google') match.set('oauth.google', { id: p.providerId, email: p.email });
+      else match.set('oauth.github', { id: p.providerId, username: p.username });
       if (!match.emailVerified) {
         match.emailVerified = true;
         match.emailVerifiedAt = new Date();

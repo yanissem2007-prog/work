@@ -4,7 +4,8 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowLeft, Map, Sparkles, Trophy, Calendar, Briefcase } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { ArrowLeft, Map, Trophy, Calendar, Briefcase } from 'lucide-react';
 import { useRef } from 'react';
 import { api } from '@/lib/api';
 import { Card } from '@/components/ui/Card';
@@ -44,7 +45,12 @@ interface Roadmap {
   progress: { stepsTotal: number; stepsDone: number };
 }
 
+const LEVEL_IDS = ['beginner', 'intermediate', 'advanced'] as const;
+type LevelId = (typeof LEVEL_IDS)[number];
+const isLevelId = (v: string): v is LevelId => (LEVEL_IDS as readonly string[]).includes(v);
+
 export default function RoadmapPage() {
+  const t = useTranslations('roadmap');
   const { id } = useParams();
   const qc = useQueryClient();
 
@@ -82,28 +88,28 @@ export default function RoadmapPage() {
   return (
     <div className="space-y-8">
       <Link href="/roadmap" className="text-xs text-muted hover:text-fg inline-flex items-center gap-1">
-        <ArrowLeft size={12} /> All roadmaps
+        <ArrowLeft size={12} /> {t('allRoadmaps')}
       </Link>
 
       {/* Hero */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-10"
+        className="relative rounded-3xl panel overflow-hidden p-8 sm:p-10"
       >
         <div className="flex items-center gap-2 flex-wrap mb-3">
           <Badge variant="soft" dot dotColor="var(--accent)">
-            <Map size={11} /> Roadmap
+            <Map size={11} /> {t('roadmapBadge')}
           </Badge>
           <Badge variant="soft" className="capitalize">
-            {rm.level}
+            {isLevelId(rm.level) ? t(`levels.${rm.level}`) : rm.level}
           </Badge>
           <Badge variant="soft" dot>
-            <Calendar size={11} /> {rm.totalWeeks} weeks
+            <Calendar size={11} /> {t('weeks', { count: rm.totalWeeks })}
           </Badge>
           {isComplete && (
             <Badge variant="success" dot>
-              <Trophy size={11} /> Complete
+              <Trophy size={11} /> {t('complete')}
             </Badge>
           )}
         </div>
@@ -114,9 +120,9 @@ export default function RoadmapPage() {
         {/* Progress */}
         <div className="mt-6">
           <div className="flex items-center justify-between mb-2 text-2xs text-muted">
-            <span>Progress</span>
+            <span>{t('progress')}</span>
             <span className="tabular-nums font-medium text-fg">
-              {rm.progress.stepsDone} / {rm.progress.stepsTotal} steps · {pct}%
+              {t('progressValue', { done: rm.progress.stepsDone, total: rm.progress.stepsTotal, pct })}
             </span>
           </div>
           <div className="h-2 rounded-full bg-surface-2 overflow-hidden">
@@ -124,7 +130,7 @@ export default function RoadmapPage() {
               initial={{ scaleX: 0 }}
               animate={{ scaleX: pct / 100 }}
               transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-              className="h-full origin-left bg-grad-accent shadow-glow"
+              className="h-full origin-left bg-accent"
             />
           </div>
         </div>
@@ -132,7 +138,7 @@ export default function RoadmapPage() {
         {rm.careerPaths && rm.careerPaths.length > 0 && (
           <div className="mt-6">
             <p className="text-eyebrow mb-2 flex items-center gap-1.5">
-              <Briefcase size={11} /> Career paths this opens
+              <Briefcase size={11} /> {t('careerPaths')}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {rm.careerPaths.map((c) => (
@@ -150,9 +156,9 @@ export default function RoadmapPage() {
 
       {/* Final project */}
       {rm.finalProject && (
-        <Card variant="glass">
+        <Card variant="panel">
           <p className="text-eyebrow mb-2 flex items-center gap-1.5">
-            <Trophy size={11} className="text-warning" /> Final project
+            <Trophy size={11} className="text-warning" /> {t('finalProject')}
           </p>
           <p className="text-sm text-fg-soft leading-relaxed">{rm.finalProject}</p>
         </Card>
@@ -168,6 +174,7 @@ function Timeline({
   rm: Roadmap;
   onToggle: (phaseId: string, stepId: string, done: boolean) => void;
 }) {
+  const t = useTranslations('roadmap');
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const lineHeight = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
@@ -178,7 +185,7 @@ function Timeline({
       <div className="hidden sm:block absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-px bg-border" />
       {/* Active line follows scroll */}
       <motion.div
-        className="hidden sm:block absolute left-1/2 top-0 -translate-x-1/2 w-px bg-grad-accent shadow-glow origin-top"
+        className="hidden sm:block absolute left-1/2 top-0 -translate-x-1/2 w-px bg-accent origin-top"
         style={{ height: lineHeight }}
       />
       {/* Mobile vertical line on left */}
@@ -195,12 +202,12 @@ function Timeline({
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="relative mb-6 flex items-center gap-3"
             >
-              <div className="size-10 rounded-2xl bg-grad-accent shadow-glow grid place-items-center font-display tracking-tighter tabular-nums text-accent-fg z-10">
+              <div className="size-10 rounded-2xl bg-accent grid place-items-center font-display tracking-tighter tabular-nums text-accent-fg z-10">
                 {pi + 1}
               </div>
               <div>
                 <p className="text-2xs uppercase tracking-caps text-muted">
-                  Phase {pi + 1} · {phase.weeks} weeks
+                  {t('phaseLabel', { number: pi + 1, weeks: phase.weeks })}
                 </p>
                 <h2 className="font-display text-2xl tracking-tighter leading-tight">{phase.title}</h2>
                 {phase.summary && <p className="text-sm text-muted mt-1 max-w-2xl">{phase.summary}</p>}

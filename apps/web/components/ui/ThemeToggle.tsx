@@ -2,13 +2,15 @@
 import { useTheme } from 'next-themes';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Button } from './Button';
 
 export function ThemeToggle() {
+  const t = useTranslations('ui');
   const { theme, setTheme } = useTheme();
   const dark = theme === 'dark';
   return (
-    <Button size="icon" variant="glass" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label="Toggle theme">
+    <Button size="icon" variant="panel" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={t('toggleTheme')}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={dark ? 'sun' : 'moon'}

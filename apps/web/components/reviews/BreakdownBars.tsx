@@ -1,36 +1,32 @@
 'use client';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Stars } from '@/components/freelance/Stars';
 
 interface Props {
   breakdown: { culture: number; comp: number; worklife: number; management: number; growth: number };
 }
 
-const ROWS = [
-  { key: 'culture', label: 'Culture & values' },
-  { key: 'worklife', label: 'Work-life balance' },
-  { key: 'comp', label: 'Compensation' },
-  { key: 'management', label: 'Management' },
-  { key: 'growth', label: 'Career growth' }
-] as const;
+const ROWS = ['culture', 'worklife', 'comp', 'management', 'growth'] as const;
 
 export function BreakdownBars({ breakdown }: Props) {
+  const t = useTranslations('reviews.dims');
   return (
     <div className="space-y-3">
       {ROWS.map((r, i) => {
-        const v = breakdown[r.key] ?? 0;
+        const v = breakdown[r] ?? 0;
         const pct = (v / 5) * 100;
         const tone = v >= 4 ? 'var(--success)' : v >= 3 ? 'var(--accent)' : 'var(--warning)';
         return (
           <motion.div
-            key={r.key}
+            key={r}
             initial={{ opacity: 0, x: -8 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.04, duration: 0.5 }}
           >
             <div className="flex items-center justify-between mb-1">
-              <p className="text-sm">{r.label}</p>
+              <p className="text-sm">{t(r)}</p>
               <div className="flex items-center gap-2">
                 <Stars value={Math.round(v)} size={11} />
                 <span className="text-xs tabular-nums font-medium" style={{ color: tone }}>

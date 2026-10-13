@@ -3,7 +3,7 @@ import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok } from '../../utils/response';
 import { ProfileGameModel, XpEventModel } from './gamification.model';
-import { BADGES, XP_EVENTS, levelFromXp } from './catalog';
+import { BADGES, levelFromXp } from './catalog';
 import { UserModel } from '../auth/auth.model';
 
 export const gamificationRouter = Router();
@@ -18,11 +18,11 @@ gamificationRouter.get(
       { new: true, upsert: true }
     ).lean();
     const xpInfo = levelFromXp(p.totalXp);
-    const ownedIds = new Set((p.badges ?? []).map((b: any) => b.id));
+    const ownedIds = new Set((p.badges ?? []).map((b) => b.id));
     const badges = BADGES.map((b) => ({
       ...b,
       owned: ownedIds.has(b.id),
-      awardedAt: (p.badges ?? []).find((x: any) => x.id === b.id)?.awardedAt,
+      awardedAt: (p.badges ?? []).find((x) => x.id === b.id)?.awardedAt,
       check: undefined // strip predicate
     }));
     return ok(res, { profile: p, level: xpInfo, badges });

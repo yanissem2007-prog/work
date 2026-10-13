@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Sparkles, RotateCcw, TrendingUp, Briefcase, Lightbulb } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -15,6 +16,7 @@ import { cn } from '@/lib/utils';
 type Filter = 'all' | 'remote' | 'top';
 
 export default function MatchesPage() {
+  const t = useTranslations('matches');
   const [filter, setFilter] = useState<Filter>('all');
   const {
     data = [],
@@ -45,26 +47,26 @@ export default function MatchesPage() {
       <header className="grid lg:grid-cols-[1fr_240px] gap-6 items-end">
         <div>
           <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
-            <Sparkles size={11} /> AI Job Matching
+            <Sparkles size={11} /> {t('eyebrow')}
           </div>
           <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest">
-            Roles <span className="text-accent italic">picked for you</span>.
+            {t.rich('heading', {
+              accent: (chunks) => <span className="text-accent italic">{chunks}</span>
+            })}
           </h1>
-          <p className="mt-3 text-muted max-w-xl">
-            Scored on skills, experience, location, recency, and your past activity. Explanations powered by WORK AI.
-          </p>
+          <p className="mt-3 text-muted max-w-xl">{t('subtitle')}</p>
         </div>
-        <Button variant="glass" onClick={() => refetch()} loading={isFetching}>
-          <RotateCcw size={14} /> Refresh
+        <Button variant="panel" onClick={() => refetch()} loading={isFetching}>
+          <RotateCcw size={14} /> {t('refresh')}
         </Button>
       </header>
 
       {/* Stats strip */}
       {data.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
-          <Stat icon={TrendingUp} label="Average match" value={`${avg}%`} tone="var(--accent)" />
-          <Stat icon={Sparkles} label="Top-tier matches" value={`${topTier}`} tone="var(--success)" />
-          <Stat icon={Briefcase} label="Live roles ranked" value={`${data.length}`} tone="var(--stamp)" />
+          <Stat icon={TrendingUp} label={t('stats.average')} value={`${avg}%`} tone="var(--accent)" />
+          <Stat icon={Sparkles} label={t('stats.topTier')} value={`${topTier}`} tone="var(--success)" />
+          <Stat icon={Briefcase} label={t('stats.ranked')} value={`${data.length}`} tone="var(--stamp)" />
         </div>
       )}
 
@@ -81,7 +83,7 @@ export default function MatchesPage() {
                 : 'border-border bg-surface hover:border-border-strong'
             )}
           >
-            {f === 'top' ? 'Top matches (80+)' : f}
+            {t(`filters.${f}`)}
           </button>
         ))}
       </div>
@@ -93,10 +95,10 @@ export default function MatchesPage() {
       )}
 
       {!isLoading && data.length === 0 && (
-        <Card variant="glass" className="text-center py-16">
+        <Card variant="panel" className="text-center py-16">
           <Briefcase size={26} className="mx-auto text-muted" />
-          <p className="mt-3 font-medium">No matches yet.</p>
-          <p className="text-xs text-muted mt-1">Add skills to your profile to unlock recommendations.</p>
+          <p className="mt-3 font-medium">{t('empty')}</p>
+          <p className="text-xs text-muted mt-1">{t('emptyHint')}</p>
         </Card>
       )}
 
@@ -110,15 +112,12 @@ export default function MatchesPage() {
         {/* Gap analysis */}
         {topGaps.length > 0 && (
           <aside className="lg:sticky lg:top-4 h-fit space-y-3">
-            <Card variant="glass">
+            <Card variant="panel">
               <div className="flex items-center gap-2 mb-2">
                 <Lightbulb size={14} className="text-accent" />
-                <p className="text-eyebrow">Skill gaps</p>
+                <p className="text-eyebrow">{t('skillGaps')}</p>
               </div>
-              <p className="text-xs text-muted mb-3">
-                These skills appear most often across roles you don't yet match. Add them to your profile or CV to
-                unlock more matches.
-              </p>
+              <p className="text-xs text-muted mb-3">{t('skillGapsHint')}</p>
               <ul className="space-y-2">
                 {topGaps.map(([skill, count], i) => (
                   <motion.li
@@ -135,20 +134,17 @@ export default function MatchesPage() {
               </ul>
             </Card>
 
-            <Card variant="glass">
-              <p className="text-eyebrow mb-2">Quick wins</p>
+            <Card variant="panel">
+              <p className="text-eyebrow mb-2">{t('quickWins')}</p>
               <ul className="space-y-1.5 text-sm">
                 <li className="flex gap-2">
-                  <span className="size-1.5 rounded-full bg-accent mt-1.5 shadow-glow shrink-0" /> Add 3 quantified
-                  bullets to your CV.
+                  <span className="size-1.5 rounded-full bg-accent mt-1.5 shrink-0" /> {t('quickWin1')}
                 </li>
                 <li className="flex gap-2">
-                  <span className="size-1.5 rounded-full bg-accent mt-1.5 shadow-glow shrink-0" /> Set "open to work" on
-                  your profile.
+                  <span className="size-1.5 rounded-full bg-accent mt-1.5 shrink-0" /> {t('quickWin2')}
                 </li>
                 <li className="flex gap-2">
-                  <span className="size-1.5 rounded-full bg-accent mt-1.5 shadow-glow shrink-0" /> Apply to your top 3
-                  matches today.
+                  <span className="size-1.5 rounded-full bg-accent mt-1.5 shrink-0" /> {t('quickWin3')}
                 </li>
               </ul>
             </Card>
@@ -161,8 +157,8 @@ export default function MatchesPage() {
 
 function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: string; tone: string }) {
   return (
-    <Card variant="glass" className="flex items-center gap-3">
-      <div className="size-9 rounded-xl grid place-items-center shadow-glow" style={{ background: 'var(--accent)' }}>
+    <Card variant="panel" className="flex items-center gap-3">
+      <div className="size-9 rounded-xl grid place-items-center" style={{ background: 'var(--accent)' }}>
         <Icon size={14} />
       </div>
       <div>

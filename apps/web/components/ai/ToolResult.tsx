@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Briefcase, Lightbulb, MessageCircleQuestion, FilePenLine, UserCog, MapPin, Sparkles } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
@@ -10,20 +11,50 @@ interface Props {
   result: unknown;
 }
 
+interface JobMatch {
+  id: string;
+  href: string;
+  title: string;
+  company?: string;
+  location?: string;
+  salaryMin?: number;
+  currency?: string;
+  type?: string;
+  experienceLevel?: string;
+}
+
+interface BulletsResult {
+  bullets?: string[];
+  tip?: string;
+}
+
+interface SkillsResult {
+  skills?: string[];
+}
+
+interface InterviewResult {
+  question?: string;
+  rubric?: string[];
+}
+
+interface ProfileSnapshot {
+  user?: { name?: string; handle?: string; headline?: string; skills?: string[] };
+  latestCv?: { title?: string };
+}
+
 export function ToolResult({ name, result }: Props) {
-  const r = result as any;
   return (
     <motion.div
       initial={{ opacity: 0, y: 8, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className="mt-2 glass rounded-2xl p-3 border border-border"
+      className="mt-2 panel rounded-2xl p-3 border border-border"
     >
-      {name === 'recommendJobs' && <Jobs items={r} />}
-      {name === 'improveCvBullets' && <Bullets r={r} />}
-      {name === 'suggestSkills' && <Skills r={r} />}
-      {name === 'interviewQuestion' && <Interview r={r} />}
-      {name === 'getMyProfile' && <Profile r={r} />}
+      {name === 'recommendJobs' && <Jobs items={result as JobMatch[]} />}
+      {name === 'improveCvBullets' && <Bullets r={result as BulletsResult} />}
+      {name === 'suggestSkills' && <Skills r={result as SkillsResult} />}
+      {name === 'interviewQuestion' && <Interview r={result as InterviewResult} />}
+      {name === 'getMyProfile' && <Profile r={result as ProfileSnapshot | null | undefined} />}
     </motion.div>
   );
 }
@@ -36,13 +67,14 @@ function Header({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   );
 }
 
-function Jobs({ items }: { items: any[] }) {
+function Jobs({ items }: { items: JobMatch[] }) {
+  const t = useTranslations('ai.tools');
   if (!Array.isArray(items) || items.length === 0) {
-    return <p className="text-xs text-muted">No matches right now. Broaden your search?</p>;
+    return <p className="text-xs text-muted">{t('noMatches')}</p>;
   }
   return (
     <>
-      <Header icon={Briefcase} label={`${items.length} matching jobs`} />
+      <Header icon={Briefcase} label={t('matchingJobs', { count: items.length })} />
       <ul className="space-y-2">
         {items.map((j) => (
           <li key={j.id}>
@@ -75,10 +107,11 @@ function Jobs({ items }: { items: any[] }) {
   );
 }
 
-function Bullets({ r }: { r: { bullets?: string[]; tip?: string } }) {
+function Bullets({ r }: { r: BulletsResult }) {
+  const t = useTranslations('ai.tools');
   return (
     <>
-      <Header icon={FilePenLine} label="Rewrite suggestions" />
+      <Header icon={FilePenLine} label={t('rewriteSuggestions')} />
       <ul className="space-y-1 text-sm">
         {r.bullets?.map((b, i) => (
           <li key={i} className="flex gap-2">
@@ -92,10 +125,11 @@ function Bullets({ r }: { r: { bullets?: string[]; tip?: string } }) {
   );
 }
 
-function Skills({ r }: { r: { skills?: string[] } }) {
+function Skills({ r }: { r: SkillsResult }) {
+  const t = useTranslations('ai.tools');
   return (
     <>
-      <Header icon={Lightbulb} label="Recommended skills" />
+      <Header icon={Lightbulb} label={t('recommendedSkills')} />
       <div className="flex flex-wrap gap-1.5">
         {(r.skills ?? []).map((s) => (
           <Badge key={s} variant="accent">
@@ -107,10 +141,11 @@ function Skills({ r }: { r: { skills?: string[] } }) {
   );
 }
 
-function Interview({ r }: { r: { question?: string; rubric?: string[] } }) {
+function Interview({ r }: { r: InterviewResult }) {
+  const t = useTranslations('ai.tools');
   return (
     <>
-      <Header icon={MessageCircleQuestion} label="Practice question" />
+      <Header icon={MessageCircleQuestion} label={t('practiceQuestion')} />
       <p className="text-sm font-medium">{r.question}</p>
       {r.rubric && (
         <ul className="mt-2 space-y-1 text-xs text-muted">
@@ -123,17 +158,18 @@ function Interview({ r }: { r: { question?: string; rubric?: string[] } }) {
   );
 }
 
-function Profile({ r }: { r: any }) {
+function Profile({ r }: { r: ProfileSnapshot | null | undefined }) {
+  const t = useTranslations('ai.tools');
   return (
     <>
-      <Header icon={UserCog} label="Your profile snapshot" />
+      <Header icon={UserCog} label={t('profileSnapshot')} />
       <p className="text-sm font-medium">
         {r?.user?.name} <span className="text-muted">· @{r?.user?.handle}</span>
       </p>
       <p className="text-xs text-muted">{r?.user?.headline ?? '—'}</p>
-      {r?.user?.skills?.length > 0 && (
+      {(r?.user?.skills?.length ?? 0) > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
-          {r.user.skills.map((s: string) => (
+          {r?.user?.skills?.map((s) => (
             <Badge key={s} variant="soft">
               {s}
             </Badge>
@@ -142,7 +178,7 @@ function Profile({ r }: { r: any }) {
       )}
       {r?.latestCv && (
         <p className="mt-2 text-2xs text-muted flex items-center gap-1">
-          <Sparkles size={10} className="text-accent" /> Latest CV · {r.latestCv.title}
+          <Sparkles size={10} className="text-accent" /> {t('latestCv', { title: r.latestCv.title })}
         </p>
       )}
     </>

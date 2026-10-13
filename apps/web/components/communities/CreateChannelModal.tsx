@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Hash, Megaphone, BookOpen, Calendar } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -9,12 +10,13 @@ import { Button } from '@/components/ui/Button';
 import { api } from '@/lib/api';
 import type { ChannelType } from '@work/types';
 import { cn } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/errors';
 
-const TYPES: { id: ChannelType; label: string; desc: string; icon: LucideIcon }[] = [
-  { id: 'text', label: 'Text', desc: 'Free-form conversation', icon: Hash },
-  { id: 'announcement', label: 'Announcement', desc: 'Read-only for members', icon: Megaphone },
-  { id: 'resource', label: 'Resources', desc: 'Links, docs, references', icon: BookOpen },
-  { id: 'event', label: 'Event', desc: 'Schedule + RSVP', icon: Calendar }
+const TYPES: { id: ChannelType; icon: LucideIcon }[] = [
+  { id: 'text', icon: Hash },
+  { id: 'announcement', icon: Megaphone },
+  { id: 'resource', icon: BookOpen },
+  { id: 'event', icon: Calendar }
 ];
 
 export function CreateChannelModal({
@@ -28,6 +30,7 @@ export function CreateChannelModal({
   slug: string;
   onCreated: () => void;
 }) {
+  const t = useTranslations('communities.channelModal');
   const [type, setType] = useState<ChannelType>('text');
   const [name, setName] = useState('');
   const [topic, setTopic] = useState('');
@@ -43,44 +46,44 @@ export function CreateChannelModal({
       setName('');
       setTopic('');
       setType('text');
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Failed');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('createFailed')));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Create a channel" size="md">
+    <Modal open={open} onOpenChange={onOpenChange} title={t('title')} size="md">
       <div className="space-y-4">
         <div>
-          <p className="text-2xs uppercase tracking-caps text-muted mb-2">Type</p>
+          <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('type')}</p>
           <div className="grid grid-cols-2 gap-2">
-            {TYPES.map((t) => {
-              const active = type === t.id;
+            {TYPES.map((ct) => {
+              const active = type === ct.id;
               return (
                 <button
-                  key={t.id}
-                  onClick={() => setType(t.id)}
+                  key={ct.id}
+                  onClick={() => setType(ct.id)}
                   className={cn(
                     'flex items-start gap-3 p-3 rounded-xl border text-left transition',
-                    active ? 'border-accent bg-surface-2 shadow-glow' : 'border-border bg-surface'
+                    active ? 'border-accent bg-surface-2' : 'border-border bg-surface'
                   )}
                 >
-                  <t.icon size={16} />
+                  <ct.icon size={16} />
                   <div>
-                    <p className="font-medium text-sm">{t.label}</p>
-                    <p className="text-2xs text-muted">{t.desc}</p>
+                    <p className="font-medium text-sm">{t(`types.${ct.id}.label`)}</p>
+                    <p className="text-2xs text-muted">{t(`types.${ct.id}.desc`)}</p>
                   </div>
                 </button>
               );
             })}
           </div>
         </div>
-        <Input label="Channel name" value={name} onChange={(e) => setName(e.target.value)} placeholder="general" />
-        <Input label="Topic (optional)" value={topic} onChange={(e) => setTopic(e.target.value)} />
-        <Button variant="accent" magnetic loading={busy} onClick={submit} disabled={!name.trim()} className="w-full">
-          Create channel
+        <Input label={t('nameLabel')} value={name} onChange={(e) => setName(e.target.value)} placeholder="general" />
+        <Input label={t('topicLabel')} value={topic} onChange={(e) => setTopic(e.target.value)} />
+        <Button variant="accent" loading={busy} onClick={submit} disabled={!name.trim()} className="w-full">
+          {t('submit')}
         </Button>
       </div>
     </Modal>

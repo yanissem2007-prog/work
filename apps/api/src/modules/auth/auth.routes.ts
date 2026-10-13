@@ -1,6 +1,5 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import jwt from 'jsonwebtoken';
 import { authController } from './auth.controller';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -36,7 +35,19 @@ authRouter.post('/reset-password', tight, asyncHandler(authController.resetPassw
 authRouter.post('/change-password', authRequired, tight, asyncHandler(authController.changePassword));
 
 // ─── OAuth ───
-const oauthRedirect = async (res: any, user: any) => {
+interface OAuthUser {
+  id: string;
+  role: string;
+}
+
+const isOAuthUser = (u: unknown): u is OAuthUser =>
+  typeof u === 'object' &&
+  u !== null &&
+  typeof (u as Partial<OAuthUser>).id === 'string' &&
+  typeof (u as Partial<OAuthUser>).role === 'string';
+
+const oauthRedirect = async (res: Response, user: unknown) => {
+  if (!isOAuthUser(user)) throw new Error('OAuth callback reached without an authenticated user');
   const { accessToken, refreshToken } = await authService.issueTokens(user.id, user.role);
   res.cookie(REFRESH_COOKIE, refreshToken, refreshCookieOpts);
   const target = `${env.CORS_ORIGIN.split(',')[0]}/oauth/callback#token=${accessToken}`;

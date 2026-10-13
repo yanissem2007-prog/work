@@ -37,7 +37,7 @@ export interface BadgeDef {
 export interface UserStats {
   level: number;
   totalXp: number;
-  counts: Record<XpEventId, number>;
+  counts: Partial<Record<XpEventId, number>>;
   bestStreak: number;
   currentStreak: number;
 }
@@ -144,7 +144,7 @@ export const BADGES: BadgeDef[] = [
 /** XP needed to reach level N. Cumulative, slightly super-linear. */
 export function xpToReach(level: number): number {
   if (level <= 1) return 0;
-  // 0, 100, 250, 450, 700, 1000, 1350, …
+  // 0, 200, 500, 900, 1400, 2000, 2700, …
   return Math.round(50 * level * (level - 1) + 100 * (level - 1));
 }
 

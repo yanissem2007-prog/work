@@ -68,7 +68,7 @@ export async function streamChat(input: ChatInput, res: Response): Promise<void>
 
   const user = await UserModel.findById(input.userId).lean();
   const baseMessages: ChatCompletionMessageParam[] = [
-    { role: 'system', content: SYSTEM_PROMPT((user ?? {}) as any, input.locale) },
+    { role: 'system', content: SYSTEM_PROMPT(user ?? {}, input.locale) },
     ...input.messages.map((m) => ({ role: m.role, content: m.content }) as ChatCompletionMessageParam)
   ];
 
@@ -139,10 +139,10 @@ export async function streamChat(input: ChatInput, res: Response): Promise<void>
         content: assistantText || null,
         tool_calls: toolCalls.map((t) => ({
           id: t.id,
-          type: 'function',
+          type: 'function' as const,
           function: { name: t.name, arguments: t.argsBuf || '{}' }
         }))
-      } as any);
+      });
 
       // Execute every tool, append results
       for (const tc of toolCalls) {
@@ -160,7 +160,7 @@ export async function streamChat(input: ChatInput, res: Response): Promise<void>
           role: 'tool',
           tool_call_id: tc.id,
           content: JSON.stringify(result)
-        } as any);
+        });
       }
     }
 

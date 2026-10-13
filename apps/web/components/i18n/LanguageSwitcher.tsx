@@ -1,6 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Globe, Check, Loader2 } from 'lucide-react';
@@ -14,6 +14,7 @@ interface Props {
 }
 
 export function LanguageSwitcher({ variant = 'icon', className }: Props) {
+  const t = useTranslations('settings');
   const current = useLocale() as Locale;
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
@@ -39,10 +40,10 @@ export function LanguageSwitcher({ variant = 'icon', className }: Props) {
             'inline-flex items-center gap-2 transition',
             variant === 'icon'
               ? 'size-9 rounded-full hover:bg-surface text-muted hover:text-fg justify-center'
-              : 'px-3 py-1.5 rounded-pill glass hover:bg-surface-2 text-xs',
+              : 'px-3 py-1.5 rounded-pill panel hover:bg-surface-2 text-xs',
             className
           )}
-          aria-label="Change language"
+          aria-label={t('changeLanguage')}
         >
           {variant === 'icon' ? (
             pending ? (
@@ -66,11 +67,11 @@ export function LanguageSwitcher({ variant = 'icon', className }: Props) {
               initial={{ opacity: 0, y: -6, scale: 0.97, filter: 'blur(6px)' }}
               animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="min-w-[220px] glass-strong rounded-2xl border border-border shadow-xl overflow-hidden z-[120]"
+              className="min-w-[220px] panel rounded-2xl border border-border shadow-xl overflow-hidden z-[120]"
             >
               <div className="px-3 pt-3 pb-1.5">
                 <p className="text-2xs uppercase tracking-caps text-muted flex items-center gap-1.5">
-                  <Globe size={11} className="text-accent" /> Language
+                  <Globe size={11} className="text-accent" /> {t('language')}
                 </p>
               </div>
               <ul className="p-1 max-h-72 overflow-y-auto">
@@ -94,7 +95,7 @@ export function LanguageSwitcher({ variant = 'icon', className }: Props) {
                         {active && (
                           <motion.span
                             layoutId="lang-check"
-                            className="size-5 rounded-full bg-accent text-accent-fg grid place-items-center shadow-glow"
+                            className="size-5 rounded-full bg-accent text-accent-fg grid place-items-center"
                           >
                             <Check size={12} />
                           </motion.span>
@@ -106,7 +107,7 @@ export function LanguageSwitcher({ variant = 'icon', className }: Props) {
                 })}
               </ul>
               <div className="px-3 pb-2 pt-1 text-2xs text-muted border-t border-border">
-                Auto-detected from your browser.
+                {t('languageAutoDetected')}
               </div>
             </motion.div>
           </AnimatePresence>

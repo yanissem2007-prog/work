@@ -64,13 +64,13 @@ roadmapRouter.patch(
     const { done } = StepPatchDto.parse(req.body);
     const rm = await RoadmapModel.findOne({ _id: req.params.id, userId: req.user!.sub });
     if (!rm) throw new HttpError(404, 'NOT_FOUND', 'Roadmap');
-    const phase = rm.phases.find((p: any) => p.id === req.params.phaseId);
-    const step = phase?.steps.find((s: any) => s.id === req.params.stepId);
+    const phase = rm.phases.find((p) => p.id === req.params.phaseId);
+    const step = phase?.steps.find((s) => s.id === req.params.stepId);
     if (!phase || !step) throw new HttpError(404, 'NOT_FOUND', 'Step');
     step.done = done;
     step.doneAt = done ? new Date() : undefined;
     const progress = progressOf(rm);
-    rm.progress = progress as any;
+    rm.set('progress', progress);
     await rm.save();
     return ok(res, { progress, step });
   })

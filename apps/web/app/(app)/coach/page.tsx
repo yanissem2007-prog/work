@@ -6,67 +6,61 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { Sparkles, ArrowRight, Briefcase, BookOpen, User as UserIcon, Cpu, Award, History } from 'lucide-react';
 import { api } from '@/lib/api';
-import { Input, Textarea } from '@/components/ui/Input';
+import { Textarea } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { cn, formatRelative } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/errors';
 
 type Focus = 'career' | 'learning' | 'profile' | 'tech' | 'interview';
 
-const FOCI: { id: Focus; label: string; desc: string; icon: LucideIcon }[] = [
-  {
-    id: 'career',
-    label: 'Career improvement',
-    desc: 'Promotion, comp, positioning',
-    icon: Briefcase
-  },
-  {
-    id: 'learning',
-    label: 'Learning plan',
-    desc: 'Skill stack + cadence',
-    icon: BookOpen
-  },
-  {
-    id: 'profile',
-    label: 'Profile glow-up',
-    desc: 'CV, portfolio, signal',
-    icon: UserIcon
-  },
-  { id: 'tech', label: 'Tech choice', desc: 'Which stack/role to bet on', icon: Cpu },
-  {
-    id: 'interview',
-    label: 'Interview prep',
-    desc: 'Target list, mocks, stories',
-    icon: Award
-  }
+interface SessionSummary {
+  _id: string;
+  focus: string;
+  goal: string;
+  updatedAt: string;
+  plan?: { done?: boolean }[];
+}
+
+const FOCI: { id: Focus; icon: LucideIcon }[] = [
+  { id: 'career', icon: Briefcase },
+  { id: 'learning', icon: BookOpen },
+  { id: 'profile', icon: UserIcon },
+  { id: 'tech', icon: Cpu },
+  { id: 'interview', icon: Award }
 ];
 
+const isFocus = (v: unknown): v is Focus => FOCI.some((f) => f.id === v);
+
 export default function CoachHubPage() {
+  const t = useTranslations('coach');
+  const te = useTranslations('errors');
   const router = useRouter();
   const [focus, setFocus] = useState<Focus>('career');
   const [goal, setGoal] = useState('');
   const [horizon, setHorizon] = useState(12);
   const [busy, setBusy] = useState(false);
 
-  const past = useQuery<any[]>({
+  const past = useQuery<SessionSummary[]>({
     queryKey: ['coach-sessions'],
     queryFn: async () => (await api.get('/coach/sessions')).data.data
   });
 
   async function start() {
     if (goal.trim().length < 6) {
-      toast.error('Tell me what you want');
+      toast.error(t('goalTooShort'));
       return;
     }
     setBusy(true);
     try {
       const r = await api.post('/coach/sessions', { focus, goal, horizonWeeks: horizon });
       router.push(`/coach/${r.data.data._id}`);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Failed');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, te('generic')));
     } finally {
       setBusy(false);
     }
@@ -77,22 +71,20 @@ export default function CoachHubPage() {
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-10"
+        className="relative rounded-3xl panel overflow-hidden p-8 sm:p-10"
       >
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
-          <Sparkles size={11} /> Personal AI Career Coach
+          <Sparkles size={11} /> {t('badge')}
         </div>
         <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest max-w-2xl">
-          Your edge, <span className="text-accent italic">accelerated</span>.
+          {t.rich('title', { accent: (chunks) => <span className="text-accent italic">{chunks}</span> })}
         </h1>
-        <p className="mt-2 text-sm text-muted max-w-xl">
-          Tell me your goal. I'll build a 3–12 week plan with weekly steps, then check in to coach you through it.
-        </p>
+        <p className="mt-2 text-sm text-muted max-w-xl">{t('intro')}</p>
       </motion.section>
 
       {/* Focus picker */}
       <section>
-        <p className="text-eyebrow mb-3">Pick a focus</p>
+        <p className="text-eyebrow mb-3">{t('pickFocus')}</p>
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           {FOCI.map((f) => {
             const active = focus === f.id;
@@ -108,8 +100,8 @@ export default function CoachHubPage() {
                 <div className="size-10 rounded-md grid place-items-center mb-3 bg-surface-2 text-accent">
                   <f.icon size={14} />
                 </div>
-                <p className="text-sm font-medium">{f.label}</p>
-                <p className="text-2xs text-muted mt-0.5">{f.desc}</p>
+                <p className="text-sm font-medium">{t(`foci.${f.id}.label`)}</p>
+                <p className="text-2xs text-muted mt-0.5">{t(`foci.${f.id}.desc`)}</p>
               </button>
             );
           })}
@@ -118,15 +110,15 @@ export default function CoachHubPage() {
 
       {/* Goal input */}
       <section className="rounded-lg border border-border bg-bg-elev p-6 sm:p-8">
-        <p className="text-eyebrow mb-3">Your goal</p>
+        <p className="text-eyebrow mb-3">{t('yourGoal')}</p>
         <Textarea
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
-          placeholder='e.g. "Land a frontend developer role at Yassir within 3 months"'
+          placeholder={t('goalPlaceholder')}
           className="min-h-24"
         />
         <div className="mt-3 flex items-center gap-3">
-          <span className="text-xs text-muted">Horizon</span>
+          <span className="text-xs text-muted">{t('horizon')}</span>
           <input
             type="range"
             min={2}
@@ -135,10 +127,10 @@ export default function CoachHubPage() {
             onChange={(e) => setHorizon(Number(e.target.value))}
             className="accent-[var(--accent)] flex-1"
           />
-          <span className="text-xs font-medium tabular-nums">{horizon} weeks</span>
+          <span className="text-xs font-medium tabular-nums">{t('weeks', { count: horizon })}</span>
         </div>
         <Button onClick={start} loading={busy} className="mt-5">
-          {busy ? 'Building…' : 'Build my plan'} <ArrowRight size={14} />
+          {busy ? t('building') : t('buildPlan')} <ArrowRight size={14} />
         </Button>
       </section>
 
@@ -147,31 +139,26 @@ export default function CoachHubPage() {
         <section>
           <header className="flex items-baseline justify-between mb-3">
             <h2 className="font-display text-xl tracking-tighter flex items-center gap-2">
-              <History size={14} /> Past sessions
+              <History size={14} /> {t('pastSessions')}
             </h2>
             <span className="text-eyebrow">{past.data.length}</span>
           </header>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {past.data.map((s, i) => {
-              const done = (s.plan ?? []).filter((p: any) => p.done).length;
+            {past.data.map((s) => {
+              const done = (s.plan ?? []).filter((p) => p.done).length;
               const total = (s.plan ?? []).length || 1;
               return (
                 <Link key={s._id} href={`/coach/${s._id}`}>
-                  <Card variant="glass" interactive className="hover-lift h-full">
+                  <Card variant="panel" interactive className="hover-border h-full">
                     <Badge variant="soft" className="capitalize">
-                      {s.focus}
+                      {isFocus(s.focus) ? t(`focusNames.${s.focus}`) : s.focus}
                     </Badge>
                     <p className="mt-2 font-medium text-sm line-clamp-2">{s.goal}</p>
                     <p className="mt-1 text-2xs text-muted">{formatRelative(s.updatedAt)}</p>
                     <div className="mt-3 h-1 rounded bg-surface-2 overflow-hidden">
-                      <div
-                        className="h-full bg-grad-accent shadow-glow"
-                        style={{ width: `${(done / total) * 100}%` }}
-                      />
+                      <div className="h-full bg-accent" style={{ width: `${(done / total) * 100}%` }} />
                     </div>
-                    <p className="mt-1 text-2xs text-muted tabular-nums">
-                      {done}/{total} steps
-                    </p>
+                    <p className="mt-1 text-2xs text-muted tabular-nums">{t('stepsCount', { done, total })}</p>
                   </Card>
                 </Link>
               );

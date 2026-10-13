@@ -39,17 +39,22 @@ describe('formatCompact', () => {
 });
 
 describe('formatRelative', () => {
-  it('returns "just now" for recent times', () => {
-    expect(formatRelative(new Date())).toBe('just now');
+  const ago = (ms: number, locale: string) => formatRelative(new Date(Date.now() - ms), locale);
+  it('says now for recent times', () => {
+    expect(ago(0, 'en')).toBe('now');
+    expect(ago(0, 'fr')).toBe('maintenant');
   });
-  it('returns minutes', () => {
-    expect(formatRelative(new Date(Date.now() - 5 * 60_000))).toBe('5m');
+  it('uses minutes, hours then days', () => {
+    expect(ago(5 * 60_000, 'en')).toBe('5 min. ago');
+    expect(ago(3 * 3_600_000, 'en')).toBe('3 hr. ago');
+    expect(ago(2 * 86_400_000, 'en')).toBe('2 days ago');
   });
-  it('returns hours', () => {
-    expect(formatRelative(new Date(Date.now() - 3 * 3_600_000))).toBe('3h');
+  it('speaks the UI language', () => {
+    expect(ago(3 * 3_600_000, 'fr')).toMatch(/il y a 3/);
   });
-  it('returns days', () => {
-    expect(formatRelative(new Date(Date.now() - 2 * 86_400_000))).toBe('2d');
+  it('falls back to a date after a week', () => {
+    const old = new Date('2026-01-05T12:00:00Z');
+    expect(formatRelative(old, 'fr')).toBe(old.toLocaleDateString('fr'));
   });
 });
 

@@ -8,7 +8,16 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
-    include: ['{app,components,lib,hooks}/**/*.test.{ts,tsx}']
+    include: ['{app,components,lib,hooks,stores}/**/*.test.{ts,tsx}'],
+    // Unit coverage targets logic (lib, hooks, stores, pure helpers). Rendered
+    // pages are exercised end-to-end by Playwright in e2e/.
+    coverage: {
+      provider: 'v8',
+      include: ['lib/**/*.ts', 'hooks/**/*.ts', 'stores/**/*.ts', 'components/**/*.ts'],
+      exclude: ['**/*.test.*', '**/*.d.ts'],
+      reporter: ['text-summary', 'html', 'json-summary'],
+      thresholds: { lines: 80, statements: 80 }
+    }
   },
   resolve: {
     alias: { '@': path.resolve(__dirname, '.') }

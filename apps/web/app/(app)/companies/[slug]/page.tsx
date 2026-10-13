@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import {
   ArrowLeft,
   Building2,
@@ -26,10 +27,10 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Stars } from '@/components/freelance/Stars';
 import { RatingDistribution } from '@/components/reviews/RatingDistribution';
 import { BreakdownBars } from '@/components/reviews/BreakdownBars';
-import { ReviewCard } from '@/components/reviews/ReviewCard';
-import { fmtSalary } from '@/components/jobs/JobCard';
-import { useAnimatedCounter } from '@/hooks/useAnimatedCounter';
+import { ReviewCard, type Review } from '@/components/reviews/ReviewCard';
+import { useSalaryFormatter } from '@/components/jobs/JobCard';
 import { cn } from '@/lib/utils';
+import type { Job } from '@work/types';
 
 interface Company {
   _id: string;
@@ -46,7 +47,7 @@ interface Company {
   followersCount?: number;
   jobsCount?: number;
   verified?: boolean;
-  jobs?: any[];
+  jobs?: Job[];
 }
 
 interface Analytics {
@@ -57,30 +58,15 @@ interface Analytics {
   distribution: Record<number, number>;
 }
 
-interface Review {
-  _id: string;
-  rating: number;
-  title: string;
-  pros?: string;
-  cons?: string;
-  advice?: string;
-  recommend: boolean;
-  anonymous: boolean;
-  createdAt: string;
-  helpfulCount: number;
-  employmentStatus: string;
-  role?: string;
-  tenureYears?: number;
-  location?: string;
-  breakdown: any;
-  author?: any;
-}
-
 type Tab = 'overview' | 'jobs' | 'reviews';
 
 export default function CompanyPage() {
   const { slug } = useParams<{ slug: string }>();
   const [tab, setTab] = useState<Tab>('overview');
+  const t = useTranslations('companies');
+  const tJobs = useTranslations('jobs');
+  const tCommon = useTranslations('common');
+  const formatSalary = useSalaryFormatter();
 
   const company = useQuery<Company>({
     queryKey: ['company', slug],
@@ -115,14 +101,14 @@ export default function CompanyPage() {
   return (
     <div className="space-y-6">
       <Link href="/jobs" className="text-xs text-muted hover:text-fg inline-flex items-center gap-1">
-        <ArrowLeft size={12} /> Back
+        <ArrowLeft size={12} /> {tCommon('back')}
       </Link>
 
       {/* Hero */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl overflow-hidden glass-strong"
+        className="rounded-3xl overflow-hidden panel"
       >
         <div className="relative h-32 sm:h-44 overflow-hidden">
           {c.banner ? (
@@ -141,12 +127,12 @@ export default function CompanyPage() {
               )}
             </div>
             <div className="flex gap-2">
-              <Button variant="glass" size="sm" onClick={() => follow.mutate()}>
-                Follow
+              <Button variant="panel" size="sm" onClick={() => follow.mutate()}>
+                {tCommon('follow')}
               </Button>
               <Link href={`/companies/${slug}/review`}>
-                <Button variant="accent" size="sm" magnetic>
-                  <MessageSquarePlus size={13} /> Write a review
+                <Button variant="accent" size="sm">
+                  <MessageSquarePlus size={13} /> {t('writeReview')}
                 </Button>
               </Link>
             </div>
@@ -161,7 +147,7 @@ export default function CompanyPage() {
               {c.industry && <span>{c.industry}</span>}
               {c.size && (
                 <span className="flex items-center gap-1">
-                  <Users2 size={11} /> {c.size} employees
+                  <Users2 size={11} /> {tJobs('employees', { size: c.size })}
                 </span>
               )}
               {c.location && (
@@ -171,7 +157,7 @@ export default function CompanyPage() {
               )}
               {c.foundedYear && (
                 <span className="flex items-center gap-1">
-                  <Calendar size={11} /> Founded {c.foundedYear}
+                  <Calendar size={11} /> {t('founded', { year: c.foundedYear })}
                 </span>
               )}
               {c.website && (
@@ -181,7 +167,7 @@ export default function CompanyPage() {
                   rel="noopener"
                   className="text-accent hover:underline inline-flex items-center gap-1"
                 >
-                  <Globe size={11} /> Website
+                  <Globe size={11} /> {t('website')}
                 </a>
               )}
             </div>
@@ -196,12 +182,12 @@ export default function CompanyPage() {
                 <div className="h-8 w-px bg-border" />
                 <div>
                   <p className="font-display text-2xl tracking-tighter tabular-nums">{a.recommendPct}%</p>
-                  <p className="text-2xs text-muted">recommend</p>
+                  <p className="text-2xs text-muted">{t('recommendLabel')}</p>
                 </div>
                 <div className="h-8 w-px bg-border" />
                 <div>
                   <p className="font-display text-2xl tracking-tighter tabular-nums">{a.count}</p>
-                  <p className="text-2xs text-muted">reviews</p>
+                  <p className="text-2xs text-muted">{t('reviewsLabel', { count: a.count })}</p>
                 </div>
               </div>
             )}
@@ -213,9 +199,9 @@ export default function CompanyPage() {
       <div className="flex gap-1 border-b border-border">
         {(
           [
-            { id: 'overview', label: 'Overview' },
-            { id: 'jobs', label: `Jobs ${c.jobs?.length ? `(${c.jobs.length})` : ''}` },
-            { id: 'reviews', label: `Reviews ${a?.count ? `(${a.count})` : ''}` }
+            { id: 'overview', label: t('tabs.overview') },
+            { id: 'jobs', label: c.jobs?.length ? t('tabs.jobsCount', { count: c.jobs.length }) : t('tabs.jobs') },
+            { id: 'reviews', label: a?.count ? t('tabs.reviewsCount', { count: a.count }) : t('tabs.reviews') }
           ] as { id: Tab; label: string }[]
         ).map((t) => {
           const active = tab === t.id;
@@ -234,20 +220,20 @@ export default function CompanyPage() {
 
       {tab === 'overview' && (
         <div className="grid lg:grid-cols-[1fr_320px] gap-6">
-          <Card variant="glass">
-            <h2 className="font-display text-xl tracking-tighter mb-3">About</h2>
+          <Card variant="panel">
+            <h2 className="font-display text-xl tracking-tighter mb-3">{t('about')}</h2>
             <p className="text-sm text-fg-soft whitespace-pre-wrap leading-relaxed">
-              {c.description ?? 'No description yet.'}
+              {c.description ?? t('noDescription')}
             </p>
           </Card>
           {a && a.count > 0 && (
             <aside className="space-y-3">
-              <Card variant="glass">
-                <p className="text-eyebrow mb-3">Rating distribution</p>
+              <Card variant="panel">
+                <p className="text-eyebrow mb-3">{t('ratingDistribution')}</p>
                 <RatingDistribution distribution={a.distribution} count={a.count} />
               </Card>
-              <Card variant="glass">
-                <p className="text-eyebrow mb-3">Breakdown</p>
+              <Card variant="panel">
+                <p className="text-eyebrow mb-3">{t('breakdown')}</p>
                 <BreakdownBars breakdown={a.breakdown} />
               </Card>
             </aside>
@@ -258,23 +244,23 @@ export default function CompanyPage() {
       {tab === 'jobs' && (
         <div className="space-y-3">
           {(c.jobs ?? []).length === 0 && (
-            <Card variant="glass" className="text-center py-12">
+            <Card variant="panel" className="text-center py-12">
               <Briefcase size={26} className="mx-auto text-muted" />
-              <p className="mt-3 text-muted">No open roles right now.</p>
+              <p className="mt-3 text-muted">{t('noOpenRoles')}</p>
             </Card>
           )}
-          {c.jobs?.map((j: any) => (
+          {c.jobs?.map((j) => (
             <Link key={j._id} href={`/jobs/${j._id}`}>
-              <Card variant="glass" interactive className="flex items-center gap-3 hover-lift">
+              <Card variant="panel" interactive className="flex items-center gap-3 hover-border">
                 <Briefcase size={14} className="text-accent shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium leading-tight">{j.title}</p>
                   <p className="text-2xs text-muted">
-                    {j.location ?? (j.remote ? 'Remote' : '—')} · {j.type}
+                    {j.location ?? (j.remote ? tJobs('remote') : '—')} · {tJobs(`types.${j.type}`)}
                   </p>
                 </div>
                 {(j.salaryMin || j.salaryMax) && (
-                  <Badge variant="soft">{fmtSalary(j.salaryMin, j.salaryMax, j.currency)}</Badge>
+                  <Badge variant="soft">{formatSalary(j.salaryMin, j.salaryMax, j.currency)}</Badge>
                 )}
               </Card>
             </Link>
@@ -288,52 +274,54 @@ export default function CompanyPage() {
 }
 
 function ReviewsTab({ slug, reviews, analytics }: { slug: string; reviews: Review[]; analytics?: Analytics }) {
-  const avgDisplay = useAnimatedCounter(Math.round((analytics?.avg ?? 0) * 10), 1.4);
+  const t = useTranslations('companies');
   return (
     <div className="grid lg:grid-cols-[300px_1fr] gap-6">
       <aside className="space-y-3 lg:sticky lg:top-4 h-fit">
-        <Card variant="glass" className="text-center">
-          <p className="text-eyebrow">Overall</p>
-          <p className="mt-2 font-display text-6xl tracking-tightest tabular-nums">{(avgDisplay / 10).toFixed(1)}</p>
+        <Card variant="panel" className="text-center">
+          <p className="text-eyebrow">{t('overall')}</p>
+          <p className="mt-2 font-display text-6xl tracking-tightest tabular-nums">
+            {(analytics?.avg ?? 0).toFixed(1)}
+          </p>
           <div className="mt-1 flex justify-center">
             <Stars value={Math.round(analytics?.avg ?? 0)} size={14} />
           </div>
-          <p className="text-2xs text-muted mt-1">{analytics?.count ?? 0} reviews</p>
+          <p className="text-2xs text-muted mt-1">{t('reviewsCount', { count: analytics?.count ?? 0 })}</p>
           {analytics && analytics.count > 0 && (
             <div className="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill bg-success/10 text-success text-xs">
-              <ThumbsUp size={11} /> {analytics.recommendPct}% recommend
+              <ThumbsUp size={11} /> {t('recommendPct', { pct: analytics.recommendPct })}
             </div>
           )}
         </Card>
 
         {analytics && analytics.count > 0 && (
           <>
-            <Card variant="glass">
-              <p className="text-eyebrow mb-3">Stars</p>
+            <Card variant="panel">
+              <p className="text-eyebrow mb-3">{t('stars')}</p>
               <RatingDistribution distribution={analytics.distribution} count={analytics.count} />
             </Card>
 
-            <Card variant="glass">
-              <p className="text-eyebrow mb-3">Breakdown</p>
+            <Card variant="panel">
+              <p className="text-eyebrow mb-3">{t('breakdown')}</p>
               <BreakdownBars breakdown={analytics.breakdown} />
             </Card>
           </>
         )}
 
         <Link href={`/companies/${slug}/review`}>
-          <Button variant="accent" magnetic className="w-full">
-            <Sparkles size={13} /> Write a review
+          <Button variant="accent" className="w-full">
+            <Sparkles size={13} /> {t('writeReview')}
           </Button>
         </Link>
       </aside>
 
       <div className="space-y-3">
         {reviews.length === 0 && (
-          <Card variant="glass" className="text-center py-16">
+          <Card variant="panel" className="text-center py-16">
             <Star size={26} className="mx-auto text-muted" />
-            <p className="mt-3 font-medium">Be the first to share your experience.</p>
+            <p className="mt-3 font-medium">{t('reviewsEmpty')}</p>
             <Link href={`/companies/${slug}/review`} className="text-sm text-accent hover:underline">
-              Write a review →
+              {t('writeReviewLink')}
             </Link>
           </Card>
         )}

@@ -1,9 +1,16 @@
-import { Schema, model } from 'mongoose';
+import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 
 const PostSchema = new Schema(
   {
     authorId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    content: { type: String, required: true, maxlength: 4000 },
+    // A plain repost carries no text of its own.
+    content: {
+      type: String,
+      required: function (this: { repostOf?: unknown }) {
+        return !this.repostOf;
+      },
+      maxlength: 4000
+    },
     media: [{ url: String, type: { type: String, enum: ['image', 'video'] }, width: Number, height: Number }],
     tags: [String],
     mentions: [{ type: Schema.Types.ObjectId, ref: 'User' }],
@@ -33,4 +40,5 @@ PostSchema.index({ createdAt: -1 });
 PostSchema.index({ authorId: 1, createdAt: -1 });
 PostSchema.index({ content: 'text', tags: 'text' });
 
+export type Post = InferSchemaType<typeof PostSchema> & { _id: Types.ObjectId };
 export const PostModel = model('Post', PostSchema);

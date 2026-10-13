@@ -30,7 +30,7 @@ export function MatchRing({ value, size = 88, stroke = 8 }: Props) {
   return (
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>
       <div
-        className="absolute inset-0 rounded-full blur-2xl opacity-50 animate-pulse-glow"
+        className="absolute inset-0 rounded-full blur-2xl opacity-50"
         style={{ background: `radial-gradient(circle, ${tone}, transparent 60%)` }}
       />
       <svg width={size} height={size} className="relative -rotate-90">

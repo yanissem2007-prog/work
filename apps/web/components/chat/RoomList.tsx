@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { Search, Pencil, Users2 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
@@ -25,6 +26,8 @@ interface Props {
 }
 
 export function RoomList({ rooms, activeId, onSelect, onNewGroup }: Props) {
+  const t = useTranslations('chat.rooms');
+  const tn = useTranslations('nav');
   const me = useAuthStore((s) => s.user);
   const online = useChatStore((s) => s.online);
   const [q, setQ] = useState('');
@@ -35,11 +38,11 @@ export function RoomList({ rooms, activeId, onSelect, onNewGroup }: Props) {
     <aside className="w-full lg:w-80 shrink-0 border-r border-border flex flex-col h-full">
       <div className="p-4 border-b border-border">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-display text-xl tracking-tighter">Messages</h2>
+          <h2 className="font-display text-xl tracking-tighter">{tn('messages')}</h2>
           <button
             onClick={onNewGroup}
-            className="size-8 grid place-items-center rounded-full glass hover:bg-surface-2 transition"
-            aria-label="New group"
+            className="size-8 grid place-items-center rounded-full panel hover:bg-surface-2 transition"
+            aria-label={t('newGroup')}
           >
             <Pencil size={14} />
           </button>
@@ -49,14 +52,14 @@ export function RoomList({ rooms, activeId, onSelect, onNewGroup }: Props) {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search conversations…"
+            placeholder={t('search')}
             className="w-full bg-surface rounded-pill pl-9 pr-3 py-2 text-sm outline-none focus:ring-2 focus:ring-accent/40"
           />
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-2">
-        {filtered.length === 0 && <p className="text-center text-xs text-muted py-10">No conversations yet.</p>}
+        {filtered.length === 0 && <p className="text-center text-xs text-muted py-10">{t('empty')}</p>}
         {filtered.map((r) => {
           const active = r.id === activeId;
           const otherId = r.members.find((m) => m.id !== me?.id)?.id;
@@ -79,7 +82,7 @@ export function RoomList({ rooms, activeId, onSelect, onNewGroup }: Props) {
               )}
               <div className="relative shrink-0">
                 {r.type === 'group' ? (
-                  <div className="size-10 rounded-full bg-grad-accent grid place-items-center text-accent-fg shadow-glow">
+                  <div className="size-10 rounded-full bg-accent grid place-items-center text-accent-fg">
                     <Users2 size={16} />
                   </div>
                 ) : (
@@ -93,7 +96,7 @@ export function RoomList({ rooms, activeId, onSelect, onNewGroup }: Props) {
                     <span className="text-2xs text-muted shrink-0">{formatRelative(r.lastMessageAt)}</span>
                   )}
                 </div>
-                <p className="text-xs text-muted truncate">{r.lastMessage?.content || 'Say hi 👋'}</p>
+                <p className="text-xs text-muted truncate">{r.lastMessage?.content || t('sayHi')}</p>
               </div>
             </button>
           );

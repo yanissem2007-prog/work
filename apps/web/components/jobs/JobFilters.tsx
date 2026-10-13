@@ -1,5 +1,6 @@
 'use client';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Check, X } from 'lucide-react';
 import type { JobType, ExperienceLevel } from '@work/types';
 import { cn } from '@/lib/utils';
@@ -26,23 +27,11 @@ interface Props {
   onChange: (f: Filters) => void;
 }
 
-const TYPES: { id: JobType; label: string }[] = [
-  { id: 'full-time', label: 'Full-time' },
-  { id: 'part-time', label: 'Part-time' },
-  { id: 'internship', label: 'Internship' },
-  { id: 'contract', label: 'Contract' }
-];
+export const JOB_TYPES: JobType[] = ['full-time', 'part-time', 'internship', 'contract'];
 
-const LEVELS: { id: ExperienceLevel; label: string }[] = [
-  { id: 'intern', label: 'Intern' },
-  { id: 'entry', label: 'Entry' },
-  { id: 'mid', label: 'Mid' },
-  { id: 'senior', label: 'Senior' },
-  { id: 'staff', label: 'Staff' },
-  { id: 'principal', label: 'Principal' }
-];
+export const EXPERIENCE_LEVELS: ExperienceLevel[] = ['intern', 'entry', 'mid', 'senior', 'staff', 'principal'];
 
-const REGIONS = ['Centre', 'Est', 'Ouest', 'Sud', 'Hauts-Plateaux'];
+export const REGIONS = ['Centre', 'Est', 'Ouest', 'Sud', 'Hauts-Plateaux'] as const;
 
 const TOP_SKILLS = [
   'TypeScript',
@@ -58,6 +47,7 @@ const TOP_SKILLS = [
 ];
 
 export function JobFilters({ filters, facets, onChange }: Props) {
+  const t = useTranslations('jobs');
   function toggle<T extends string>(key: 'type' | 'experience' | 'region' | 'skills', value: T) {
     const arr = (filters[key] as string[]).includes(value)
       ? (filters[key] as string[]).filter((v) => v !== value)
@@ -79,17 +69,17 @@ export function JobFilters({ filters, facets, onChange }: Props) {
   return (
     <aside className="space-y-6 lg:sticky lg:top-4">
       <header className="flex items-center justify-between">
-        <p className="text-eyebrow">Filters</p>
+        <p className="text-eyebrow">{t('filters')}</p>
         {activeCount > 0 && (
           <button onClick={clear} className="text-2xs text-muted hover:text-fg flex items-center gap-1">
-            <X size={11} /> Clear ({activeCount})
+            <X size={11} /> {t('clearFilters', { count: activeCount })}
           </button>
         )}
       </header>
 
       {/* Remote toggle */}
       <label className="flex items-center justify-between cursor-pointer">
-        <span className="text-sm font-medium">Remote only</span>
+        <span className="text-sm font-medium">{t('remoteOnly')}</span>
         <button
           role="switch"
           aria-checked={filters.remote}
@@ -107,35 +97,35 @@ export function JobFilters({ filters, facets, onChange }: Props) {
         </button>
       </label>
 
-      <Section title="Job type">
-        {TYPES.map((t) => (
+      <Section title={t('jobType')}>
+        {JOB_TYPES.map((type) => (
           <Chip
-            key={t.id}
-            label={t.label}
-            count={facets?.byType.find((x) => x._id === t.id)?.count}
-            checked={filters.type.includes(t.id)}
-            onClick={() => toggle('type', t.id)}
+            key={type}
+            label={t(`types.${type}`)}
+            count={facets?.byType.find((x) => x._id === type)?.count}
+            checked={filters.type.includes(type)}
+            onClick={() => toggle('type', type)}
           />
         ))}
       </Section>
 
-      <Section title="Experience">
-        {LEVELS.map((l) => (
+      <Section title={t('level')}>
+        {EXPERIENCE_LEVELS.map((l) => (
           <Chip
-            key={l.id}
-            label={l.label}
-            count={facets?.byLevel.find((x) => x._id === l.id)?.count}
-            checked={filters.experience.includes(l.id)}
-            onClick={() => toggle('experience', l.id)}
+            key={l}
+            label={t(`levels.${l}`)}
+            count={facets?.byLevel.find((x) => x._id === l)?.count}
+            checked={filters.experience.includes(l)}
+            onClick={() => toggle('experience', l)}
           />
         ))}
       </Section>
 
-      <Section title="Region">
+      <Section title={t('region')}>
         {REGIONS.map((r) => (
           <Chip
             key={r}
-            label={r}
+            label={t(`regions.${r}`)}
             count={facets?.byRegion.find((x) => x._id === r)?.count}
             checked={filters.region.includes(r)}
             onClick={() => toggle('region', r)}
@@ -143,7 +133,7 @@ export function JobFilters({ filters, facets, onChange }: Props) {
         ))}
       </Section>
 
-      <Section title="Salary (min)">
+      <Section title={t('salaryMin')}>
         <div className="px-1">
           <input
             type="range"
@@ -155,12 +145,12 @@ export function JobFilters({ filters, facets, onChange }: Props) {
             className="w-full accent-[var(--accent)]"
           />
           <p className="mt-1 text-2xs text-muted tabular-nums">
-            {filters.salaryMin ? `${(filters.salaryMin / 1000).toFixed(0)}k+ DA` : 'Any'}
+            {filters.salaryMin ? `${(filters.salaryMin / 1000).toFixed(0)}k+ DA` : t('salaryAny')}
           </p>
         </div>
       </Section>
 
-      <Section title="Skills">
+      <Section title={t('skills')}>
         {TOP_SKILLS.map((s) => (
           <Chip key={s} label={s} checked={filters.skills.includes(s)} onClick={() => toggle('skills', s)} />
         ))}

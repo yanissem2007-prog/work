@@ -1,11 +1,14 @@
 import { z } from 'zod';
 import type { Request, Response } from 'express';
 import { authService } from './auth.service';
-import { UserModel, ROLES } from './auth.model';
+import { UserModel } from './auth.model';
 import { ok, created } from '../../utils/response';
 import { HttpError } from '../../middleware/error';
 import { awardXp } from '../gamification/xp.service';
 import { REFRESH_COOKIE, refreshCookieOpts as cookieOpts } from '../../config/cookies';
+
+/** Roles a visitor may pick at sign-up; staff roles (admin, moderator) are granted, never self-assigned. */
+const SELF_SERVE_ROLES = ['student', 'recruiter', 'company', 'university'] as const;
 
 const RegisterDto = z
   .object({
@@ -17,7 +20,7 @@ const RegisterDto = z
       .min(3)
       .max(24)
       .regex(/^[a-z0-9_]+$/, 'lowercase letters, digits, underscores'),
-    role: z.enum(ROLES).default('student'),
+    role: z.enum(SELF_SERVE_ROLES).default('student'),
     companyName: z.string().min(2).max(80).optional(),
     universityName: z.string().min(2).max(120).optional(),
     yearOfStudy: z.number().int().min(1).max(10).optional(),

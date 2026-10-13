@@ -1,6 +1,7 @@
 'use client';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -25,7 +26,6 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
 import { TrendingBar } from '@/components/trending/TrendingBar';
-import { useAnimatedCounter } from '@/hooks/useAnimatedCounter';
 import { formatRelative, cn } from '@/lib/utils';
 
 interface Overview {
@@ -66,6 +66,7 @@ interface Overview {
 export default function TrendingPage() {
   const qc = useQueryClient();
   const socket = useSocket();
+  const t = useTranslations('trending');
 
   const { data, isLoading } = useQuery<Overview>({
     queryKey: ['trending'],
@@ -110,47 +111,52 @@ export default function TrendingPage() {
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-10"
+        className="relative rounded-3xl panel overflow-hidden p-8 sm:p-10"
       >
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
-              <Flame size={11} /> Trending now
+              <Flame size={11} /> {t('eyebrow')}
             </div>
             <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest">
-              What's <span className="text-accent italic">heating up</span>.
+              {t.rich('title', { accent: (chunks) => <span className="text-accent italic">{chunks}</span> })}
             </h1>
-            <p className="mt-2 text-sm text-muted">Last 24 hours · refreshed every minute.</p>
+            <p className="mt-2 text-sm text-muted">{t('subtitle')}</p>
           </div>
           <LivePill lastUpdate={lastUpdate ?? data.generatedAt} />
         </div>
 
         <div className="mt-6 grid grid-cols-3 gap-3">
-          <Stat icon={Heart} label="Engagements" value={totals.posts} tone="var(--stamp)" />
-          <Stat icon={Briefcase} label="New applications" value={totals.jobs} tone="var(--accent)" />
-          <Stat icon={Users2} label="New community joins" value={totals.communities} tone="var(--success)" />
+          <Stat icon={Heart} label={t('stat.engagements')} value={totals.posts} tone="var(--stamp)" />
+          <Stat icon={Briefcase} label={t('stat.newApplications')} value={totals.jobs} tone="var(--accent)" />
+          <Stat icon={Users2} label={t('stat.newJoins')} value={totals.communities} tone="var(--success)" />
         </div>
       </motion.section>
 
       {/* 2-col layout */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <SectionCard icon={Flame} title="Trending posts" subtitle="Engagement velocity">
+        <SectionCard icon={Flame} title={t('section.posts.title')} subtitle={t('section.posts.subtitle')}>
           <PostsList items={data.posts} />
         </SectionCard>
 
-        <SectionCard icon={Briefcase} title="Trending jobs" subtitle="Apply velocity">
+        <SectionCard icon={Briefcase} title={t('section.jobs.title')} subtitle={t('section.jobs.subtitle')}>
           <JobsList items={data.jobs} />
         </SectionCard>
 
-        <SectionCard icon={Lightbulb} title="Trending skills" subtitle="Across jobs + posts">
+        <SectionCard icon={Lightbulb} title={t('section.skills.title')} subtitle={t('section.skills.subtitle')}>
           <SkillsList items={data.skills} />
         </SectionCard>
 
-        <SectionCard icon={Cpu} title="Trending technologies" subtitle="Cross-platform mentions">
+        <SectionCard icon={Cpu} title={t('section.tech.title')} subtitle={t('section.tech.subtitle')}>
           <TechList items={data.technologies} />
         </SectionCard>
 
-        <SectionCard icon={Users2} title="Trending communities" subtitle="Fastest growing" className="lg:col-span-2">
+        <SectionCard
+          icon={Users2}
+          title={t('section.communities.title')}
+          subtitle={t('section.communities.subtitle')}
+          className="lg:col-span-2"
+        >
           <CommunitiesList items={data.communities} />
         </SectionCard>
       </div>
@@ -161,6 +167,7 @@ export default function TrendingPage() {
 /* ─── Pieces ─── */
 
 function LivePill({ lastUpdate }: { lastUpdate: string }) {
+  const t = useTranslations('trending');
   const [pulse, setPulse] = useState(0);
   useEffect(() => {
     setPulse((p) => p + 1);
@@ -173,25 +180,21 @@ function LivePill({ lastUpdate }: { lastUpdate: string }) {
       transition={{ duration: 1.2 }}
       className="inline-flex items-center gap-2 px-3 py-1.5 rounded-pill border border-success/30 bg-success/10 text-success text-xs font-medium"
     >
-      <Radio size={12} className="animate-pulse" /> Live · {formatRelative(lastUpdate)}
+      <Radio size={12} className="animate-pulse" /> {t('live', { time: formatRelative(lastUpdate) })}
     </motion.div>
   );
 }
 
 function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: number; tone: string }) {
-  const display = useAnimatedCounter(value);
   return (
     <div className="rounded-2xl border border-border bg-bg-elev/50 p-4 flex items-center gap-3">
-      <div
-        className="size-10 rounded-xl grid place-items-center shadow-glow shrink-0"
-        style={{ background: 'var(--accent)' }}
-      >
+      <div className="size-10 rounded-xl grid place-items-center shrink-0" style={{ background: 'var(--accent)' }}>
         <Icon size={14} />
       </div>
       <div className="min-w-0">
         <p className="text-2xs uppercase tracking-caps text-muted truncate">{label}</p>
         <p className="font-display text-2xl tracking-tighter tabular-nums" style={{ color: tone }}>
-          {display.toLocaleString()}
+          {value.toLocaleString()}
         </p>
       </div>
     </div>
@@ -212,12 +215,9 @@ function SectionCard({
   className?: string;
 }) {
   return (
-    <Card variant="glass" className={cn('!p-0 overflow-hidden', className)}>
+    <Card variant="panel" className={cn('!p-0 overflow-hidden', className)}>
       <header className="flex items-center gap-3 p-4 border-b border-border">
-        <div
-          className="size-9 rounded-xl grid place-items-center shadow-glow shrink-0"
-          style={{ background: 'var(--accent)' }}
-        >
+        <div className="size-9 rounded-xl grid place-items-center shrink-0" style={{ background: 'var(--accent)' }}>
           <Icon size={14} />
         </div>
         <div className="flex-1">
@@ -283,6 +283,7 @@ function PostsList({ items }: { items: Overview['posts'] }) {
 }
 
 function JobsList({ items }: { items: Overview['jobs'] }) {
+  const t = useTranslations('trending');
   const max = Math.max(1, ...items.map((j) => j.applicantsLastDay));
   return (
     <ul className="space-y-1">
@@ -317,7 +318,7 @@ function JobsList({ items }: { items: Overview['jobs'] }) {
                 </div>
               </div>
               <Badge variant="soft" dot dotColor="var(--accent)">
-                <TrendingUp size={10} /> +{j.applicantsLastDay} / 24h
+                <TrendingUp size={10} /> {t('perDay', { count: j.applicantsLastDay })}
               </Badge>
             </Link>
           </motion.li>
@@ -328,6 +329,7 @@ function JobsList({ items }: { items: Overview['jobs'] }) {
 }
 
 function SkillsList({ items }: { items: Overview['skills'] }) {
+  const t = useTranslations('trending');
   const max = Math.max(1, ...items.map((s) => s.score));
   return (
     <ul className="space-y-2 p-1">
@@ -345,7 +347,7 @@ function SkillsList({ items }: { items: Overview['skills'] }) {
             <TrendingBar value={s.score} max={max} tone="var(--warning)" />
           </div>
           <span className="text-2xs text-muted tabular-nums text-right">
-            {s.jobMentions} jobs · {s.postMentions} posts
+            {t('mentions', { jobs: s.jobMentions, posts: s.postMentions })}
           </span>
         </motion.li>
       ))}
@@ -354,12 +356,13 @@ function SkillsList({ items }: { items: Overview['skills'] }) {
 }
 
 function TechList({ items }: { items: Overview['technologies'] }) {
-  const max = Math.max(1, ...items.map((t) => t.score));
+  const t = useTranslations('trending');
+  const max = Math.max(1, ...items.map((item) => item.score));
   return (
     <ul className="space-y-2 p-1">
-      {items.map((t, i) => (
+      {items.map((item, i) => (
         <motion.li
-          key={t.tech}
+          key={item.tech}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: i * 0.04 }}
@@ -367,11 +370,11 @@ function TechList({ items }: { items: Overview['technologies'] }) {
         >
           <Rank n={i + 1} />
           <div>
-            <p className="text-sm font-medium">{t.tech}</p>
-            <TrendingBar value={t.score} max={max} tone="var(--accent)" />
+            <p className="text-sm font-medium">{item.tech}</p>
+            <TrendingBar value={item.score} max={max} tone="var(--accent)" />
           </div>
           <span className="text-2xs text-muted tabular-nums text-right">
-            {t.jobs} jobs · {t.posts} posts
+            {t('mentions', { jobs: item.jobs, posts: item.posts })}
           </span>
         </motion.li>
       ))}
@@ -380,6 +383,7 @@ function TechList({ items }: { items: Overview['technologies'] }) {
 }
 
 function CommunitiesList({ items }: { items: Overview['communities'] }) {
+  const t = useTranslations('trending');
   const max = Math.max(1, ...items.map((c) => c.score));
   return (
     <ul className="grid sm:grid-cols-2 gap-2 p-1">
@@ -406,7 +410,7 @@ function CommunitiesList({ items }: { items: Overview['communities'] }) {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{c.name}</p>
-                <p className="text-2xs text-muted">{c.membersCount.toLocaleString()} members</p>
+                <p className="text-2xs text-muted">{t('members', { count: c.membersCount })}</p>
               </div>
               <Badge variant="soft" dot dotColor="var(--success)">
                 +{c.newJoiners}

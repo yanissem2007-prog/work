@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import { GripVertical, EyeOff, Eye, Trash2, Plus, Sparkles, Loader2 } from 'lucide-react';
+import { GripVertical, EyeOff, Eye, Trash2, Plus, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import type { CvSection } from '@work/types';
 import { Input, Textarea } from '@/components/ui/Input';
@@ -9,6 +10,34 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
+
+type CvItemFields = {
+  company?: string;
+  role?: string;
+  start?: string;
+  end?: string;
+  current?: boolean;
+  description?: string;
+  school?: string;
+  degree?: string;
+  field?: string;
+  title?: string;
+  url?: string;
+  label?: string;
+};
+
+type PersonalItem = {
+  name?: string;
+  headline?: string;
+  email?: string;
+  phone?: string;
+  location?: string;
+  website?: string;
+};
+
+type SkillItem = string | { name?: string };
+
+const itemFields = (section: CvSection) => (section.items ?? []) as CvItemFields[];
 
 interface Props {
   section: CvSection;
@@ -18,6 +47,8 @@ interface Props {
 }
 
 export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props) {
+  const t = useTranslations('cv.sectionEditor');
+  const ts = useTranslations('cv.sectionTypes');
   const [open, setOpen] = useState(true);
   const [aiBusy, setAiBusy] = useState(false);
 
@@ -51,7 +82,7 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
         onChange({ ...section, items: skills.map((name) => ({ name })) });
       } else if (target) patchItem(target.itemIndex, { [target.field]: value });
     } catch {
-      toast.error('AI failed');
+      toast.error(t('aiFailed'));
     } finally {
       setAiBusy(false);
     }
@@ -60,7 +91,7 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
   return (
     <motion.div
       layout
-      className={cn('glass rounded-2xl border border-border transition', !section.visible && 'opacity-60')}
+      className={cn('panel rounded-2xl border border-border transition', !section.visible && 'opacity-60')}
     >
       <header className="flex items-center gap-2 p-3 border-b border-border">
         {dragHandle ?? (
@@ -71,28 +102,30 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
         <input
           value={section.title ?? ''}
           onChange={(e) => onChange({ ...section, title: e.target.value })}
+          aria-label={t('sectionTitle')}
           className="flex-1 bg-transparent text-sm font-medium outline-none"
         />
         <Badge variant="soft" className="capitalize">
-          {section.type}
+          {ts(section.type)}
         </Badge>
         <button
           onClick={() => onChange({ ...section, visible: !section.visible })}
           className="p-1.5 text-muted hover:text-fg rounded-lg hover:bg-surface"
-          aria-label="Toggle visibility"
+          aria-label={t('toggleVisibility')}
         >
           {section.visible ? <Eye size={14} /> : <EyeOff size={14} />}
         </button>
         <button
           onClick={() => setOpen((v) => !v)}
           className="p-1.5 text-muted hover:text-fg rounded-lg hover:bg-surface text-2xs"
+          aria-label={open ? t('collapse') : t('expand')}
         >
           {open ? '−' : '+'}
         </button>
         <button
           onClick={onRemove}
           className="p-1.5 text-muted hover:text-danger rounded-lg hover:bg-surface"
-          aria-label="Remove"
+          aria-label={t('removeSection')}
         >
           <Trash2 size={14} />
         </button>
@@ -102,7 +135,7 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
         <div className="p-4 space-y-3">
           {section.type === 'personal' && (
             <PersonalFields
-              items={section.items?.[0] ?? {}}
+              items={(section.items?.[0] ?? {}) as PersonalItem}
               onChange={(p) => onChange({ ...section, items: [{ ...(section.items?.[0] ?? {}), ...p }] })}
             />
           )}
@@ -112,47 +145,47 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
               <Textarea
                 value={section.content ?? ''}
                 onChange={(e) => onChange({ ...section, content: e.target.value })}
-                placeholder="A punchy two-sentence summary…"
+                placeholder={t('summaryPlaceholder')}
                 className="min-h-24"
               />
-              <Button size="xs" variant="glass" loading={aiBusy} onClick={() => aiSuggest('summary')}>
-                <Sparkles size={11} /> AI rewrite
+              <Button size="xs" variant="panel" loading={aiBusy} onClick={() => aiSuggest('summary')}>
+                <Sparkles size={11} /> {t('aiRewrite')}
               </Button>
             </>
           )}
 
           {section.type === 'experience' && (
             <>
-              {(section.items ?? []).map((it: any, i) => (
+              {itemFields(section).map((it, i) => (
                 <div key={i} className="space-y-2 p-3 border border-border rounded-xl">
                   <div className="grid sm:grid-cols-2 gap-2">
                     <Input
-                      variant="glass"
+                      variant="panel"
                       size="sm"
-                      placeholder="Company"
+                      placeholder={t('company')}
                       value={it.company ?? ''}
                       onChange={(e) => patchItem(i, { company: e.target.value })}
                     />
                     <Input
-                      variant="glass"
+                      variant="panel"
                       size="sm"
-                      placeholder="Role"
+                      placeholder={t('role')}
                       value={it.role ?? ''}
                       onChange={(e) => patchItem(i, { role: e.target.value })}
                     />
                     <Input
-                      variant="glass"
+                      variant="panel"
                       size="sm"
                       type="month"
-                      placeholder="Start"
+                      placeholder={t('start')}
                       value={it.start ?? ''}
                       onChange={(e) => patchItem(i, { start: e.target.value })}
                     />
                     <Input
-                      variant="glass"
+                      variant="panel"
                       size="sm"
                       type="month"
-                      placeholder="End"
+                      placeholder={t('end')}
                       value={it.end ?? ''}
                       onChange={(e) => patchItem(i, { end: e.target.value })}
                       disabled={!!it.current}
@@ -164,18 +197,18 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
                       checked={!!it.current}
                       onChange={(e) => patchItem(i, { current: e.target.checked })}
                     />
-                    Currently work here
+                    {t('currentlyWorking')}
                   </label>
                   <Textarea
                     value={it.description ?? ''}
                     onChange={(e) => patchItem(i, { description: e.target.value })}
-                    placeholder="What did you ship? Use numbers."
+                    placeholder={t('experiencePlaceholder')}
                     className="min-h-16"
                   />
                   <div className="flex justify-between">
                     <Button
                       size="xs"
-                      variant="glass"
+                      variant="panel"
                       loading={aiBusy}
                       onClick={() =>
                         aiSuggest(
@@ -185,78 +218,78 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
                         )
                       }
                     >
-                      <Sparkles size={11} /> AI bullets
+                      <Sparkles size={11} /> {t('aiBullets')}
                     </Button>
                     <button className="text-2xs text-muted hover:text-danger" onClick={() => removeItem(i)}>
-                      Remove
+                      {t('remove')}
                     </button>
                   </div>
                 </div>
               ))}
-              <Button size="sm" variant="glass" onClick={() => addItem({ company: '', role: '', start: '', end: '' })}>
-                <Plus size={12} /> Add experience
+              <Button size="sm" variant="panel" onClick={() => addItem({ company: '', role: '', start: '', end: '' })}>
+                <Plus size={12} /> {t('addExperience')}
               </Button>
             </>
           )}
 
           {section.type === 'education' && (
             <>
-              {(section.items ?? []).map((it: any, i) => (
+              {itemFields(section).map((it, i) => (
                 <div key={i} className="space-y-2 p-3 border border-border rounded-xl">
                   <Input
-                    variant="glass"
+                    variant="panel"
                     size="sm"
-                    placeholder="School"
+                    placeholder={t('school')}
                     value={it.school ?? ''}
                     onChange={(e) => patchItem(i, { school: e.target.value })}
                   />
                   <div className="grid sm:grid-cols-2 gap-2">
                     <Input
-                      variant="glass"
+                      variant="panel"
                       size="sm"
-                      placeholder="Degree"
+                      placeholder={t('degree')}
                       value={it.degree ?? ''}
                       onChange={(e) => patchItem(i, { degree: e.target.value })}
                     />
                     <Input
-                      variant="glass"
+                      variant="panel"
                       size="sm"
-                      placeholder="Field"
+                      placeholder={t('field')}
                       value={it.field ?? ''}
                       onChange={(e) => patchItem(i, { field: e.target.value })}
                     />
                     <Input
-                      variant="glass"
+                      variant="panel"
                       size="sm"
                       type="month"
-                      placeholder="Start"
+                      placeholder={t('start')}
                       value={it.start ?? ''}
                       onChange={(e) => patchItem(i, { start: e.target.value })}
                     />
                     <Input
-                      variant="glass"
+                      variant="panel"
                       size="sm"
                       type="month"
-                      placeholder="End"
+                      placeholder={t('end')}
                       value={it.end ?? ''}
                       onChange={(e) => patchItem(i, { end: e.target.value })}
                     />
                   </div>
                   <button className="text-2xs text-muted hover:text-danger" onClick={() => removeItem(i)}>
-                    Remove
+                    {t('remove')}
                   </button>
                 </div>
               ))}
-              <Button size="sm" variant="glass" onClick={() => addItem({ school: '', degree: '', field: '' })}>
-                <Plus size={12} /> Add education
+              <Button size="sm" variant="panel" onClick={() => addItem({ school: '', degree: '', field: '' })}>
+                <Plus size={12} /> {t('addEducation')}
               </Button>
             </>
           )}
 
           {section.type === 'skills' && (
             <SkillEditor
-              items={(section.items as any[]) ?? []}
-              onChange={(items) => onChange({ ...section, items })}
+              items={(section.items as SkillItem[] | undefined) ?? []}
+              onChange={(items) => onChange({ ...section, items: items as CvSection['items'] })}
               onAi={() => aiSuggest('skills-suggest')}
               aiBusy={aiBusy}
             />
@@ -264,64 +297,68 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
 
           {section.type === 'projects' && (
             <>
-              {(section.items ?? []).map((it: any, i) => (
+              {itemFields(section).map((it, i) => (
                 <div key={i} className="space-y-2 p-3 border border-border rounded-xl">
                   <Input
-                    variant="glass"
+                    variant="panel"
                     size="sm"
-                    placeholder="Project title"
+                    placeholder={t('projectTitle')}
                     value={it.title ?? ''}
                     onChange={(e) => patchItem(i, { title: e.target.value })}
                   />
                   <Input
-                    variant="glass"
+                    variant="panel"
                     size="sm"
-                    placeholder="URL (optional)"
+                    placeholder={t('urlOptional')}
                     value={it.url ?? ''}
                     onChange={(e) => patchItem(i, { url: e.target.value })}
                   />
                   <Textarea
                     value={it.description ?? ''}
                     onChange={(e) => patchItem(i, { description: e.target.value })}
-                    placeholder="What's special about it?"
+                    placeholder={t('projectPlaceholder')}
                     className="min-h-16"
                   />
                   <button className="text-2xs text-muted hover:text-danger" onClick={() => removeItem(i)}>
-                    Remove
+                    {t('remove')}
                   </button>
                 </div>
               ))}
-              <Button size="sm" variant="glass" onClick={() => addItem({ title: '' })}>
-                <Plus size={12} /> Add project
+              <Button size="sm" variant="panel" onClick={() => addItem({ title: '' })}>
+                <Plus size={12} /> {t('addProject')}
               </Button>
             </>
           )}
 
           {section.type === 'links' && (
             <>
-              {(section.items ?? []).map((it: any, i) => (
+              {itemFields(section).map((it, i) => (
                 <div key={i} className="grid grid-cols-[120px_1fr_auto] gap-2 items-center">
                   <Input
-                    variant="glass"
+                    variant="panel"
                     size="sm"
-                    placeholder="Label"
+                    placeholder={t('label')}
                     value={it.label ?? ''}
                     onChange={(e) => patchItem(i, { label: e.target.value })}
                   />
                   <Input
-                    variant="glass"
+                    variant="panel"
                     size="sm"
-                    placeholder="URL"
+                    placeholder={t('url')}
                     value={it.url ?? ''}
                     onChange={(e) => patchItem(i, { url: e.target.value })}
                   />
-                  <button className="text-muted hover:text-danger" onClick={() => removeItem(i)}>
+                  <button
+                    className="text-muted hover:text-danger"
+                    onClick={() => removeItem(i)}
+                    aria-label={t('remove')}
+                  >
                     <Trash2 size={13} />
                   </button>
                 </div>
               ))}
-              <Button size="sm" variant="glass" onClick={() => addItem({ label: '', url: '' })}>
-                <Plus size={12} /> Add link
+              <Button size="sm" variant="panel" onClick={() => addItem({ label: '', url: '' })}>
+                <Plus size={12} /> {t('addLink')}
               </Button>
             </>
           )}
@@ -331,49 +368,50 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
   );
 }
 
-function PersonalFields({ items, onChange }: { items: any; onChange: (p: Record<string, unknown>) => void }) {
+function PersonalFields({ items, onChange }: { items: PersonalItem; onChange: (p: Record<string, unknown>) => void }) {
+  const t = useTranslations('cv.sectionEditor');
   return (
     <div className="grid sm:grid-cols-2 gap-2">
       <Input
-        variant="glass"
+        variant="panel"
         size="sm"
-        placeholder="Full name"
+        placeholder={t('fullName')}
         value={items.name ?? ''}
         onChange={(e) => onChange({ name: e.target.value })}
       />
       <Input
-        variant="glass"
+        variant="panel"
         size="sm"
-        placeholder="Headline"
+        placeholder={t('headline')}
         value={items.headline ?? ''}
         onChange={(e) => onChange({ headline: e.target.value })}
       />
       <Input
-        variant="glass"
+        variant="panel"
         size="sm"
-        placeholder="Email"
+        placeholder={t('email')}
         type="email"
         value={items.email ?? ''}
         onChange={(e) => onChange({ email: e.target.value })}
       />
       <Input
-        variant="glass"
+        variant="panel"
         size="sm"
-        placeholder="Phone"
+        placeholder={t('phone')}
         value={items.phone ?? ''}
         onChange={(e) => onChange({ phone: e.target.value })}
       />
       <Input
-        variant="glass"
+        variant="panel"
         size="sm"
-        placeholder="Location"
+        placeholder={t('location')}
         value={items.location ?? ''}
         onChange={(e) => onChange({ location: e.target.value })}
       />
       <Input
-        variant="glass"
+        variant="panel"
         size="sm"
-        placeholder="Website"
+        placeholder={t('website')}
         value={items.website ?? ''}
         onChange={(e) => onChange({ website: e.target.value })}
       />
@@ -387,23 +425,24 @@ function SkillEditor({
   onAi,
   aiBusy
 }: {
-  items: any[];
-  onChange: (items: any[]) => void;
+  items: SkillItem[];
+  onChange: (items: SkillItem[]) => void;
   onAi: () => void;
   aiBusy: boolean;
 }) {
+  const t = useTranslations('cv.sectionEditor');
   const [v, setV] = useState('');
   function add() {
     const name = v.trim();
     if (!name) return;
-    if (items.some((x) => (x.name ?? x) === name)) return;
+    if (items.some((x) => (typeof x === 'string' ? x : x.name) === name)) return;
     onChange([...items, { name }]);
     setV('');
   }
   return (
     <>
       <Input
-        variant="glass"
+        variant="panel"
         size="sm"
         value={v}
         onChange={(e) => setV(e.target.value)}
@@ -413,7 +452,7 @@ function SkillEditor({
             add();
           }
         }}
-        placeholder="Type a skill, press Enter"
+        placeholder={t('skillPlaceholder')}
       />
       <div className="flex flex-wrap gap-1.5">
         {items.map((it, i) => {
@@ -425,8 +464,8 @@ function SkillEditor({
           );
         })}
       </div>
-      <Button size="xs" variant="glass" loading={aiBusy} onClick={onAi}>
-        <Sparkles size={11} /> AI suggest skills
+      <Button size="xs" variant="panel" loading={aiBusy} onClick={onAi}>
+        <Sparkles size={11} /> {t('aiSkills')}
       </Button>
     </>
   );

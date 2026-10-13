@@ -7,7 +7,6 @@ import { ok, created } from '../../utils/response';
 import { HttpError } from '../../middleware/error';
 import { postsService } from './posts.service';
 import { commentsRouter } from './comments.routes';
-import { CommentModel } from './comments.model';
 import { BookmarkModel } from './interactions.model';
 import { PostModel } from './posts.model';
 import { getIO } from '../../sockets/registry';
@@ -135,6 +134,7 @@ postRouter.post(
   '/:id/like',
   authRequired,
   asyncHandler(async (req, res) => {
+    await postsService.assertExists(req.params.id);
     const r = await postsService.toggleLike(req.params.id, req.user!.sub);
     getIO()?.emit('post:reaction', { postId: req.params.id, liked: r.liked, userId: req.user!.sub });
     if (r.liked) {
@@ -159,6 +159,7 @@ postRouter.post(
   '/:id/bookmark',
   authRequired,
   asyncHandler(async (req, res) => {
+    await postsService.assertExists(req.params.id);
     const r = await postsService.toggleBookmark(req.params.id, req.user!.sub);
     return ok(res, r);
   })
@@ -169,6 +170,7 @@ postRouter.post(
   authRequired,
   asyncHandler(async (req, res) => {
     const quote = z.string().max(1000).optional().parse(req.body?.quote);
+    await postsService.assertExists(req.params.id);
     const [post] = await postsService.create(req.user!.sub, {
       content: quote ?? '',
       repostOf: req.params.id,

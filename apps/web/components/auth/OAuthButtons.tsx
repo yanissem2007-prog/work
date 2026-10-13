@@ -1,19 +1,22 @@
 'use client';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
-export function OAuthButtons({ label = 'Continue with' }: { label?: string }) {
+export function OAuthButtons({ label }: { label?: string }) {
+  const t = useTranslations('ui.oauthButtons');
+  const text = (provider: string) => (label ? `${label} ${provider}` : t('continueWith', { provider }));
   return (
     <div className="grid grid-cols-2 gap-2">
-      <Button variant="glass" asChild>
+      <Button variant="panel" asChild>
         <a href={`${API}/auth/oauth/google`}>
-          <GoogleIcon /> {label} Google
+          <GoogleIcon /> {text('Google')}
         </a>
       </Button>
-      <Button variant="glass" asChild>
+      <Button variant="panel" asChild>
         <a href={`${API}/auth/oauth/github`}>
-          <GitHubIcon /> {label} GitHub
+          <GitHubIcon /> {text('GitHub')}
         </a>
       </Button>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Hash, Megaphone, BookOpen, Calendar, Send, ImagePlus, Loader2, Lock } from 'lucide-react';
@@ -13,6 +14,7 @@ import { TypingDots } from '@/components/chat/TypingDots';
 import { Spinner } from '@/components/ui/Spinner';
 import { can } from '@/lib/communityPermissions';
 import { useChatStore } from '@/stores/chatStore';
+import { apiErrorMessage } from '@/lib/errors';
 
 const HEADER_ICONS = { text: Hash, announcement: Megaphone, resource: BookOpen, event: Calendar };
 
@@ -22,6 +24,7 @@ interface Props {
 }
 
 export function ChannelView({ community, channel }: Props) {
+  const t = useTranslations('communities.channel');
   const me = useAuthStore((s) => s.user);
   const qc = useQueryClient();
   const socket = useSocket();
@@ -93,11 +96,11 @@ export function ChannelView({ community, channel }: Props) {
         )}
         {!isLoading && messages.length === 0 && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-16 text-muted">
-            <div className="mx-auto size-16 rounded-2xl bg-grad-accent shadow-glow grid place-items-center mb-3">
+            <div className="mx-auto size-16 rounded-2xl bg-accent grid place-items-center mb-3">
               <Icon size={22} className="text-accent-fg" />
             </div>
-            <p className="font-medium">Welcome to #{channel.name}</p>
-            <p className="text-xs">This is the start of the channel.</p>
+            <p className="font-medium">{t('welcome', { name: channel.name })}</p>
+            <p className="text-xs">{t('start')}</p>
           </motion.div>
         )}
         {messages.map((m, i) => {
@@ -128,7 +131,7 @@ export function ChannelView({ community, channel }: Props) {
         slug={community.slug}
         channel={channel}
         disabled={!!cannotSend}
-        reason={readOnly ? 'Read-only channel' : muted ? 'You are muted' : undefined}
+        reason={readOnly ? t('readOnly') : muted ? t('muted') : undefined}
       />
     </section>
   );
@@ -145,6 +148,7 @@ function ChannelComposer({
   disabled?: boolean;
   reason?: string;
 }) {
+  const t = useTranslations('communities.channel');
   const socket = useSocket();
   const fileRef = useRef<HTMLInputElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -188,7 +192,7 @@ function ChannelComposer({
       }
       setAttachments((a) => [...a, ...next]);
     } catch {
-      toast.error('Upload failed');
+      toast.error(t('uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -201,15 +205,15 @@ function ChannelComposer({
       await api.post(`/communities/${slug}/channels/${channel._id}/messages`, { content: content.trim(), attachments });
       setContent('');
       setAttachments([]);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Send failed');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('sendFailed')));
     }
   }
 
   if (disabled) {
     return (
       <div className="border-t border-border p-3 flex items-center gap-2 text-sm text-muted">
-        <Lock size={14} /> {reason ?? 'You cannot send messages here.'}
+        <Lock size={14} /> {reason ?? t('cannotSend')}
       </div>
     );
   }
@@ -229,6 +233,7 @@ function ChannelComposer({
               <button
                 onClick={() => setAttachments((arr) => arr.filter((_, idx) => idx !== i))}
                 className="absolute top-0 right-0 size-5 bg-black/70 text-white text-2xs"
+                aria-label={t('removeAttachment')}
               >
                 ×
               </button>
@@ -249,10 +254,11 @@ function ChannelComposer({
           onClick={() => fileRef.current?.click()}
           className="size-10 grid place-items-center rounded-full text-muted hover:text-accent hover:bg-surface disabled:opacity-40"
           disabled={uploading}
+          aria-label={t('attach')}
         >
           {uploading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
         </button>
-        <div className="flex-1 glass rounded-2xl px-3 py-1.5">
+        <div className="flex-1 panel rounded-2xl px-3 py-1.5">
           <textarea
             ref={taRef}
             value={content}
@@ -267,14 +273,15 @@ function ChannelComposer({
               }
             }}
             rows={1}
-            placeholder={`Message #${channel.name}`}
+            placeholder={t('placeholder', { name: channel.name })}
             className="w-full bg-transparent resize-none outline-none text-sm py-1.5 max-h-40"
           />
         </div>
         <button
           onClick={send}
           disabled={!content.trim() && attachments.length === 0}
-          className="size-10 grid place-items-center rounded-full bg-grad-accent text-accent-fg shadow-glow hover:scale-105 active:scale-95 transition disabled:opacity-40"
+          className="size-10 grid place-items-center rounded-full bg-accent text-accent-fg hover:scale-105 active:scale-95 transition disabled:opacity-40"
+          aria-label={t('send')}
         >
           <Send size={16} />
         </button>

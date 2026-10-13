@@ -32,7 +32,7 @@ export function RouteProgress() {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-x-0 top-0 z-[400] h-0.5 bg-grad-accent shadow-glow origin-left"
+          className="fixed inset-x-0 top-0 z-[400] h-0.5 bg-accent origin-left"
           style={{ scaleX: progress, transition: 'transform 600ms cubic-bezier(0.16, 1, 0.3, 1)' }}
         />
       )}

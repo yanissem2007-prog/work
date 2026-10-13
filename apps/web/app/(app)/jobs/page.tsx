@@ -3,12 +3,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Search, SlidersHorizontal, Plus, Briefcase, Bookmark } from 'lucide-react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
 import { Sheet } from '@/components/ui/Sheet';
 import { JobCard } from '@/components/jobs/JobCard';
@@ -19,6 +19,7 @@ import type { Job } from '@work/types';
 const DEFAULT: Filters = { type: [], experience: [], remote: false, region: [], skills: [] };
 
 export default function JobsPage() {
+  const t = useTranslations('jobs');
   const router = useRouter();
   const { user } = useAuth();
   const [q, setQ] = useState('');
@@ -74,25 +75,26 @@ export default function JobsPage() {
     <div className="space-y-6">
       <header className="flex items-end justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-3xl tracking-tighter">Jobs</h1>
+          <h1 className="font-display text-3xl tracking-tighter">{t('title')}</h1>
           <p className="text-sm text-muted mt-1">
-            {facets ? `${facets.total.toLocaleString()} open roles` : 'Loading…'} · {facets?.remote ?? 0} remote
+            {facets ? t('openRoles', { count: facets.total }) : t('loadingEllipsis')} ·{' '}
+            {t('remoteCount', { count: facets?.remote ?? 0 })}
           </p>
         </div>
         <div className="flex gap-2">
           <Link href="/jobs/saved">
-            <Button variant="glass" size="sm">
-              <Bookmark size={14} /> Saved
+            <Button variant="panel" size="sm">
+              <Bookmark size={14} /> {t('saved')}
             </Button>
           </Link>
           <Link href="/jobs/applications">
-            <Button variant="glass" size="sm">
-              <Briefcase size={14} /> My applications
+            <Button variant="panel" size="sm">
+              <Briefcase size={14} /> {t('myApplications')}
             </Button>
           </Link>
           {isRecruiter && (
-            <Button variant="accent" magnetic size="sm" onClick={() => router.push('/jobs/new')}>
-              <Plus size={14} /> Post a job
+            <Button variant="accent" size="sm" onClick={() => router.push('/jobs/new')}>
+              <Plus size={14} /> {t('postJob')}
             </Button>
           )}
         </div>
@@ -101,15 +103,15 @@ export default function JobsPage() {
       <div className="flex gap-2">
         <div className="flex-1">
           <Input
-            variant="glass"
+            variant="panel"
             leading={<Search size={16} />}
-            placeholder="Search jobs, companies, skills…"
+            placeholder={t('search')}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
-        <Button variant="glass" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
-          <SlidersHorizontal size={14} /> Filters
+        <Button variant="panel" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
+          <SlidersHorizontal size={14} /> {t('filters')}
         </Button>
       </div>
 
@@ -125,9 +127,9 @@ export default function JobsPage() {
             </div>
           )}
           {!isLoading && jobs.length === 0 && (
-            <div className="glass rounded-2xl py-16 text-center">
-              <p className="font-medium">No jobs match these filters.</p>
-              <p className="text-sm text-muted mt-1">Try clearing some filters or broadening your search.</p>
+            <div className="panel rounded-2xl py-16 text-center">
+              <p className="font-medium">{t('emptyFiltered')}</p>
+              <p className="text-sm text-muted mt-1">{t('emptyFilteredHint')}</p>
             </div>
           )}
 
@@ -144,12 +146,12 @@ export default function JobsPage() {
             </div>
           )}
           {!hasNextPage && jobs.length > 0 && (
-            <p className="text-center text-2xs text-muted py-6">End of results · {jobs.length} jobs</p>
+            <p className="text-center text-2xs text-muted py-6">{t('endOfResults', { count: jobs.length })}</p>
           )}
         </div>
       </div>
 
-      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen} title="Filters" side="left">
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen} title={t('filters')} side="left">
         <div className="p-1">
           <JobFilters filters={filters} facets={facets} onChange={setFilters} />
         </div>

@@ -5,16 +5,18 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "seed": "tsx src/scripts/seed.ts",
-    "seed:reset": "tsx src/scripts/seed.ts --reset",
+    "seed": "tsx src/scripts/seed-cli.ts",
+    "seed:reset": "tsx src/scripts/seed-cli.ts --reset",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src",
+    "lint": "eslint src --max-warnings 0",
     "lint:fix": "eslint src --fix",
     "test": "vitest run",
     "test:watch": "vitest",
-    "migrate:skills": "tsx src/scripts/backfill-skills-norm.ts"
+    "migrate:skills": "tsx src/scripts/backfill-skills-norm.ts",
+    "test:coverage": "vitest run --coverage",
+    "e2e:server": "tsx src/scripts/e2e-server.ts"
   },
   "dependencies": {
     "@sentry/node": "^10.69.0",

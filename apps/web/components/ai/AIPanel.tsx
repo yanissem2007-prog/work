@@ -14,6 +14,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuthStore } from '@/stores/authStore';
 import { useAIChat } from '@/hooks/useAIChat';
@@ -21,19 +22,11 @@ import { ToolResult } from './ToolResult';
 import { cn } from '@/lib/utils';
 
 const QUICK = [
-  { icon: Briefcase, label: 'Match me with jobs', prompt: 'Find me 5 jobs that match my skills.' },
-  { icon: FilePenLine, label: 'Rewrite my CV bullets', prompt: 'Rewrite a recent CV bullet with measurable outcomes.' },
-  {
-    icon: Lightbulb,
-    label: 'Skills I should add',
-    prompt: 'Suggest skills I should add to my profile for a senior product role.'
-  },
-  {
-    icon: MessageCircleQuestion,
-    label: 'Prepare an interview',
-    prompt: 'Help me prepare for a job interview: likely questions and how to answer them.'
-  }
-];
+  { id: 'matchJobs', icon: Briefcase },
+  { id: 'rewriteBullets', icon: FilePenLine },
+  { id: 'addSkills', icon: Lightbulb },
+  { id: 'interview', icon: MessageCircleQuestion }
+] as const;
 
 interface Props {
   open: boolean;
@@ -41,6 +34,7 @@ interface Props {
 }
 
 export function AIPanel({ open, onOpenChange }: Props) {
+  const t = useTranslations('ai');
   const user = useAuthStore((s) => s.user);
   const { messages, streaming, send, stop, clear } = useAIChat();
   const [input, setInput] = useState('');
@@ -92,23 +86,22 @@ export function AIPanel({ open, onOpenChange }: Props) {
             animate={{ y: 0, opacity: 1, scale: 1, filter: 'blur(0px)' }}
             exit={{ y: 24, opacity: 0, scale: 0.97, filter: 'blur(6px)' }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="relative pointer-events-auto glass-strong sm:rounded-3xl rounded-t-3xl shadow-xl
-                       w-full sm:w-[440px] h-[85dvh] sm:h-[680px] flex flex-col overflow-hidden"
+            className="relative pointer-events-auto panel sm:rounded-3xl rounded-t-3xl shadow-xl w-full sm:w-[440px] h-[85dvh] sm:h-[680px] flex flex-col overflow-hidden"
           >
             {/* Header */}
             <header className="h-14 px-4 flex items-center gap-3 border-b border-border">
-              <div className="size-9 rounded-xl bg-grad-accent shadow-glow grid place-items-center animate-pulse-glow">
+              <div className="size-9 rounded-xl bg-accent grid place-items-center">
                 <Sparkles size={15} className="text-accent-fg" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-display tracking-tighter text-sm">WORK AI</p>
-                <p className="text-2xs text-muted">{streaming ? 'Thinking…' : 'Your career copilot'}</p>
+                <p className="text-2xs text-muted">{streaming ? t('thinking') : t('subtitle')}</p>
               </div>
               {messages.length > 0 && (
                 <button
                   onClick={clear}
                   className="size-8 grid place-items-center rounded-full hover:bg-surface text-muted"
-                  aria-label="New chat"
+                  aria-label={t('newChat')}
                 >
                   <RotateCcw size={13} />
                 </button>
@@ -117,14 +110,14 @@ export function AIPanel({ open, onOpenChange }: Props) {
                 href="/ai"
                 onClick={() => onOpenChange(false)}
                 className="size-8 grid place-items-center rounded-full hover:bg-surface text-muted"
-                aria-label="Open full page"
+                aria-label={t('openFullPage')}
               >
                 <ExternalLink size={13} />
               </Link>
               <button
                 onClick={() => onOpenChange(false)}
                 className="size-8 grid place-items-center rounded-full hover:bg-surface text-muted"
-                aria-label="Close"
+                aria-label={t('close')}
               >
                 <X size={14} />
               </button>
@@ -140,22 +133,24 @@ export function AIPanel({ open, onOpenChange }: Props) {
                     className="text-center pt-4 pb-6"
                   >
                     <h2 className="font-display text-2xl tracking-tighter">
-                      Ask me <span className="text-accent italic">anything</span>.
+                      {t.rich('panelEmptyTitle', {
+                        accent: (chunks) => <span className="text-accent italic">{chunks}</span>
+                      })}
                     </h2>
-                    <p className="text-xs text-muted mt-1">I see your profile, 200k+ jobs, your applications.</p>
+                    <p className="text-xs text-muted mt-1">{t('panelEmptyBody')}</p>
                   </motion.div>
                   <div className="grid grid-cols-2 gap-2">
                     {QUICK.map((q, i) => (
                       <motion.button
-                        key={q.label}
+                        key={q.id}
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.05 * i }}
-                        onClick={() => send(q.prompt)}
-                        className="text-left glass rounded-2xl p-3 hover:bg-surface-2 transition group"
+                        onClick={() => send(t(`quick.${q.id}.prompt`))}
+                        className="text-left panel rounded-2xl p-3 hover:bg-surface-2 transition group"
                       >
                         <q.icon size={14} className="text-accent mb-2" />
-                        <p className="text-xs font-medium">{q.label}</p>
+                        <p className="text-xs font-medium">{t(`quick.${q.id}.label`)}</p>
                       </motion.button>
                     ))}
                   </div>
@@ -172,11 +167,11 @@ export function AIPanel({ open, onOpenChange }: Props) {
                         className={cn('flex gap-2', m.role === 'user' && 'flex-row-reverse')}
                       >
                         {m.role === 'assistant' ? (
-                          <div className="size-7 rounded-lg bg-grad-accent shadow-glow grid place-items-center shrink-0">
+                          <div className="size-7 rounded-lg bg-accent grid place-items-center shrink-0">
                             <Sparkles size={11} className="text-accent-fg" />
                           </div>
                         ) : (
-                          <Avatar src={user?.avatar} name={user?.name ?? 'You'} size="xs" />
+                          <Avatar src={user?.avatar} name={user?.name ?? t('you')} size="xs" />
                         )}
                         <div className={cn('max-w-[85%]', m.role === 'user' && 'items-end')}>
                           {m.content && (
@@ -184,7 +179,7 @@ export function AIPanel({ open, onOpenChange }: Props) {
                               className={cn(
                                 'rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap leading-relaxed',
                                 m.role === 'user'
-                                  ? 'bg-grad-accent text-accent-fg rounded-tr-sm shadow-glow'
+                                  ? 'bg-accent text-accent-fg rounded-tr-sm'
                                   : 'bg-surface-2 text-fg rounded-tl-sm'
                               )}
                             >
@@ -208,7 +203,7 @@ export function AIPanel({ open, onOpenChange }: Props) {
             {/* Composer */}
             <div className="border-t border-border p-3">
               <div className="flex items-end gap-2">
-                <div className="flex-1 glass rounded-2xl px-3 py-1.5">
+                <div className="flex-1 panel rounded-2xl px-3 py-1.5">
                   <textarea
                     ref={taRef}
                     rows={1}
@@ -220,7 +215,7 @@ export function AIPanel({ open, onOpenChange }: Props) {
                         submit();
                       }
                     }}
-                    placeholder="Ask WORK AI…"
+                    placeholder={t('ask')}
                     className="w-full bg-transparent resize-none outline-none text-sm py-1.5 max-h-40"
                   />
                 </div>
@@ -228,7 +223,7 @@ export function AIPanel({ open, onOpenChange }: Props) {
                   <button
                     onClick={stop}
                     className="size-10 grid place-items-center rounded-2xl bg-surface-2 hover:bg-surface text-fg transition"
-                    aria-label="Stop"
+                    aria-label={t('stop')}
                   >
                     <Square size={14} />
                   </button>
@@ -236,16 +231,14 @@ export function AIPanel({ open, onOpenChange }: Props) {
                   <button
                     onClick={submit}
                     disabled={!input.trim()}
-                    className="size-10 grid place-items-center rounded-2xl bg-grad-accent text-accent-fg shadow-glow hover:scale-105 active:scale-95 transition disabled:opacity-40 disabled:hover:scale-100"
-                    aria-label="Send"
+                    className="size-10 grid place-items-center rounded-2xl bg-accent text-accent-fg hover:scale-105 active:scale-95 transition disabled:opacity-40 disabled:hover:scale-100"
+                    aria-label={t('send')}
                   >
                     <Send size={14} />
                   </button>
                 )}
               </div>
-              <p className="mt-1.5 text-center text-[10px] text-muted">
-                WORK AI may make mistakes. Verify important info.
-              </p>
+              <p className="mt-1.5 text-center text-[10px] text-muted">{t('disclaimer')}</p>
             </div>
           </motion.aside>
         </motion.div>

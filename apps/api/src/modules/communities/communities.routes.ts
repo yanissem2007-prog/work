@@ -1,12 +1,13 @@
 import { Router } from 'express';
-import mongoose from 'mongoose';
+import { Types } from 'mongoose';
 import { z } from 'zod';
 import {
   CommunityModel,
   MembershipModel,
   ChannelMessageModel,
   CHANNEL_TYPES,
-  COMMUNITY_ROLES
+  COMMUNITY_ROLES,
+  type CommunityRole
 } from './communities.model';
 import { UserModel } from '../auth/auth.model';
 import { authRequired } from '../../middleware/auth';
@@ -17,9 +18,6 @@ import { can, outranks } from './permissions';
 import { getIO } from '../../sockets/registry';
 import { awardXp } from '../gamification/xp.service';
 
-const {
-  Types: { ObjectId }
-} = mongoose;
 export const communityRouter = Router();
 
 async function viewerMembership(communityId: string, userId: string) {
@@ -31,6 +29,15 @@ async function requireMember(communityId: string, userId: string) {
   if (!m) throw new HttpError(403, 'NOT_MEMBER', 'Join the community first');
   return m;
 }
+
+/** Moderators may only act on members strictly below their own rank. */
+function assertOutranks(me: { role: CommunityRole }, target: { role: CommunityRole } | null, action: string) {
+  if (target && !outranks(me.role, target.role)) {
+    throw new HttpError(403, 'FORBIDDEN', `Cannot ${action} equal/higher rank`);
+  }
+}
+
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /* ─── Discover / list ─── */
 communityRouter.get(
@@ -215,6 +222,7 @@ communityRouter.patch(
     if (role === 'owner') throw new HttpError(400, 'INVALID', 'Use transfer for owner');
     const target = await MembershipModel.findOne({ communityId: c._id, userId: req.params.userId });
     if (!target) throw new HttpError(404, 'NOT_FOUND', 'Member');
+    if (target.role === 'owner') throw new HttpError(403, 'FORBIDDEN', 'Use transfer for owner');
     target.role = role;
     await target.save();
     return ok(res, target);
@@ -248,6 +256,7 @@ communityRouter.post(
     const me = await requireMember(String(c._id), req.user!.sub);
     if (!can(me.role, 'member.ban')) throw new HttpError(403, 'FORBIDDEN', 'Cannot ban');
     const { reason } = BanDto.parse(req.body);
+    assertOutranks(me, await MembershipModel.findOne({ communityId: c._id, userId: req.params.userId }).lean(), 'ban');
     const target = await MembershipModel.findOneAndUpdate(
       { communityId: c._id, userId: req.params.userId },
       { $set: { bannedAt: new Date(), bannedReason: reason } },
@@ -273,8 +282,11 @@ communityRouter.post(
     const me = await requireMember(String(c._id), req.user!.sub);
     if (!can(me.role, 'member.mute')) throw new HttpError(403, 'FORBIDDEN', 'Cannot mute');
     const { minutes } = MuteDto.parse(req.body);
+    const existing = await MembershipModel.findOne({ communityId: c._id, userId: req.params.userId }).lean();
+    if (!existing) throw new HttpError(404, 'NOT_FOUND', 'Member');
+    assertOutranks(me, existing, 'mute');
     const target = await MembershipModel.findOneAndUpdate(
-      { communityId: c._id, userId: req.params.userId },
+      { _id: existing._id },
       { $set: { mutedUntil: new Date(Date.now() + minutes * 60_000) } },
       { new: true }
     );
@@ -309,7 +321,7 @@ communityRouter.post(
       topic,
       position: c.channels.length,
       readOnlyFor: type === 'announcement' ? ['member', 'moderator'] : []
-    } as any);
+    });
     await c.save();
     const ch = c.channels[c.channels.length - 1];
     getIO()?.to(`community:${c._id}`).emit('community:channel-new', ch);
@@ -348,7 +360,10 @@ communityRouter.delete(
     if (!c) throw new HttpError(404, 'NOT_FOUND', 'Community');
     const me = await requireMember(String(c._id), req.user!.sub);
     if (!can(me.role, 'channel.manage')) throw new HttpError(403, 'FORBIDDEN', 'Cannot manage channels');
-    c.channels = c.channels.filter((ch: any) => String(ch._id) !== req.params.channelId) as any;
+    c.set(
+      'channels',
+      c.channels.filter((ch) => String(ch._id) !== req.params.channelId)
+    );
     await c.save();
     await ChannelMessageModel.updateMany({ channelId: req.params.channelId }, { $set: { deletedAt: new Date() } });
     getIO()?.to(`community:${c._id}`).emit('community:channel-deleted', { id: req.params.channelId });
@@ -364,6 +379,9 @@ communityRouter.get(
     const c = await CommunityModel.findOne({ slug: req.params.slug }).lean();
     if (!c) throw new HttpError(404, 'NOT_FOUND', 'Community');
     await requireMember(String(c._id), req.user!.sub);
+    if (!c.channels.some((ch) => String(ch._id) === req.params.channelId)) {
+      throw new HttpError(404, 'NOT_FOUND', 'Channel');
+    }
     const cursor = req.query.cursor ? new Date(String(req.query.cursor)) : null;
     const filter: Record<string, unknown> = { channelId: req.params.channelId, deletedAt: null };
     if (cursor) filter.createdAt = { $lt: cursor };
@@ -445,7 +463,7 @@ communityRouter.delete(
     const c = await CommunityModel.findOne({ slug: req.params.slug });
     if (!c) throw new HttpError(404, 'NOT_FOUND', 'Community');
     const me = await requireMember(String(c._id), req.user!.sub);
-    const msg = await ChannelMessageModel.findById(req.params.msgId);
+    const msg = await ChannelMessageModel.findOne({ _id: req.params.msgId, communityId: c._id });
     if (!msg) throw new HttpError(404, 'NOT_FOUND', 'Message');
     const isMine = String(msg.authorId) === req.user!.sub;
     if (!isMine && !can(me.role, 'message.delete-any')) {
@@ -469,15 +487,16 @@ communityRouter.post(
     if (!c) throw new HttpError(404, 'NOT_FOUND', 'Community');
     await requireMember(String(c._id), req.user!.sub);
     const emoji = z.string().min(1).max(8).parse(req.body?.emoji);
-    const msg = await ChannelMessageModel.findById(req.params.msgId);
+    const msg = await ChannelMessageModel.findOne({ _id: req.params.msgId, communityId: c._id });
     if (!msg) throw new HttpError(404, 'NOT_FOUND', 'Message');
-    const existing = msg.reactions.find((r: any) => String(r.userId) === req.user!.sub && r.emoji === emoji);
+    const existing = msg.reactions.find((r) => String(r.userId) === req.user!.sub && r.emoji === emoji);
     if (existing) {
-      msg.reactions = msg.reactions.filter(
-        (r: any) => !(String(r.userId) === req.user!.sub && r.emoji === emoji)
-      ) as any;
+      msg.set(
+        'reactions',
+        msg.reactions.filter((r) => !(String(r.userId) === req.user!.sub && r.emoji === emoji))
+      );
     } else {
-      msg.reactions.push({ emoji, userId: req.user!.sub as any });
+      msg.reactions.push({ emoji, userId: new Types.ObjectId(req.user!.sub) });
     }
     await msg.save();
     getIO()
@@ -500,7 +519,7 @@ communityRouter.get(
     const msgs = await ChannelMessageModel.find({
       communityId: c._id,
       deletedAt: null,
-      content: { $regex: q, $options: 'i' }
+      content: { $regex: escapeRegex(q), $options: 'i' }
     })
       .sort({ createdAt: -1 })
       .limit(40)

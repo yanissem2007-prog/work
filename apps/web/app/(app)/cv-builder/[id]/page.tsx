@@ -1,37 +1,28 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { Reorder, AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, Check, Cloud, Plus, Eye, Printer, Share2, Sparkles, GripVertical, Loader2 } from 'lucide-react';
+import { ArrowLeft, Check, Cloud, Plus, Printer, Share2, GripVertical, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Cv, CvSection, CvSectionType, CvTemplate } from '@work/types';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
 import { Spinner } from '@/components/ui/Spinner';
-import { Badge } from '@/components/ui/Badge';
 import { SectionEditor } from '@/components/cv/SectionEditor';
 import { TEMPLATES_MAP } from '@/components/cv/templates';
 import { cn } from '@/lib/utils';
 
-const TEMPLATES: { id: CvTemplate; label: string }[] = [
-  { id: 'minimal', label: 'Minimal' },
-  { id: 'editorial', label: 'Editorial' },
-  { id: 'brutalist', label: 'Brutalist' },
-  { id: 'mono', label: 'Mono' }
-];
+const TEMPLATES: CvTemplate[] = ['minimal', 'editorial', 'brutalist', 'mono'];
 
 const ACCENTS = ['var(--accent)', 'var(--stamp)', 'var(--accent)', 'var(--success)', 'var(--warning)', 'var(--muted)'];
 
-const ADDABLE: { type: CvSectionType; label: string }[] = [
-  { type: 'certifications', label: 'Certifications' },
-  { type: 'languages', label: 'Languages' },
-  { type: 'projects', label: 'Projects' },
-  { type: 'links', label: 'Links' }
-];
+const ADDABLE: CvSectionType[] = ['certifications', 'languages', 'projects', 'links'];
 
 export default function CvEditorPage() {
+  const t = useTranslations('cv.editor');
+  const ts = useTranslations('cv.sectionTypes');
   const { id } = useParams();
   const router = useRouter();
 
@@ -65,11 +56,11 @@ export default function CvEditorPage() {
         setSaveState('saved');
         setTimeout(() => setSaveState('idle'), 1200);
       } catch {
-        toast.error('Auto-save failed');
+        toast.error(t('autosaveFailed'));
         setSaveState('idle');
       }
     }, 800);
-  }, [cv]);
+  }, [cv, t]);
 
   function update<K extends keyof Cv>(key: K, value: Cv[K]) {
     if (!cv) return;
@@ -91,17 +82,6 @@ export default function CvEditorPage() {
 
   function addSection(type: CvSectionType) {
     if (!cv) return;
-    const titles: Record<CvSectionType, string> = {
-      personal: 'Personal',
-      summary: 'Summary',
-      experience: 'Experience',
-      education: 'Education',
-      skills: 'Skills',
-      projects: 'Projects',
-      certifications: 'Certifications',
-      languages: 'Languages',
-      links: 'Links'
-    };
     dirtyRef.current = true;
     setCv({
       ...cv,
@@ -110,7 +90,7 @@ export default function CvEditorPage() {
         {
           id: crypto.randomUUID(),
           type,
-          title: titles[type],
+          title: ts(type),
           visible: true,
           items: [],
           content: ''
@@ -134,7 +114,7 @@ export default function CvEditorPage() {
     const r = await api.post(`/cv/${id}/publish`);
     const url = `${window.location.origin}/cv/${r.data.data.publicSlug}`;
     await navigator.clipboard.writeText(url);
-    toast.success('Public link copied');
+    toast.success(t('linkCopied'));
   }
 
   if (isLoading || !cv)
@@ -145,43 +125,48 @@ export default function CvEditorPage() {
     );
 
   const Template = TEMPLATES_MAP[cv.template];
-  const addable = ADDABLE.filter((a) => !cv.sections.some((s) => s.type === a.type));
+  const addable = ADDABLE.filter((type) => !cv.sections.some((s) => s.type === type));
 
   return (
     <div className="-mx-4 sm:-mx-6 -my-6 h-[100dvh] flex flex-col">
       {/* Toolbar */}
       <header className="h-14 px-4 border-b border-border flex items-center gap-3 backdrop-blur-md bg-bg/70 sticky top-0 z-20">
-        <button onClick={() => router.push('/cv-builder')} className="p-1.5 rounded-lg hover:bg-surface text-muted">
+        <button
+          onClick={() => router.push('/cv-builder')}
+          className="p-1.5 rounded-lg hover:bg-surface text-muted"
+          aria-label={t('back')}
+        >
           <ArrowLeft size={16} />
         </button>
         <input
           value={cv.title}
           onChange={(e) => update('title', e.target.value)}
+          aria-label={t('titleLabel')}
           className="bg-transparent text-sm font-medium outline-none min-w-0 flex-1"
         />
         <div className="flex items-center gap-2 text-2xs text-muted">
           {saveState === 'saving' && (
             <>
-              <Loader2 size={11} className="animate-spin" /> Saving…
+              <Loader2 size={11} className="animate-spin" /> {t('saving')}
             </>
           )}
           {saveState === 'saved' && (
             <>
-              <Check size={11} className="text-success" /> Saved
+              <Check size={11} className="text-success" /> {t('saved')}
             </>
           )}
           {saveState === 'idle' && (
             <>
-              <Cloud size={11} /> All changes saved
+              <Cloud size={11} /> {t('allSaved')}
             </>
           )}
         </div>
 
-        <Button size="sm" variant="glass" onClick={share}>
-          <Share2 size={13} /> Share
+        <Button size="sm" variant="panel" onClick={share}>
+          <Share2 size={13} /> {t('share')}
         </Button>
-        <Button size="sm" variant="accent" magnetic onClick={exportPdf}>
-          <Printer size={13} /> Export PDF
+        <Button size="sm" variant="accent" onClick={exportPdf}>
+          <Printer size={13} /> {t('exportPdf')}
         </Button>
       </header>
 
@@ -189,29 +174,28 @@ export default function CvEditorPage() {
         {/* Left — editor */}
         <aside className="overflow-y-auto border-r border-border p-4 space-y-4 no-print">
           {/* Template / accent */}
-          <section className="glass rounded-2xl p-4">
-            <p className="text-eyebrow mb-3">Template</p>
+          <section className="panel rounded-2xl p-4">
+            <p className="text-eyebrow mb-3">{t('template')}</p>
             <div className="grid grid-cols-2 gap-2">
-              {TEMPLATES.map((t) => {
-                const active = cv.template === t.id;
+              {TEMPLATES.map((tpl) => {
+                const active = cv.template === tpl;
                 return (
                   <button
-                    key={t.id}
-                    onClick={() => update('template', t.id)}
+                    key={tpl}
+                    onClick={() => update('template', tpl)}
                     className={cn(
                       'relative h-20 rounded-xl border overflow-hidden text-xs font-medium transition',
-                      active ? 'border-accent shadow-glow' : 'border-border hover:border-border-strong'
+                      active ? 'border-accent' : 'border-border hover:border-border-strong'
                     )}
                   >
-                    <span className="absolute inset-0 bg-grad-mesh opacity-30" />
-                    <span className="absolute bottom-2 left-2 z-10">{t.label}</span>
+                    <span className="absolute bottom-2 left-2 z-10">{t(`templates.${tpl}`)}</span>
                     {active && <Check size={12} className="absolute top-2 right-2 text-accent z-10" />}
                   </button>
                 );
               })}
             </div>
 
-            <p className="text-eyebrow mt-4 mb-2">Accent</p>
+            <p className="text-eyebrow mt-4 mb-2">{t('accent')}</p>
             <div className="flex gap-2">
               {ACCENTS.map((a) => (
                 <button
@@ -253,12 +237,12 @@ export default function CvEditorPage() {
 
           {/* Add section */}
           {addable.length > 0 && (
-            <section className="glass rounded-2xl p-4">
-              <p className="text-eyebrow mb-3">Add section</p>
+            <section className="panel rounded-2xl p-4">
+              <p className="text-eyebrow mb-3">{t('addSection')}</p>
               <div className="grid grid-cols-2 gap-2">
-                {addable.map((a) => (
-                  <Button key={a.type} size="xs" variant="glass" onClick={() => addSection(a.type)}>
-                    <Plus size={11} /> {a.label}
+                {addable.map((type) => (
+                  <Button key={type} size="xs" variant="panel" onClick={() => addSection(type)}>
+                    <Plus size={11} /> {ts(type)}
                   </Button>
                 ))}
               </div>

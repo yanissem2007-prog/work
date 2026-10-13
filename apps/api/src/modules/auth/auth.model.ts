@@ -1,4 +1,4 @@
-import { Schema, model, type InferSchemaType } from 'mongoose';
+import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 
 export const ROLES = ['student', 'recruiter', 'company', 'university', 'admin', 'moderator'] as const;
 export type Role = (typeof ROLES)[number];
@@ -35,17 +35,20 @@ const UserSchema = new Schema(
 
     status: { type: String, enum: ['active', 'suspended', 'pending'], default: 'pending' }
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    methods: {
+      toPublic() {
+        const { passwordHash: _passwordHash, oauth: _oauth, ...rest } = this.toObject();
+        return { ...rest, id: String(rest._id) };
+      }
+    }
+  }
 );
 
 UserSchema.index({ name: 'text', headline: 'text', skills: 'text', bio: 'text' });
 
-UserSchema.methods.toPublic = function () {
-  const o = this.toObject();
-  delete o.passwordHash;
-  delete o.oauth;
-  return { ...o, id: String(o._id) };
-};
-
 export type UserDoc = InferSchemaType<typeof UserSchema> & { _id: string };
+/** A user as returned by `.lean()`. */
+export type LeanUser = InferSchemaType<typeof UserSchema> & { _id: Types.ObjectId };
 export const UserModel = model('User', UserSchema);

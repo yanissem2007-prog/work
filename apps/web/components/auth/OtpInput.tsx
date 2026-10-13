@@ -13,7 +13,7 @@ interface Props {
 
 /**
  * 6-cell OTP input. Auto-focus, paste support, arrow keys, backspace travel.
- * Each cell is a glass tile with a glowing border that tracks state.
+ * Each cell is a bordered tile whose border colour tracks its state.
  */
 export function OtpInput({ value, onChange, length = 6, state = 'idle', autoSubmit }: Props) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
@@ -80,7 +80,7 @@ export function OtpInput({ value, onChange, length = 6, state = 'idle', autoSubm
                 'focus:scale-105',
                 state === 'error' && 'border-danger',
                 state === 'success' && 'border-success',
-                state !== 'error' && state !== 'success' && v && 'border-accent shadow-glow',
+                state !== 'error' && state !== 'success' && v && 'border-accent',
                 state !== 'error' && state !== 'success' && !v && (active ? 'border-accent/60' : 'border-border')
               )}
             />

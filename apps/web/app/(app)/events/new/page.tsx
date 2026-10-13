@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { ArrowRight, Plus, X, Sparkles, Calendar, Building2, User } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -10,6 +10,7 @@ import { Input, Textarea } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/errors';
 
 type Type = 'workshop' | 'hackathon' | 'conference' | 'meetup' | 'webinar';
 type HostType = 'community' | 'user';
@@ -25,6 +26,8 @@ interface MyCommunity {
 
 export default function NewEventPage() {
   const router = useRouter();
+  const t = useTranslations('events');
+  const te = useTranslations('errors');
   const [hostType, setHostType] = useState<HostType>('community');
   const [hostSlug, setHostSlug] = useState('');
   const [title, setTitle] = useState('');
@@ -49,22 +52,22 @@ export default function NewEventPage() {
   });
 
   function addTag(v: string) {
-    const t = v.trim();
-    if (!t || tags.includes(t)) {
+    const tag = v.trim();
+    if (!tag || tags.includes(tag)) {
       setTagInput('');
       return;
     }
-    setTags([...tags, t]);
+    setTags([...tags, tag]);
     setTagInput('');
   }
 
   async function submit() {
     if (!title.trim() || !startsAt || !endsAt) {
-      toast.error('Title, start, end are required');
+      toast.error(t('create.requiredFields'));
       return;
     }
     if (hostType === 'community' && !hostSlug) {
-      toast.error('Pick a community host');
+      toast.error(t('create.pickCommunity'));
       return;
     }
     setBusy(true);
@@ -86,8 +89,8 @@ export default function NewEventPage() {
         prizes: prizes.filter((p) => p.title.trim())
       });
       router.push(`/events/${r.data.data.slug}`);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Failed');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, te('generic')));
     } finally {
       setBusy(false);
     }
@@ -97,20 +100,20 @@ export default function NewEventPage() {
     <div className="max-w-3xl mx-auto space-y-6">
       <header>
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
-          <Calendar size={11} /> Host an event
+          <Calendar size={11} /> {t('hostCta')}
         </div>
-        <h1 className="mt-3 font-display text-4xl tracking-tightest">Create event</h1>
-        <p className="mt-2 text-sm text-muted">Hackathons, workshops, conferences — bring your people together.</p>
+        <h1 className="mt-3 font-display text-4xl tracking-tightest">{t('create.title')}</h1>
+        <p className="mt-2 text-sm text-muted">{t('create.subtitle')}</p>
       </header>
 
-      <Card variant="glass" className="space-y-4">
+      <Card variant="panel" className="space-y-4">
         <div>
-          <p className="text-eyebrow mb-2">Hosted by</p>
+          <p className="text-eyebrow mb-2">{t('hostedBy')}</p>
           <div className="grid grid-cols-2 gap-2">
             {(
               [
-                { id: 'community', label: 'A community', icon: Building2 },
-                { id: 'user', label: 'You', icon: User }
+                { id: 'community', label: t('create.hostCommunity'), icon: Building2 },
+                { id: 'user', label: t('create.hostYou'), icon: User }
               ] as const
             ).map((h) => (
               <button
@@ -119,7 +122,7 @@ export default function NewEventPage() {
                 className={cn(
                   'rounded-xl border p-4 text-left flex items-center gap-3 transition',
                   hostType === h.id
-                    ? 'border-accent shadow-glow bg-surface-2'
+                    ? 'border-accent bg-surface-2'
                     : 'border-border bg-surface hover:border-border-strong'
                 )}
               >
@@ -132,10 +135,10 @@ export default function NewEventPage() {
 
         {hostType === 'community' && (
           <div>
-            <p className="text-eyebrow mb-2">Community</p>
+            <p className="text-eyebrow mb-2">{t('create.community')}</p>
             <div className="flex flex-wrap gap-1.5">
               {myCommunities.data?.length === 0 && (
-                <p className="text-sm text-muted">You're not an admin of any community yet.</p>
+                <p className="text-sm text-muted">{t('create.noAdminCommunities')}</p>
               )}
               {myCommunities.data?.map((c) => (
                 <button
@@ -162,53 +165,53 @@ export default function NewEventPage() {
         )}
       </Card>
 
-      <Card variant="glass" className="space-y-4">
+      <Card variant="panel" className="space-y-4">
         <Input
-          label="Title"
+          label={t('create.titleLabel')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="WORK x Yassir — Hackathon 48h"
+          placeholder={t('create.titlePlaceholder')}
         />
 
         <div>
-          <p className="text-eyebrow mb-2">Type</p>
+          <p className="text-eyebrow mb-2">{t('create.typeLabel')}</p>
           <div className="flex flex-wrap gap-1.5">
-            {TYPES.map((t) => (
+            {TYPES.map((option) => (
               <button
-                key={t}
-                onClick={() => setType(t)}
+                key={option}
+                onClick={() => setType(option)}
                 className={cn(
                   'rounded-pill px-3 py-1 text-xs border capitalize transition',
-                  type === t
+                  type === option
                     ? 'border-accent bg-accent/10 text-accent'
                     : 'border-border bg-surface hover:border-border-strong'
                 )}
               >
-                {t}
+                {t(`type.${option}`)}
               </button>
             ))}
           </div>
         </div>
 
         <Textarea
-          label="Description"
+          label={t('create.descriptionLabel')}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="What's the event about? Schedule? Who should attend?"
+          placeholder={t('create.descriptionPlaceholder')}
           className="min-h-40"
         />
 
         <Input
-          label="Banner image URL (optional)"
+          label={t('create.bannerLabel')}
           value={banner}
           onChange={(e) => setBanner(e.target.value)}
           placeholder="https://..."
         />
       </Card>
 
-      <Card variant="glass" className="space-y-4">
+      <Card variant="panel" className="space-y-4">
         <label className="flex items-center justify-between cursor-pointer">
-          <span className="text-sm font-medium">Online event</span>
+          <span className="text-sm font-medium">{t('create.onlineEvent')}</span>
           <input
             type="checkbox"
             checked={online}
@@ -218,32 +221,37 @@ export default function NewEventPage() {
         </label>
         {online ? (
           <Input
-            label="Meeting URL"
+            label={t('create.meetingUrl')}
             value={meetingUrl}
             onChange={(e) => setMeetingUrl(e.target.value)}
             placeholder="https://meet…"
           />
         ) : (
           <Input
-            label="Location"
+            label={t('create.location')}
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            placeholder="Algiers / The Block · 12 rue X"
+            placeholder={t('create.locationPlaceholder')}
           />
         )}
 
         <div className="grid sm:grid-cols-2 gap-3">
           <Input
-            label="Starts at"
+            label={t('create.startsAt')}
             type="datetime-local"
             value={startsAt}
             onChange={(e) => setStartsAt(e.target.value)}
           />
-          <Input label="Ends at" type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
+          <Input
+            label={t('create.endsAt')}
+            type="datetime-local"
+            value={endsAt}
+            onChange={(e) => setEndsAt(e.target.value)}
+          />
         </div>
 
         <Input
-          label="Capacity (0 = unlimited)"
+          label={t('create.capacity')}
           type="number"
           value={capacity || ''}
           onChange={(e) => setCapacity(Number(e.target.value) || 0)}
@@ -252,27 +260,28 @@ export default function NewEventPage() {
 
       {/* Prizes (hackathons mostly) */}
       {(type === 'hackathon' || type === 'conference') && (
-        <Card variant="glass">
-          <p className="text-eyebrow mb-3">Prizes (optional)</p>
+        <Card variant="panel">
+          <p className="text-eyebrow mb-3">{t('create.prizesOptional')}</p>
           {prizes.map((p, i) => (
             <div key={i} className="grid grid-cols-[1fr_120px_auto] gap-2 mb-2">
               <Input
-                variant="glass"
+                variant="panel"
                 size="sm"
-                placeholder="Title"
+                placeholder={t('create.prizeTitle')}
                 value={p.title}
                 onChange={(e) => setPrizes(prizes.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))}
               />
               <Input
-                variant="glass"
+                variant="panel"
                 size="sm"
-                placeholder="Value"
+                placeholder={t('create.prizeValue')}
                 value={p.value}
                 onChange={(e) => setPrizes(prizes.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))}
               />
               <button
                 onClick={() => setPrizes(prizes.filter((_, j) => j !== i))}
                 className="text-muted hover:text-danger"
+                aria-label={t('create.removePrize')}
               >
                 <X size={14} />
               </button>
@@ -282,17 +291,17 @@ export default function NewEventPage() {
             onClick={() => setPrizes([...prizes, { title: '', value: '' }])}
             className="text-xs text-accent hover:underline inline-flex items-center gap-1"
           >
-            <Plus size={11} /> Add prize
+            <Plus size={11} /> {t('create.addPrize')}
           </button>
         </Card>
       )}
 
-      <Card variant="glass">
-        <p className="text-eyebrow mb-3">Tags</p>
+      <Card variant="panel">
+        <p className="text-eyebrow mb-3">{t('create.tags')}</p>
         <Input
-          variant="glass"
+          variant="panel"
           size="sm"
-          placeholder="Type a tag, press Enter"
+          placeholder={t('create.tagPlaceholder')}
           value={tagInput}
           onChange={(e) => setTagInput(e.target.value)}
           onKeyDown={(e) => {
@@ -304,21 +313,21 @@ export default function NewEventPage() {
         />
         {tags.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {tags.map((t) => (
+            {tags.map((tag) => (
               <button
-                key={t}
-                onClick={() => setTags(tags.filter((x) => x !== t))}
+                key={tag}
+                onClick={() => setTags(tags.filter((x) => x !== tag))}
                 className="text-2xs px-2 py-0.5 rounded-pill bg-accent/10 text-accent border border-accent"
               >
-                {t} ×
+                {tag} ×
               </button>
             ))}
           </div>
         )}
       </Card>
 
-      <Button variant="accent" size="xl" magnetic className="w-full" loading={busy} onClick={submit}>
-        <Sparkles size={16} /> Publish event <ArrowRight size={16} />
+      <Button variant="accent" size="xl" className="w-full" loading={busy} onClick={submit}>
+        <Sparkles size={16} /> {t('create.publish')} <ArrowRight size={16} />
       </Button>
     </div>
   );

@@ -1,4 +1,5 @@
 import type { Server, Socket } from 'socket.io';
+import { isValidObjectId } from 'mongoose';
 import { RoomModel } from '../modules/chat/chat.model';
 
 export function registerChat(io: Server, socket: Socket) {
@@ -13,6 +14,7 @@ export function registerChat(io: Server, socket: Socket) {
     });
 
   socket.on('chat:join', async (roomId: string) => {
+    if (!isValidObjectId(roomId)) return;
     const room = await RoomModel.findOne({ _id: roomId, members: uid }).select('_id').lean();
     if (!room) return;
     socket.join(`room:${roomId}`);
@@ -23,6 +25,7 @@ export function registerChat(io: Server, socket: Socket) {
   });
 
   socket.on('chat:typing', ({ roomId, typing }: { roomId: string; typing: boolean }) => {
+    if (!socket.rooms.has(`room:${roomId}`)) return;
     socket.to(`room:${roomId}`).emit('chat:typing', { roomId, userId: uid, typing: !!typing });
   });
 }

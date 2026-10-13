@@ -26,14 +26,14 @@ const wrapVariants = cva(
     'group relative flex items-center gap-2 px-3.5',
     'border bg-surface rounded-xl',
     'transition-all duration-normal ease-out-expo',
-    'focus-within:border-accent focus-within:shadow-glow',
+    'focus-within:border-accent focus-within:',
     'has-[:disabled]:opacity-60'
   ],
   {
     variants: {
       variant: {
         surface: 'border-border bg-surface',
-        glass: 'glass border-transparent',
+        panel: 'panel border-transparent',
         outline: 'bg-transparent border-border-strong'
       },
       invalid: {
@@ -92,7 +92,22 @@ Input.displayName = 'Input';
 export const FloatingInput = forwardRef<HTMLInputElement, InputProps>(
   // Strip non-native props (hint/leading/trailing/size/variant/invalid) so they
   // are never spread onto the underlying <input>.
-  ({ label, error, className, id, hint, leading, trailing, size, variant, invalid, ...props }, ref) => {
+  (
+    {
+      label,
+      error,
+      className,
+      id,
+      hint: _hint,
+      leading: _leading,
+      trailing: _trailing,
+      size: _size,
+      variant: _variant,
+      invalid: _invalid,
+      ...props
+    },
+    ref
+  ) => {
     const uid = useId();
     const inputId = id ?? uid;
     const [val, setVal] = useState('');
@@ -110,7 +125,7 @@ export const FloatingInput = forwardRef<HTMLInputElement, InputProps>(
           className={cn(
             'peer h-14 w-full rounded-xl bg-surface border border-border px-4 pt-5 pb-1.5',
             'text-sm text-fg outline-none transition-all duration-normal',
-            'focus:border-accent focus:shadow-glow',
+            'focus:border-accent focus:',
             error && 'border-danger',
             className
           )}
@@ -158,7 +173,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           className={cn(
             'w-full min-h-24 rounded-xl bg-surface border px-4 py-3',
             'text-sm text-fg outline-none transition-all duration-normal resize-y',
-            'focus:border-accent focus:shadow-glow',
+            'focus:border-accent focus:',
             error ? 'border-danger' : 'border-border',
             className
           )}

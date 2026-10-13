@@ -47,6 +47,13 @@ export interface SearchIntent {
 
 const LIMIT_PER_TYPE = 6;
 
+/** The stored embedding on a raw hit, when it has a non-empty one. */
+function embeddingOf(raw: unknown): number[] | null {
+  if (typeof raw !== 'object' || raw === null || !('embedding' in raw)) return null;
+  const { embedding } = raw;
+  return Array.isArray(embedding) ? embedding : null;
+}
+
 export async function universalSearch(q: string, types?: SearchType[]): Promise<SearchResult> {
   const targets = types?.length ? types : [...SEARCH_TYPES];
   const groups = Object.fromEntries(SEARCH_TYPES.map((t) => [t, [] as SearchHit[]])) as Record<SearchType, SearchHit[]>;
@@ -83,8 +90,9 @@ export async function universalSearch(q: string, types?: SearchType[]): Promise<
           const rescored = await Promise.all(
             groups[type].map(async (h) => {
               // We don't store post embeddings, but jobs do — only rerank jobs.
-              if (type === 'jobs' && h.raw && (h.raw as any).embedding) {
-                h.score = h.score + cosine(qVec, (h.raw as any).embedding) * 5;
+              const embedding = type === 'jobs' ? embeddingOf(h.raw) : null;
+              if (embedding) {
+                h.score = h.score + cosine(qVec, embedding) * 5;
               }
               return h;
             })

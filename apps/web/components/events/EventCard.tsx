@@ -1,10 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Users2, MapPin, Globe2, Calendar, Sparkles } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { Users2, MapPin, Globe2, Calendar } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { useCountdown } from '@/hooks/useCountdown';
-import { cn } from '@/lib/utils';
 
 export interface EventCardData {
   _id: string;
@@ -33,7 +33,10 @@ const TYPE_TONE: Record<string, string> = {
 };
 
 export function EventCard({ event, index = 0 }: { event: EventCardData; index?: number }) {
+  const t = useTranslations('events');
   const tone = TYPE_TONE[event.type] ?? 'var(--accent)';
+  const typeKey = `type.${event.type}`;
+  const typeLabel = t.has(typeKey) ? t(typeKey) : event.type;
   const c = useCountdown(event.startsAt, event.endsAt);
 
   return (
@@ -45,7 +48,7 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
     >
       <Link
         href={`/events/${event.slug}`}
-        className="group block rounded-3xl overflow-hidden border border-border bg-bg-elev/60 hover:border-border-strong hover:shadow-glow transition"
+        className="group block rounded-3xl overflow-hidden border border-border bg-bg-elev/60 hover:border-border-strong transition"
       >
         <div className="relative aspect-[16/9] overflow-hidden">
           {event.banner ? (
@@ -63,11 +66,11 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
           {/* Type + live state */}
           <div className="absolute top-3 left-3 flex items-center gap-1.5">
             <Badge variant="soft" className="capitalize backdrop-blur" dot dotColor={tone}>
-              {event.type}
+              {typeLabel}
             </Badge>
             {c.status === 'live' && (
               <Badge variant="accent" dot>
-                <span className="size-1.5 rounded-full bg-white animate-pulse" /> Live
+                <span className="size-1.5 rounded-full bg-white animate-pulse" /> {t('card.live')}
               </Badge>
             )}
           </div>
@@ -88,12 +91,12 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
           {c.status === 'upcoming' && (
             <div className="flex items-center gap-1.5">
               {[
-                { l: 'd', v: c.days },
-                { l: 'h', v: c.hours },
-                { l: 'm', v: c.minutes },
-                { l: 's', v: c.seconds }
+                { id: 'd', l: t('countdown.daysShort'), v: c.days },
+                { id: 'h', l: t('countdown.hoursShort'), v: c.hours },
+                { id: 'm', l: t('countdown.minutesShort'), v: c.minutes },
+                { id: 's', l: t('countdown.secondsShort'), v: c.seconds }
               ].map((x) => (
-                <span key={x.l} className="text-2xs px-1.5 py-0.5 rounded bg-surface-2 tabular-nums font-medium">
+                <span key={x.id} className="text-2xs px-1.5 py-0.5 rounded bg-surface-2 tabular-nums font-medium">
                   {String(x.v).padStart(2, '0')}
                   {x.l}
                 </span>
@@ -105,7 +108,7 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
             <span className="flex items-center gap-1">
               {event.online ? (
                 <>
-                  <Globe2 size={11} /> Online
+                  <Globe2 size={11} /> {t('online')}
                 </>
               ) : (
                 <>
@@ -132,7 +135,7 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
               </div>
             )}
             <span className="text-xs text-muted truncate">
-              {event.host?.name ?? event.host?.universityName ?? 'Host'}
+              {event.host?.name ?? event.host?.universityName ?? t('card.host')}
             </span>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { MessageSquare } from 'lucide-react';
@@ -7,11 +8,12 @@ import { api } from '@/lib/api';
 import { useSocket } from '@/providers/SocketProvider';
 import { useChatStore } from '@/stores/chatStore';
 import { RoomList } from '@/components/chat/RoomList';
-import { Conversation } from '@/components/chat/Conversation';
+import { Conversation, type ConversationRoom } from '@/components/chat/Conversation';
 import { NewGroupModal } from '@/components/chat/NewGroupModal';
 import { cn } from '@/lib/utils';
 
 export default function MessagesPage() {
+  const t = useTranslations('chat.empty');
   const qc = useQueryClient();
   const socket = useSocket();
   const setTyping = useChatStore((s) => s.setTyping);
@@ -20,7 +22,7 @@ export default function MessagesPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [groupOpen, setGroupOpen] = useState(false);
 
-  const { data: rooms = [] } = useQuery<any[]>({
+  const { data: rooms = [] } = useQuery<ConversationRoom[]>({
     queryKey: ['rooms'],
     queryFn: async () => (await api.get('/chat/rooms')).data.data
   });
@@ -70,11 +72,11 @@ export default function MessagesPage() {
               className="flex-1 grid place-items-center text-center px-6"
             >
               <div>
-                <div className="mx-auto size-20 rounded-2xl bg-grad-accent shadow-glow grid place-items-center animate-pulse-glow">
+                <div className="mx-auto size-20 rounded-2xl bg-accent grid place-items-center">
                   <MessageSquare size={28} className="text-accent-fg" />
                 </div>
-                <h2 className="mt-6 font-display text-2xl tracking-tighter">Your messages</h2>
-                <p className="mt-1 text-muted text-sm max-w-xs">Pick a conversation, or start a new group.</p>
+                <h2 className="mt-6 font-display text-2xl tracking-tighter">{t('title')}</h2>
+                <p className="mt-1 text-muted text-sm max-w-xs">{t('subtitle')}</p>
               </div>
             </motion.div>
           )}

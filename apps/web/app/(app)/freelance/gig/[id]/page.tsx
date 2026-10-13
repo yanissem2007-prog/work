@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter, useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { ArrowLeft, MessageCircle, Sparkles, Eye, ShoppingBag } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Avatar } from '@/components/ui/Avatar';
@@ -18,6 +19,8 @@ import { PackageCard } from '@/components/freelance/PackageCard';
 import { Stars } from '@/components/freelance/Stars';
 import { useAuthStore } from '@/stores/authStore';
 import { formatRelative } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/errors';
+import { GIG_CATEGORIES, isOneOf } from '@/components/freelance/labels';
 
 interface Pkg {
   tier: 'basic' | 'standard' | 'premium';
@@ -55,6 +58,7 @@ interface Gig {
 }
 
 export default function GigDetailPage() {
+  const t = useTranslations('freelance');
   const { id } = useParams();
   const router = useRouter();
   const me = useAuthStore((s) => s.user);
@@ -73,10 +77,10 @@ export default function GigDetailPage() {
     setSubmitting(true);
     try {
       const r = await api.post(`/freelance/gigs/${gig._id}/order`, { tier: selectedTier, brief });
-      toast.success('Order placed — chat opened with the seller');
+      toast.success(t('gig.orderPlaced'));
       router.push(`/messages?room=${r.data.data.chatRoomId}`);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Failed');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('gig.orderFailed')));
     } finally {
       setSubmitting(false);
     }
@@ -95,7 +99,7 @@ export default function GigDetailPage() {
   return (
     <div className="space-y-8">
       <Link href="/freelance" className="text-xs text-muted hover:text-fg inline-flex items-center gap-1">
-        <ArrowLeft size={12} /> Back to marketplace
+        <ArrowLeft size={12} /> {t('gig.back')}
       </Link>
 
       {/* Hero */}
@@ -126,7 +130,7 @@ export default function GigDetailPage() {
           )}
 
           <Badge variant="soft" className="capitalize mt-5">
-            {gig.category}
+            {isOneOf(GIG_CATEGORIES, gig.category) ? t(`categories.${gig.category}`) : gig.category}
           </Badge>
           <h1 className="mt-3 font-display text-3xl md:text-4xl tracking-tightest leading-tight">{gig.title}</h1>
 
@@ -151,8 +155,8 @@ export default function GigDetailPage() {
             </div>
           </div>
 
-          <Card variant="glass" className="mt-6">
-            <h2 className="font-display text-xl tracking-tighter mb-2">About this service</h2>
+          <Card variant="panel" className="mt-6">
+            <h2 className="font-display text-xl tracking-tighter mb-2">{t('gig.about')}</h2>
             <p className="text-sm text-fg-soft whitespace-pre-wrap leading-relaxed">{gig.description}</p>
             {gig.skills && gig.skills.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
@@ -168,13 +172,13 @@ export default function GigDetailPage() {
           {/* Reviews */}
           <section className="mt-6">
             <div className="flex items-baseline justify-between mb-3">
-              <h2 className="font-display text-xl tracking-tighter">Reviews</h2>
-              <span className="text-eyebrow">{gig.rating.count} total</span>
+              <h2 className="font-display text-xl tracking-tighter">{t('gig.reviews')}</h2>
+              <span className="text-eyebrow">{t('gig.reviewsTotal', { count: gig.rating.count })}</span>
             </div>
             <div className="space-y-3">
               {gig.reviews.length === 0 && (
-                <Card variant="glass" className="text-center py-8">
-                  <p className="text-sm text-muted">No reviews yet — be the first.</p>
+                <Card variant="panel" className="text-center py-8">
+                  <p className="text-sm text-muted">{t('gig.noReviews')}</p>
                 </Card>
               )}
               {gig.reviews.map((r, i) => (
@@ -185,7 +189,7 @@ export default function GigDetailPage() {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.04 }}
                 >
-                  <Card variant="glass">
+                  <Card variant="panel">
                     <div className="flex items-center gap-3">
                       <Avatar src={r.buyer?.avatar} name={r.buyer?.name ?? '—'} size="sm" />
                       <div className="flex-1 min-w-0">
@@ -215,19 +219,19 @@ export default function GigDetailPage() {
               onBuy={() => {
                 setSelectedTier(p.tier);
                 if (!isOwn) setOrderOpen(true);
-                else toast.info('Sellers cannot order their own gig.');
+                else toast.info(t('gig.ownGig'));
               }}
               busy={submitting}
             />
           ))}
           {!isOwn && (
-            <Card variant="glass" className="flex items-center justify-between">
+            <Card variant="panel" className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted">Need clarifications first?</p>
-                <p className="text-sm font-medium">Message the seller</p>
+                <p className="text-xs text-muted">{t('gig.clarifications')}</p>
+                <p className="text-sm font-medium">{t('gig.messageSeller')}</p>
               </div>
-              <Button size="sm" variant="glass">
-                <MessageCircle size={13} /> Contact
+              <Button size="sm" variant="panel">
+                <MessageCircle size={13} /> {t('gig.contact')}
               </Button>
             </Card>
           )}
@@ -235,13 +239,13 @@ export default function GigDetailPage() {
       </motion.div>
 
       {/* Order drawer */}
-      <Sheet open={orderOpen} onOpenChange={setOrderOpen} title="Place your order" side="right" size="md">
+      <Sheet open={orderOpen} onOpenChange={setOrderOpen} title={t('gig.placeOrder')} side="right" size="md">
         <div className="space-y-4 px-1">
-          <Card variant="glass">
-            <p className="text-eyebrow mb-2">Package</p>
+          <Card variant="panel">
+            <p className="text-eyebrow mb-2">{t('gig.package')}</p>
             <p className="font-medium">{selectedPkg.title}</p>
             <p className="text-2xs text-muted">
-              {selectedPkg.deliveryDays} day delivery · {selectedPkg.revisions} revisions
+              {t('gig.packageMeta', { days: selectedPkg.deliveryDays, revisions: selectedPkg.revisions })}
             </p>
             <p className="mt-2 font-display text-2xl tracking-tightest tabular-nums">
               {selectedPkg.price} {selectedPkg.currency ?? 'DZD'}
@@ -250,20 +254,20 @@ export default function GigDetailPage() {
 
           <div>
             <p className="text-eyebrow mb-2 flex items-center gap-1.5">
-              <Sparkles size={11} className="text-accent" /> Brief (optional)
+              <Sparkles size={11} className="text-accent" /> {t('gig.brief')}
             </p>
             <Textarea
               value={brief}
               onChange={(e) => setBrief(e.target.value)}
-              placeholder="Share your project goals, references, deadlines…"
+              placeholder={t('gig.briefPlaceholder')}
               className="min-h-40"
             />
           </div>
 
-          <Button variant="accent" size="lg" magnetic loading={submitting} onClick={placeOrder} className="w-full">
-            Confirm order
+          <Button variant="accent" size="lg" loading={submitting} onClick={placeOrder} className="w-full">
+            {t('gig.confirm')}
           </Button>
-          <p className="text-2xs text-muted text-center">A chat room with the seller opens automatically.</p>
+          <p className="text-2xs text-muted text-center">{t('gig.chatHint')}</p>
         </div>
       </Sheet>
     </div>

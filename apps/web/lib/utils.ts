@@ -3,20 +3,32 @@ import { twMerge } from 'tailwind-merge';
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
-export const formatRelative = (date: string | Date) => {
+/** Active UI locale: the root layout sets <html lang>; falls back to the runtime default. */
+const uiLocale = (): string | undefined =>
+  typeof document !== 'undefined' && document.documentElement.lang ? document.documentElement.lang : undefined;
+
+const RELATIVE_STEPS: Array<[limit: number, unit: Intl.RelativeTimeFormatUnit, size: number]> = [
+  [3600, 'minute', 60],
+  [86400, 'hour', 3600],
+  [604800, 'day', 86400]
+];
+
+/** Short relative time in the UI language: "now", "5 min ago", "il y a 3 h"… Older than a week → date. */
+export const formatRelative = (date: string | Date, locale = uiLocale()) => {
   const d = typeof date === 'string' ? new Date(date) : date;
   const diff = (Date.now() - d.getTime()) / 1000;
-  if (diff < 60) return 'just now';
-  if (diff < 3600) return `${Math.floor(diff / 60)}m`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
-  if (diff < 604800) return `${Math.floor(diff / 86400)}d`;
-  return d.toLocaleDateString();
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
+  if (diff < 60) return rtf.format(0, 'second');
+  for (const [limit, unit, size] of RELATIVE_STEPS) {
+    if (diff < limit) return rtf.format(-Math.floor(diff / size), unit);
+  }
+  return d.toLocaleDateString(locale);
 };
 
 /** Full, accessible timestamp for <time title=…> tooltips and screen readers. */
 export const formatFull = (date: string | Date) => {
   const d = typeof date === 'string' ? new Date(date) : date;
-  return d.toLocaleString(undefined, {
+  return d.toLocaleString(uiLocale(), {
     weekday: 'short',
     year: 'numeric',
     month: 'short',

@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ImagePlus, Globe2, Users2, X, Loader2 } from 'lucide-react';
@@ -16,9 +17,9 @@ interface Media {
 }
 
 const MAX = 4000;
-const NEAR_LIMIT = MAX - 200;
 
 export function PostComposer() {
+  const t = useTranslations('feed');
   const user = useAuthStore((s) => s.user);
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -38,9 +39,9 @@ export function PostComposer() {
       // Refresh both feed caches — /home reads ['home-feed'], /feed reads ['feed'].
       qc.invalidateQueries({ queryKey: ['feed'] });
       qc.invalidateQueries({ queryKey: ['home-feed'] });
-      toast.success('Posted to your network');
+      toast.success(t('composer.posted'));
     },
-    onError: () => toast.error('Could not publish your post')
+    onError: () => toast.error(t('composer.publishFailed'))
   });
 
   // Auto-grow the textarea to fit its content (capped by max-height in CSS).
@@ -82,7 +83,7 @@ export function PostComposer() {
       }
       setMedia((m) => [...m, ...uploaded]);
     } catch {
-      toast.error('Upload failed');
+      toast.error(t('composer.uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -92,14 +93,9 @@ export function PostComposer() {
   const over = content.length > MAX;
 
   return (
-    <div
-      className={cn(
-        'rounded-2xl p-4 transition-shadow duration-normal',
-        focused ? 'glass-strong shadow-glow' : 'glass'
-      )}
-    >
+    <div className={cn('rounded-2xl p-4 transition-shadow duration-normal', focused ? 'panel' : 'panel')}>
       <div className="flex gap-3">
-        <Avatar src={user?.avatar} name={user?.name ?? 'You'} ring />
+        <Avatar src={user?.avatar} name={user?.name ?? t('composer.you')} ring />
         <div className="flex-1 min-w-0">
           <textarea
             ref={taRef}
@@ -111,7 +107,7 @@ export function PostComposer() {
             onKeyDown={onKeyDown}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            placeholder="Share something with your network…"
+            placeholder={t('compose')}
             rows={1}
             className="w-full bg-transparent resize-none outline-none text-[15px] leading-relaxed placeholder:text-muted min-h-[44px]"
           />
@@ -136,7 +132,7 @@ export function PostComposer() {
                     <button
                       onClick={() => setMedia((arr) => arr.filter((_, idx) => idx !== i))}
                       className="absolute top-1 right-1 size-6 grid place-items-center rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
-                      aria-label="Remove media"
+                      aria-label={t('composer.removeMedia')}
                     >
                       <X size={12} />
                     </button>
@@ -157,7 +153,7 @@ export function PostComposer() {
                 onChange={(e) => onFiles(e.target.files)}
               />
               <IconBtn
-                aria-label="Add photo or video"
+                aria-label={t('composer.addMedia')}
                 disabled={uploading || media.length >= 4}
                 onClick={() => fileRef.current?.click()}
               >
@@ -168,7 +164,7 @@ export function PostComposer() {
                 className="ml-1 inline-flex items-center gap-1.5 text-xs text-muted hover:text-fg px-2.5 py-1 rounded-pill border border-border hover:border-border-strong transition-colors"
               >
                 {visibility === 'public' ? <Globe2 size={12} /> : <Users2 size={12} />}
-                {visibility === 'public' ? 'Anyone' : 'Connections'}
+                {visibility === 'public' ? t('composer.visibilityPublic') : t('composer.visibilityConnections')}
               </button>
             </div>
 
@@ -177,19 +173,19 @@ export function PostComposer() {
               <Button
                 size="sm"
                 variant="accent"
-                magnetic
+
                 loading={send.isPending}
                 disabled={!canPost}
                 onClick={() => send.mutate()}
               >
-                Post
+                {t('post')}
               </Button>
             </div>
           </div>
 
           {focused && (
             <p className="mt-2 text-2xs text-muted-2 select-none">
-              <kbd className="font-mono">⌘</kbd>+<kbd className="font-mono">Enter</kbd> to post
+              {t.rich('composer.shortcutHint', { kbd: (chunks) => <kbd className="font-mono">{chunks}</kbd> })}
             </p>
           )}
         </div>

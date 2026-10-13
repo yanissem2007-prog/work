@@ -62,7 +62,7 @@ export function CreateCompanyInline({ defaultName = '', onCreated }: Props) {
   }
 
   return (
-    <Card variant="glass">
+    <Card variant="panel">
       <div className="flex items-start gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent">
           <Building2 size={16} />

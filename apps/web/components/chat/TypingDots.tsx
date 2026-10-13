@@ -1,5 +1,8 @@
 'use client';
+import { useTranslations } from 'next-intl';
+
 export function TypingDots({ name }: { name?: string }) {
+  const t = useTranslations('chat');
   return (
     <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted">
       <span className="inline-flex gap-0.5">
@@ -11,7 +14,7 @@ export function TypingDots({ name }: { name?: string }) {
           />
         ))}
       </span>
-      {name ? `${name} is typing…` : 'Typing…'}
+      {name ? t('typingName', { name }) : t('typingAnon')}
     </div>
   );
 }

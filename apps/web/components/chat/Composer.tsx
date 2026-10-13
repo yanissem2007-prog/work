@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { Paperclip, ImagePlus, Send, Smile, X, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export function Composer({ roomId, onSend }: Props) {
+  const t = useTranslations('chat.composer');
   const socket = useSocket();
   const fileRef = useRef<HTMLInputElement>(null);
   const imgRef = useRef<HTMLInputElement>(null);
@@ -40,8 +42,9 @@ export function Composer({ roomId, onSend }: Props) {
 
   // Typing indicator broadcasting
   useEffect(() => {
+    const typing = typingRef.current;
     return () => {
-      if (typingRef.current.active) socket?.emit('chat:typing', { roomId, typing: false });
+      if (typing.active) socket?.emit('chat:typing', { roomId, typing: false });
     };
   }, [roomId, socket]);
 
@@ -95,7 +98,7 @@ export function Composer({ roomId, onSend }: Props) {
       }
       setAttachments((a) => [...a, ...next]);
     } catch {
-      toast.error('Upload failed');
+      toast.error(t('uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -114,7 +117,7 @@ export function Composer({ roomId, onSend }: Props) {
       }
       onSend();
     } catch {
-      toast.error('Send failed');
+      toast.error(t('sendFailed'));
     }
   }
 
@@ -140,6 +143,7 @@ export function Composer({ roomId, onSend }: Props) {
                 )}
                 <button
                   onClick={() => setAttachments((arr) => arr.filter((_, idx) => idx !== i))}
+                  aria-label={t('removeAttachment')}
                   className="absolute -top-1 -right-1 size-5 grid place-items-center rounded-full bg-black/70 text-white"
                 >
                   <X size={10} />
@@ -167,14 +171,14 @@ export function Composer({ roomId, onSend }: Props) {
           onChange={(e) => uploadFiles(e.target.files, false)}
         />
 
-        <IconBtn onClick={() => imgRef.current?.click()} disabled={uploading} aria-label="Attach image">
+        <IconBtn onClick={() => imgRef.current?.click()} disabled={uploading} aria-label={t('attachImage')}>
           {uploading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}
         </IconBtn>
-        <IconBtn onClick={() => fileRef.current?.click()} disabled={uploading} aria-label="Attach file">
+        <IconBtn onClick={() => fileRef.current?.click()} disabled={uploading} aria-label={t('attachFile')}>
           <Paperclip size={16} />
         </IconBtn>
 
-        <div className="flex-1 glass rounded-2xl px-3 py-1.5 flex items-end gap-2">
+        <div className="flex-1 panel rounded-2xl px-3 py-1.5 flex items-end gap-2">
           <textarea
             ref={taRef}
             value={content}
@@ -186,10 +190,10 @@ export function Composer({ roomId, onSend }: Props) {
               }
             }}
             rows={1}
-            placeholder="Write a message…"
+            placeholder={t('placeholder')}
             className="flex-1 bg-transparent resize-none outline-none text-sm py-1.5 max-h-40"
           />
-          <button className="text-muted hover:text-fg p-1" aria-label="Emoji">
+          <button className="text-muted hover:text-fg p-1" aria-label={t('emoji')}>
             <Smile size={16} />
           </button>
         </div>
@@ -198,10 +202,10 @@ export function Composer({ roomId, onSend }: Props) {
           onClick={send}
           disabled={!content.trim() && attachments.length === 0}
           className={cn(
-            'size-10 grid place-items-center rounded-full bg-grad-accent text-accent-fg shadow-glow transition',
+            'size-10 grid place-items-center rounded-full bg-accent text-accent-fg transition',
             'hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100'
           )}
-          aria-label="Send"
+          aria-label={t('send')}
         >
           <Send size={16} />
         </button>

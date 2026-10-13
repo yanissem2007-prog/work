@@ -5,7 +5,7 @@ import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
 import { HttpError } from '../../middleware/error';
-import { ProjectIdeaModel, PROJECT_KINDS, PROJECT_STATUSES, type ProjectKind } from './projects.model';
+import { ProjectIdeaModel, PROJECT_KINDS, PROJECT_STATUSES } from './projects.model';
 import { generateIdeas, toneOf } from './projects.service';
 import { fetchRepoMetadata } from './github.service';
 

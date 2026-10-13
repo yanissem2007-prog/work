@@ -23,7 +23,9 @@
     "notifications": "Notifications",
     "sectionCareer": "Carrière",
     "sectionNetwork": "Réseau",
-    "sectionYou": "Vous"
+    "sectionYou": "Vous",
+    "level": "Niveau {level}",
+    "replayTour": "Revoir la visite"
   },
   "common": {
     "save": "Enregistrer",
@@ -58,7 +60,110 @@
     "forgotPassword": "Mot de passe oublié ?",
     "noAccount": "Nouveau ici ?",
     "createAccount": "Créer un compte",
-    "haveAccount": "Vous avez déjà un compte ?"
+    "haveAccount": "Vous avez déjà un compte ?",
+    "or": "ou",
+    "enterApp": "Entrer dans WORK",
+    "backToSignIn": "Retour à la connexion",
+    "checkInbox": "Consultez votre boîte de réception.",
+    "login": {
+      "title": "Bon retour.",
+      "subtitle": "Connectez-vous pour poursuivre votre parcours professionnel.",
+      "invalidCredentials": "Identifiants invalides"
+    },
+    "register": {
+      "steps": {
+        "you": "Vous",
+        "account": "Compte",
+        "details": "Détails",
+        "done": "Terminé"
+      },
+      "stepOf": "Étape {current} / {total}",
+      "welcomeTitle": "Bienvenue sur <brand>WORK</brand>.",
+      "welcomeSubtitle": "Indiquez votre profil. Nous adapterons l’expérience.",
+      "roles": {
+        "student": {
+          "label": "Étudiant",
+          "desc": "Trouvez des stages, créez votre CV, apprenez."
+        },
+        "recruiter": {
+          "label": "Recruteur",
+          "desc": "Recrutez les meilleurs talents, rapidement."
+        },
+        "company": {
+          "label": "Entreprise",
+          "desc": "Gérez vos offres et votre page de marque."
+        },
+        "university": {
+          "label": "Université",
+          "desc": "Certifiez vos étudiants, partagez vos formations."
+        }
+      },
+      "accountTitle": "Créez votre compte",
+      "accountSubtitle": "Utilisez votre vrai nom — votre réseau pourra vous trouver.",
+      "passwordHint": "Au moins 8 caractères.",
+      "detailsTitle": "Quelques derniers détails",
+      "detailsStudent": "Dites-nous où vous étudiez.",
+      "detailsCompany": "Quelle entreprise représentez-vous ?",
+      "detailsUniversity": "Quel établissement inscrivez-vous ?",
+      "universityOptional": "Université (facultatif)",
+      "yearOfStudy": "Année d’études",
+      "companyName": "Nom de l’entreprise",
+      "universityName": "Nom de l’université",
+      "headlineOptional": "Titre (facultatif)",
+      "createMyAccount": "Créer mon compte",
+      "doneTitle": "C’est fait.",
+      "doneSubtitle": "Nous avons envoyé un lien de vérification à <strong>{email}</strong>.",
+      "genericError": "Une erreur est survenue"
+    },
+    "validation": {
+      "tooShort": "Trop court",
+      "handleTooShort": "Au moins 3 caractères",
+      "handleFormat": "Lettres minuscules, chiffres et tirets bas",
+      "invalidEmail": "Adresse e-mail invalide",
+      "passwordMin": "Au moins 8 caractères"
+    },
+    "forgot": {
+      "subtitle": "Saisissez votre e-mail et nous vous enverrons un lien de réinitialisation.",
+      "send": "Envoyer le lien",
+      "sentBody": "Si <strong>{email}</strong> est associé à un compte, un lien de réinitialisation est en route. Il expire dans 30 minutes."
+    },
+    "reset": {
+      "title": "Définir un nouveau mot de passe",
+      "subtitle": "Choisissez un mot de passe robuste et facile à retenir.",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmer le mot de passe",
+      "submit": "Réinitialiser le mot de passe",
+      "mismatch": "Les mots de passe ne correspondent pas",
+      "success": "Mot de passe réinitialisé. Veuillez vous connecter.",
+      "invalidLink": "Lien invalide ou expiré"
+    },
+    "verifyEmail": {
+      "verifying": "Vérification de votre e-mail…",
+      "successTitle": "E-mail vérifié.",
+      "successBody": "Votre compte est entièrement activé. Bienvenue à bord.",
+      "failTitle": "Lien invalide ou expiré.",
+      "failBody": "Connectez-vous et demandez un nouvel e-mail de vérification."
+    },
+    "otp": {
+      "eyebrow": "Vérification sécurisée",
+      "sentTo": "Code envoyé à <strong>{email}</strong>",
+      "verifying": "Vérification…",
+      "verified": "Vérifié — ouverture de WORK",
+      "expiresIn": "Expire dans {time}",
+      "expired": "Code expiré",
+      "resend": "Renvoyer",
+      "resendIn": "Renvoyer dans {seconds} s",
+      "submit": "Vérifier et continuer",
+      "warning": "Ne partagez jamais ce code. L’équipe WORK ne vous le demandera jamais.",
+      "noSession": "Aucune session de vérification active.",
+      "wrongCode": "Code incorrect",
+      "failed": "Échec de la vérification",
+      "resent": "Nouveau code envoyé",
+      "resendFailed": "Impossible de renvoyer le code"
+    },
+    "oauth": {
+      "signingIn": "Connexion en cours…"
+    }
   },
   "onboarding": {
     "welcome": {
@@ -76,7 +181,115 @@
     "joinCommunity": "Rejoindre une communauté",
     "postFeed": "Publier dans le fil",
     "generateRoadmap": "Générer une roadmap IA",
-    "chatAi": "Discuter avec l'IA"
+    "chatAi": "Discuter avec l'IA",
+    "stepEyebrow": "Étape {number} · {label}",
+    "skipAria": "Passer l'introduction",
+    "skipHint": "passer",
+    "goToStep": "Aller à l'étape {number}",
+    "previous": "Précédent",
+    "xp": "{xp} XP",
+    "xpGain": "+{xp} XP",
+    "earnAll": "Gagnez <strong>{xp}</strong> XP en les terminant toutes.",
+    "steps": {
+      "welcome": {
+        "eyebrow": "Séquence de démarrage",
+        "title": "Bienvenue sur <accent>WORK</accent>.",
+        "body": "Vous entrez dans le système d'exploitation de votre carrière. Emplois, communautés, IA, gamification — tout au même endroit.",
+        "guide": "Bonjour. Je suis WORK AI. Je vais tout vous montrer en moins de 2 minutes."
+      },
+      "identity": {
+        "eyebrow": "Identité",
+        "title": "Créez votre <accent>identité</accent>.",
+        "body": "Profil, avatar, bio, compétences, portfolio, CV — les recruteurs voient tout.",
+        "guide": "Un profil complet aide les recruteurs à vous repérer."
+      },
+      "jobs": {
+        "eyebrow": "Opportunités",
+        "title": "Découvrez les <accent>offres</accent> qui vous choisissent.",
+        "body": "Parcourez les offres en ligne. L'IA vous propose des correspondances et explique pourquoi chacune vous convient.",
+        "guide": "Arrêtez de faire défiler les sites d'emploi. Laissez les offres venir à vous."
+      },
+      "social": {
+        "eyebrow": "Réseau",
+        "title": "L'univers <accent>social</accent>.",
+        "body": "Publiez, aimez, commentez, republiez, enregistrez. Suivez celles et ceux qui construisent l'avenir.",
+        "guide": "Un réseau se construit dans la durée. Semez avant d'en avoir besoin."
+      },
+      "communities": {
+        "eyebrow": "Communautés",
+        "title": "Trouvez votre <accent>tribu</accent>.",
+        "body": "Des espaces façon Discord avec salons, événements et modération — pour ingénieurs, designers, étudiants et fondateurs.",
+        "guide": "Les meilleures opportunités se trouvent dans la bonne communauté. Rejoignez-en deux aujourd'hui."
+      },
+      "ai": {
+        "eyebrow": "IA",
+        "title": "Votre <accent>copilote</accent> IA.",
+        "body": "Créateur de CV, générateur de roadmap, idées de projets, coach de carrière. Toujours disponible. Toujours sur mesure.",
+        "guide": "Appuyez sur ⌘I n'importe où — je suis à une touche de vous."
+      },
+      "messaging": {
+        "eyebrow": "Messagerie",
+        "title": "Parlez à <accent>tout le monde</accent>.",
+        "body": "Messages privés, discussions de groupe, boîte recruteurs. Réactions, pièces jointes, présence, saisie — tout en temps réel.",
+        "guide": "Contactez directement les recruteurs — fini les candidatures envoyées dans le vide."
+      },
+      "gamification": {
+        "eyebrow": "Progression",
+        "title": "Gagnez des <accent>XP</accent>. Débloquez des badges.",
+        "body": "Chaque action fait progresser votre niveau et votre série — un signal visible qui s'accumule.",
+        "guide": "Vous êtes déjà à <strong><num>{xp}</num> XP</strong> — continuez."
+      },
+      "mission": {
+        "eyebrow": "Première mission",
+        "title": "Votre <accent>première mission</accent> commence maintenant.",
+        "body": "Six actions rapides pour débloquer la plateforme. Chacune rapporte de l'XP. Chacune fait la différence.",
+        "guide": "Dix minutes. Votre futur vous remerciera."
+      }
+    },
+    "scenes": {
+      "systemOnline": "Système en ligne",
+      "yourName": "Votre nom",
+      "identityHeadline": "Ingénieur senior · Alger",
+      "cvScore": "Score IA de votre CV : <b>{score}</b>",
+      "portfolioAttached": "Portfolio joint",
+      "match": "{percent} % de correspondance",
+      "liveRoles": "Offres en ligne",
+      "authorTime": "{name} · {hours} h",
+      "socialPost": "Notre onboarding natif IA est en ligne aujourd'hui. 🚀",
+      "newFollowers": "{count, plural, one {+# nouvel abonné} other {+# nouveaux abonnés}}",
+      "communityMeta": "salons · membres",
+      "aiPrompt": "Propose-moi 5 offres adaptées à mes compétences.",
+      "aiReply": "12 trouvées — les 3 premières correspondent à 92 % à votre profil.",
+      "recruiterMessage": "Bonjour Sara — disponible cette semaine ?",
+      "you": "Vous",
+      "replyThursday": "Jeudi à 15 h ?",
+      "online": "En ligne",
+      "stepComplete": "+{xp} XP — Étape terminée",
+      "streak": "Série : {days, plural, one {# jour} other {# jours}}",
+      "missionUnlocked": "Mission {number} débloquée",
+      "profileXp": "Profil +{xp} XP",
+      "aiGuideReady": "Guide IA prêt",
+      "roles": {
+        "seniorEngineer": "Ingénieur senior",
+        "foundingEngineer": "Ingénieur fondateur",
+        "designEngineer": "Design engineer",
+        "seniorProductDesigner": "Product designer senior",
+        "hrManager": "Responsable RH"
+      },
+      "remote": "Télétravail",
+      "aiRewrote": "Réécrit par l'IA",
+      "bulletsSharpened": "{count, plural, one {# point affiné.} other {# points affinés.}}",
+      "atsReady": "Compatible ATS · {score}/100",
+      "membersShort": "{count} membres",
+      "recruiterPortfolio": "Bonjour Sara — j'adore votre portfolio. Disponible cette semaine ?",
+      "replyYes": "Oui ! Jeudi à 15 h ?",
+      "recruitersViewed": "{count, plural, one {# recruteur a consulté votre profil} other {# recruteurs ont consulté votre profil}}",
+      "cvPrompt": "Réécris mon CV pour un poste de Senior PM.",
+      "cvReply": "{count} points reformulés avec des résultats mesurables.",
+      "founderMeta": "Fondateur · Atlas · {hours} h",
+      "feedPost": "Nous lançons aujourd'hui notre premier onboarding natif IA. L'équipe a assuré. 🚀",
+      "composing": "Rédaction d'une publication…"
+    }
   },
   "feed": {
     "title": "Fil",
@@ -85,7 +298,52 @@
     "trending": "Tendances",
     "forYou": "Pour vous",
     "following": "Abonnements",
-    "newPosts": "{count, plural, =1 {1 nouvelle publication} other {# nouvelles publications}}"
+    "newPosts": "{count, plural, =1 {1 nouvelle publication} other {# nouvelles publications}}",
+    "caughtUp": "{count, plural, =1 {Vous êtes à jour · 1 publication} other {Vous êtes à jour · # publications}}",
+    "trendingSubtitle": "Ce dont tout le monde parle",
+    "suggested": "Suggestions pour vous",
+    "composer": {
+      "posted": "Publié sur votre réseau",
+      "publishFailed": "Impossible de publier votre post",
+      "uploadFailed": "Échec de l'envoi",
+      "you": "Vous",
+      "removeMedia": "Retirer le média",
+      "addMedia": "Ajouter une photo ou une vidéo",
+      "visibilityPublic": "Tout le monde",
+      "visibilityConnections": "Relations",
+      "shortcutHint": "<kbd>⌘</kbd>+<kbd>Entrée</kbd> pour publier"
+    },
+    "card": {
+      "likeFailed": "Impossible de mettre à jour le j'aime",
+      "bookmarkAdded": "Ajouté aux favoris",
+      "bookmarkRemoved": "Retiré des favoris",
+      "bookmarkFailed": "Impossible de mettre à jour les favoris",
+      "reposted": "Republié sur votre réseau",
+      "repostFailed": "Impossible de republier",
+      "shareTitle": "{name} sur WORK",
+      "linkCopied": "Lien copié dans le presse-papiers",
+      "verified": "Vérifié",
+      "options": "Options de la publication",
+      "unlike": "Je n'aime plus",
+      "like": "J'aime",
+      "comments": "Commentaires",
+      "repostedLabel": "Republié",
+      "repost": "Republier",
+      "removeBookmark": "Retirer des favoris",
+      "bookmark": "Ajouter aux favoris",
+      "share": "Partager"
+    },
+    "comments": {
+      "placeholder": "Répondre…",
+      "send": "Envoyer la réponse"
+    },
+    "permalink": {
+      "back": "Retour",
+      "title": "Publication",
+      "notFound": "Publication introuvable",
+      "notFoundHint": "Elle a peut-être été supprimée ou rendue privée.",
+      "backHome": "Retour à l'accueil"
+    }
   },
   "jobs": {
     "title": "Emplois",
@@ -100,7 +358,117 @@
     "applied": "Postulé",
     "save": "Sauvegarder",
     "match": "{n}% de correspondance",
-    "openRoles": "{count, plural, =1 {1 poste ouvert} other {# postes ouverts}}"
+    "openRoles": "{count, plural, =1 {1 poste ouvert} other {# postes ouverts}}",
+    "saved": "Enregistrées",
+    "myApplications": "Mes candidatures",
+    "postJob": "Publier une offre",
+    "loadingEllipsis": "Chargement…",
+    "remoteCount": "{count, plural, other {# à distance}}",
+    "emptyFiltered": "Aucune offre ne correspond à ces filtres.",
+    "emptyFilteredHint": "Essayez de retirer quelques filtres ou d’élargir votre recherche.",
+    "endOfResults": "Fin des résultats · {count, plural, one {# offre} other {# offres}}",
+    "notFound": "Offre introuvable.",
+    "backToJobs": "Retour aux offres",
+    "applicants": "{count, plural, =0 {Aucun candidat} one {# candidat} other {# candidats}}",
+    "posted": "Publiée {time}",
+    "yourMatch": "Votre compatibilité",
+    "manage": "Gérer",
+    "externalLink": "Lien externe",
+    "aboutRole": "À propos du poste",
+    "benefits": "Avantages",
+    "aboutCompany": "À propos de {company}",
+    "employees": "{size} employés",
+    "viewCompany": "Voir l’entreprise",
+    "salaryUpTo": "Jusqu’à {amount}",
+    "clearFilters": "Effacer ({count})",
+    "remoteOnly": "Télétravail uniquement",
+    "jobType": "Type de contrat",
+    "salaryMin": "Salaire (min.)",
+    "salaryAny": "Indifférent",
+    "types": {
+      "full-time": "Temps plein",
+      "part-time": "Temps partiel",
+      "internship": "Stage",
+      "contract": "CDD / Mission"
+    },
+    "levels": {
+      "intern": "Stagiaire",
+      "entry": "Débutant",
+      "mid": "Intermédiaire",
+      "senior": "Senior",
+      "staff": "Expert",
+      "principal": "Principal"
+    },
+    "regions": {
+      "Centre": "Centre",
+      "Est": "Est",
+      "Ouest": "Ouest",
+      "Sud": "Sud",
+      "Hauts-Plateaux": "Hauts-Plateaux"
+    },
+    "jobStatus": {
+      "open": "Ouverte",
+      "closed": "Fermée",
+      "draft": "Brouillon"
+    },
+    "applicationStatus": {
+      "submitted": "Envoyée",
+      "reviewing": "En cours d’examen",
+      "interview": "Entretien",
+      "offer": "Offre",
+      "rejected": "Refusée",
+      "withdrawn": "Retirée"
+    },
+    "applyForm": {
+      "title": "Postuler · {title}",
+      "you": "Vous",
+      "position": "Poste",
+      "cv": "CV",
+      "uploadCv": "Téléversez votre CV",
+      "cvHint": "PDF, DOC, DOCX · 10 Mo max.",
+      "coverLetter": "Lettre de motivation (facultatif)",
+      "coverLetterPlaceholder": "Pourquoi {company} ?",
+      "coverLetterPlaceholderGeneric": "Pourquoi cette équipe ?",
+      "submit": "Envoyer la candidature",
+      "sent": "Candidature envoyée !",
+      "failed": "Impossible de postuler",
+      "uploadFailed": "Échec du téléversement"
+    },
+    "form": {
+      "subtitle": "Touchez des professionnels qualifiés partout en Algérie.",
+      "company": "Entreprise",
+      "jobTitle": "Intitulé du poste",
+      "jobTitlePlaceholder": "Ingénieur produit senior",
+      "descriptionPlaceholder": "Quelles sont les missions du poste ? À quoi ressemble la réussite après 90 jours ?",
+      "type": "Type",
+      "location": "Lieu",
+      "locationPlaceholder": "Alger / Oran / Constantine",
+      "salaryRange": "Fourchette de salaire mensuel (DZD)",
+      "min": "Min.",
+      "max": "Max.",
+      "skillPlaceholder": "Saisissez une compétence, puis Entrée",
+      "publish": "Publier l’offre",
+      "missingFields": "Renseignez l’entreprise, l’intitulé et au moins une courte description",
+      "posted": "Offre publiée",
+      "postFailed": "Impossible de publier l’offre"
+    },
+    "manageTitle": "Vos offres",
+    "manageSubtitle": "Gérez vos annonces et examinez les candidatures.",
+    "newJob": "Nouvelle offre",
+    "manageEmpty": "Aucune offre pour le moment.",
+    "manageEmptyHint": "Publiez votre premier poste et commencez à recruter.",
+    "views": "{count, plural, one {# vue} other {# vues}}",
+    "view": "Voir",
+    "noApplicants": "Aucun candidat pour le moment.",
+    "messageApplicant": "Envoyer un message au candidat",
+    "savedTitle": "Offres enregistrées",
+    "savedSubtitle": "Les postes que vous avez mis de côté.",
+    "savedEmpty": "Rien d’enregistré pour le moment.",
+    "browseJobs": "Parcourir les offres →",
+    "applicationsSubtitle": "Suivez chaque poste auquel vous avez postulé.",
+    "applicationsEmpty": "Aucune candidature pour le moment.",
+    "jobFallback": "Offre",
+    "appliedAgo": "Candidature {time}"
   },
   "communities": {
     "title": "Communautés",
@@ -108,7 +476,85 @@
     "yourCommunities": "Vos communautés",
     "create": "Créer une communauté",
     "join": "Rejoindre",
-    "members": "{count, plural, =1 {1 membre} other {# membres}}"
+    "members": "{count, plural, =1 {1 membre} other {# membres}}",
+    "subtitle": "Trouvez les vôtres. Construisez ensemble.",
+    "open": "Ouvrir",
+    "search": "Rechercher des communautés…",
+    "defaultDescription": "Une communauté.",
+    "notFound": "Introuvable.",
+    "joinCommunity": "Rejoindre la communauté",
+    "pickChannel": "Choisissez un canal",
+    "createModal": {
+      "createFailed": "Impossible de créer la communauté",
+      "title": "Créer une communauté",
+      "description": "Créez un espace pour votre communauté. Trois canaux de départ sont ajoutés pour vous.",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Les passionnés du frontend",
+      "slugLabel": "Identifiant d'URL",
+      "descriptionPlaceholder": "De quoi parle cette communauté ?",
+      "accent": "Couleur d'accent",
+      "visibility": "Visibilité",
+      "public": "Publique",
+      "private": "Privée",
+      "publicHint": "Tout le monde peut rejoindre",
+      "privateHint": "Sur invitation uniquement",
+      "submit": "Créer la communauté"
+    },
+    "channelModal": {
+      "createFailed": "Impossible de créer le canal",
+      "title": "Créer un canal",
+      "type": "Type",
+      "types": {
+        "text": {
+          "label": "Texte",
+          "desc": "Discussion libre"
+        },
+        "announcement": {
+          "label": "Annonces",
+          "desc": "Lecture seule pour les membres"
+        },
+        "resource": {
+          "label": "Ressources",
+          "desc": "Liens, documents, références"
+        },
+        "event": {
+          "label": "Événement",
+          "desc": "Planning + inscriptions"
+        }
+      },
+      "nameLabel": "Nom du canal",
+      "topicLabel": "Sujet (facultatif)",
+      "submit": "Créer le canal"
+    },
+    "channel": {
+      "welcome": "Bienvenue dans #{name}",
+      "start": "C'est le début du canal.",
+      "readOnly": "Canal en lecture seule",
+      "muted": "Vous êtes en sourdine",
+      "uploadFailed": "Échec de l'envoi",
+      "sendFailed": "Échec de l'envoi du message",
+      "cannotSend": "Vous ne pouvez pas envoyer de messages ici.",
+      "removeAttachment": "Retirer la pièce jointe",
+      "attach": "Joindre des fichiers",
+      "placeholder": "Écrire dans #{name}",
+      "send": "Envoyer"
+    },
+    "memberList": {
+      "header": "Membres · {count}",
+      "roles": {
+        "owner": "Propriétaires — {count}",
+        "admin": "Administrateurs — {count}",
+        "moderator": "Modérateurs — {count}",
+        "member": "Membres — {count}"
+      },
+      "manage": "Gérer le membre",
+      "makeModerator": "Nommer modérateur",
+      "makeAdmin": "Nommer administrateur",
+      "demote": "Rétrograder en membre",
+      "mute": "Mettre en sourdine 1 heure",
+      "kick": "Expulser",
+      "ban": "Bannir"
+    }
   },
   "ai": {
     "title": "WORK AI",
@@ -118,22 +564,211 @@
     "newChat": "Nouvelle discussion",
     "stop": "Arrêter",
     "send": "Envoyer",
-    "disclaimer": "WORK AI peut faire des erreurs. Vérifiez les informations importantes."
+    "disclaimer": "WORK AI peut faire des erreurs. Vérifiez les informations importantes.",
+    "streamError": "Une erreur est survenue. Réessaie.",
+    "openFullPage": "Ouvrir en pleine page",
+    "close": "Fermer",
+    "openAssistant": "Ouvrir WORK AI",
+    "askAi": "Demander à l'IA",
+    "you": "Vous",
+    "panelEmptyTitle": "Demandez-moi <accent>n'importe quoi</accent>.",
+    "panelEmptyBody": "Je vois votre profil, les offres disponibles et vos candidatures.",
+    "pageEmptyTitle": "Que puis-je vous aider à <accent>construire</accent> ?",
+    "pageEmptyBody": "Posez toute question liée à votre carrière. Je vois votre profil, vos candidatures et les offres disponibles.",
+    "quick": {
+      "matchJobs": {
+        "label": "Trouver des offres pour moi",
+        "prompt": "Trouve-moi 5 offres qui correspondent à mes compétences."
+      },
+      "rewriteBullets": {
+        "label": "Réécrire les points de mon CV",
+        "prompt": "Réécris un point récent de mon CV avec des résultats mesurables."
+      },
+      "addSkills": {
+        "label": "Compétences à ajouter",
+        "prompt": "Suggère des compétences à ajouter à mon profil pour un poste produit senior."
+      },
+      "interview": {
+        "label": "Préparer un entretien",
+        "prompt": "Aide-moi à préparer un entretien d'embauche : questions probables et comment y répondre."
+      }
+    },
+    "suggestions": {
+      "matchJobs": {
+        "label": "Trouver des offres pour moi",
+        "prompt": "Trouve-moi 5 offres qui correspondent à mes compétences et à mon expérience."
+      },
+      "rewriteCv": {
+        "label": "Réécrire mon CV",
+        "prompt": "Réécris un point récent de mon CV avec des résultats mesurables."
+      },
+      "mockInterview": {
+        "label": "Entretien blanc",
+        "prompt": "Pose-moi une question d'entretien comportemental pour un poste d'ingénieur senior."
+      },
+      "negotiate": {
+        "label": "Négocier mon salaire",
+        "prompt": "Aide-moi à négocier mon offre pour un poste de Senior PM."
+      }
+    },
+    "tools": {
+      "noMatches": "Aucune correspondance pour le moment. Élargir la recherche ?",
+      "matchingJobs": "{count, plural, one {# offre correspondante} other {# offres correspondantes}}",
+      "rewriteSuggestions": "Suggestions de réécriture",
+      "recommendedSkills": "Compétences recommandées",
+      "practiceQuestion": "Question d'entraînement",
+      "profileSnapshot": "Aperçu de votre profil",
+      "latestCv": "Dernier CV · {title}"
+    }
   },
   "settings": {
     "title": "Paramètres",
     "language": "Langue",
-    "languageHint": "Nous avons détecté la langue de votre navigateur. Modifiez-la à tout moment."
+    "languageHint": "Nous avons détecté la langue de votre navigateur. Modifiez-la à tout moment.",
+    "subtitle": "Gérez votre profil, votre compte et vos préférences.",
+    "changeLanguage": "Changer de langue",
+    "languageAutoDetected": "Détectée automatiquement depuis votre navigateur.",
+    "couldNotSave": "Enregistrement impossible",
+    "couldNotUpdate": "Mise à jour impossible",
+    "tabs": {
+      "profile": "Profil",
+      "connections": "Liens",
+      "account": "Compte",
+      "security": "Sécurité",
+      "appearance": "Apparence",
+      "notifications": "Notifications"
+    },
+    "profile": {
+      "desc": "Voici comment vous apparaissez sur WORK.",
+      "saveChanges": "Enregistrer les modifications",
+      "saved": "Profil enregistré",
+      "imageUploaded": "Image importée",
+      "uploadFailed": "Échec de l’import",
+      "changeBanner": "Changer la bannière",
+      "changePhoto": "Changer la photo",
+      "you": "Vous",
+      "fullName": "Nom complet",
+      "headline": "Titre",
+      "headlinePlaceholder": "ex. Ingénieur frontend senior",
+      "location": "Localisation",
+      "locationPlaceholder": "ex. Alger, Algérie",
+      "bio": "Bio",
+      "bioPlaceholder": "Dites aux autres qui vous êtes…",
+      "skills": "Compétences",
+      "addSkill": "Ajouter une compétence…",
+      "removeSkill": "Retirer {skill}",
+      "openToWork": "Disponible",
+      "hiring": "Recrute"
+    },
+    "connections": {
+      "desc": "Liens affichés sur votre profil public.",
+      "save": "Enregistrer les liens",
+      "saved": "Liens enregistrés",
+      "website": "Site web"
+    },
+    "account": {
+      "desc": "Les informations de votre compte.",
+      "email": "E-mail",
+      "username": "Nom d’utilisateur",
+      "role": "Rôle",
+      "viewPublicProfile": "Voir le profil public",
+      "logOut": "Se déconnecter"
+    },
+    "security": {
+      "desc": "Changez votre mot de passe. Vos autres appareils seront déconnectés.",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "confirm": "Confirmer le nouveau mot de passe",
+      "hint": "Au moins 8 caractères.",
+      "submit": "Mettre à jour le mot de passe",
+      "minLength": "Le nouveau mot de passe doit contenir au moins 8 caractères",
+      "mismatch": "Les mots de passe ne correspondent pas",
+      "doesNotMatch": "Ne correspond pas",
+      "changed": "Mot de passe modifié",
+      "changeFailed": "Impossible de modifier le mot de passe"
+    },
+    "appearance": {
+      "desc": "L’apparence de WORK pour vous.",
+      "theme": "Thème",
+      "themeHint": "Choisissez une interface claire ou sombre.",
+      "light": "Clair",
+      "dark": "Sombre",
+      "languageHint": "Langue de l’interface."
+    },
+    "notifications": {
+      "desc": "Choisissez ce qui vous parvient.",
+      "save": "Enregistrer",
+      "saved": "Préférences enregistrées",
+      "pauseAll": "Tout suspendre",
+      "pauseAllHint": "Désactiver temporairement toutes les notifications.",
+      "mutedHours": "En sourdine pendant {count, plural, one {# heure} other {# heures}}",
+      "mutedDays": "En sourdine pendant {count, plural, one {# jour} other {# jours}}",
+      "unmuted": "Sourdine désactivée",
+      "mute": {
+        "off": "Désactivé",
+        "h1": "1 h",
+        "h8": "8 h",
+        "h24": "24 h",
+        "week": "1 semaine"
+      },
+      "groups": {
+        "social": "Social",
+        "messagesJobs": "Messages et emplois",
+        "system": "Système"
+      },
+      "types": {
+        "like": "J’aime sur vos publications",
+        "comment": "Commentaires",
+        "follow": "Nouveaux abonnés",
+        "friend_request": "Demandes de connexion",
+        "message": "Messages privés",
+        "job_match": "Nouvelles offres correspondantes",
+        "application_status": "Suivi des candidatures",
+        "badge_unlocked": "Badges débloqués",
+        "level_up": "Passages de niveau",
+        "system": "Nouveautés du produit"
+      }
+    }
   },
   "notifications": {
     "title": "Notifications",
     "empty": "Vous êtes à jour.",
     "markAllRead": "Tout marquer comme lu",
-    "archiveAll": "Tout archiver"
+    "archiveAll": "Tout archiver",
+    "markRead": "Marquer comme lu",
+    "loading": "Chargement…",
+    "nothingHere": "Rien pour l’instant.",
+    "viewAll": "Voir toutes les notifications →",
+    "unreadCount": "{count, plural, one {# non lue} other {# non lues}}",
+    "allCaughtUp": "Vous êtes à jour",
+    "settings": "Paramètres",
+    "unreadOnly": "Non lues uniquement",
+    "emptyHint": "Les nouvelles activités apparaîtront ici en temps réel.",
+    "categories": {
+      "all": "Toutes",
+      "social": "Social",
+      "messages": "Messages",
+      "jobs": "Emplois",
+      "events": "Événements",
+      "communities": "Communautés",
+      "system": "Système"
+    }
   },
   "errors": {
     "generic": "Une erreur est survenue. Réessayez.",
-    "network": "Erreur réseau. Vérifiez votre connexion."
+    "network": "Erreur réseau. Vérifiez votre connexion.",
+    "page": {
+      "eyebrow": "Erreur",
+      "title": "Quelque chose s’est cassé.",
+      "body": "Un problème est survenu de notre côté. Réessayez ou revenez à l’accueil.",
+      "retry": "Réessayer",
+      "home": "Accueil"
+    },
+    "notFound": {
+      "title": "Perdu dans l’<em>espace</em>.",
+      "body": "Cette page n’existe pas — pas encore.",
+      "cta": "Retour à l’accueil"
+    }
   },
   "landing": {
     "nav": {
@@ -190,8 +825,8 @@
       "body": "D'Alger à Tamanrasset — étudiants, freelances, ingénieurs et porteurs de projet sur une même plateforme. Des opportunités locales, des standards internationaux.",
       "stats": {
         "wilayas": "wilayas couvertes",
-        "hubs": "pôles majeurs",
-        "languages": "en arabe, français & anglais"
+        "regions": "régions : Centre, Est, Ouest, Sud",
+        "languages": "langues, arabe de droite à gauche inclus"
       }
     },
     "jobs": {
@@ -226,10 +861,10 @@
       "wilayaLabel": "Wilaya"
     },
     "metrics": {
-      "roles": "offres ouvertes",
-      "companies": "entreprises qui recrutent",
       "wilayas": "wilayas couvertes",
-      "mentor": "mentor IA"
+      "languages": "langues d'interface, dont l'arabe",
+      "price": "pour les candidats, toujours",
+      "mentor": "agent carrière"
     },
     "closing": {
       "label": "Commencer",
@@ -387,6 +1022,924 @@
         "title": "{count, plural, =1 {Publie 1 brouillon} other {Publie # brouillons}}",
         "why": "Un brouillon n'atteint personne."
       }
+    }
+  },
+  "missions": {
+    "unlocked": "Mission accomplie — {label} · +{xp} XP",
+    "profile": "Profil complété",
+    "cv": "Premier CV créé",
+    "community": "Communauté rejointe",
+    "firstPost": "Première publication",
+    "generateRoadmap": "Feuille de route générée",
+    "aiInteract": "Premier échange avec l’agent"
+  },
+  "chat": {
+    "typingName": "{name} écrit…",
+    "typingAnon": "Écrit…",
+    "composer": {
+      "uploadFailed": "Échec de l'envoi",
+      "sendFailed": "Échec de l'envoi du message",
+      "removeAttachment": "Retirer la pièce jointe",
+      "attachImage": "Joindre une image",
+      "attachFile": "Joindre un fichier",
+      "placeholder": "Écrire un message…",
+      "emoji": "Emoji",
+      "send": "Envoyer"
+    },
+    "rooms": {
+      "newGroup": "Nouveau groupe",
+      "search": "Rechercher des conversations…",
+      "empty": "Aucune conversation pour le moment.",
+      "sayHi": "Dites bonjour 👋"
+    },
+    "newGroup": {
+      "createFailed": "Impossible de créer le groupe",
+      "title": "Nouveau groupe",
+      "nameTitle": "Nommez votre groupe",
+      "selected": "{count, plural, =0 {Aucun sélectionné} one {# sélectionné} other {# sélectionnés}}",
+      "search": "Rechercher des amis…",
+      "empty": "Pas encore d'amis.",
+      "nameLabel": "Nom du groupe",
+      "invited": "{count, plural, one {# membre sera invité.} other {# membres seront invités.}}",
+      "create": "Créer le groupe"
+    },
+    "conversation": {
+      "back": "Retour aux conversations",
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "members": "{count, plural, one {# membre} other {# membres}}",
+      "call": "Appeler",
+      "video": "Appel vidéo",
+      "info": "Infos de la conversation",
+      "start": "C'est le début de votre conversation."
+    },
+    "message": {
+      "file": "Fichier",
+      "edited": "modifié",
+      "react": "Réagir",
+      "more": "Plus"
+    },
+    "empty": {
+      "title": "Vos messages",
+      "subtitle": "Choisissez une conversation ou créez un nouveau groupe."
+    }
+  },
+  "search": {
+    "eyebrow": "Recherche universelle",
+    "title": "Trouvez <em>tout</em> sur WORK.",
+    "placeholder": "Ingénieur frontend senior en télétravail",
+    "aiModeOn": "Mode IA activé",
+    "aiModeOff": "Mode IA désactivé",
+    "aiUnderstood": "Interprétation de l’IA",
+    "intentType": "type : {type}",
+    "intentRewritten": "reformulé : {query}",
+    "all": "Tout",
+    "types": {
+      "jobs": "Emplois",
+      "users": "Personnes",
+      "companies": "Entreprises",
+      "communities": "Communautés",
+      "posts": "Publications",
+      "events": "Événements",
+      "gigs": "Missions"
+    },
+    "noResults": "Aucun résultat pour « {query} ».",
+    "noResultsHint": "Essayez le mode IA pour les requêtes en langage naturel.",
+    "resultCount": "{count, plural, one {# résultat} other {# résultats}}",
+    "overlay": {
+      "placeholder": "Rechercher des emplois, personnes, entreprises, communautés, publications…",
+      "aiSearch": "Recherche IA",
+      "searching": "Recherche…",
+      "emptyHint": "Tapez pour rechercher · ⌘K ouvre ou ferme cette fenêtre",
+      "navigate": "naviguer",
+      "open": "ouvrir",
+      "toggle": "afficher/masquer"
+    }
+  },
+  "shell": {
+    "homeLink": "Accueil WORK",
+    "openSearch": "Ouvrir la recherche",
+    "searchPlaceholder": "Rechercher des personnes, emplois, communautés…",
+    "yourProfile": "Votre profil",
+    "you": "Vous",
+    "user": "Utilisateur",
+    "ai": "IA",
+    "getPro": "Passer à Pro"
+  },
+  "companies": {
+    "writeReview": "Rédiger un avis",
+    "writeReviewLink": "Rédiger un avis →",
+    "founded": "Fondée en {year}",
+    "website": "Site web",
+    "recommendLabel": "recommandent",
+    "reviewsLabel": "{count, plural, one {avis} other {avis}}",
+    "tabs": {
+      "overview": "Aperçu",
+      "jobs": "Offres",
+      "jobsCount": "Offres ({count})",
+      "reviews": "Avis",
+      "reviewsCount": "Avis ({count})"
+    },
+    "about": "À propos",
+    "noDescription": "Pas encore de description.",
+    "ratingDistribution": "Répartition des notes",
+    "breakdown": "Détail",
+    "noOpenRoles": "Aucun poste ouvert pour le moment.",
+    "overall": "Note globale",
+    "reviewsCount": "{count, plural, =0 {Aucun avis} one {# avis} other {# avis}}",
+    "recommendPct": "{pct} % recommandent",
+    "stars": "Étoiles",
+    "reviewsEmpty": "Soyez le premier à partager votre expérience."
+  },
+  "reviews": {
+    "anonymousReviewer": "Auteur anonyme",
+    "tenure": "{years, plural, one {# an dans l’entreprise} other {# ans dans l’entreprise}}",
+    "recommends": "Recommande",
+    "doesNotRecommend": "Ne recommande pas",
+    "quotedTitle": "« {title} »",
+    "pros": "Points forts",
+    "cons": "Points faibles",
+    "advice": "Conseils à la direction",
+    "helpful": "Utile · {count}",
+    "flag": "Signaler",
+    "employment": {
+      "current": "Employé actuel",
+      "former": "Ancien employé",
+      "intern": "Stagiaire",
+      "contractor": "Prestataire"
+    },
+    "dims": {
+      "culture": "Culture et valeurs",
+      "worklife": "Équilibre vie pro / vie perso",
+      "comp": "Rémunération",
+      "management": "Management",
+      "growth": "Évolution de carrière"
+    },
+    "dimsShort": {
+      "culture": "Culture",
+      "worklife": "Équilibre",
+      "comp": "Salaire",
+      "management": "Mgmt",
+      "growth": "Évolution"
+    },
+    "form": {
+      "backTo": "Retour à {name}",
+      "eyebrow": "Partagez votre expérience",
+      "title": "Évaluer cette entreprise",
+      "subtitle": "Des avis sincères aident étudiants et recruteurs à prendre de meilleures décisions.",
+      "overallRating": "Note globale",
+      "outOfFive": "{rating} / 5",
+      "headline": "Titre",
+      "headlinePlaceholder": "ex. « Solide culture technique, rythme soutenu »",
+      "employmentStatus": "Statut",
+      "role": "Poste",
+      "rolePlaceholder": "Ingénieur senior",
+      "tenure": "Ancienneté (années)",
+      "location": "Lieu",
+      "locationPlaceholder": "Télétravail / Alger",
+      "detailedRatings": "Notes détaillées",
+      "prosPlaceholder": "Qu’est-ce qui est bien dans cette entreprise ?",
+      "consPlaceholder": "Qu’est-ce qui l’est moins ?",
+      "advicePlaceholder": "Conseils à la direction (facultatif)",
+      "recommend": "Je recommanderais cette entreprise à un ami",
+      "anonymous": "Publier anonymement",
+      "anonymousHint": "Votre identité ne sera pas affichée, mais WORK conserve un enregistrement interne à des fins de modération.",
+      "publish": "Publier l’avis",
+      "titleRequired": "Ajoutez un titre",
+      "published": "Avis publié",
+      "failed": "Impossible de publier votre avis"
+    }
+  },
+  "matches": {
+    "eyebrow": "Matching d’offres par IA",
+    "heading": "Des postes <accent>choisis pour vous</accent>.",
+    "subtitle": "Évalués selon vos compétences, votre expérience, votre localisation, la fraîcheur des offres et votre activité passée. Explications fournies par WORK AI.",
+    "refresh": "Actualiser",
+    "stats": {
+      "average": "Compatibilité moyenne",
+      "topTier": "Meilleures correspondances",
+      "ranked": "Offres actives classées"
+    },
+    "filters": {
+      "all": "Toutes",
+      "top": "Meilleures (80+)",
+      "remote": "À distance"
+    },
+    "empty": "Aucune correspondance pour le moment.",
+    "emptyHint": "Ajoutez des compétences à votre profil pour obtenir des recommandations.",
+    "skillGaps": "Compétences manquantes",
+    "skillGapsHint": "Ces compétences reviennent le plus souvent dans les postes qui ne vous correspondent pas encore. Ajoutez-les à votre profil ou à votre CV pour obtenir plus de correspondances.",
+    "quickWins": "Actions rapides",
+    "quickWin1": "Ajoutez 3 réalisations chiffrées à votre CV.",
+    "quickWin2": "Activez « Ouvert aux opportunités » sur votre profil.",
+    "quickWin3": "Postulez aujourd’hui à vos 3 meilleures correspondances.",
+    "breakdown": {
+      "skills": "Compétences",
+      "experience": "Expérience",
+      "location": "Lieu",
+      "recency": "Fraîcheur",
+      "interests": "Intérêts"
+    },
+    "matchedSkills": "Compétences en commun",
+    "noOverlap": "Aucune en commun",
+    "gap": "À acquérir",
+    "complete": "Complet",
+    "viewRole": "Voir le poste"
+  },
+  "bookmarks": {
+    "title": "Favoris",
+    "subtitle": "Les publications que vous avez gardées pour plus tard.",
+    "empty": "Rien d’enregistré pour le moment",
+    "emptyHint": "Touchez l’icône de favori sur une publication pour l’enregistrer ici."
+  },
+  "home": {
+    "pickedForYou": "Sélectionné pour vous",
+    "remote": "Télétravail",
+    "peopleToFollow": "Personnes à suivre",
+    "basedOnNetwork": "Selon votre réseau",
+    "communitiesForYou": "Communautés pour vous",
+    "trendingInSpace": "Tendances dans votre domaine",
+    "members": "{count, plural, one {# membre} other {# membres}}",
+    "join": "Rejoindre",
+    "course": "Formation",
+    "generateRoadmap": "Générer une roadmap"
+  },
+  "coach": {
+    "goalTooShort": "Dites-moi ce que vous voulez accomplir",
+    "badge": "Coach carrière IA personnel",
+    "title": "Votre avantage, <accent>accéléré</accent>.",
+    "intro": "Dites-moi votre objectif. Je construis un plan semaine par semaine, puis je fais le point avec vous pour vous accompagner.",
+    "pickFocus": "Choisissez un axe",
+    "foci": {
+      "career": {
+        "label": "Évolution de carrière",
+        "desc": "Promotion, salaire, positionnement"
+      },
+      "learning": {
+        "label": "Plan d'apprentissage",
+        "desc": "Compétences + rythme"
+      },
+      "profile": {
+        "label": "Profil relooké",
+        "desc": "CV, portfolio, visibilité"
+      },
+      "tech": {
+        "label": "Choix techno",
+        "desc": "Sur quelle stack ou quel rôle miser"
+      },
+      "interview": {
+        "label": "Préparation d'entretien",
+        "desc": "Cibles, simulations, récits"
+      }
+    },
+    "focusNames": {
+      "career": "Carrière",
+      "learning": "Apprentissage",
+      "profile": "Profil",
+      "tech": "Tech",
+      "interview": "Entretien"
+    },
+    "yourGoal": "Votre objectif",
+    "goalPlaceholder": "ex. « Décrocher un poste de développeur frontend chez Yassir d'ici 3 mois »",
+    "horizon": "Horizon",
+    "weeks": "{count, plural, one {# semaine} other {# semaines}}",
+    "building": "Création…",
+    "buildPlan": "Créer mon plan",
+    "pastSessions": "Sessions passées",
+    "stepsCount": "{done}/{total} étapes",
+    "allSessions": "Toutes les sessions",
+    "focusCoach": "Coach {focus}",
+    "progress": "Progression",
+    "progressValue": "<strong>{done}</strong> / {total} · {pct} %",
+    "plan": "Plan",
+    "due": "Échéance {when}",
+    "aiInsights": "Analyses IA",
+    "checkInHistory": "Historique des points",
+    "feeling": "{when} · humeur : {mood}",
+    "moods": {
+      "stuck": "Bloqué",
+      "okay": "Correct",
+      "great": "Super"
+    },
+    "weeklyCheckIn": "Point hebdomadaire",
+    "winPlaceholder": "Une réussite cette semaine",
+    "blockPlaceholder": "Qu'est-ce qui vous a bloqué ?",
+    "nextPlaceholder": "Prochaine étape prévue",
+    "sendCheckIn": "Envoyer et obtenir un conseil",
+    "coachLabel": "Coach"
+  },
+  "roadmap": {
+    "goalTooShort": "Dites-moi ce que vous voulez devenir",
+    "badge": "Générateur de roadmap IA",
+    "titleLead": "Dites-moi où vous voulez aller.",
+    "titleAccent": "Je trace l'itinéraire.",
+    "intro": "Obtenez une roadmap par phases avec des étapes mesurables, des projets et des ressources — adaptée à votre niveau et à votre temps.",
+    "prompts": {
+      "fullStack": "Je veux devenir développeur Full Stack",
+      "productDesigner": "Je veux devenir Product Designer senior",
+      "mlEngineer": "Je veux devenir ingénieur ML",
+      "foundingEngineer": "Je veux devenir ingénieur fondateur",
+      "devRel": "Je veux me lancer dans le DevRel"
+    },
+    "levels": {
+      "beginner": "Débutant",
+      "intermediate": "Intermédiaire",
+      "advanced": "Avancé"
+    },
+    "hoursPerWeek": "Heures / semaine",
+    "hoursValue": "{hours} h",
+    "generate": "Générer la roadmap",
+    "yourRoadmaps": "Vos roadmaps",
+    "savedCount": "{count, plural, one {# enregistrée} other {# enregistrées}}",
+    "complete": "Terminée",
+    "allRoadmaps": "Toutes les roadmaps",
+    "roadmapBadge": "Roadmap",
+    "weeks": "{count, plural, one {# semaine} other {# semaines}}",
+    "progress": "Progression",
+    "progressValue": "{done} / {total} étapes · {pct} %",
+    "careerPaths": "Carrières accessibles",
+    "finalProject": "Projet final",
+    "phaseLabel": "Phase {number} · {weeks, plural, one {# semaine} other {# semaines}}"
+  },
+  "friends": {
+    "tabs": {
+      "friends": "Amis",
+      "requests": "Demandes",
+      "discover": "Découvrir"
+    },
+    "count": "{count, plural, one {# ami} other {# amis}}",
+    "countUnknown": "— amis",
+    "emptyFriends": "Pas encore d'amis. Essayez l'onglet Découvrir.",
+    "emptyRequests": "Aucune demande en attente.",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "addFriend": "Ajouter en ami"
+  },
+  "profile": {
+    "notFound": "Introuvable.",
+    "editProfile": "Modifier le profil",
+    "defaultHeadline": "Membre de WORK",
+    "joined": "Inscription : {time}",
+    "followingCount": "{count, plural, other {<b>#</b> <muted>abonnements</muted>}}",
+    "followersCount": "{count, plural, one {<b>#</b> <muted>abonné</muted>} other {<b>#</b> <muted>abonnés</muted>}}",
+    "openToWork": "Disponible",
+    "hiring": "Recrute",
+    "tabs": {
+      "posts": "Publications",
+      "about": "À propos",
+      "experience": "Expérience",
+      "education": "Formation",
+      "portfolio": "Portfolio",
+      "cv": "CV"
+    },
+    "empty": {
+      "posts": "Aucune publication pour le moment.",
+      "about": "Rien ici pour le moment.",
+      "experience": "Aucune expérience ajoutée.",
+      "education": "Aucune formation ajoutée.",
+      "portfolio": "Aucun élément de portfolio.",
+      "cv": "Aucun CV pour le moment."
+    },
+    "present": "Aujourd'hui",
+    "visit": "Visiter"
+  },
+  "cv": {
+    "dashboard": {
+      "subtitle": "Un CV qui s'écrit presque tout seul.",
+      "newCv": "Nouveau CV",
+      "emptyTitle": "Créez votre premier CV en quelques minutes.",
+      "emptySubtitle": "Choisissez un modèle. L'IA rédige les points clés. Exportez en PDF.",
+      "createFirst": "Créer mon CV",
+      "edited": "Modifié : {time}",
+      "duplicate": "Dupliquer",
+      "open": "Ouvrir",
+      "confirmDelete": "Supprimer ce CV ?"
+    },
+    "public": {
+      "notFound": "CV introuvable.",
+      "print": "Imprimer"
+    },
+    "editor": {
+      "autosaveFailed": "Échec de l'enregistrement automatique",
+      "linkCopied": "Lien public copié",
+      "back": "Retour à mes CV",
+      "titleLabel": "Titre du CV",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "allSaved": "Toutes les modifications sont enregistrées",
+      "share": "Partager",
+      "exportPdf": "Exporter en PDF",
+      "template": "Modèle",
+      "templates": {
+        "minimal": "Minimal",
+        "editorial": "Éditorial",
+        "brutalist": "Brutaliste",
+        "mono": "Mono"
+      },
+      "accent": "Couleur d'accent",
+      "addSection": "Ajouter une section"
+    },
+    "sectionTypes": {
+      "personal": "Informations personnelles",
+      "summary": "Résumé",
+      "experience": "Expérience",
+      "education": "Formation",
+      "skills": "Compétences",
+      "projects": "Projets",
+      "certifications": "Certifications",
+      "languages": "Langues",
+      "links": "Liens"
+    },
+    "sectionEditor": {
+      "aiFailed": "La suggestion de l'IA a échoué",
+      "sectionTitle": "Titre de la section",
+      "toggleVisibility": "Afficher ou masquer",
+      "collapse": "Réduire la section",
+      "expand": "Développer la section",
+      "removeSection": "Supprimer la section",
+      "summaryPlaceholder": "Un résumé percutant en deux phrases…",
+      "aiRewrite": "Réécrire avec l'IA",
+      "company": "Entreprise",
+      "role": "Poste",
+      "start": "Début",
+      "end": "Fin",
+      "currentlyWorking": "J'occupe actuellement ce poste",
+      "experiencePlaceholder": "Qu'avez-vous accompli ? Chiffrez vos résultats.",
+      "aiBullets": "Points clés par l'IA",
+      "remove": "Retirer",
+      "addExperience": "Ajouter une expérience",
+      "school": "Établissement",
+      "degree": "Diplôme",
+      "field": "Domaine",
+      "addEducation": "Ajouter une formation",
+      "projectTitle": "Titre du projet",
+      "urlOptional": "URL (facultatif)",
+      "projectPlaceholder": "Qu'a-t-il de particulier ?",
+      "addProject": "Ajouter un projet",
+      "label": "Libellé",
+      "url": "URL",
+      "addLink": "Ajouter un lien",
+      "fullName": "Nom complet",
+      "headline": "Titre professionnel",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "location": "Localisation",
+      "website": "Site web",
+      "skillPlaceholder": "Saisissez une compétence, puis Entrée",
+      "aiSkills": "Compétences suggérées par l'IA"
+    }
+  },
+  "map": {
+    "ariaLabel": "Villes algériennes sur WORK",
+    "cities": {
+      "alger": "Alger",
+      "oran": "Oran",
+      "constantine": "Constantine",
+      "annaba": "Annaba",
+      "tlemcen": "Tlemcen",
+      "setif": "Sétif",
+      "bechar": "Béchar",
+      "ouargla": "Ouargla",
+      "tamanrasset": "Tamanrasset"
+    }
+  },
+  "badges": {
+    "rarity": {
+      "common": "Commun",
+      "rare": "Rare",
+      "epic": "Épique",
+      "legendary": "Légendaire"
+    }
+  },
+  "events": {
+    "hostCta": "Organiser un événement",
+    "hostedBy": "Organisé par",
+    "online": "En ligne",
+    "typePlural": {
+      "hackathon": "Hackathons",
+      "workshop": "Ateliers",
+      "conference": "Conférences",
+      "meetup": "Meetups",
+      "webinar": "Webinaires"
+    },
+    "type": {
+      "hackathon": "Hackathon",
+      "workshop": "Atelier",
+      "conference": "Conférence",
+      "meetup": "Meetup",
+      "webinar": "Webinaire"
+    },
+    "scope": {
+      "upcoming": "À venir",
+      "live": "En direct",
+      "past": "Passés"
+    },
+    "list": {
+      "eyebrow": "Événements & hackathons",
+      "title": "Là où les carrières <accent>se jouent en direct</accent>.",
+      "subtitle": "Hackathons, ateliers, conférences et meetups organisés par des communautés et des universités. Inscrivez-vous en un clic, recevez des rappels, ne manquez rien.",
+      "yourEvents": "Vos événements",
+      "upcomingCount": "{count, plural, one {# à venir} other {# à venir}}",
+      "browse": "Parcourir",
+      "emptyTitle": "Rien pour le moment.",
+      "emptyBody": "Essayez une autre période ou soyez le premier à organiser."
+    },
+    "countdown": {
+      "ended": "Terminé",
+      "liveNow": "En direct",
+      "days": "jours",
+      "hours": "h",
+      "minutes": "min",
+      "seconds": "s",
+      "daysShort": "j",
+      "hoursShort": "h",
+      "minutesShort": "m",
+      "secondsShort": "s"
+    },
+    "card": {
+      "live": "En direct",
+      "host": "Organisateur"
+    },
+    "create": {
+      "title": "Créer un événement",
+      "subtitle": "Hackathons, ateliers, conférences — rassemblez votre communauté.",
+      "hostCommunity": "Une communauté",
+      "hostYou": "Vous",
+      "community": "Communauté",
+      "noAdminCommunities": "Vous n’êtes administrateur d’aucune communauté pour le moment.",
+      "titleLabel": "Titre",
+      "titlePlaceholder": "WORK x Yassir — Hackathon 48 h",
+      "typeLabel": "Type",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "De quoi parle l’événement ? Programme ? Public visé ?",
+      "bannerLabel": "URL de l’image de bannière (facultatif)",
+      "onlineEvent": "Événement en ligne",
+      "meetingUrl": "Lien de la réunion",
+      "location": "Lieu",
+      "locationPlaceholder": "Alger / The Block · 12 rue X",
+      "startsAt": "Début",
+      "endsAt": "Fin",
+      "capacity": "Capacité (0 = illimitée)",
+      "prizesOptional": "Prix (facultatif)",
+      "prizeTitle": "Titre",
+      "prizeValue": "Valeur",
+      "removePrize": "Supprimer le prix",
+      "addPrize": "Ajouter un prix",
+      "tags": "Tags",
+      "tagPlaceholder": "Saisissez un tag, puis Entrée",
+      "publish": "Publier l’événement",
+      "requiredFields": "Le titre, le début et la fin sont obligatoires",
+      "pickCommunity": "Choisissez une communauté organisatrice"
+    },
+    "detail": {
+      "rsvpSaved": "Inscription enregistrée",
+      "allEvents": "Tous les événements",
+      "cancelled": "Annulé",
+      "goingCount": "{going, plural, one {# participant} other {# participants}}",
+      "goingWithCapacity": "{going, plural, one {# participant} other {# participants}} / {capacity}",
+      "wrapsIn": "Se termine dans",
+      "startsIn": "Commence dans",
+      "joinNow": "Rejoindre",
+      "about": "À propos",
+      "prizes": "Prix",
+      "speakers": "Intervenants",
+      "rules": "Règlement",
+      "sponsors": "Sponsors",
+      "rsvp": "Inscription",
+      "cancelledNotice": "Cet événement a été annulé.",
+      "myStatus": {
+        "going": "Vous participez",
+        "maybe": "Vous participerez peut-être",
+        "waitlist": "Sur liste d’attente"
+      },
+      "changeToMaybe": "Passer à « peut-être »",
+      "changeToGoing": "Passer à « je participe »",
+      "imGoing": "Je participe",
+      "maybe": "Peut-être",
+      "statGoing": "Inscrits",
+      "statMaybe": "Peut-être",
+      "statWaitlist": "Attente",
+      "hostType": {
+        "community": "Communauté",
+        "university": "Université",
+        "user": "Membre"
+      },
+      "attendingCount": "{count, plural, one {# participant} other {# participants}}",
+      "organizerTools": "Outils de l’organisateur",
+      "managing": "Vous gérez cet événement.",
+      "editEvent": "Modifier l’événement"
+    },
+    "announcements": {
+      "title": "Annonces",
+      "placeholder": "Partagez une mise à jour avec tous les participants…",
+      "publishToAll": "Publier à tous les participants",
+      "publishToFeed": "Publier dans le fil",
+      "empty": "Aucune annonce pour le moment.",
+      "posted": "Annonce publiée"
+    }
+  },
+  "projects": {
+    "eyebrow": "Idées de projets IA",
+    "title": "Construisez le projet qui <accent>décroche le poste</accent>.",
+    "subtitle": "Indiquez votre objectif de carrière, choisissez les types souhaités et obtenez des idées réalisables adaptées à vos compétences.",
+    "goalLabel": "Votre objectif de carrière (facultatif)",
+    "goalPlaceholder": "ex. « Ingénieur frontend senior en design systems »",
+    "filterKinds": "Filtrer par type (facultatif)",
+    "generating": "Génération…",
+    "generate": "Générer des idées",
+    "ideasGenerated": "Idées générées",
+    "empty": "Aucune idée pour le moment — générez votre première série.",
+    "estimatedWeeks": "~{count, plural, one {# semaine} other {# semaines}}",
+    "build": "Réaliser",
+    "markBuilt": "Marquer comme réalisé",
+    "shipped": "Livré",
+    "reconnectRepo": "Reconnecter le dépôt",
+    "connectGithub": "Connecter GitHub",
+    "openRepo": "Ouvrir le dépôt",
+    "kind": {
+      "portfolio": "Portfolio",
+      "github": "Open source",
+      "startup": "Startup",
+      "challenge": "Défi",
+      "realworld": "Cas réel"
+    },
+    "status": {
+      "all": "Tous",
+      "suggested": "Suggéré",
+      "saved": "Enregistré",
+      "inProgress": "En cours",
+      "built": "Réalisé"
+    },
+    "difficulty": {
+      "easy": "Facile",
+      "medium": "Moyen",
+      "hard": "Difficile",
+      "extreme": "Extrême"
+    },
+    "github": {
+      "title": "Connecter un dépôt GitHub",
+      "description": "Collez une URL ou propriétaire/dépôt pour remplir automatiquement la stack, les sujets et le lien de démo.",
+      "placeholder": "vercel/next.js  ou  https://github.com/…",
+      "preview": "Aperçu",
+      "loadFailed": "Impossible de charger le dépôt",
+      "attached": "Dépôt GitHub associé",
+      "openOnGithub": "Ouvrir sur GitHub",
+      "updated": "Mis à jour {time}",
+      "readmeExcerpt": "Extrait du README",
+      "attach": "Associer au projet",
+      "tip": "Astuce : définissez <code>GITHUB_TOKEN</code> sur l’API pour lever la limite de requêtes publique."
+    }
+  },
+  "stats": {
+    "eyebrow": "Vos statistiques",
+    "title": "Gardez votre <accent>série en vie</accent>.",
+    "streakDays": "{count, plural, one {# jour} other {# jours}}",
+    "currentStreak": "Série actuelle · record {best}",
+    "badgesUnlocked": "Badges débloqués",
+    "badges": "Badges",
+    "badgesProgress": "{owned} obtenus · {remaining} restants",
+    "recentActivity": "Activité récente",
+    "eventsCount": "{count, plural, one {# événement} other {# événements}}",
+    "noActivity": "Aucune activité pour le moment — continuez.",
+    "xpGain": "+{xp} XP",
+    "leaderboard": "Classement",
+    "topCount": "Top {count}",
+    "levelBadges": "Niv. {level} · {badges, plural, one {# badge} other {# badges}}",
+    "xpTotal": "{xp} XP"
+  },
+  "trending": {
+    "eyebrow": "Tendances",
+    "title": "Ce qui <accent>monte en ce moment</accent>.",
+    "subtitle": "Dernières 24 heures · actualisé chaque minute.",
+    "live": "En direct · {time}",
+    "stat": {
+      "engagements": "Interactions",
+      "newApplications": "Nouvelles candidatures",
+      "newJoins": "Nouvelles adhésions"
+    },
+    "section": {
+      "posts": {
+        "title": "Publications tendance",
+        "subtitle": "Vitesse d’engagement"
+      },
+      "jobs": {
+        "title": "Offres tendance",
+        "subtitle": "Vitesse de candidature"
+      },
+      "skills": {
+        "title": "Compétences tendance",
+        "subtitle": "Offres + publications"
+      },
+      "tech": {
+        "title": "Technologies tendance",
+        "subtitle": "Mentions sur toute la plateforme"
+      },
+      "communities": {
+        "title": "Communautés tendance",
+        "subtitle": "Croissance la plus rapide"
+      }
+    },
+    "perDay": "+{count} / 24 h",
+    "mentions": "{jobs, plural, one {# offre} other {# offres}} · {posts, plural, one {# publication} other {# publications}}",
+    "members": "{count, plural, one {# membre} other {# membres}}"
+  },
+  "freelance": {
+    "price": "{price} DA",
+    "categories": {
+      "all": "Tout",
+      "design": "Design",
+      "development": "Développement",
+      "editing": "Montage",
+      "writing": "Rédaction",
+      "marketing": "Marketing"
+    },
+    "tiers": {
+      "basic": "Basique",
+      "standard": "Standard",
+      "premium": "Premium"
+    },
+    "orderStatus": {
+      "pending": "En attente",
+      "in_progress": "En cours",
+      "delivered": "Livrée",
+      "completed": "Terminée",
+      "cancelled": "Annulée"
+    },
+    "gigStatus": {
+      "draft": "Brouillon",
+      "published": "Publié",
+      "paused": "En pause"
+    },
+    "browse": {
+      "eyebrow": "Marketplace freelance",
+      "title": "Recrutez des <accent>talents</accent> · vendez vos compétences.",
+      "subtitle": "Des étudiants freelances en design, code, montage, rédaction et marketing.",
+      "searchPlaceholder": "De quoi avez-vous besoin ?",
+      "becomeSeller": "Devenir vendeur",
+      "dashboard": "Tableau de bord",
+      "categories": "Catégories",
+      "sort": "Trier",
+      "sorts": {
+        "relevance": "Pertinence",
+        "rating": "Mieux notés",
+        "price": "Prix le plus bas",
+        "delivery": "Plus rapides"
+      },
+      "emptyTitle": "Aucun service pour l’instant.",
+      "emptyHint": "Essayez une autre catégorie — ou soyez le premier à en proposer un."
+    },
+    "card": {
+      "daysShort": "{days} j",
+      "from": "À partir de"
+    },
+    "package": {
+      "delivery": "{days, plural, one {Livraison en # jour} other {Livraison en # jours}}",
+      "revisions": "{count, plural, one {# révision} other {# révisions}}",
+      "continue": "Continuer ({price} DA)"
+    },
+    "stars": {
+      "label": "{count, plural, one {# étoile} other {# étoiles}}"
+    },
+    "new": {
+      "eyebrow": "Devenir vendeur",
+      "title": "Créer un service",
+      "subtitle": "Un bon titre, une description claire, trois offres — c’est tout.",
+      "titleLabel": "Titre",
+      "titlePlaceholder": "Je conçois une landing page SaaS premium en 5 jours",
+      "category": "Catégorie",
+      "description": "Description",
+      "descriptionPlaceholder": "Qu’obtient l’acheteur ? Quels résultats ? Qu’est-ce qui est inclus ou non ?",
+      "coverLabel": "URL de l’image de couverture (facultatif)",
+      "skills": "Compétences",
+      "skillPlaceholder": "Saisissez une compétence, puis Entrée",
+      "removeSkill": "Retirer {skill}",
+      "packages": "Offres",
+      "packageTitle": "Titre de l’offre",
+      "packageDescription": "Que contient cette offre ?",
+      "priceLabel": "Prix (DA)",
+      "currencyShort": "DA",
+      "days": "Jours",
+      "revisions": "Révisions",
+      "features": "Inclus",
+      "removeFeature": "Retirer l’élément",
+      "addFeature": "Ajouter un élément",
+      "publish": "Publier le service",
+      "tooShort": "Ajoutez un titre et une description plus longs.",
+      "publishFailed": "Impossible de publier votre service",
+      "starter": {
+        "basic": "Essentiel",
+        "standard": "Offre complète",
+        "premium": "Premium"
+      }
+    },
+    "dashboard": {
+      "title": "Tableau de bord vendeur",
+      "subtitle": "Vos services, commandes et revenus.",
+      "newService": "Nouveau service",
+      "revenue": "Revenus",
+      "orders": "Commandes",
+      "views": "Vues",
+      "avgRating": "Note moyenne",
+      "funnel": "Suivi des commandes",
+      "yourServices": "Vos services",
+      "servicesCount": "{published} publiés · {total} au total",
+      "noServices": "Aucun service pour l’instant.",
+      "createFirst": "Créez votre premier service →",
+      "viewsCount": "{count, plural, one {# vue} other {# vues}}",
+      "fromPrice": "À partir de <price>{amount} DA</price>",
+      "recentOrders": "Commandes récentes",
+      "viewAll": "Tout voir",
+      "noOrders": "Aucune commande pour l’instant.",
+      "orderFallback": "Commande"
+    },
+    "orders": {
+      "title": "Commandes",
+      "subtitle": "Suivez tout ce que vous avez acheté ou vendu.",
+      "roles": {
+        "buyer": "En tant qu’acheteur",
+        "seller": "En tant que vendeur"
+      },
+      "empty": "Aucune commande pour l’instant.",
+      "browse": "Parcourir la marketplace →",
+      "chat": "Discuter",
+      "complete": "Terminer",
+      "leaveReview": "Laisser un avis",
+      "completed": "Commande terminée",
+      "completeFailed": "Impossible de terminer la commande",
+      "reviewTitle": "Laisser un avis",
+      "rating": "Note",
+      "reviewPlaceholder": "Racontez aux autres acheteurs comment ça s’est passé…",
+      "submitReview": "Envoyer l’avis",
+      "reviewSubmitted": "Avis envoyé",
+      "reviewFailed": "Impossible d’envoyer votre avis"
+    },
+    "gig": {
+      "back": "Retour à la marketplace",
+      "about": "À propos de ce service",
+      "reviews": "Avis",
+      "reviewsTotal": "{count} au total",
+      "noReviews": "Aucun avis pour l’instant — soyez le premier.",
+      "orderPlaced": "Commande passée — discussion ouverte avec le vendeur",
+      "orderFailed": "Impossible de passer votre commande",
+      "ownGig": "Les vendeurs ne peuvent pas commander leur propre service.",
+      "clarifications": "Besoin de précisions d’abord ?",
+      "messageSeller": "Écrire au vendeur",
+      "contact": "Contacter",
+      "placeOrder": "Passer votre commande",
+      "package": "Offre",
+      "packageMeta": "{days, plural, one {Livraison en # jour} other {Livraison en # jours}} · {revisions, plural, one {# révision} other {# révisions}}",
+      "brief": "Brief (facultatif)",
+      "briefPlaceholder": "Décrivez vos objectifs, références, délais…",
+      "confirm": "Confirmer la commande",
+      "chatHint": "Une discussion avec le vendeur s’ouvre automatiquement."
+    }
+  },
+  "ui": {
+    "close": "Fermer",
+    "panel": "Panneau",
+    "toggleTheme": "Changer de thème",
+    "skipToContent": "Aller au contenu",
+    "commandPalette": {
+      "placeholder": "Rechercher ou aller à…",
+      "empty": "Aucun résultat.",
+      "navigation": "Navigation",
+      "openFeed": "Ouvrir le fil",
+      "browseJobs": "Parcourir les offres d’emploi",
+      "openMessages": "Ouvrir les messages"
+    },
+    "oauthButtons": {
+      "continueWith": "Continuer avec {provider}"
+    },
+    "levelBar": {
+      "level": "Niv. {level}",
+      "totalXp": "{xp} XP",
+      "toNext": "{current} / {needed} avant le niv. {level}"
+    },
+    "xpToaster": {
+      "levelUp": "🎉 Niveau supérieur — Niv. {level}",
+      "badgeUnlocked": "🏆 Badge débloqué — {name}"
+    },
+    "mobileDock": {
+      "chat": "Discussions",
+      "me": "Moi"
+    },
+    "notificationRow": {
+      "someone": "Quelqu’un",
+      "grouped": "<b>{name}</b> et <b>{count, plural, one {# autre personne} other {# autres personnes}}</b>"
+    },
+    "timelineNode": {
+      "markDone": "Marquer comme fait",
+      "markNotDone": "Marquer comme non fait",
+      "weeksShort": "{weeks} sem.",
+      "kinds": {
+        "skill": "Compétence",
+        "project": "Projet",
+        "resource": "Ressource",
+        "milestone": "Étape clé"
+      }
+    },
+    "cvTemplate": {
+      "yourName": "Votre nom"
     }
   }
 }

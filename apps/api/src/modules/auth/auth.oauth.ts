@@ -1,6 +1,7 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
-import { Strategy as GitHubStrategy } from 'passport-github2';
+import { Strategy as GitHubStrategy, type Profile as GitHubProfile } from 'passport-github2';
+import type { VerifyCallback } from 'passport-oauth2';
 import { env } from '../../config/env';
 import { authService } from './auth.service';
 
@@ -48,7 +49,7 @@ export function initOAuth() {
           callbackURL: `${env.OAUTH_CALLBACK_BASE}/github/callback`,
           scope: ['user:email']
         },
-        async (_at: string, _rt: string, profile: any, done: (err: any, user?: any) => void) => {
+        async (_at: string, _rt: string, profile: GitHubProfile, done: VerifyCallback) => {
           try {
             const email = profile.emails?.[0]?.value ?? `${profile.username}@users.noreply.github.com`;
             const user = await authService.upsertFromOAuth({

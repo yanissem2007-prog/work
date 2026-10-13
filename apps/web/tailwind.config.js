@@ -74,7 +74,6 @@ module.exports = {
         md: 'var(--shadow-md)',
         lg: 'var(--shadow-lg)',
         xl: 'var(--shadow-xl)',
-        glow: 'var(--shadow-glow)',
         inset: 'var(--shadow-inset)'
       },
       backdropBlur: {
@@ -97,12 +96,6 @@ module.exports = {
         normal: '260ms',
         slow: '480ms',
         cinematic: '1200ms'
-      },
-      backgroundImage: {
-        'grad-accent': 'var(--grad-accent)',
-        'grad-aurora': 'var(--grad-aurora)',
-        'grad-mesh': 'var(--grad-mesh)',
-        'grad-shine': 'var(--grad-shine)'
       }
     }
   },

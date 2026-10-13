@@ -1,6 +1,7 @@
 'use client';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -26,134 +27,43 @@ import { SCENES } from './StepScenes';
 import { Particles } from '@/components/effects/Particles';
 import { cn } from '@/lib/utils';
 
-interface StepDef {
-  id: string;
-  eyebrow: string;
-  title: React.ReactNode;
-  body: string;
-  guide: string;
-}
+type StepId =
+  'welcome' | 'identity' | 'jobs' | 'social' | 'communities' | 'ai' | 'messaging' | 'gamification' | 'mission';
 
-const STEPS: StepDef[] = [
-  {
-    id: 'welcome',
-    eyebrow: 'Step 01 · Boot sequence',
-    title: (
-      <>
-        Welcome to <span className="text-accent italic">WORK</span>.
-      </>
-    ),
-    body: "You're entering the operating system for your career. Jobs, communities, AI, gamification — all in one place.",
-    guide: "Hi. I'm WORK AI. I'll walk you through everything in under 2 minutes."
-  },
-  {
-    id: 'identity',
-    eyebrow: 'Step 02 · Identity',
-    title: (
-      <>
-        Create your <span className="text-accent italic">identity</span>.
-      </>
-    ),
-    body: 'Profile, avatar, bio, skills, portfolio, CV — recruiters see all of it.',
-    guide: 'A complete profile gets 3.4× more recruiter views.'
-  },
-  {
-    id: 'jobs',
-    eyebrow: 'Step 03 · Opportunities',
-    title: (
-      <>
-        Discover <span className="text-accent italic">jobs</span> that pick you.
-      </>
-    ),
-    body: 'Search 240k+ live roles. AI surfaces matches with explanations — you stay in the top 0.1%.',
-    guide: 'Stop scrolling job boards. Let the boards scroll to you.'
-  },
-  {
-    id: 'social',
-    eyebrow: 'Step 04 · Network',
-    title: (
-      <>
-        The <span className="text-accent italic">social</span> universe.
-      </>
-    ),
-    body: 'Post, like, comment, repost, bookmark. Follow the people building what comes next.',
-    guide: 'Networks compound. Plant seeds before you need them.'
-  },
-  {
-    id: 'communities',
-    eyebrow: 'Step 05 · Communities',
-    title: (
-      <>
-        Find your <span className="text-accent italic">tribe</span>.
-      </>
-    ),
-    body: 'Discord-style spaces with channels, events, and moderation — for engineers, designers, students, founders.',
-    guide: 'The best opportunities live inside the right community. Join two today.'
-  },
-  {
-    id: 'ai',
-    eyebrow: 'Step 06 · AI',
-    title: (
-      <>
-        Your AI <span className="text-accent italic">copilot</span>.
-      </>
-    ),
-    body: 'CV builder, roadmap generator, project ideas, career coach. Always on. Always tailored.',
-    guide: 'Hit ⌘I anywhere — I am one keystroke away.'
-  },
-  {
-    id: 'messaging',
-    eyebrow: 'Step 07 · Messaging',
-    title: (
-      <>
-        Talk to <span className="text-accent italic">anyone</span>.
-      </>
-    ),
-    body: 'DMs, group chats, recruiter inbox. Reactions, attachments, presence, typing — all real-time.',
-    guide: "Recruiters here actually reply. The platform punishes the ones who don't."
-  },
-  {
-    id: 'gamification',
-    eyebrow: 'Step 08 · Progress',
-    title: (
-      <>
-        Earn <span className="text-accent italic">XP</span>. Unlock badges.
-      </>
-    ),
-    body: 'Every action moves your level and streak — visible signal that compounds.',
-    guide: "You're already at "
-  },
-  {
-    id: 'mission',
-    eyebrow: 'Step 09 · First mission',
-    title: (
-      <>
-        Your <span className="text-accent italic">first mission</span> starts now.
-      </>
-    ),
-    body: 'Six quick wins to unlock the platform. Each one earns XP. Each one moves the needle.',
-    guide: 'Ten minutes. Future-you will thank Today-you.'
-  }
+const STEPS: StepId[] = [
+  'welcome',
+  'identity',
+  'jobs',
+  'social',
+  'communities',
+  'ai',
+  'messaging',
+  'gamification',
+  'mission'
 ];
+
+const accent = (chunks: React.ReactNode) => <span className="text-accent italic">{chunks}</span>;
 
 interface MissionItem {
   key: keyof MissionState;
-  label: string;
+  labelKey: 'completeProfile' | 'buildCv' | 'joinCommunity' | 'postFeed' | 'generateRoadmap' | 'chatAi';
   xp: number;
   href: string;
   icon: LucideIcon;
 }
 
 const MISSIONS: MissionItem[] = [
-  { key: 'profile', label: 'Complete your profile', xp: 50, href: '/profile', icon: UserIcon },
-  { key: 'cv', label: 'Build your first CV', xp: 50, href: '/cv-builder', icon: FileText },
-  { key: 'community', label: 'Join a community', xp: 25, href: '/communities', icon: Users2 },
-  { key: 'firstPost', label: 'Post to the feed', xp: 25, href: '/feed', icon: MessageSquare },
-  { key: 'generateRoadmap', label: 'Generate an AI roadmap', xp: 40, href: '/roadmap', icon: Compass },
-  { key: 'aiInteract', label: 'Chat with the AI', xp: 25, href: '/ai', icon: Bot }
+  { key: 'profile', labelKey: 'completeProfile', xp: 50, href: '/profile', icon: UserIcon },
+  { key: 'cv', labelKey: 'buildCv', xp: 50, href: '/cv-builder', icon: FileText },
+  { key: 'community', labelKey: 'joinCommunity', xp: 25, href: '/communities', icon: Users2 },
+  { key: 'firstPost', labelKey: 'postFeed', xp: 25, href: '/feed', icon: MessageSquare },
+  { key: 'generateRoadmap', labelKey: 'generateRoadmap', xp: 40, href: '/roadmap', icon: Compass },
+  { key: 'aiInteract', labelKey: 'chatAi', xp: 25, href: '/ai', icon: Bot }
 ];
 
 export function Onboarding() {
+  const t = useTranslations('onboarding');
+  const tc = useTranslations('common');
   const { open, step, xp, missions, next, prev, setStep, skip, complete } = useOnboardingStore();
 
   useEffect(() => {
@@ -176,7 +86,7 @@ export function Onboarding() {
     };
   }, [open]);
 
-  const def = STEPS[step];
+  const stepId = STEPS[step];
   const Scene = SCENES[step];
   const progress = ((step + 1) / ONBOARDING_TOTAL) * 100;
   const isFinal = step === ONBOARDING_TOTAL - 1;
@@ -199,16 +109,16 @@ export function Onboarding() {
             <motion.div
               animate={{ scaleX: progress / 100 }}
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              className="h-full origin-left bg-grad-accent shadow-glow"
+              className="h-full origin-left bg-accent"
             />
           </div>
 
           <button
             onClick={skip}
-            className="absolute top-4 right-4 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill glass text-muted hover:text-fg transition text-xs"
-            aria-label="Skip onboarding"
+            className="absolute top-4 right-4 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill panel text-muted hover:text-fg transition text-xs"
+            aria-label={t('skipAria')}
           >
-            Skip <X size={12} />
+            {t('skip')} <X size={12} />
           </button>
 
           <motion.div
@@ -216,10 +126,10 @@ export function Onboarding() {
             initial={{ scale: 0.95 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 380, damping: 22 }}
-            className="absolute top-4 left-4 z-30 inline-flex items-center gap-2 px-3 py-1.5 rounded-pill glass shadow-glow"
+            className="absolute top-4 left-4 z-30 inline-flex items-center gap-2 px-3 py-1.5 rounded-pill panel"
           >
             <Zap size={12} className="text-accent" />
-            <span className="text-xs font-medium tabular-nums">{xp} XP</span>
+            <span className="text-xs font-medium tabular-nums">{t('xp', { xp })}</span>
           </motion.div>
 
           <motion.div
@@ -227,13 +137,13 @@ export function Onboarding() {
             animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
             exit={{ opacity: 0, y: 12, scale: 0.97, filter: 'blur(8px)' }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-6xl rounded-3xl glass-strong overflow-hidden shadow-xl border border-border/60 flex flex-col lg:flex-row"
+            className="relative w-full max-w-6xl rounded-3xl panel overflow-hidden shadow-xl border border-border/60 flex flex-col lg:flex-row"
           >
             {/* Scene */}
             <div className="relative w-full lg:w-7/12 aspect-[16/10] lg:aspect-auto lg:h-[620px] p-3 lg:p-5">
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={def.id}
+                  key={stepId}
                   initial={{ opacity: 0, scale: 0.96, filter: 'blur(12px)' }}
                   animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                   exit={{ opacity: 0, scale: 1.02, filter: 'blur(8px)' }}
@@ -249,18 +159,25 @@ export function Onboarding() {
             <div className="relative w-full lg:w-5/12 p-7 lg:p-10 flex flex-col">
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={def.id + '-copy'}
+                  key={stepId + '-copy'}
                   initial={{ opacity: 0, y: 14, filter: 'blur(8px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   exit={{ opacity: 0, y: -8, filter: 'blur(6px)' }}
                   transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  <p className="text-eyebrow mb-3">{def.eyebrow}</p>
-                  <h2 className="font-display text-3xl lg:text-4xl tracking-tightest leading-[1.05]">{def.title}</h2>
-                  <p className="mt-4 text-muted leading-relaxed">{def.body}</p>
+                  <p className="text-eyebrow mb-3">
+                    {t('stepEyebrow', {
+                      number: String(step + 1).padStart(2, '0'),
+                      label: t(`steps.${stepId}.eyebrow`)
+                    })}
+                  </p>
+                  <h2 className="font-display text-3xl lg:text-4xl tracking-tightest leading-[1.05]">
+                    {t.rich(`steps.${stepId}.title`, { accent })}
+                  </h2>
+                  <p className="mt-4 text-muted leading-relaxed">{t(`steps.${stepId}.body`)}</p>
 
                   <div className="mt-5 flex items-start gap-3 p-3 rounded-2xl bg-surface-2/40 border border-border">
-                    <div className="size-9 rounded-xl bg-grad-accent shadow-glow grid place-items-center shrink-0 animate-pulse-glow">
+                    <div className="size-9 rounded-xl bg-accent grid place-items-center shrink-0">
                       <Bot size={14} className="text-accent-fg" />
                     </div>
                     <div>
@@ -268,15 +185,11 @@ export function Onboarding() {
                         <Sparkles size={10} /> WORK AI
                       </p>
                       <p className="text-sm mt-0.5">
-                        {def.guide}
-                        {def.id === 'gamification' && (
-                          <>
-                            <span className="font-medium text-accent">
-                              <span className="tabular-nums">{xp}</span> XP
-                            </span>
-                            {' — keep going.'}
-                          </>
-                        )}
+                        {t.rich(`steps.${stepId}.guide`, {
+                          xp,
+                          strong: (chunks) => <span className="font-medium text-accent">{chunks}</span>,
+                          num: (chunks) => <span className="tabular-nums">{chunks}</span>
+                        })}
                       </p>
                     </div>
                   </div>
@@ -287,7 +200,12 @@ export function Onboarding() {
 
               <div className="mt-7 flex items-center gap-1.5">
                 {STEPS.map((_, i) => (
-                  <button key={i} onClick={() => setStep(i)} aria-label={`Go to step ${i + 1}`} className="group p-1">
+                  <button
+                    key={i}
+                    onClick={() => setStep(i)}
+                    aria-label={t('goToStep', { number: i + 1 })}
+                    className="group p-1"
+                  >
                     <motion.span
                       animate={{
                         width: i === step ? 28 : 8,
@@ -305,24 +223,26 @@ export function Onboarding() {
               </div>
 
               <div className="mt-6 flex gap-2">
-                <Button variant="glass" size="lg" onClick={prev} disabled={step === 0} aria-label="Previous">
+                <Button variant="panel" size="lg" onClick={prev} disabled={step === 0} aria-label={t('previous')}>
                   <ArrowLeft size={16} />
                 </Button>
                 {isFinal ? (
-                  <Button variant="accent" size="lg" magnetic onClick={complete} className="flex-1">
-                    <Rocket size={16} /> Launch into WORK
+                  <Button variant="accent" size="lg" onClick={complete} className="flex-1">
+                    <Rocket size={16} /> {t('launch')}
                   </Button>
                 ) : (
-                  <Button variant="accent" size="lg" magnetic onClick={next} className="flex-1">
-                    Continue <ArrowRight size={16} />
+                  <Button variant="accent" size="lg" onClick={next} className="flex-1">
+                    {tc('continue')} <ArrowRight size={16} />
                   </Button>
                 )}
               </div>
 
               <p className="mt-4 text-2xs text-muted hidden md:block">
                 <kbd className="px-1 py-0.5 rounded border border-border bg-surface text-[10px]">←</kbd>
-                <kbd className="ml-1 px-1 py-0.5 rounded border border-border bg-surface text-[10px]">→</kbd> navigate ·
-                <kbd className="ml-1 px-1 py-0.5 rounded border border-border bg-surface text-[10px]">esc</kbd> skip
+                <kbd className="ml-1 px-1 py-0.5 rounded border border-border bg-surface text-[10px]">→</kbd>{' '}
+                {t('navigate')} ·
+                <kbd className="ml-1 px-1 py-0.5 rounded border border-border bg-surface text-[10px]">esc</kbd>{' '}
+                {t('skipHint')}
               </p>
             </div>
           </motion.div>
@@ -333,6 +253,7 @@ export function Onboarding() {
 }
 
 function MissionList({ missions }: { missions: MissionState }) {
+  const t = useTranslations('onboarding');
   const done = MISSIONS.filter((m) => missions[m.key]).length;
   const total = MISSIONS.length;
   const pct = (done / total) * 100;
@@ -342,7 +263,7 @@ function MissionList({ missions }: { missions: MissionState }) {
     <div className="mt-6">
       <div className="flex items-center justify-between mb-2">
         <p className="text-eyebrow flex items-center gap-1.5">
-          <Trophy size={11} className="text-warning" /> First missions
+          <Trophy size={11} className="text-warning" /> {t('missions')}
         </p>
         <span className="text-2xs text-muted tabular-nums">
           {done} / {total}
@@ -352,7 +273,7 @@ function MissionList({ missions }: { missions: MissionState }) {
         <motion.div
           animate={{ scaleX: pct / 100 }}
           transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          className="h-full origin-left bg-grad-accent shadow-glow"
+          className="h-full origin-left bg-accent"
         />
       </div>
       <ul className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -380,8 +301,8 @@ function MissionList({ missions }: { missions: MissionState }) {
                 >
                   {isDone ? <Check size={13} /> : <m.icon size={13} />}
                 </span>
-                <p className={cn('flex-1 text-sm', isDone && 'line-through opacity-70')}>{m.label}</p>
-                <span className="text-2xs font-medium tabular-nums">+{m.xp} XP</span>
+                <p className={cn('flex-1 text-sm', isDone && 'line-through opacity-70')}>{t(m.labelKey)}</p>
+                <span className="text-2xs font-medium tabular-nums">{t('xpGain', { xp: m.xp })}</span>
               </Link>
             </motion.li>
           );
@@ -389,7 +310,10 @@ function MissionList({ missions }: { missions: MissionState }) {
       </ul>
       <div className="mt-3 inline-flex items-center gap-1.5 text-2xs text-muted">
         <Award size={11} className="text-accent" />
-        Earn <span className="font-medium text-fg">{maxXp}</span> XP by finishing them all.
+        {t.rich('earnAll', {
+          xp: maxXp,
+          strong: (chunks) => <span className="font-medium text-fg">{chunks}</span>
+        })}
       </div>
     </div>
   );

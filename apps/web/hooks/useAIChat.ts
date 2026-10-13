@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useRef, useState } from 'react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useAuthStore } from '@/stores/authStore';
 
 export interface AIMessage {
@@ -14,12 +14,16 @@ export interface ToolEvent {
   result: unknown;
 }
 
+type StreamEvent =
+  { type: 'delta'; value: string } | { type: 'tool'; name: string; result: unknown } | { type: 'done' };
+
 interface ChatOptions {
   onDone?: () => void;
 }
 
 export function useAIChat(options: ChatOptions = {}) {
   const locale = useLocale();
+  const t = useTranslations('ai');
   const [messages, setMessages] = useState<AIMessage[]>([]);
   const [streaming, setStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -65,26 +69,28 @@ export function useAIChat(options: ChatOptions = {}) {
           buffer = frames.pop() ?? '';
           for (const frame of frames) {
             if (!frame.startsWith('data: ')) continue;
-            let evt: any;
+            let evt: StreamEvent;
             try {
-              evt = JSON.parse(frame.slice(6));
+              evt = JSON.parse(frame.slice(6)) as StreamEvent;
             } catch {
               continue;
             }
             if (evt.type === 'delta') {
+              const delta = evt.value;
               setMessages((prev) => {
                 const arr = [...prev];
                 const last = arr[arr.length - 1];
-                arr[arr.length - 1] = { ...last, content: last.content + evt.value };
+                arr[arr.length - 1] = { ...last, content: last.content + delta };
                 return arr;
               });
             } else if (evt.type === 'tool') {
+              const tool: ToolEvent = { name: evt.name, result: evt.result };
               setMessages((prev) => {
                 const arr = [...prev];
                 const last = arr[arr.length - 1];
                 arr[arr.length - 1] = {
                   ...last,
-                  tools: [...(last.tools ?? []), { name: evt.name, result: evt.result }]
+                  tools: [...(last.tools ?? []), tool]
                 };
                 return arr;
               });
@@ -94,11 +100,11 @@ export function useAIChat(options: ChatOptions = {}) {
             }
           }
         }
-      } catch (e: any) {
-        if (e.name !== 'AbortError') {
+      } catch (e) {
+        if ((e as { name?: unknown }).name !== 'AbortError') {
           setMessages((prev) => {
             const arr = [...prev];
-            arr[arr.length - 1] = { role: 'assistant', content: 'Sorry — something went wrong. Try again.' };
+            arr[arr.length - 1] = { role: 'assistant', content: t('streamError') };
             return arr;
           });
         }
@@ -107,7 +113,7 @@ export function useAIChat(options: ChatOptions = {}) {
         abortRef.current = null;
       }
     },
-    [messages, streaming, options]
+    [messages, streaming, options, locale, t]
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);

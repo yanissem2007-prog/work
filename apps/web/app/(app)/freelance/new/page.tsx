@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { ArrowRight, Plus, X, Sparkles } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
@@ -10,8 +11,9 @@ import { Input, Textarea } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/errors';
+import { GIG_CATEGORIES, type GigCategory as Cat } from '@/components/freelance/labels';
 
-type Cat = 'design' | 'development' | 'editing' | 'writing' | 'marketing';
 type Tier = 'basic' | 'standard' | 'premium';
 
 interface Pkg {
@@ -24,19 +26,11 @@ interface Pkg {
   features: string[];
 }
 
-const CATEGORIES: { id: Cat; label: string }[] = [
-  { id: 'design', label: 'Design' },
-  { id: 'development', label: 'Development' },
-  { id: 'editing', label: 'Editing' },
-  { id: 'writing', label: 'Writing' },
-  { id: 'marketing', label: 'Marketing' }
-];
-
 const STARTER: Record<Tier, Pkg> = {
-  basic: { tier: 'basic', title: 'Quick win', description: '', price: 50, deliveryDays: 5, revisions: 1, features: [] },
+  basic: { tier: 'basic', title: '', description: '', price: 50, deliveryDays: 5, revisions: 1, features: [] },
   standard: {
     tier: 'standard',
-    title: 'Full package',
+    title: '',
     description: '',
     price: 150,
     deliveryDays: 7,
@@ -45,7 +39,7 @@ const STARTER: Record<Tier, Pkg> = {
   },
   premium: {
     tier: 'premium',
-    title: 'Premium',
+    title: '',
     description: '',
     price: 400,
     deliveryDays: 14,
@@ -55,6 +49,7 @@ const STARTER: Record<Tier, Pkg> = {
 };
 
 export default function NewGigPage() {
+  const t = useTranslations('freelance');
   const router = useRouter();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<Cat>('design');
@@ -62,11 +57,13 @@ export default function NewGigPage() {
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState('');
   const [cover, setCover] = useState('');
-  const [packages, setPackages] = useState<Pkg[]>([STARTER.basic, STARTER.standard, STARTER.premium]);
+  const [packages, setPackages] = useState<Pkg[]>(() =>
+    [STARTER.basic, STARTER.standard, STARTER.premium].map((p) => ({ ...p, title: t(`new.starter.${p.tier}`) }))
+  );
   const [busy, setBusy] = useState(false);
 
-  function patchPkg(t: Tier, p: Partial<Pkg>) {
-    setPackages((arr) => arr.map((x) => (x.tier === t ? { ...x, ...p } : x)));
+  function patchPkg(tier: Tier, p: Partial<Pkg>) {
+    setPackages((arr) => arr.map((x) => (x.tier === tier ? { ...x, ...p } : x)));
   }
 
   function addSkill(v: string) {
@@ -81,7 +78,7 @@ export default function NewGigPage() {
 
   async function submit() {
     if (title.length < 8 || description.length < 40) {
-      toast.error('Add a longer title and description.');
+      toast.error(t('new.tooShort'));
       return;
     }
     setBusy(true);
@@ -98,8 +95,8 @@ export default function NewGigPage() {
         }))
       });
       router.push(`/freelance/gig/${r.data.data.slug}`);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Failed');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('new.publishFailed')));
     } finally {
       setBusy(false);
     }
@@ -109,60 +106,60 @@ export default function NewGigPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <header>
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
-          <Sparkles size={11} /> Become a seller
+          <Sparkles size={11} /> {t('new.eyebrow')}
         </div>
-        <h1 className="mt-3 font-display text-4xl tracking-tightest">Create a service</h1>
-        <p className="mt-2 text-sm text-muted">A great title, a clear description, three tiers — that's all.</p>
+        <h1 className="mt-3 font-display text-4xl tracking-tightest">{t('new.title')}</h1>
+        <p className="mt-2 text-sm text-muted">{t('new.subtitle')}</p>
       </header>
 
-      <Card variant="glass" className="space-y-4">
+      <Card variant="panel" className="space-y-4">
         <Input
-          label="Title"
+          label={t('new.titleLabel')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="I will design a premium SaaS landing page in 5 days"
+          placeholder={t('new.titlePlaceholder')}
         />
 
         <div>
-          <p className="text-eyebrow mb-2">Category</p>
+          <p className="text-eyebrow mb-2">{t('new.category')}</p>
           <div className="flex flex-wrap gap-1.5">
-            {CATEGORIES.map((c) => (
+            {GIG_CATEGORIES.map((c) => (
               <button
-                key={c.id}
-                onClick={() => setCategory(c.id)}
+                key={c}
+                onClick={() => setCategory(c)}
                 className={cn(
                   'rounded-pill px-3 py-1 text-xs border transition capitalize',
-                  category === c.id
+                  category === c
                     ? 'border-accent bg-accent/10 text-accent'
                     : 'border-border bg-surface hover:border-border-strong'
                 )}
               >
-                {c.label}
+                {t(`categories.${c}`)}
               </button>
             ))}
           </div>
         </div>
 
         <Textarea
-          label="Description"
+          label={t('new.description')}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="What do buyers get? What outcomes? What's included / not included?"
+          placeholder={t('new.descriptionPlaceholder')}
           className="min-h-40"
         />
         <p className="text-2xs text-muted text-right">{description.length} / 8000</p>
 
         <Input
-          label="Cover image URL (optional)"
+          label={t('new.coverLabel')}
           value={cover}
           onChange={(e) => setCover(e.target.value)}
           placeholder="https://..."
         />
 
         <div>
-          <p className="text-eyebrow mb-2">Skills</p>
+          <p className="text-eyebrow mb-2">{t('new.skills')}</p>
           <Input
-            placeholder="Type a skill, press Enter"
+            placeholder={t('new.skillPlaceholder')}
             value={skillInput}
             onChange={(e) => setSkillInput(e.target.value)}
             onKeyDown={(e) => {
@@ -175,7 +172,11 @@ export default function NewGigPage() {
           {skills.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {skills.map((s) => (
-                <button key={s} onClick={() => setSkills(skills.filter((x) => x !== s))}>
+                <button
+                  key={s}
+                  aria-label={t('new.removeSkill', { skill: s })}
+                  onClick={() => setSkills(skills.filter((x) => x !== s))}
+                >
                   <Badge variant="accent">{s} ×</Badge>
                 </button>
               ))}
@@ -185,7 +186,7 @@ export default function NewGigPage() {
       </Card>
 
       <section>
-        <p className="text-eyebrow mb-3">Packages</p>
+        <p className="text-eyebrow mb-3">{t('new.packages')}</p>
         <div className="grid lg:grid-cols-3 gap-3">
           {packages.map((p, i) => (
             <motion.div
@@ -194,54 +195,57 @@ export default function NewGigPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
             >
-              <Card variant="glass" className="space-y-3">
-                <p className="text-2xs uppercase tracking-caps capitalize text-accent">{p.tier}</p>
+              <Card variant="panel" className="space-y-3">
+                <p className="text-2xs uppercase tracking-caps capitalize text-accent">{t(`tiers.${p.tier}`)}</p>
                 <Input
-                  variant="glass"
+                  variant="panel"
                   size="sm"
-                  placeholder="Package title"
+                  placeholder={t('new.packageTitle')}
                   value={p.title}
                   onChange={(e) => patchPkg(p.tier, { title: e.target.value })}
                 />
                 <Textarea
                   value={p.description}
                   onChange={(e) => patchPkg(p.tier, { description: e.target.value })}
-                  placeholder="What's in this tier?"
+                  placeholder={t('new.packageDescription')}
                   className="min-h-20"
                 />
                 <div className="grid grid-cols-3 gap-2">
                   <Input
-                    variant="glass"
+                    variant="panel"
                     size="sm"
                     type="number"
-                    leading={<span className="text-2xs">$</span>}
+                    aria-label={t('new.priceLabel')}
+                    leading={<span className="text-2xs">{t('new.currencyShort')}</span>}
                     value={p.price}
                     onChange={(e) => patchPkg(p.tier, { price: Number(e.target.value) || 0 })}
                   />
                   <Input
-                    variant="glass"
+                    variant="panel"
                     size="sm"
                     type="number"
-                    placeholder="Days"
+                    placeholder={t('new.days')}
+                    aria-label={t('new.days')}
                     value={p.deliveryDays}
                     onChange={(e) => patchPkg(p.tier, { deliveryDays: Number(e.target.value) || 0 })}
                   />
                   <Input
-                    variant="glass"
+                    variant="panel"
                     size="sm"
                     type="number"
-                    placeholder="Rev"
+                    placeholder={t('new.revisions')}
+                    aria-label={t('new.revisions')}
                     value={p.revisions}
                     onChange={(e) => patchPkg(p.tier, { revisions: Number(e.target.value) || 0 })}
                   />
                 </div>
 
                 <div>
-                  <p className="text-2xs text-muted mb-1.5">Features</p>
+                  <p className="text-2xs text-muted mb-1.5">{t('new.features')}</p>
                   {p.features.map((f, idx) => (
                     <div key={idx} className="flex items-center gap-1.5 mb-1">
                       <Input
-                        variant="glass"
+                        variant="panel"
                         size="sm"
                         value={f}
                         onChange={(e) => {
@@ -251,6 +255,7 @@ export default function NewGigPage() {
                         }}
                       />
                       <button
+                        aria-label={t('new.removeFeature')}
                         onClick={() => patchPkg(p.tier, { features: p.features.filter((_, i) => i !== idx) })}
                         className="text-muted hover:text-danger"
                       >
@@ -262,7 +267,7 @@ export default function NewGigPage() {
                     onClick={() => patchPkg(p.tier, { features: [...p.features, ''] })}
                     className="text-2xs text-accent hover:underline inline-flex items-center gap-1 mt-1"
                   >
-                    <Plus size={11} /> Add feature
+                    <Plus size={11} /> {t('new.addFeature')}
                   </button>
                 </div>
               </Card>
@@ -271,8 +276,8 @@ export default function NewGigPage() {
         </div>
       </section>
 
-      <Button variant="accent" size="xl" magnetic className="w-full" loading={busy} onClick={submit}>
-        Publish service <ArrowRight size={16} />
+      <Button variant="accent" size="xl" className="w-full" loading={busy} onClick={submit}>
+        {t('new.publish')} <ArrowRight size={16} />
       </Button>
     </div>
   );

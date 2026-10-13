@@ -1,5 +1,6 @@
 'use client';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Check, Wrench, FolderGit2, BookOpen, Flag, ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -35,6 +36,7 @@ interface Props {
 }
 
 export function TimelineNode({ step, index, side, onToggle }: Props) {
+  const t = useTranslations('ui.timelineNode');
   const kind = step.kind ?? 'skill';
   const Icon = KIND_ICON[kind];
   const tone = KIND_TONE[kind];
@@ -53,7 +55,7 @@ export function TimelineNode({ step, index, side, onToggle }: Props) {
     >
       {/* Spacer for desktop alternating layout */}
       <div className={cn('hidden sm:block', side === 'left' ? 'order-1' : 'order-3')}>
-        {side === 'left' && <Card step={step} done={step.done} tone={tone} onToggle={onToggle} />}
+        {side === 'left' && <Card step={step} done={step.done} tone={tone} />}
       </div>
 
       {/* Node */}
@@ -63,10 +65,10 @@ export function TimelineNode({ step, index, side, onToggle }: Props) {
           whileTap={{ scale: 0.92 }}
           className={cn(
             'relative size-10 rounded-full grid place-items-center transition border-2',
-            step.done ? 'border-transparent shadow-glow' : 'border-border bg-bg hover:border-border-strong'
+            step.done ? 'border-transparent' : 'border-border bg-bg hover:border-border-strong'
           )}
           style={step.done ? { background: 'var(--accent)' } : undefined}
-          aria-label={step.done ? 'Mark not done' : 'Mark done'}
+          aria-label={step.done ? t('markNotDone') : t('markDone')}
         >
           {/* Pulse ring on done */}
           {step.done && (
@@ -87,18 +89,19 @@ export function TimelineNode({ step, index, side, onToggle }: Props) {
 
       <div className={cn('order-2 sm:order-3', side === 'right' ? '' : 'sm:order-1 sm:hidden')}>
         {/* Right side card on desktop alternating */}
-        {side === 'right' && <Card step={step} done={step.done} tone={tone} onToggle={onToggle} />}
+        {side === 'right' && <Card step={step} done={step.done} tone={tone} />}
       </div>
 
       {/* Mobile always-visible card */}
       <div className="order-2 sm:hidden">
-        <Card step={step} done={step.done} tone={tone} onToggle={onToggle} />
+        <Card step={step} done={step.done} tone={tone} />
       </div>
     </motion.div>
   );
 }
 
-function Card({ step, done, tone, onToggle }: { step: Step; done?: boolean; tone: string; onToggle: () => void }) {
+function Card({ step, done, tone }: { step: Step; done?: boolean; tone: string }) {
+  const t = useTranslations('ui.timelineNode');
   return (
     <div
       className={cn(
@@ -110,7 +113,7 @@ function Card({ step, done, tone, onToggle }: { step: Step; done?: boolean; tone
         <p className={cn('text-sm font-medium leading-snug', done && 'line-through text-muted')}>{step.title}</p>
         {step.durationWeeks && (
           <span className="text-2xs text-muted shrink-0 px-1.5 py-0.5 rounded bg-surface tabular-nums">
-            {step.durationWeeks}w
+            {t('weeksShort', { weeks: step.durationWeeks })}
           </span>
         )}
       </div>
@@ -119,7 +122,7 @@ function Card({ step, done, tone, onToggle }: { step: Step; done?: boolean; tone
       )}
       {step.kind && (
         <span className="mt-2 inline-block text-[10px] uppercase tracking-caps font-medium" style={{ color: tone }}>
-          {step.kind}
+          {t(`kinds.${step.kind}`)}
         </span>
       )}
       {step.resources && step.resources.length > 0 && (

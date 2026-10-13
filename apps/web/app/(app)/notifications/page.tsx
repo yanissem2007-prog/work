@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, CheckCheck, Archive, Settings as SettingsIcon } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
 import { useSocket } from '@/providers/SocketProvider';
 import { Card } from '@/components/ui/Card';
@@ -14,17 +15,10 @@ import { cn } from '@/lib/utils';
 
 type Category = 'all' | 'social' | 'messages' | 'jobs' | 'events' | 'communities' | 'system';
 
-const TABS: { id: Category; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'social', label: 'Social' },
-  { id: 'messages', label: 'Messages' },
-  { id: 'jobs', label: 'Jobs' },
-  { id: 'events', label: 'Events' },
-  { id: 'communities', label: 'Communities' },
-  { id: 'system', label: 'System' }
-];
+const TABS: Category[] = ['all', 'social', 'messages', 'jobs', 'events', 'communities', 'system'];
 
 export default function NotificationsPage() {
+  const t = useTranslations('notifications');
   const qc = useQueryClient();
   const socket = useSocket();
   const [category, setCategory] = useState<Category>('all');
@@ -83,22 +77,22 @@ export default function NotificationsPage() {
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
           <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
-            <Bell size={11} /> Notifications
+            <Bell size={11} /> {t('title')}
           </div>
           <h1 className="mt-3 font-display text-4xl tracking-tightest">
-            {counts.data?.total ? `${counts.data.total} unread` : 'All caught up'}
+            {counts.data?.total ? t('unreadCount', { count: counts.data.total }) : t('allCaughtUp')}
           </h1>
         </div>
         <div className="flex gap-2">
-          <Button variant="glass" size="sm" onClick={() => markRead.mutate(undefined)} loading={markRead.isPending}>
-            <CheckCheck size={13} /> Mark all read
+          <Button variant="panel" size="sm" onClick={() => markRead.mutate(undefined)} loading={markRead.isPending}>
+            <CheckCheck size={13} /> {t('markAllRead')}
           </Button>
-          <Button variant="glass" size="sm" onClick={() => archiveAll.mutate()} loading={archiveAll.isPending}>
-            <Archive size={13} /> Archive all
+          <Button variant="panel" size="sm" onClick={() => archiveAll.mutate()} loading={archiveAll.isPending}>
+            <Archive size={13} /> {t('archiveAll')}
           </Button>
           <Link href="/settings/notifications">
             <Button variant="ghost" size="sm">
-              <SettingsIcon size={13} /> Settings
+              <SettingsIcon size={13} /> {t('settings')}
             </Button>
           </Link>
         </div>
@@ -106,13 +100,13 @@ export default function NotificationsPage() {
 
       {/* Tabs */}
       <div className="flex gap-1.5 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
-        {TABS.map((t) => {
-          const active = category === t.id;
-          const count = t.id === 'all' ? counts.data?.total : counts.data?.byCategory[t.id];
+        {TABS.map((id) => {
+          const active = category === id;
+          const count = id === 'all' ? counts.data?.total : counts.data?.byCategory[id];
           return (
             <button
-              key={t.id}
-              onClick={() => setCategory(t.id)}
+              key={id}
+              onClick={() => setCategory(id)}
               className={cn(
                 'relative rounded-pill px-3 py-1.5 text-xs border transition flex items-center gap-1.5 shrink-0',
                 active
@@ -120,7 +114,7 @@ export default function NotificationsPage() {
                   : 'border-border bg-surface hover:border-border-strong'
               )}
             >
-              {t.label}
+              {t(`categories.${id}`)}
               {count !== undefined && count > 0 && (
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-accent/20 text-accent tabular-nums">
                   {count}
@@ -138,7 +132,7 @@ export default function NotificationsPage() {
               : 'border-border bg-surface hover:border-border-strong'
           )}
         >
-          Unread only
+          {t('unreadOnly')}
         </button>
       </div>
 
@@ -149,10 +143,10 @@ export default function NotificationsPage() {
         </div>
       )}
       {!list.isLoading && (list.data?.length ?? 0) === 0 && (
-        <Card variant="glass" className="text-center py-16">
+        <Card variant="panel" className="text-center py-16">
           <Bell size={26} className="mx-auto text-muted" />
-          <p className="mt-3 font-medium">You're all caught up.</p>
-          <p className="text-xs text-muted mt-1">New activity will land here in real time.</p>
+          <p className="mt-3 font-medium">{t('empty')}</p>
+          <p className="text-xs text-muted mt-1">{t('emptyHint')}</p>
         </Card>
       )}
 

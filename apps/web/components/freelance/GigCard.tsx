@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { Star, Zap, Heart } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
-import { cn } from '@/lib/utils';
+import { GIG_CATEGORIES, isOneOf } from './labels';
 
 export interface GigCardData {
   _id: string;
@@ -19,16 +20,10 @@ export interface GigCardData {
   seller?: { handle?: string; name?: string; avatar?: string; headline?: string };
 }
 
-const CAT_TONE: Record<string, string> = {
-  design: 'var(--stamp)',
-  development: 'var(--accent)',
-  editing: 'var(--accent)',
-  writing: 'var(--warning)',
-  marketing: 'var(--success)'
-};
-
 export function GigCard({ gig, index = 0 }: { gig: GigCardData; index?: number }) {
-  const tone = CAT_TONE[gig.category] ?? 'var(--accent)';
+  const t = useTranslations('freelance');
+  const tCommon = useTranslations('common');
+  const categoryLabel = isOneOf(GIG_CATEGORIES, gig.category) ? t(`categories.${gig.category}`) : gig.category;
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -38,7 +33,7 @@ export function GigCard({ gig, index = 0 }: { gig: GigCardData; index?: number }
     >
       <Link
         href={`/freelance/gig/${gig.slug}`}
-        className="group block rounded-2xl border border-border bg-bg-elev/60 overflow-hidden hover:border-border-strong hover:shadow-glow transition"
+        className="group block rounded-2xl border border-border bg-bg-elev/60 overflow-hidden hover:border-border-strong transition"
       >
         <div className="relative aspect-[16/10] overflow-hidden">
           {gig.cover ? (
@@ -54,16 +49,16 @@ export function GigCard({ gig, index = 0 }: { gig: GigCardData; index?: number }
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
           <div className="absolute top-3 left-3 flex items-center gap-1.5">
             <Badge variant="soft" className="capitalize backdrop-blur">
-              {gig.category}
+              {categoryLabel}
             </Badge>
             {gig.deliveryFastest <= 3 && (
               <Badge variant="accent" dot>
-                <Zap size={9} /> {gig.deliveryFastest}d
+                <Zap size={9} /> {t('card.daysShort', { days: gig.deliveryFastest })}
               </Badge>
             )}
           </div>
           <button
-            aria-label="Save"
+            aria-label={tCommon('save')}
             onClick={(e) => {
               e.preventDefault();
             }}
@@ -88,8 +83,8 @@ export function GigCard({ gig, index = 0 }: { gig: GigCardData; index?: number }
               <span className="text-2xs text-muted">({gig.rating.count})</span>
             </div>
             <p className="text-sm font-display tracking-tighter">
-              <span className="text-2xs text-muted">From </span>
-              <span className="tabular-nums">${gig.priceFrom}</span>
+              <span className="text-2xs text-muted">{t('card.from')} </span>
+              <span className="tabular-nums">{t('price', { price: gig.priceFrom })}</span>
             </p>
           </div>
         </div>

@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { FileText, Upload, Loader2 } from 'lucide-react';
 import { Sheet } from '@/components/ui/Sheet';
 import { Textarea } from '@/components/ui/Input';
@@ -9,7 +10,8 @@ import { Avatar } from '@/components/ui/Avatar';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import type { Job } from '@work/types';
-import { fmtSalary } from './JobCard';
+import { useSalaryFormatter } from './JobCard';
+import { apiErrorMessage } from '@/lib/errors';
 
 interface Props {
   job: Job;
@@ -19,6 +21,8 @@ interface Props {
 }
 
 export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
+  const t = useTranslations('jobs');
+  const formatSalary = useSalaryFormatter();
   const user = useAuthStore((s) => s.user);
   const fileRef = useRef<HTMLInputElement>(null);
   const [cvUrl, setCvUrl] = useState('');
@@ -45,7 +49,7 @@ export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
         setCvName(file.name);
       }
     } catch {
-      toast.error('Upload failed');
+      toast.error(t('applyForm.uploadFailed'));
     } finally {
       setUploading(false);
     }
@@ -55,21 +59,27 @@ export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
     setSubmitting(true);
     try {
       await api.post(`/jobs/${job._id}/apply`, { cvUrl: cvUrl || undefined, coverLetter: coverLetter || undefined });
-      toast.success('Application sent!');
+      toast.success(t('applyForm.sent'));
       onApplied();
       onOpenChange(false);
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Could not apply');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('applyForm.failed')));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={`Apply · ${job.title}`} side="right" size="lg">
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('applyForm.title', { title: job.title })}
+      side="right"
+      size="lg"
+    >
       <div className="space-y-5 px-1">
-        <div className="glass rounded-2xl p-4 flex items-center gap-3">
-          <Avatar src={user?.avatar} name={user?.name ?? 'You'} ring />
+        <div className="panel rounded-2xl p-4 flex items-center gap-3">
+          <Avatar src={user?.avatar} name={user?.name ?? t('applyForm.you')} ring />
           <div>
             <p className="font-medium text-sm">{user?.name}</p>
             <p className="text-xs text-muted">{user?.headline ?? `@${user?.handle}`}</p>
@@ -77,20 +87,20 @@ export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
         </div>
 
         <section>
-          <p className="text-eyebrow mb-2">Position</p>
-          <div className="glass rounded-2xl p-4">
+          <p className="text-eyebrow mb-2">{t('applyForm.position')}</p>
+          <div className="panel rounded-2xl p-4">
             <p className="font-medium">{job.title}</p>
             <p className="text-sm text-muted">
-              {job.company?.name} · {job.location ?? (job.remote ? 'Remote' : '—')}
+              {job.company?.name} · {job.location ?? (job.remote ? t('remote') : '—')}
             </p>
             {(job.salaryMin || job.salaryMax) && (
-              <p className="mt-1 text-sm font-medium">{fmtSalary(job.salaryMin, job.salaryMax, job.currency)}</p>
+              <p className="mt-1 text-sm font-medium">{formatSalary(job.salaryMin, job.salaryMax, job.currency)}</p>
             )}
           </div>
         </section>
 
         <section>
-          <p className="text-eyebrow mb-2">CV</p>
+          <p className="text-eyebrow mb-2">{t('applyForm.cv')}</p>
           <input
             ref={fileRef}
             type="file"
@@ -100,9 +110,9 @@ export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
           />
           <button
             onClick={() => fileRef.current?.click()}
-            className="w-full glass rounded-2xl p-4 flex items-center gap-3 text-left hover:bg-surface-2 transition"
+            className="w-full panel rounded-2xl p-4 flex items-center gap-3 text-left hover:bg-surface-2 transition"
           >
-            <div className="size-10 rounded-xl bg-grad-accent grid place-items-center shrink-0">
+            <div className="size-10 rounded-xl bg-accent grid place-items-center shrink-0">
               {uploading ? (
                 <Loader2 size={16} className="animate-spin text-accent-fg" />
               ) : (
@@ -110,26 +120,30 @@ export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-medium text-sm truncate">{cvName || 'Upload your CV'}</p>
-              <p className="text-2xs text-muted">PDF, DOC, DOCX · up to 10 MB</p>
+              <p className="font-medium text-sm truncate">{cvName || t('applyForm.uploadCv')}</p>
+              <p className="text-2xs text-muted">{t('applyForm.cvHint')}</p>
             </div>
             <Upload size={14} className="text-muted" />
           </button>
         </section>
 
         <section>
-          <p className="text-eyebrow mb-2">Cover letter (optional)</p>
+          <p className="text-eyebrow mb-2">{t('applyForm.coverLetter')}</p>
           <Textarea
             value={coverLetter}
             onChange={(e) => setCoverLetter(e.target.value)}
-            placeholder={`Why ${job.company?.name ?? 'this team'}?`}
+            placeholder={
+              job.company?.name
+                ? t('applyForm.coverLetterPlaceholder', { company: job.company.name })
+                : t('applyForm.coverLetterPlaceholderGeneric')
+            }
             className="min-h-40"
           />
           <p className="mt-1 text-2xs text-muted text-right">{coverLetter.length} / 4000</p>
         </section>
 
-        <Button variant="accent" size="lg" magnetic loading={submitting} onClick={submit} className="w-full">
-          Submit application
+        <Button variant="accent" size="lg" loading={submitting} onClick={submit} className="w-full">
+          {t('applyForm.submit')}
         </Button>
       </div>
     </Sheet>

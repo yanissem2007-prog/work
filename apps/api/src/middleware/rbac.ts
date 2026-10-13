@@ -11,8 +11,6 @@ export const PERMISSIONS = {
   admin: ['*']
 } as const satisfies Record<Role, readonly string[]>;
 
-type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS][number];
-
 export function hasPermission(role: Role, perm: string): boolean {
   const perms = PERMISSIONS[role] as readonly string[];
   return perms.includes('*') || perms.includes(perm);

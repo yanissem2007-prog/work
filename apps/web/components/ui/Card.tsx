@@ -7,10 +7,8 @@ const cardVariants = cva('relative isolate overflow-hidden transition-colors dur
   variants: {
     variant: {
       surface: 'bg-bg-elev border border-border shadow-sm',
-      glass: 'glass',
-      frost: 'glass-frost',
-      outline: 'border border-border bg-transparent',
-      gradient: 'bg-grad-mesh border border-border'
+      panel: 'panel',
+      outline: 'border border-border bg-transparent'
     },
     size: {
       sm: 'rounded-lg p-4',

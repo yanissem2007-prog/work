@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import {
   Search,
   Sparkles,
@@ -43,6 +44,7 @@ interface Suggestion {
 }
 
 export function SearchOverlay() {
+  const t = useTranslations('search');
   const router = useRouter();
   const { open, setOpen, toggle } = useSearchStore();
   const [q, setQ] = useState('');
@@ -92,8 +94,8 @@ export function SearchOverlay() {
       e.preventDefault();
       setActive((i) => Math.max(0, i - 1));
     } else if (e.key === 'Enter') {
-      const t = items[active];
-      if (t?.href) goto(t.href);
+      const selected = items[active];
+      if (selected?.href) goto(selected.href);
       else if (q.trim()) goto(`/search?q=${encodeURIComponent(q.trim())}`);
     }
   }
@@ -114,10 +116,10 @@ export function SearchOverlay() {
             animate={{ y: 0, opacity: 1, scale: 1, filter: 'blur(0px)' }}
             exit={{ y: -8, opacity: 0, scale: 0.97, filter: 'blur(6px)' }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-2xl glass-strong rounded-3xl border border-border shadow-xl overflow-hidden"
+            className="relative w-full max-w-2xl panel rounded-3xl border border-border shadow-xl overflow-hidden"
           >
             {/* Aurora trace */}
-            <div className="absolute inset-x-0 top-0 h-px bg-grad-accent shadow-glow opacity-80" />
+            <div className="absolute inset-x-0 top-0 h-px bg-accent opacity-80" />
 
             {/* Input */}
             <div className="flex items-center gap-3 px-5 py-4 border-b border-border">
@@ -130,7 +132,7 @@ export function SearchOverlay() {
                   setActive(0);
                 }}
                 onKeyDown={onKey}
-                placeholder="Search jobs, people, companies, communities, posts…"
+                placeholder={t('overlay.placeholder')}
                 className="flex-1 bg-transparent outline-none text-base placeholder:text-muted"
               />
               <button
@@ -138,7 +140,7 @@ export function SearchOverlay() {
                 disabled={!q.trim()}
                 className="hidden sm:inline-flex items-center gap-1.5 text-2xs text-accent px-2.5 py-1 rounded-pill border border-accent/30 hover:bg-accent/10 disabled:opacity-40"
               >
-                <Sparkles size={11} /> AI search <CornerDownLeft size={11} />
+                <Sparkles size={11} /> {t('overlay.aiSearch')} <CornerDownLeft size={11} />
               </button>
               <button
                 onClick={() => setOpen(false)}
@@ -150,9 +152,9 @@ export function SearchOverlay() {
 
             {/* Results */}
             <div className="max-h-[60vh] overflow-y-auto p-2">
-              {sugg.isLoading && <p className="text-center text-xs text-muted py-6">Searching…</p>}
+              {sugg.isLoading && <p className="text-center text-xs text-muted py-6">{t('overlay.searching')}</p>}
               {!sugg.isLoading && items.length === 0 && (
-                <p className="text-center text-xs text-muted py-10">Type to search · ⌘K toggles this overlay</p>
+                <p className="text-center text-xs text-muted py-10">{t('overlay.emptyHint')}</p>
               )}
 
               <ul className="space-y-0.5">
@@ -177,7 +179,7 @@ export function SearchOverlay() {
                           )}
                         >
                           <div
-                            className="size-8 rounded-lg grid place-items-center shrink-0 shadow-glow"
+                            className="size-8 rounded-lg grid place-items-center shrink-0"
                             style={{ background: 'var(--accent)' }}
                           >
                             <Icon size={13} />
@@ -202,17 +204,17 @@ export function SearchOverlay() {
             <footer className="border-t border-border px-4 py-2.5 flex items-center justify-between text-2xs text-muted">
               <div className="flex items-center gap-3">
                 <Key>↑</Key>
-                <Key>↓</Key> navigate
+                <Key>↓</Key> {t('overlay.navigate')}
                 <Key>
                   <CornerDownLeft size={9} />
                 </Key>{' '}
-                open
+                {t('overlay.open')}
               </div>
               <div className="flex items-center gap-1.5">
                 <Key>
                   <Command size={9} />
                 </Key>
-                <Key>K</Key> toggle
+                <Key>K</Key> {t('overlay.toggle')}
               </div>
             </footer>
           </motion.div>

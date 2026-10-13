@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { ShoppingBag, MessageCircle, CheckCircle2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Card } from '@/components/ui/Card';
@@ -14,6 +15,8 @@ import { Modal } from '@/components/ui/Modal';
 import { Textarea } from '@/components/ui/Input';
 import { Stars } from '@/components/freelance/Stars';
 import { cn, formatRelative } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/errors';
+import { ORDER_STATUSES, PACKAGE_TIERS, isOneOf } from '@/components/freelance/labels';
 
 interface Order {
   _id: string;
@@ -26,6 +29,9 @@ interface Order {
 }
 
 export default function MyOrdersPage() {
+  const t = useTranslations('freelance');
+  const statusLabel = (s: string) => (isOneOf(ORDER_STATUSES, s) ? t(`orderStatus.${s}`) : s.replace('_', ' '));
+  const tierLabel = (tier: string) => (isOneOf(PACKAGE_TIERS, tier) ? t(`tiers.${tier}`) : tier);
   const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
   const qc = useQueryClient();
   const { data: orders = [], isLoading } = useQuery<Order[]>({
@@ -42,8 +48,9 @@ export default function MyOrdersPage() {
     mutationFn: async (id: string) => api.post(`/freelance/orders/${id}/complete`),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['orders'] });
-      toast.success('Order completed');
-    }
+      toast.success(t('orders.completed'));
+    },
+    onError: (e) => toast.error(apiErrorMessage(e, t('orders.completeFailed')))
   });
 
   async function submitReview() {
@@ -51,13 +58,13 @@ export default function MyOrdersPage() {
     setSubmitting(true);
     try {
       await api.post(`/freelance/orders/${reviewFor._id}/review`, { rating, comment });
-      toast.success('Review submitted');
+      toast.success(t('orders.reviewSubmitted'));
       setReviewFor(null);
       setComment('');
       setRating(5);
       qc.invalidateQueries({ queryKey: ['orders'] });
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Failed');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('orders.reviewFailed')));
     } finally {
       setSubmitting(false);
     }
@@ -67,8 +74,8 @@ export default function MyOrdersPage() {
     <div className="space-y-6">
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <h1 className="font-display text-3xl tracking-tightest">Orders</h1>
-          <p className="text-sm text-muted mt-1">Track everything you bought or sold.</p>
+          <h1 className="font-display text-3xl tracking-tightest">{t('orders.title')}</h1>
+          <p className="text-sm text-muted mt-1">{t('orders.subtitle')}</p>
         </div>
         <div className="flex gap-1.5">
           {(['buyer', 'seller'] as const).map((r) => (
@@ -82,7 +89,7 @@ export default function MyOrdersPage() {
                   : 'border-border bg-surface hover:border-border-strong'
               )}
             >
-              As {r}
+              {t(`orders.roles.${r}`)}
             </button>
           ))}
         </div>
@@ -94,11 +101,11 @@ export default function MyOrdersPage() {
         </div>
       )}
       {!isLoading && orders.length === 0 && (
-        <Card variant="glass" className="text-center py-16">
+        <Card variant="panel" className="text-center py-16">
           <ShoppingBag size={26} className="mx-auto text-muted" />
-          <p className="mt-3 font-medium">No orders yet.</p>
+          <p className="mt-3 font-medium">{t('orders.empty')}</p>
           <Link href="/freelance" className="text-sm text-accent hover:underline">
-            Browse the marketplace →
+            {t('orders.browse')}
           </Link>
         </Card>
       )}
@@ -111,13 +118,13 @@ export default function MyOrdersPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.03 }}
           >
-            <Card variant="glass" className="flex items-center gap-3 flex-wrap">
+            <Card variant="panel" className="flex items-center gap-3 flex-wrap">
               <div className="size-12 rounded-xl overflow-hidden border border-border shrink-0">
                 {o.gig?.cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={o.gig.cover} alt="" className="size-full object-cover" />
                 ) : (
-                  <div className="size-full bg-grad-accent" />
+                  <div className="size-full bg-accent" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
@@ -128,32 +135,32 @@ export default function MyOrdersPage() {
                   {o.gig?.title}
                 </Link>
                 <p className="text-2xs text-muted capitalize">
-                  {o.tier} · {formatRelative(o.createdAt)}
+                  {tierLabel(o.tier)} · {formatRelative(o.createdAt)}
                 </p>
               </div>
               <Badge
                 variant={o.status === 'completed' ? 'success' : o.status === 'cancelled' ? 'soft' : 'accent'}
                 className="capitalize"
               >
-                {o.status.replace('_', ' ')}
+                {statusLabel(o.status)}
               </Badge>
-              <span className="text-sm font-medium tabular-nums">${o.price}</span>
+              <span className="text-sm font-medium tabular-nums">{t('price', { price: o.price })}</span>
 
               {o.chatRoomId && (
                 <Link href="/messages">
-                  <Button size="sm" variant="glass">
-                    <MessageCircle size={13} /> Chat
+                  <Button size="sm" variant="panel">
+                    <MessageCircle size={13} /> {t('orders.chat')}
                   </Button>
                 </Link>
               )}
               {role === 'buyer' && o.status === 'delivered' && (
                 <Button size="sm" variant="accent" onClick={() => complete.mutate(o._id)}>
-                  <CheckCircle2 size={13} /> Complete
+                  <CheckCircle2 size={13} /> {t('orders.complete')}
                 </Button>
               )}
               {role === 'buyer' && o.status === 'completed' && (
-                <Button size="sm" variant="glass" onClick={() => setReviewFor(o)}>
-                  Leave review
+                <Button size="sm" variant="panel" onClick={() => setReviewFor(o)}>
+                  {t('orders.leaveReview')}
                 </Button>
               )}
             </Card>
@@ -164,23 +171,23 @@ export default function MyOrdersPage() {
       <Modal
         open={!!reviewFor}
         onOpenChange={(v) => !v && setReviewFor(null)}
-        title="Leave a review"
+        title={t('orders.reviewTitle')}
         size="md"
         description={reviewFor?.gig?.title}
       >
         <div className="space-y-4">
           <div>
-            <p className="text-eyebrow mb-2">Rating</p>
+            <p className="text-eyebrow mb-2">{t('orders.rating')}</p>
             <Stars value={rating} size={28} interactive onChange={setRating} />
           </div>
           <Textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder="Tell other buyers how it went…"
+            placeholder={t('orders.reviewPlaceholder')}
             className="min-h-32"
           />
-          <Button variant="accent" magnetic className="w-full" loading={submitting} onClick={submitReview}>
-            Submit review
+          <Button variant="accent" className="w-full" loading={submitting} onClick={submitReview}>
+            {t('orders.submitReview')}
           </Button>
         </div>
       </Modal>

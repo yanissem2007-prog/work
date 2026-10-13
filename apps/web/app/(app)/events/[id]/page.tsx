@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -30,6 +31,7 @@ import { CountdownDisplay } from '@/components/events/CountdownDisplay';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useAuthStore } from '@/stores/authStore';
 import { formatRelative, cn } from '@/lib/utils';
+import { apiErrorMessage } from '@/lib/errors';
 
 interface Event {
   _id: string;
@@ -75,6 +77,8 @@ interface Announcement {
 
 export default function EventDetailPage() {
   const { id } = useParams();
+  const t = useTranslations('events');
+  const tc = useTranslations('common');
   const me = useAuthStore((s) => s.user);
   const qc = useQueryClient();
 
@@ -102,7 +106,7 @@ export default function EventDetailPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['event', id] });
       qc.invalidateQueries({ queryKey: ['event', id, 'attendees'] });
-      toast.success('RSVP saved');
+      toast.success(t('detail.rsvpSaved'));
     }
   });
 
@@ -123,18 +127,22 @@ export default function EventDetailPage() {
 
   const isOrganizer = me?.id === event.createdBy;
   const myStatus = event.viewer?.rsvp?.status;
+  const typeKey = `type.${event.type}`;
+  const typeLabel = t.has(typeKey) ? t(typeKey) : event.type;
+  const hostTypeKey = `detail.hostType.${event.hostType}`;
+  const hostTypeLabel = t.has(hostTypeKey) ? t(hostTypeKey) : event.hostType;
 
   return (
     <div className="space-y-8">
       <Link href="/events" className="text-xs text-muted hover:text-fg inline-flex items-center gap-1">
-        <ArrowLeft size={12} /> All events
+        <ArrowLeft size={12} /> {t('detail.allEvents')}
       </Link>
 
       {/* Hero banner */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-3xl overflow-hidden glass-strong"
+        className="relative rounded-3xl overflow-hidden panel"
       >
         <div className="relative h-48 sm:h-64 lg:h-80 overflow-hidden">
           {event.banner ? (
@@ -149,14 +157,14 @@ export default function EventDetailPage() {
         <div className="px-6 sm:px-8 pb-7 -mt-16 relative">
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             <Badge variant="soft" className="capitalize backdrop-blur">
-              {event.type}
+              {typeLabel}
             </Badge>
             {c.status === 'live' && (
               <Badge variant="accent" dot>
-                <span className="size-1.5 rounded-full bg-white animate-pulse" /> Live now
+                <span className="size-1.5 rounded-full bg-white animate-pulse" /> {t('countdown.liveNow')}
               </Badge>
             )}
-            {event.status === 'cancelled' && <Badge variant="danger">Cancelled</Badge>}
+            {event.status === 'cancelled' && <Badge variant="danger">{t('detail.cancelled')}</Badge>}
           </div>
 
           <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl tracking-tightest leading-tight max-w-3xl">
@@ -171,7 +179,7 @@ export default function EventDetailPage() {
             <span className="flex items-center gap-1.5">
               {event.online ? (
                 <>
-                  <Globe2 size={13} /> Online
+                  <Globe2 size={13} /> {t('online')}
                 </>
               ) : (
                 <>
@@ -180,7 +188,10 @@ export default function EventDetailPage() {
               )}
             </span>
             <span className="flex items-center gap-1.5">
-              <Users2 size={13} /> {event.counts.going} going{event.capacity ? ` / ${event.capacity}` : ''}
+              <Users2 size={13} />{' '}
+              {event.capacity
+                ? t('detail.goingWithCapacity', { going: event.counts.going, capacity: event.capacity })
+                : t('detail.goingCount', { going: event.counts.going })}
             </span>
           </div>
         </div>
@@ -191,17 +202,17 @@ export default function EventDetailPage() {
         <main className="space-y-6">
           {/* Countdown banner */}
           {c.status !== 'past' && (
-            <Card variant="glass" className="flex items-center justify-between flex-wrap gap-4">
+            <Card variant="panel" className="flex items-center justify-between flex-wrap gap-4">
               <div>
                 <p className="text-eyebrow flex items-center gap-1.5">
-                  <Clock size={11} /> {c.status === 'live' ? 'Wraps in' : 'Starts in'}
+                  <Clock size={11} /> {c.status === 'live' ? t('detail.wrapsIn') : t('detail.startsIn')}
                 </p>
                 <CountdownDisplay startsAt={event.startsAt} endsAt={event.endsAt} size="md" />
               </div>
               {c.status === 'live' && event.meetingUrl && (
                 <a href={event.meetingUrl} target="_blank" rel="noopener">
-                  <Button variant="accent" size="lg" magnetic>
-                    Join now
+                  <Button variant="accent" size="lg">
+                    {t('detail.joinNow')}
                   </Button>
                 </a>
               )}
@@ -209,21 +220,21 @@ export default function EventDetailPage() {
           )}
 
           {event.description && (
-            <Card variant="glass">
-              <h2 className="font-display text-xl tracking-tighter mb-2">About</h2>
+            <Card variant="panel">
+              <h2 className="font-display text-xl tracking-tighter mb-2">{t('detail.about')}</h2>
               <p className="text-sm text-fg-soft whitespace-pre-wrap leading-relaxed">{event.description}</p>
             </Card>
           )}
 
           {event.prizes && event.prizes.length > 0 && (
-            <Card variant="glass">
+            <Card variant="panel">
               <h2 className="font-display text-xl tracking-tighter mb-3 flex items-center gap-2">
-                <Trophy size={16} className="text-warning" /> Prizes
+                <Trophy size={16} className="text-warning" /> {t('detail.prizes')}
               </h2>
               <ul className="space-y-2.5">
                 {event.prizes.map((p, i) => (
                   <li key={i} className="flex gap-3 items-start">
-                    <div className="size-8 rounded-lg bg-grad-accent shadow-glow grid place-items-center shrink-0">
+                    <div className="size-8 rounded-lg bg-accent grid place-items-center shrink-0">
                       <span className="text-xs font-display tracking-tighter">{p.rank ?? i + 1}</span>
                     </div>
                     <div>
@@ -239,8 +250,8 @@ export default function EventDetailPage() {
           )}
 
           {event.speakers && event.speakers.length > 0 && (
-            <Card variant="glass">
-              <h2 className="font-display text-xl tracking-tighter mb-3">Speakers</h2>
+            <Card variant="panel">
+              <h2 className="font-display text-xl tracking-tighter mb-3">{t('detail.speakers')}</h2>
               <div className="grid sm:grid-cols-2 gap-3">
                 {event.speakers.map((s, i) => (
                   <div key={i} className="flex items-center gap-3">
@@ -256,9 +267,9 @@ export default function EventDetailPage() {
           )}
 
           {event.rules && event.rules.length > 0 && (
-            <Card variant="glass">
+            <Card variant="panel">
               <h2 className="font-display text-xl tracking-tighter mb-3 flex items-center gap-2">
-                <ShieldCheck size={14} /> Rules
+                <ShieldCheck size={14} /> {t('detail.rules')}
               </h2>
               <ul className="space-y-1.5 text-sm">
                 {event.rules.map((r, i) => (
@@ -271,8 +282,8 @@ export default function EventDetailPage() {
           )}
 
           {event.sponsors && event.sponsors.length > 0 && (
-            <Card variant="glass">
-              <p className="text-eyebrow mb-3">Sponsors</p>
+            <Card variant="panel">
+              <p className="text-eyebrow mb-3">{t('detail.sponsors')}</p>
               <div className="flex flex-wrap gap-3 items-center">
                 {event.sponsors.map((s, i) => (
                   <a
@@ -306,29 +317,27 @@ export default function EventDetailPage() {
         {/* Right rail */}
         <aside className="space-y-3 lg:sticky lg:top-4 h-fit">
           {/* RSVP card */}
-          <Card variant="glass">
-            <p className="text-eyebrow mb-2">RSVP</p>
+          <Card variant="panel">
+            <p className="text-eyebrow mb-2">{t('detail.rsvp')}</p>
             {event.status === 'cancelled' ? (
-              <p className="text-sm text-muted">This event was cancelled.</p>
+              <p className="text-sm text-muted">{t('detail.cancelledNotice')}</p>
             ) : myStatus && myStatus !== 'cancelled' ? (
               <>
                 <div className="flex items-center gap-2 mb-3">
                   <CheckCircle2 size={14} className="text-success" />
-                  <p className="text-sm font-medium capitalize">
-                    {myStatus === 'waitlist' ? 'On waitlist' : `You're ${myStatus}`}
-                  </p>
+                  <p className="text-sm font-medium capitalize">{t(`detail.myStatus.${myStatus}`)}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button
                     size="sm"
-                    variant="glass"
+                    variant="panel"
                     className="flex-1"
                     onClick={() => rsvp.mutate(myStatus === 'going' ? 'maybe' : 'going')}
                   >
-                    Change to {myStatus === 'going' ? 'maybe' : 'going'}
+                    {myStatus === 'going' ? t('detail.changeToMaybe') : t('detail.changeToGoing')}
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => cancelRsvp.mutate()}>
-                    Cancel
+                    {tc('cancel')}
                   </Button>
                 </div>
               </>
@@ -336,25 +345,25 @@ export default function EventDetailPage() {
               <div className="flex gap-2">
                 <Button
                   variant="accent"
-                  magnetic
+
                   className="flex-1"
                   loading={rsvp.isPending}
                   onClick={() => rsvp.mutate('going')}
                 >
-                  <Sparkles size={13} /> I'm going
+                  <Sparkles size={13} /> {t('detail.imGoing')}
                 </Button>
-                <Button variant="glass" onClick={() => rsvp.mutate('maybe')}>
-                  Maybe
+                <Button variant="panel" onClick={() => rsvp.mutate('maybe')}>
+                  {t('detail.maybe')}
                 </Button>
               </div>
             )}
             <div className="mt-4 grid grid-cols-3 gap-2 text-center">
               {[
-                { label: 'Going', value: event.counts.going },
-                { label: 'Maybe', value: event.counts.maybe },
-                { label: 'Wait', value: event.counts.waitlist }
+                { id: 'going', label: t('detail.statGoing'), value: event.counts.going },
+                { id: 'maybe', label: t('detail.statMaybe'), value: event.counts.maybe },
+                { id: 'wait', label: t('detail.statWaitlist'), value: event.counts.waitlist }
               ].map((x) => (
-                <div key={x.label} className="rounded-lg bg-surface p-2">
+                <div key={x.id} className="rounded-lg bg-surface p-2">
                   <p className="font-display tracking-tighter tabular-nums">{x.value}</p>
                   <p className="text-[10px] uppercase tracking-caps text-muted">{x.label}</p>
                 </div>
@@ -363,8 +372,8 @@ export default function EventDetailPage() {
           </Card>
 
           {/* Host card */}
-          <Card variant="glass">
-            <p className="text-eyebrow mb-2">Hosted by</p>
+          <Card variant="panel">
+            <p className="text-eyebrow mb-2">{t('hostedBy')}</p>
             <Link
               href={
                 event.hostType === 'community' ? `/communities/${event.host?.slug}` : `/profile/${event.host?.handle}`
@@ -379,14 +388,14 @@ export default function EventDetailPage() {
               </div>
               <div>
                 <p className="text-sm font-medium">{event.host?.name ?? event.host?.universityName}</p>
-                <p className="text-2xs text-muted capitalize">{event.hostType}</p>
+                <p className="text-2xs text-muted capitalize">{hostTypeLabel}</p>
               </div>
             </Link>
           </Card>
 
           {/* Attendees preview */}
-          <Card variant="glass">
-            <p className="text-eyebrow mb-3">{attendees.data?.length ?? 0} attending</p>
+          <Card variant="panel">
+            <p className="text-eyebrow mb-3">{t('detail.attendingCount', { count: attendees.data?.length ?? 0 })}</p>
             <div className="flex flex-wrap gap-1.5">
               {attendees.data?.slice(0, 18).map((a) => (
                 <Link key={a._id} href={`/profile/${a.user?.handle}`}>
@@ -400,13 +409,13 @@ export default function EventDetailPage() {
           </Card>
 
           {isOrganizer && (
-            <Card variant="glass">
-              <p className="text-eyebrow mb-2">Organizer tools</p>
-              <p className="text-2xs text-muted mb-3">You're managing this event.</p>
+            <Card variant="panel">
+              <p className="text-eyebrow mb-2">{t('detail.organizerTools')}</p>
+              <p className="text-2xs text-muted mb-3">{t('detail.managing')}</p>
               <div className="flex flex-col gap-2">
                 <Link href={`/events/${event.slug}/edit`}>
-                  <Button variant="glass" size="sm" className="w-full">
-                    Edit event
+                  <Button variant="panel" size="sm" className="w-full">
+                    {t('detail.editEvent')}
                   </Button>
                 </Link>
               </div>
@@ -429,6 +438,8 @@ function Announcements({
   announcements: Announcement[];
   onRefetch: () => void;
 }) {
+  const t = useTranslations('events');
+  const te = useTranslations('errors');
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -439,18 +450,18 @@ function Announcements({
       await api.post(`/events/${eventId}/announcements`, { content: draft });
       setDraft('');
       onRefetch();
-      toast.success('Announcement posted');
-    } catch (e: any) {
-      toast.error(e?.response?.data?.error?.message ?? 'Failed');
+      toast.success(t('announcements.posted'));
+    } catch (e) {
+      toast.error(apiErrorMessage(e, te('generic')));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <Card variant="glass">
+    <Card variant="panel">
       <h2 className="font-display text-xl tracking-tighter mb-3 flex items-center gap-2">
-        <Megaphone size={14} className="text-accent" /> Announcements
+        <Megaphone size={14} className="text-accent" /> {t('announcements.title')}
       </h2>
 
       {canPost && (
@@ -458,19 +469,19 @@ function Announcements({
           <Textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Share an update with all attendees…"
+            placeholder={t('announcements.placeholder')}
             className="min-h-20"
           />
           <div className="flex justify-end">
             <Button size="sm" variant="accent" loading={busy} disabled={!draft.trim()} onClick={publish}>
-              Publish to {announcements.length === 0 ? 'all attendees' : 'feed'}
+              {announcements.length === 0 ? t('announcements.publishToAll') : t('announcements.publishToFeed')}
             </Button>
           </div>
         </div>
       )}
 
       <div className="space-y-3">
-        {announcements.length === 0 && <p className="text-sm text-muted">No announcements yet.</p>}
+        {announcements.length === 0 && <p className="text-sm text-muted">{t('announcements.empty')}</p>}
         <AnimatePresence>
           {announcements.map((a, i) => (
             <motion.div

@@ -1,23 +1,28 @@
 import mongoose from 'mongoose';
 import { PostModel } from '../posts/posts.model';
 import { JobModel } from '../jobs/jobs.model';
-import { CompanyModel } from '../jobs/company.model';
-import { UserModel } from '../auth/auth.model';
+import { UserModel, type LeanUser } from '../auth/auth.model';
 import { CommunityModel, MembershipModel } from '../communities/communities.model';
-import { FollowModel, ReactionModel, BookmarkModel } from '../posts/interactions.model';
+import { FollowModel } from '../posts/interactions.model';
 import { matchService } from '../match/match.service';
-import { trendingService } from '../trending/trending.service';
+import { trendingService, type TrendingCommunity } from '../trending/trending.service';
 import { postsService } from '../posts/posts.service';
 
 const {
   Types: { ObjectId }
 } = mongoose;
 
+type HomePost = Awaited<ReturnType<typeof postsService.hydrate>>[number];
+type HomeJob = Awaited<ReturnType<typeof matchService.topForUser>>[number];
+type SuggestedUser = Pick<LeanUser, '_id' | 'handle' | 'name' | 'avatar' | 'headline'>;
+/** Trending communities carry `recentMessages`; the cold-start fallback does not. */
+type SuggestedCommunity = Omit<TrendingCommunity, 'recentMessages'> & { recentMessages?: number };
+
 export type HomeItem =
-  | { kind: 'post'; score: number; data: any }
-  | { kind: 'job'; score: number; data: any }
-  | { kind: 'people'; score: number; data: { users: any[] } }
-  | { kind: 'communities'; score: number; data: { communities: any[] } }
+  | { kind: 'post'; score: number; data: HomePost }
+  | { kind: 'job'; score: number; data: HomeJob }
+  | { kind: 'people'; score: number; data: { users: SuggestedUser[] } }
+  | { kind: 'communities'; score: number; data: { communities: SuggestedCommunity[] } }
   | {
       kind: 'course';
       score: number;
@@ -82,8 +87,8 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
 
   // Score posts (recency + interest tag boost).
   const scoredPosts = hydrated.map((p) => {
-    const ageHours = (Date.now() - new Date(p.createdAt as any).getTime()) / 3_600_000;
-    let score = (p.stats.likes ?? 0) + (p.stats.comments ?? 0) * 2 + (p.stats.reposts ?? 0) * 3;
+    const ageHours = (Date.now() - new Date(p.createdAt).getTime()) / 3_600_000;
+    let score = (p.stats?.likes ?? 0) + (p.stats?.comments ?? 0) * 2 + (p.stats?.reposts ?? 0) * 3;
     score = score / Math.pow(ageHours + 2, 1.3);
     if (followedIds.some((id) => String(id) === String(p.author.id))) score += 5;
     if (p.tags?.some((t: string) => skills.includes(t.toLowerCase()))) score += 3;
@@ -99,7 +104,7 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
   if (!cursor) {
     try {
       const matches = await matchService.topForUser(userId, 4);
-      jobs = matches.map((m: any) => ({
+      jobs = matches.map((m) => ({
         kind: 'job' as const,
         score: m.match,
         data: m
@@ -110,7 +115,7 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
 
     // 4) PEOPLE — friends of follows that the user doesn't follow.
     const exclude = new Set([userId, ...followedIds.map(String)]);
-    let suggestedUsers: any[] = [];
+    let suggestedUsers: SuggestedUser[] = [];
     if (followedIds.length) {
       const fof = await FollowModel.find({ followerId: { $in: followedIds } })
         .select('followingId')
@@ -148,7 +153,7 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
     // 5) COMMUNITIES — trending + skill-aligned, not joined.
     const trending = await trendingService.getOverview();
     const notJoined = trending.communities.filter((c) => !myCommunityIds.some((id) => String(id) === c.id)).slice(0, 4);
-    let suggested = notJoined;
+    let suggested: SuggestedCommunity[] = notJoined;
     if (suggested.length === 0) {
       const fallback = await CommunityModel.find({
         visibility: 'public',
@@ -157,7 +162,7 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
         .sort({ membersCount: -1 })
         .limit(4)
         .lean();
-      suggested = fallback.map((c: any) => ({
+      suggested = fallback.map((c) => ({
         id: String(c._id),
         slug: c.slug,
         name: c.name,
@@ -166,7 +171,7 @@ export async function buildHomeFeed(userId: string, cursor?: string): Promise<Ho
         membersCount: c.membersCount ?? 0,
         newJoiners: 0,
         score: 0
-      })) as any;
+      }));
     }
     if (suggested.length) {
       communities = { kind: 'communities', score: 4, data: { communities: suggested } };

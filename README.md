@@ -1,91 +1,234 @@
 # WORK
 
-Futuristic professional network — jobs, communities, AI assistant, social feed, real-time messaging, CV builder.
+Plateforme carrière pour l'Algérie : offres d'emploi, matching candidat ↔ poste, agent carrière, CV, messagerie et communautés.
+Interface en 5 langues (français, arabe avec mise en page de droite à gauche, anglais, espagnol, allemand), salaires en dinars, régions et wilayas algériennes.
 
-## Stack
+---
 
-- **Web**: Next.js 15 (App Router), TS, Tailwind, shadcn-style UI, Framer Motion, GSAP, R3F, Lenis, Zustand, TanStack Query
-- **API**: Node, Express, MongoDB (Mongoose), Redis, Socket.io
-- **Auth**: JWT (access 15m + refresh 7d in httpOnly cookie), Google + GitHub OAuth, RBAC
-- **Media**: Cloudinary
-- **Infra**: Turborepo monorepo, Docker for Mongo/Redis, deploy on Vercel (web) + Fly/Railway (api)
+## Sommaire
 
-## Layout
+1. [Fonctionnalités](#fonctionnalités)
+2. [Architecture](#architecture)
+3. [Modèle de données](#modèle-de-données)
+4. [Algorithmes clés](#algorithmes-clés)
+5. [Sécurité](#sécurité)
+6. [Qualité et tests](#qualité-et-tests)
+7. [Installation locale](#installation-locale)
+8. [Scripts](#scripts)
+9. [Déploiement](#déploiement)
+10. [Choix techniques](#choix-techniques)
+
+---
+
+## Fonctionnalités
+
+| Parcours                     | Ce que fait l'utilisateur                                                                                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Candidat**                 | Crée son profil, construit et publie son CV, reçoit des offres classées par compatibilité, postule et suit ses candidatures.                                                 |
+| **Agent carrière**           | Calcule un score de préparation (0–100) et propose les missions qui l'augmentent le plus (compléter le profil, combler une compétence manquante, relancer une candidature…). |
+| **Recruteur**                | Crée sa page entreprise, publie des offres, gère les candidatures (statuts, historique).                                                                                     |
+| **Réseau**                   | Fil d'actualité, abonnements, messagerie temps réel, communautés avec salons et rôles (propriétaire, admin, modérateur, membre).                                             |
+| **Coach / feuille de route** | Plan d'apprentissage semaine par semaine vers un objectif de poste.                                                                                                          |
+
+Les modules secondaires (événements, marketplace freelance, idées de projets, tendances) restent accessibles par URL mais ne sont pas mis en avant dans la navigation : le périmètre principal est le parcours « trouver un poste et s'y préparer ».
+
+---
+
+## Architecture
+
+Monorepo npm workspaces :
 
 ```
 work/
 ├─ apps/
-│  ├─ web/       Next.js app
-│  └─ api/       Express + Socket.io
+│  ├─ web/        Next.js 15 (App Router), React 19, Tailwind, next-intl, TanStack Query, Zustand
+│  └─ api/        Express, Mongoose (MongoDB), Redis, BullMQ, Socket.io, Zod
 ├─ packages/
-│  └─ types/     Shared TS types (@work/types)
-├─ docker-compose.yml
-├─ turbo.json
-└─ npm-workspace.yaml
+│  └─ types/      Types TypeScript partagés front ↔ API (@work/types)
+├─ docker-compose.yml   MongoDB + Redis pour le développement
+└─ render.yaml          Déploiement de l'API (Render Blueprint)
 ```
 
-## Setup
+```mermaid
+flowchart LR
+  subgraph Client
+    B[Navigateur]
+  end
+  subgraph Web["apps/web · Next.js"]
+    P[Pages App Router] --> Q[TanStack Query]
+    Q --> AX[Client axios + refresh JWT]
+    P --> S[Socket.io client]
+  end
+  subgraph API["apps/api · Express"]
+    R[Routes /api/v1] --> MW[Middlewares : auth, RBAC, validation Zod, rate limit]
+    MW --> M[Modules métier]
+    M --> DB[(MongoDB)]
+    M --> RD[(Redis)]
+    M --> J[BullMQ : digests, rappels, scores]
+    WS[Socket.io] --> RD
+  end
+  B --> P
+  AX -->|HTTPS + Bearer| R
+  S -->|WebSocket + JWT| WS
+```
+
+**Organisation de l'API.** Chaque domaine est un module autonome dans `apps/api/src/modules/<domaine>/` :
+`*.model.ts` (schéma Mongoose), `*.service.ts` (logique métier), `*.routes.ts` (HTTP + validation), `*.test.ts` / `*.int.test.ts` (tests).
+Toutes les réponses suivent la même enveloppe : `{ success, data, error, meta }` (`src/utils/response.ts`).
+
+**Temps réel.** Socket.io authentifié par JWT ; salons `user:{id}` (notifications) et `room:{id}` (conversations) ; l'adaptateur Redis permet plusieurs instances de l'API.
+
+**Internationalisation.** Tous les textes de l'interface sont dans `apps/web/messages/{fr,ar,en,es,de}.json` (même jeu de clés dans les 5 fichiers). La langue vient du cookie `work-locale` ou de l'en-tête `Accept-Language` ; l'arabe passe la page en `dir="rtl"` avec la police IBM Plex Sans Arabic.
+
+---
+
+## Modèle de données
+
+```mermaid
+erDiagram
+  USER ||--o| PROFILE : "a"
+  USER ||--o{ CV : "écrit"
+  USER ||--o{ APPLICATION : "envoie"
+  USER }o--o{ COMPANY : "membre de"
+  COMPANY ||--o{ JOB : "publie"
+  JOB ||--o{ APPLICATION : "reçoit"
+  COMPANY ||--o{ REVIEW : "est notée"
+  USER ||--o{ POST : "publie"
+  USER }o--o{ COMMUNITY : "membership (rôle)"
+  COMMUNITY ||--o{ CHANNEL : "contient"
+  USER ||--o{ ROADMAP : "suit"
+  USER ||--|| GAMIFICATION : "XP, niveau, badges"
+```
+
+| Collection                    | Champs importants                                                                          | Index                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `users`                       | email (unique), handle (unique), role, skills, passwordHash                                | email, handle                                                               |
+| `jobs`                        | companyId, title, type, experienceLevel, region, salaryMin/Max (DZD), skills, `skillsNorm` | texte (titre, description, compétences), `skillsNorm`, `status + createdAt` |
+| `applications`                | jobId, userId, status, `timeline[]`                                                        | unique `(jobId, userId)`                                                    |
+| `companies`                   | slug (unique), members, verified                                                           | slug, members                                                               |
+| `cvs`                         | userId, sections[], slug public                                                            | userId                                                                      |
+| `communities` / `memberships` | slug, rôle du membre                                                                       | `(communityId, userId)` unique                                              |
+
+`skillsNorm` est une copie normalisée (minuscules, sans doublons) des compétences, tenue à jour par des hooks Mongoose ; le matching l'interroge pour être insensible à la casse sans perdre l'écriture d'origine affichée au candidat.
+
+---
+
+## Algorithmes clés
+
+### Score de préparation (agent carrière)
+
+`apps/api/src/modules/agent/readiness.ts` — fonctions pures, testées unitairement.
+
+| Dimension | Poids | Calcul                                                                                                                   |
+| --------- | ----- | ------------------------------------------------------------------------------------------------------------------------ |
+| Profil    | 25 %  | Points par élément : photo 10, titre 15, bio 10, ville 10, compétences 25 (plafond à 8), parcours 20, e-mail vérifié 10. |
+| Preuves   | 25 %  | CV existant 50 + CV modifié depuis moins de 60 jours 20 + avancement de la feuille de route × 30.                        |
+| Marché    | 30 %  | Meilleur score de compatibilité parmi les offres ouvertes.                                                               |
+| Dynamique | 20 %  | Candidatures actives (60 pts à 5) + étape entretien 25 + offre 15 − 10 par candidature inactive (max 3).                 |
+
+Score global = somme pondérée, arrondie, bornée à [0, 100]. Paliers : fondations < 40 ≤ en construction < 70 ≤ prêt < 85 ≤ remarquable.
+
+### Missions
+
+`apps/api/src/modules/agent/missions.ts`. Chaque règle déclare **quand** elle s'applique et **à quoi ressembleraient les signaux une fois la mission faite** (`simulate`). L'impact affiché est `score(après) − score(avant)` calculé avec le même modèle : aucun chiffre n'est inventé. Les missions sont triées par impact (avec une priorité pour les urgences, ex. un entretien en cours), puis limitées à 6.
+
+### Matching candidat ↔ offre
+
+`apps/api/src/modules/match/match.service.ts`.
+
+| Critère      | Poids | Calcul                                                                    |
+| ------------ | ----- | ------------------------------------------------------------------------- |
+| Compétences  | 45 %  | 70 % × (compétences couvertes / demandées) + 30 % × min(couvertes, 6) / 6 |
+| Expérience   | 18 %  | 100 − 18 × écart de niveau (stagiaire → principal)                        |
+| Localisation | 12 %  | Télétravail 100 ; même ville 90 ; autre ville 55 ; inconnue 70            |
+| Fraîcheur    | 10 %  | 100 jusqu'à 14 jours, puis décroissance linéaire jusqu'à 90 jours         |
+| Intérêts     | 15 %  | 25 points par compétence déjà présente dans les candidatures passées      |
+
+Le résultat contient le détail par critère, les compétences couvertes/manquantes et des raisons lisibles. Si une clé de modèle de langage est configurée, les meilleurs résultats sont réordonnés par similarité vectorielle et reçoivent une explication rédigée ; sinon le classement déterministe ci-dessus est utilisé tel quel.
+
+---
+
+## Sécurité
+
+- **Authentification** : JWT d'accès (15 min) + jeton de rafraîchissement (7 j) en cookie `httpOnly`, rotation au rafraîchissement ; mots de passe hachés avec bcrypt (coût 12). OTP par e-mail optionnel à la connexion.
+- **Autorisation** : RBAC par rôle (`requireRole`) et par propriété de la ressource ; matrice de permissions des communautés (`lib/communityPermissions.ts` côté web, vérifiée côté API).
+- **Validation** : schémas Zod sur toutes les entrées ; listes blanches sur les `PATCH` pour empêcher l'assignation de masse (propriétaire, badge vérifié, compteurs) ; identifiants malformés → 400.
+- **Protection** : Helmet, CORS restreint à l'origine du front, limitation de débit sur `/api`, uploads signés côté serveur (dossier validé).
+- **Secrets** : uniquement en variables d'environnement (`.env` ignoré par git, modèle dans `.env.example`), validés au démarrage.
+
+---
+
+## Qualité et tests
+
+| Niveau      | Outil                                   | Portée                                                                                                      |
+| ----------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Unitaires   | Vitest                                  | Algorithmes (readiness, missions, matching), utilitaires, stores, hooks, client HTTP                        |
+| Intégration | Vitest + Supertest + MongoDB en mémoire | Chaque route de l'API : succès, 400, 401, 403, 404, règles de propriété                                     |
+| End-to-end  | Playwright                              | Inscription, connexion + candidature, publication d'offre par un recruteur, redirection des pages protégées |
+
+- Couverture minimale imposée : **80 %** des lignes (`npm run test:coverage` échoue en dessous).
+- Les tests E2E démarrent leur propre API sur une base MongoDB en mémoire avec les données de démonstration : aucun service externe n'est nécessaire.
+- CI GitHub Actions (`.github/workflows/ci.yml`) : lint + Prettier → typecheck + tests avec couverture + build de production → E2E.
+- Hooks git : ESLint/Prettier sur les fichiers modifiés avant chaque commit, typecheck avant chaque push.
+
+---
+
+## Installation locale
+
+Prérequis : Node.js ≥ 20, Docker (pour MongoDB et Redis).
 
 ```bash
 cp .env.example .env
 docker compose up -d mongo redis
 npm install
+npm run seed
 npm run dev
 ```
 
-Web: http://localhost:3000 · API: http://localhost:4000
+- Web : http://localhost:3000 — API : http://localhost:4000/api/v1
+- Comptes de démonstration (mot de passe `password123`) : `demo@work.app` (candidat), `yanis@work.app` (recruteur chez Yassir), `meriem@work.app` (recruteuse chez Djezzy).
 
-Seed demo data: `npm run seed` → log in with **demo@work.app / password123**.
+> **Windows + OneDrive** : OneDrive peut corrompre `node_modules` et `.next`. Le script `predev` vide `.next` à chaque démarrage ; le plus sûr reste de placer le dépôt hors d'OneDrive (ex. `C:\dev\work`).
 
-### ⚠️ Windows + OneDrive
-
-OneDrive corrupts `node_modules` / `.next` (it virtualizes build files into truncated placeholders → broken installs and black screens). If this project lives under OneDrive:
-
-- `node_modules` is kept **outside** OneDrive via directory junctions (`node_modules → C:\work-modules\…`). If you ever delete `node_modules`, recreate the junctions before `npm install`, e.g.:
-  ```cmd
-  mklink /J node_modules C:\work-modules\root
-  ```
-- `predev` clears `.next` before each `npm run dev` (avoids stale/corrupt cache).
-- Best long-term fix: move the repo out of OneDrive (e.g. `C:\dev\work`).
+---
 
 ## Scripts
 
-- `npm run dev` — run web + api in parallel
-- `npm run build` — build all (production)
-- `npm run typecheck` — typecheck all
-- `npm run test` — run unit tests (Vitest, web + api)
-- `npm run lint` / `npm run lint:fix` — ESLint (web + api)
-- `npm run format` / `npm run format:check` — Prettier across the repo
-- `npm run seed` / `npm run seed:reset` — populate demo data
+| Commande                                | Rôle                                                              |
+| --------------------------------------- | ----------------------------------------------------------------- |
+| `npm run dev`                           | API + web en parallèle                                            |
+| `npm run build`                         | Build de production (web + API)                                   |
+| `npm run typecheck`                     | Vérification TypeScript de tout le monorepo                       |
+| `npm run lint` / `npm run format:check` | ESLint / Prettier                                                 |
+| `npm run test`                          | Tests unitaires et d'intégration                                  |
+| `npm run test:coverage`                 | Idem avec rapport de couverture et seuil de 80 %                  |
+| `npm run test:e2e`                      | Tests Playwright (démarre API + web automatiquement)              |
+| `npm run seed` / `npm run seed:reset`   | Données de démonstration (entreprises, offres, profils algériens) |
+| `npm run migrate:skills`                | Remplit `skillsNorm` sur les offres créées avant son introduction |
 
-## Contributing
+---
 
-See **[CONTRIBUTING.md](CONTRIBUTING.md)** for branch naming, commit conventions
-(Conventional Commits), the PR process and how reviews work.
+## Déploiement
 
-Git hooks are installed automatically by `npm install` (husky, via the `prepare` script):
+Pas à pas complet dans **[DEPLOYMENT.md](DEPLOYMENT.md)**. En résumé :
 
-- **pre-commit** — lint-staged runs ESLint `--fix` + Prettier on staged files only.
-- **pre-push** — runs `npm run typecheck` so broken types never reach CI.
+| Composant        | Service                          |
+| ---------------- | -------------------------------- |
+| Web (`apps/web`) | Vercel                           |
+| API (`apps/api`) | Render (Blueprint `render.yaml`) |
+| Base de données  | MongoDB Atlas                    |
+| Redis            | Upstash                          |
+| Médias           | Cloudinary (uploads signés)      |
 
-Use `git commit --no-verify` to bypass in an emergency.
+---
 
-## API surface
+## Choix techniques
 
-See `apps/api/src/routes.ts` + module routers. Versioned under `/api/v1`.
-
-## Sockets
-
-JWT-authenticated WS. Namespaces handled via rooms:
-
-- `user:{id}` — personal notifications
-- `room:{id}` — chat
-- presence broadcast
-
-## Deployment
-
-- Web → Vercel (Fluid Compute, ISR for marketing pages)
-- API → Fly.io / Railway / Render with Redis adapter for horizontal scale
-- Mongo → Atlas (Vector Search for job matching)
-- Redis → Upstash
-- Media → Cloudinary signed uploads
+| Choix                              | Pourquoi                                                                                                                                                                                                                    |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Monorepo + types partagés**      | Le front et l'API utilisent les mêmes types (`@work/types`) : un changement de contrat casse la compilation des deux côtés au lieu de casser en production.                                                                 |
+| **MongoDB**                        | Documents imbriqués naturels pour les CV (sections variables), les historiques de candidature et les profils ; index texte pour la recherche d'offres.                                                                      |
+| **Agent déterministe**             | Le score et les missions sont des fonctions pures : explicables, testables, reproductibles et gratuits à exécuter. Le modèle de langage n'est qu'un complément optionnel (explications, assistant).                         |
+| **Redis + BullMQ**                 | Tâches différées (digests, rappels d'événements) hors du cycle requête/réponse, et partage de l'état Socket.io entre instances.                                                                                             |
+| **next-intl**                      | Messages ICU (pluriels arabes à 6 formes), rendu serveur et client avec les mêmes fichiers.                                                                                                                                 |
+| **Identité visuelle « Registre »** | Palette inspirée de l'Algérie (bleu Casbah, rouge tampon, cèdre, chaux), typographies IBM Plex Sans / Archivo, interface sobre sans animations décoratives. Jetons de design centralisés dans `apps/web/styles/tokens.css`. |
