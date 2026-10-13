@@ -15,10 +15,15 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 function Stat({ value, label, tone }: { value: number | string; label: string; tone?: 'warning' }) {
   return (
     <div>
-      <p className={cn('font-mono text-2xl font-semibold tabular-nums', tone === 'warning' && 'text-warning')}>
+      <p
+        className={cn(
+          'font-mono text-[length:1.6rem] font-semibold leading-none tabular-nums',
+          tone === 'warning' && 'text-warning'
+        )}
+      >
         {value}
       </p>
-      <p className="mt-0.5 text-2xs uppercase tracking-[0.14em] text-muted">{label}</p>
+      <p className="mt-1.5 text-2xs uppercase tracking-[0.14em] text-muted">{label}</p>
     </div>
   );
 }
@@ -53,7 +58,7 @@ export function PipelinePanel({ pipeline }: { pipeline: AgentPipeline }) {
   const t = useTranslations('agent.pipeline');
   return (
     <Panel title={t('title')}>
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-5">
         <Stat value={pipeline.active} label={t('active')} />
         <Stat value={pipeline.interview} label={t('interview')} />
         <Stat value={pipeline.offer} label={t('offer')} />

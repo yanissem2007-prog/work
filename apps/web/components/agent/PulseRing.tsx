@@ -45,7 +45,9 @@ export function PulseRing({ score, label, tierLabel }: Props) {
         />
       </svg>
       <div className="text-center">
-        <p className="font-mono text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl">{score}</p>
+        <p className="font-mono text-[length:2.6rem] font-semibold leading-none tabular-nums tracking-tight sm:text-[length:3rem]">
+          {score}
+        </p>
         <p className="mt-0.5 text-2xs uppercase tracking-[0.16em] text-muted">{tierLabel}</p>
       </div>
     </div>

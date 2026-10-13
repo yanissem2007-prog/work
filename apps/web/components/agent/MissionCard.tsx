@@ -50,7 +50,9 @@ export function NextMove({ mission }: { mission: AgentMission }) {
         )}
         <ImpactChip impact={mission.impact} label={t('impact', { n: mission.impact })} />
       </div>
-      <h2 className="mt-4 font-display text-2xl font-medium tracking-tight sm:text-3xl">{title}</h2>
+      <h2 className="mt-4 font-display text-[length:clamp(1.35rem,1.1rem+0.8vw,1.85rem)] font-medium leading-tight tracking-tight">
+        {title}
+      </h2>
       <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-muted">{why}</p>
       <Link
         href={href}

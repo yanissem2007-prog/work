@@ -77,7 +77,7 @@ export default function HomePage() {
             <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden />
             {t('eyebrow')}
           </p>
-          <h1 className="mt-3 font-display text-3xl font-medium tracking-tight sm:text-4xl">
+          <h1 className="mt-3 font-display text-[length:clamp(1.75rem,1.15rem+1.6vw,2.5rem)] font-medium leading-[1.1] tracking-tight">
             {firstName && <span className="text-muted">{t('greeting', { name: firstName })} </span>}
             {isRecruiter ? t('hiringHeadline') : data.readiness && t(`headline.${data.readiness.tier}`)}
           </h1>
