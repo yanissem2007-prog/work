@@ -33,10 +33,10 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 const TONE = {
-  common: 'oklch(78% 0.18 200)',
-  rare: 'oklch(72% 0.2 264)',
-  epic: 'oklch(70% 0.24 340)',
-  legendary: 'oklch(75% 0.22 50)'
+  common: 'var(--accent)',
+  rare: 'var(--accent)',
+  epic: 'var(--stamp)',
+  legendary: 'var(--warning)'
 } as const;
 
 interface Props {
@@ -81,7 +81,7 @@ export function Badge3D({ name, description, icon, rarity, owned }: Props) {
         animate={owned ? { y: [0, -4, 0] } : undefined}
         transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
         className="relative mx-auto size-14 rounded-2xl grid place-items-center shadow-glow"
-        style={{ background: owned ? `linear-gradient(135deg, ${tone}, var(--accent))` : 'var(--surface-2)' }}
+        style={{ background: owned ? 'var(--accent)' : 'var(--surface-2)' }}
       >
         <Icon size={20} className={owned ? 'text-white' : 'text-muted'} />
       </motion.div>

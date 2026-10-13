@@ -84,8 +84,7 @@ export async function awardXp(
       totalXp: profile.totalXp,
       counts: Object.fromEntries(profile.counts ?? new Map()) as any,
       bestStreak: profile.streak?.best ?? 0,
-      currentStreak: profile.streak?.current ?? 0,
-      interviews: profile.interviews ?? { count: 0, bestScore: 0 }
+      currentStreak: profile.streak?.current ?? 0
     } as any;
     const owned = new Set((profile.badges ?? []).map((b: any) => b.id));
     const newBadges: string[] = [];
@@ -127,16 +126,4 @@ export async function awardXp(
     logger.error(e, `xp award failed (${type})`);
     return null;
   }
-}
-
-/** Bump interview stats and trigger badge check. */
-export async function recordInterview(userId: string, score: number) {
-  const profile = await ProfileGameModel.findOneAndUpdate(
-    { userId },
-    { $inc: { 'interviews.count': 1 }, $max: { 'interviews.bestScore': score } },
-    { new: true, upsert: true }
-  );
-  await awardXp(userId, 'interview.complete');
-  if (score >= 90) await awardXp(userId, 'interview.score90');
-  return profile;
 }

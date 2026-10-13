@@ -11,8 +11,6 @@
     "bookmarks": "Favoris",
     "ai": "IA Studio",
     "cvBuilder": "Éditeur de CV",
-    "cvScore": "Score de CV",
-    "interview": "Entretien fictif",
     "marketplace": "Marketplace",
     "events": "Événements",
     "roadmaps": "Roadmaps",
@@ -147,13 +145,9 @@
     },
     "hero": {
       "eyebrow": "Le système d'exploitation de ta carrière",
-      "titlePre": "Là où",
-      "rotating": ["les carrières", "les talents", "l'avenir", "l'ambition"],
-      "titlePost": "prennent forme.",
       "subtitle": "Le recrutement, un réseau professionnel, un écosystème étudiant et un mentor IA — réunis dans un seul espace. Conçu à Alger, pour l'Algérie.",
       "ctaPrimary": "Commencer gratuitement",
       "ctaSecondary": "Voir les offres",
-      "scroll": "Défiler",
       "searchPlaceholder": "Rechercher…",
       "card": {
         "name": "Sara Bouali",
@@ -161,21 +155,8 @@
         "post": "Nouveau parcours d'inscription livré — activation +38 %. On recrute 2 ingénieurs à Alger. 🚀",
         "jobTitle": "Développeur Full-Stack",
         "location": "Alger · Hybride"
-      }
-    },
-    "ticker": {
-      "roles": [
-        "Développeur Full-Stack",
-        "Designer Produit",
-        "Ingénieur Data",
-        "Chef de Projet",
-        "Développeur Mobile",
-        "Ingénieur Réseau",
-        "Responsable Growth",
-        "Analyste Data",
-        "Ingénieur DevOps",
-        "Community Manager"
-      ]
+      },
+      "title": "Là où <em>les carrières</em> prennent forme."
     },
     "capabilities": {
       "label": "La plateforme",
@@ -197,7 +178,7 @@
         },
         "ai": {
           "t": "Ton mentor carrière IA",
-          "d": "Coach, analyse de CV, feuille de route, simulations d'entretien. Disponible en continu, toujours personnalisé."
+          "d": "Coach, créateur de CV, feuilles de route, idées de projets. Disponible en continu, toujours personnalisé."
         }
       }
     },
@@ -284,6 +265,9 @@
       },
       "rights": "Tous droits réservés.",
       "crafted": "Conçu à Alger 🇩🇿"
+    },
+    "companies": {
+      "label": "Ils recrutent sur WORK"
     }
   },
   "agent": {
@@ -307,8 +291,7 @@
       "profile": "Profil",
       "proof": "Preuves",
       "market": "Adéquation marché",
-      "momentum": "Dynamique",
-      "interview": "Entretien"
+      "momentum": "Dynamique"
     },
     "weakest": "Ce qui te freine",
     "nextMove": "Prochaine action",
@@ -381,12 +364,8 @@
       },
       "prepInterview": {
         "title": "Prépare ton entretien",
-        "why": "{count, plural, =1 {1 candidature est passée} other {# candidatures sont passées}} à l'étape entretien."
-      },
-      "practiceInterview": {
-        "title": "Fais une simulation d’entretien",
-        "why": "C'est la pratique qui fait le plus monter le score d'entretien.",
-        "whyScore": "Dernier score : {score}/100. Le seuil est à 70."
+        "why": "{count, plural, =1 {1 candidature est passée} other {# candidatures sont passées}} à l'étape entretien.",
+        "ask": "J'ai un entretien d'embauche bientôt. Donne-moi les questions probables et aide-moi à préparer de bonnes réponses."
       },
       "startRoadmap": {
         "title": "Lance une feuille de route",

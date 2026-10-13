@@ -24,7 +24,6 @@ import { Button } from '@/components/ui/Button';
 import { useOnboardingStore, ONBOARDING_TOTAL, type MissionState } from '@/stores/onboardingStore';
 import { SCENES } from './StepScenes';
 import { Particles } from '@/components/effects/Particles';
-import { AnimatedNumber } from '@/components/micro';
 import { cn } from '@/lib/utils';
 
 interface StepDef {
@@ -41,7 +40,7 @@ const STEPS: StepDef[] = [
     eyebrow: 'Step 01 · Boot sequence',
     title: (
       <>
-        Welcome to <span className="gradient-text italic">WORK</span>.
+        Welcome to <span className="text-accent italic">WORK</span>.
       </>
     ),
     body: "You're entering the operating system for your career. Jobs, communities, AI, gamification — all in one place.",
@@ -52,7 +51,7 @@ const STEPS: StepDef[] = [
     eyebrow: 'Step 02 · Identity',
     title: (
       <>
-        Create your <span className="gradient-text italic">identity</span>.
+        Create your <span className="text-accent italic">identity</span>.
       </>
     ),
     body: 'Profile, avatar, bio, skills, portfolio, CV — recruiters see all of it.',
@@ -63,7 +62,7 @@ const STEPS: StepDef[] = [
     eyebrow: 'Step 03 · Opportunities',
     title: (
       <>
-        Discover <span className="gradient-text italic">jobs</span> that pick you.
+        Discover <span className="text-accent italic">jobs</span> that pick you.
       </>
     ),
     body: 'Search 240k+ live roles. AI surfaces matches with explanations — you stay in the top 0.1%.',
@@ -74,7 +73,7 @@ const STEPS: StepDef[] = [
     eyebrow: 'Step 04 · Network',
     title: (
       <>
-        The <span className="gradient-text italic">social</span> universe.
+        The <span className="text-accent italic">social</span> universe.
       </>
     ),
     body: 'Post, like, comment, repost, bookmark. Follow the people building what comes next.',
@@ -85,7 +84,7 @@ const STEPS: StepDef[] = [
     eyebrow: 'Step 05 · Communities',
     title: (
       <>
-        Find your <span className="gradient-text italic">tribe</span>.
+        Find your <span className="text-accent italic">tribe</span>.
       </>
     ),
     body: 'Discord-style spaces with channels, events, and moderation — for engineers, designers, students, founders.',
@@ -96,10 +95,10 @@ const STEPS: StepDef[] = [
     eyebrow: 'Step 06 · AI',
     title: (
       <>
-        Your AI <span className="gradient-text italic">copilot</span>.
+        Your AI <span className="text-accent italic">copilot</span>.
       </>
     ),
-    body: 'CV analyzer, mock interviewer, roadmap generator, project ideas, career coach. Always on. Always tailored.',
+    body: 'CV builder, roadmap generator, project ideas, career coach. Always on. Always tailored.',
     guide: 'Hit ⌘I anywhere — I am one keystroke away.'
   },
   {
@@ -107,7 +106,7 @@ const STEPS: StepDef[] = [
     eyebrow: 'Step 07 · Messaging',
     title: (
       <>
-        Talk to <span className="gradient-text italic">anyone</span>.
+        Talk to <span className="text-accent italic">anyone</span>.
       </>
     ),
     body: 'DMs, group chats, recruiter inbox. Reactions, attachments, presence, typing — all real-time.',
@@ -118,7 +117,7 @@ const STEPS: StepDef[] = [
     eyebrow: 'Step 08 · Progress',
     title: (
       <>
-        Earn <span className="gradient-text italic">XP</span>. Unlock badges.
+        Earn <span className="text-accent italic">XP</span>. Unlock badges.
       </>
     ),
     body: 'Every action moves your level and streak — visible signal that compounds.',
@@ -129,7 +128,7 @@ const STEPS: StepDef[] = [
     eyebrow: 'Step 09 · First mission',
     title: (
       <>
-        Your <span className="gradient-text italic">first mission</span> starts now.
+        Your <span className="text-accent italic">first mission</span> starts now.
       </>
     ),
     body: 'Six quick wins to unlock the platform. Each one earns XP. Each one moves the needle.',
@@ -220,9 +219,7 @@ export function Onboarding() {
             className="absolute top-4 left-4 z-30 inline-flex items-center gap-2 px-3 py-1.5 rounded-pill glass shadow-glow"
           >
             <Zap size={12} className="text-accent" />
-            <span className="text-xs font-medium tabular-nums">
-              <AnimatedNumber value={xp} /> XP
-            </span>
+            <span className="text-xs font-medium tabular-nums">{xp} XP</span>
           </motion.div>
 
           <motion.div
@@ -275,7 +272,7 @@ export function Onboarding() {
                         {def.id === 'gamification' && (
                           <>
                             <span className="font-medium text-accent">
-                              <AnimatedNumber value={xp} className="tabular-nums" /> XP
+                              <span className="tabular-nums">{xp}</span> XP
                             </span>
                             {' — keep going.'}
                           </>
@@ -348,7 +345,7 @@ function MissionList({ missions }: { missions: MissionState }) {
           <Trophy size={11} className="text-warning" /> First missions
         </p>
         <span className="text-2xs text-muted tabular-nums">
-          <AnimatedNumber value={done} /> / {total}
+          {done} / {total}
         </span>
       </div>
       <div className="h-1.5 rounded-full bg-surface-2 overflow-hidden mb-3">
@@ -392,7 +389,7 @@ function MissionList({ missions }: { missions: MissionState }) {
       </ul>
       <div className="mt-3 inline-flex items-center gap-1.5 text-2xs text-muted">
         <Award size={11} className="text-accent" />
-        Earn <AnimatedNumber value={maxXp} className="font-medium text-fg" /> XP by finishing them all.
+        Earn <span className="font-medium text-fg">{maxXp}</span> XP by finishing them all.
       </div>
     </div>
   );

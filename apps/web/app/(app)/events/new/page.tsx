@@ -167,7 +167,7 @@ export default function NewEventPage() {
           label="Title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="WORK x Vercel — 48h AI Hackathon"
+          placeholder="WORK x Yassir — Hackathon 48h"
         />
 
         <div>

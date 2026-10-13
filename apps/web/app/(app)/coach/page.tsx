@@ -12,40 +12,35 @@ import { Input, Textarea } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { TiltCard, SpotlightCard, MagneticLink, LiquidButton } from '@/components/micro';
 import { cn, formatRelative } from '@/lib/utils';
 
 type Focus = 'career' | 'learning' | 'profile' | 'tech' | 'interview';
 
-const FOCI: { id: Focus; label: string; desc: string; icon: LucideIcon; tone: string }[] = [
+const FOCI: { id: Focus; label: string; desc: string; icon: LucideIcon }[] = [
   {
     id: 'career',
     label: 'Career improvement',
     desc: 'Promotion, comp, positioning',
-    icon: Briefcase,
-    tone: 'oklch(72% 0.2 264)'
+    icon: Briefcase
   },
   {
     id: 'learning',
     label: 'Learning plan',
     desc: 'Skill stack + cadence',
-    icon: BookOpen,
-    tone: 'oklch(78% 0.18 200)'
+    icon: BookOpen
   },
   {
     id: 'profile',
     label: 'Profile glow-up',
     desc: 'CV, portfolio, signal',
-    icon: UserIcon,
-    tone: 'oklch(70% 0.24 340)'
+    icon: UserIcon
   },
-  { id: 'tech', label: 'Tech choice', desc: 'Which stack/role to bet on', icon: Cpu, tone: 'oklch(78% 0.22 142)' },
+  { id: 'tech', label: 'Tech choice', desc: 'Which stack/role to bet on', icon: Cpu },
   {
     id: 'interview',
     label: 'Interview prep',
     desc: 'Target list, mocks, stories',
-    icon: Award,
-    tone: 'oklch(75% 0.22 50)'
+    icon: Award
   }
 ];
 
@@ -84,13 +79,11 @@ export default function CoachHubPage() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-10"
       >
-        <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-50" />
-        <div className="absolute inset-0 -z-10 noise opacity-40" />
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Sparkles size={11} /> Personal AI Career Coach
         </div>
         <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest max-w-2xl">
-          Your edge, <span className="gradient-text italic">accelerated</span>.
+          Your edge, <span className="text-accent italic">accelerated</span>.
         </h1>
         <p className="mt-2 text-sm text-muted max-w-xl">
           Tell me your goal. I'll build a 3–12 week plan with weekly steps, then check in to coach you through it.
@@ -101,47 +94,35 @@ export default function CoachHubPage() {
       <section>
         <p className="text-eyebrow mb-3">Pick a focus</p>
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          {FOCI.map((f, i) => {
+          {FOCI.map((f) => {
             const active = focus === f.id;
             return (
-              <TiltCard key={f.id} max={6}>
-                <motion.button
-                  onClick={() => setFocus(f.id)}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.04, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                  className={cn(
-                    'rounded-2xl border p-4 text-left transition-colors w-full h-full',
-                    active
-                      ? 'border-accent shadow-glow bg-surface-2'
-                      : 'border-border bg-bg-elev/40 hover:border-border-strong'
-                  )}
-                >
-                  <div
-                    className="size-10 rounded-xl grid place-items-center shadow-glow mb-3"
-                    style={{ background: `linear-gradient(135deg, ${f.tone}, var(--accent))` }}
-                  >
-                    <f.icon size={14} />
-                  </div>
-                  <p className="text-sm font-medium">{f.label}</p>
-                  <p className="text-2xs text-muted mt-0.5">{f.desc}</p>
-                </motion.button>
-              </TiltCard>
+              <button
+                key={f.id}
+                onClick={() => setFocus(f.id)}
+                className={cn(
+                  'rounded-lg border p-4 text-left transition-colors w-full h-full',
+                  active ? 'border-accent bg-surface-2' : 'border-border bg-bg-elev hover:border-border-strong'
+                )}
+              >
+                <div className="size-10 rounded-md grid place-items-center mb-3 bg-surface-2 text-accent">
+                  <f.icon size={14} />
+                </div>
+                <p className="text-sm font-medium">{f.label}</p>
+                <p className="text-2xs text-muted mt-0.5">{f.desc}</p>
+              </button>
             );
           })}
         </div>
       </section>
 
       {/* Goal input */}
-      <SpotlightCard
-        className="rounded-3xl border border-border bg-bg-elev/40 p-6 sm:p-8"
-        color={FOCI.find((f) => f.id === focus)!.tone}
-      >
+      <section className="rounded-lg border border-border bg-bg-elev p-6 sm:p-8">
         <p className="text-eyebrow mb-3">Your goal</p>
         <Textarea
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
-          placeholder='e.g. "Get a Senior Frontend role at Stripe by Q3"'
+          placeholder='e.g. "Land a frontend developer role at Yassir within 3 months"'
           className="min-h-24"
         />
         <div className="mt-3 flex items-center gap-3">
@@ -156,12 +137,10 @@ export default function CoachHubPage() {
           />
           <span className="text-xs font-medium tabular-nums">{horizon} weeks</span>
         </div>
-        <MagneticLink>
-          <LiquidButton onClick={start} className="mt-5">
-            <Sparkles size={14} /> {busy ? 'Building…' : 'Build my plan'} <ArrowRight size={14} />
-          </LiquidButton>
-        </MagneticLink>
-      </SpotlightCard>
+        <Button onClick={start} loading={busy} className="mt-5">
+          {busy ? 'Building…' : 'Build my plan'} <ArrowRight size={14} />
+        </Button>
+      </section>
 
       {/* Past sessions */}
       {past.data && past.data.length > 0 && (

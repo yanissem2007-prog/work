@@ -112,16 +112,13 @@ export default function TrendingPage() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-10"
       >
-        <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-50" />
-        <div className="absolute inset-0 -z-10 noise opacity-40" />
-
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
             <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
               <Flame size={11} /> Trending now
             </div>
             <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest">
-              What's <span className="gradient-text italic">heating up</span>.
+              What's <span className="text-accent italic">heating up</span>.
             </h1>
             <p className="mt-2 text-sm text-muted">Last 24 hours · refreshed every minute.</p>
           </div>
@@ -129,42 +126,31 @@ export default function TrendingPage() {
         </div>
 
         <div className="mt-6 grid grid-cols-3 gap-3">
-          <Stat icon={Heart} label="Engagements" value={totals.posts} tone="oklch(70% 0.24 340)" />
-          <Stat icon={Briefcase} label="New applications" value={totals.jobs} tone="oklch(78% 0.18 200)" />
-          <Stat icon={Users2} label="New community joins" value={totals.communities} tone="oklch(78% 0.22 142)" />
+          <Stat icon={Heart} label="Engagements" value={totals.posts} tone="var(--stamp)" />
+          <Stat icon={Briefcase} label="New applications" value={totals.jobs} tone="var(--accent)" />
+          <Stat icon={Users2} label="New community joins" value={totals.communities} tone="var(--success)" />
         </div>
       </motion.section>
 
       {/* 2-col layout */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <SectionCard icon={Flame} title="Trending posts" subtitle="Engagement velocity" tone="oklch(70% 0.24 340)">
+        <SectionCard icon={Flame} title="Trending posts" subtitle="Engagement velocity">
           <PostsList items={data.posts} />
         </SectionCard>
 
-        <SectionCard icon={Briefcase} title="Trending jobs" subtitle="Apply velocity" tone="oklch(78% 0.18 200)">
+        <SectionCard icon={Briefcase} title="Trending jobs" subtitle="Apply velocity">
           <JobsList items={data.jobs} />
         </SectionCard>
 
-        <SectionCard icon={Lightbulb} title="Trending skills" subtitle="Across jobs + posts" tone="oklch(75% 0.22 50)">
+        <SectionCard icon={Lightbulb} title="Trending skills" subtitle="Across jobs + posts">
           <SkillsList items={data.skills} />
         </SectionCard>
 
-        <SectionCard
-          icon={Cpu}
-          title="Trending technologies"
-          subtitle="Cross-platform mentions"
-          tone="oklch(72% 0.2 264)"
-        >
+        <SectionCard icon={Cpu} title="Trending technologies" subtitle="Cross-platform mentions">
           <TechList items={data.technologies} />
         </SectionCard>
 
-        <SectionCard
-          icon={Users2}
-          title="Trending communities"
-          subtitle="Fastest growing"
-          tone="oklch(78% 0.22 142)"
-          className="lg:col-span-2"
-        >
+        <SectionCard icon={Users2} title="Trending communities" subtitle="Fastest growing" className="lg:col-span-2">
           <CommunitiesList items={data.communities} />
         </SectionCard>
       </div>
@@ -182,8 +168,8 @@ function LivePill({ lastUpdate }: { lastUpdate: string }) {
   return (
     <motion.div
       key={pulse}
-      initial={{ scale: 0.95, boxShadow: '0 0 0 0 oklch(78% 0.22 142 / 0.5)' }}
-      animate={{ scale: 1, boxShadow: '0 0 0 12px oklch(78% 0.22 142 / 0)' }}
+      initial={{ scale: 0.95, boxShadow: '0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent)' }}
+      animate={{ scale: 1, boxShadow: '0 0 0 12px color-mix(in srgb, var(--success) 0%, transparent)' }}
       transition={{ duration: 1.2 }}
       className="inline-flex items-center gap-2 px-3 py-1.5 rounded-pill border border-success/30 bg-success/10 text-success text-xs font-medium"
     >
@@ -198,7 +184,7 @@ function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: str
     <div className="rounded-2xl border border-border bg-bg-elev/50 p-4 flex items-center gap-3">
       <div
         className="size-10 rounded-xl grid place-items-center shadow-glow shrink-0"
-        style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}
+        style={{ background: 'var(--accent)' }}
       >
         <Icon size={14} />
       </div>
@@ -216,14 +202,12 @@ function SectionCard({
   icon: Icon,
   title,
   subtitle,
-  tone,
   children,
   className
 }: {
   icon: LucideIcon;
   title: string;
   subtitle: string;
-  tone: string;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -232,7 +216,7 @@ function SectionCard({
       <header className="flex items-center gap-3 p-4 border-b border-border">
         <div
           className="size-9 rounded-xl grid place-items-center shadow-glow shrink-0"
-          style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}
+          style={{ background: 'var(--accent)' }}
         >
           <Icon size={14} />
         </div>
@@ -248,8 +232,7 @@ function SectionCard({
 }
 
 function Rank({ n }: { n: number }) {
-  const tone =
-    n === 1 ? 'oklch(75% 0.22 50)' : n === 2 ? 'oklch(78% 0.06 0)' : n === 3 ? 'oklch(60% 0.13 50)' : 'var(--muted)';
+  const tone = n === 1 ? 'var(--warning)' : n === 2 ? 'var(--muted)' : n === 3 ? 'var(--warning)' : 'var(--muted)';
   return (
     <span className="font-display text-base tracking-tighter tabular-nums w-6 text-center" style={{ color: tone }}>
       {n}
@@ -289,7 +272,7 @@ function PostsList({ items }: { items: Overview['posts'] }) {
                 <span>· {formatRelative(p.createdAt)}</span>
               </div>
               <div className="mt-1.5">
-                <TrendingBar value={p.score} max={maxScore} tone="oklch(70% 0.24 340)" />
+                <TrendingBar value={p.score} max={maxScore} tone="var(--stamp)" />
               </div>
             </div>
           </motion.li>
@@ -330,10 +313,10 @@ function JobsList({ items }: { items: Overview['jobs'] }) {
                 <p className="text-sm font-medium line-clamp-1">{j.title}</p>
                 <p className="text-2xs text-muted truncate">{j.company?.name}</p>
                 <div className="mt-1.5">
-                  <TrendingBar value={j.applicantsLastDay} max={max} tone="oklch(78% 0.18 200)" />
+                  <TrendingBar value={j.applicantsLastDay} max={max} tone="var(--accent)" />
                 </div>
               </div>
-              <Badge variant="soft" dot dotColor="oklch(78% 0.18 200)">
+              <Badge variant="soft" dot dotColor="var(--accent)">
                 <TrendingUp size={10} /> +{j.applicantsLastDay} / 24h
               </Badge>
             </Link>
@@ -359,7 +342,7 @@ function SkillsList({ items }: { items: Overview['skills'] }) {
           <Rank n={i + 1} />
           <div>
             <p className="text-sm font-medium capitalize">{s.skill}</p>
-            <TrendingBar value={s.score} max={max} tone="oklch(75% 0.22 50)" />
+            <TrendingBar value={s.score} max={max} tone="var(--warning)" />
           </div>
           <span className="text-2xs text-muted tabular-nums text-right">
             {s.jobMentions} jobs · {s.postMentions} posts
@@ -385,7 +368,7 @@ function TechList({ items }: { items: Overview['technologies'] }) {
           <Rank n={i + 1} />
           <div>
             <p className="text-sm font-medium">{t.tech}</p>
-            <TrendingBar value={t.score} max={max} tone="oklch(72% 0.2 264)" />
+            <TrendingBar value={t.score} max={max} tone="var(--accent)" />
           </div>
           <span className="text-2xs text-muted tabular-nums text-right">
             {t.jobs} jobs · {t.posts} posts
@@ -425,12 +408,12 @@ function CommunitiesList({ items }: { items: Overview['communities'] }) {
                 <p className="text-sm font-medium truncate">{c.name}</p>
                 <p className="text-2xs text-muted">{c.membersCount.toLocaleString()} members</p>
               </div>
-              <Badge variant="soft" dot dotColor="oklch(78% 0.22 142)">
+              <Badge variant="soft" dot dotColor="var(--success)">
                 +{c.newJoiners}
               </Badge>
             </div>
             <div className="mt-2">
-              <TrendingBar value={c.score} max={max} tone="oklch(78% 0.22 142)" />
+              <TrendingBar value={c.score} max={max} tone="var(--success)" />
             </div>
           </Link>
         </motion.li>

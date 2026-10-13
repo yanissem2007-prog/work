@@ -53,7 +53,7 @@ export function PeopleCard({ users }: { users: any[] }) {
   return (
     <Card variant="glass" className="!p-0 overflow-hidden">
       <header className="flex items-center gap-2 p-4 border-b border-border">
-        <div className="size-9 rounded-xl bg-gradient-to-br from-[oklch(70%_0.24_340)] to-[var(--accent)] shadow-glow grid place-items-center">
+        <div className="size-9 rounded-xl bg-accent shadow-glow grid place-items-center">
           <UserPlus size={14} className="text-accent-fg" />
         </div>
         <div className="flex-1">
@@ -98,7 +98,7 @@ export function CommunitiesCard({ communities }: { communities: any[] }) {
   return (
     <Card variant="glass" className="!p-0 overflow-hidden">
       <header className="flex items-center gap-2 p-4 border-b border-border">
-        <div className="size-9 rounded-xl bg-gradient-to-br from-[oklch(78%_0.22_142)] to-[var(--accent)] shadow-glow grid place-items-center">
+        <div className="size-9 rounded-xl bg-success shadow-glow grid place-items-center">
           <Users2 size={14} className="text-accent-fg" />
         </div>
         <div className="flex-1">
@@ -147,8 +147,7 @@ export function CommunitiesCard({ communities }: { communities: any[] }) {
 export function CourseCard({ data }: { data: any }) {
   return (
     <Card variant="glass" className="!p-0 overflow-hidden">
-      <div className="relative h-24 bg-grad-aurora animate-aurora">
-        <div className="absolute inset-0 noise opacity-30" />
+      <div className="relative h-24 bg-grad-aurora">
         <div className="absolute top-3 left-3 flex items-center gap-1.5">
           <Badge variant="soft" className="backdrop-blur">
             <GraduationCap size={11} /> Formation

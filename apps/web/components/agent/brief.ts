@@ -1,7 +1,7 @@
 import type { AgentDimension, AgentMission, AgentReadiness } from '@work/types';
 
-/** Display order of the five readiness dimensions. */
-export const DIMENSIONS: readonly AgentDimension[] = ['profile', 'proof', 'market', 'momentum', 'interview'];
+/** Display order of the four readiness dimensions. */
+export const DIMENSIONS: readonly AgentDimension[] = ['profile', 'proof', 'market', 'momentum'];
 
 /** The dimension holding the user back the most (first one wins a tie). */
 export function weakestDimension(r: AgentReadiness): AgentDimension {

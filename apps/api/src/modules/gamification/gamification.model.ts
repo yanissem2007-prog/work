@@ -22,10 +22,6 @@ const ProfileGameSchema = new Schema(
       current: { type: Number, default: 0 },
       best: { type: Number, default: 0 },
       lastActiveDay: String // YYYY-MM-DD
-    },
-    interviews: {
-      count: { type: Number, default: 0 },
-      bestScore: { type: Number, default: 0 }
     }
   },
   { timestamps: true }

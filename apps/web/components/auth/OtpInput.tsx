@@ -78,8 +78,8 @@ export function OtpInput({ value, onChange, length = 6, state = 'idle', autoSubm
                 'size-12 sm:size-14 text-center font-display tracking-tightest tabular-nums text-2xl sm:text-3xl',
                 'rounded-2xl bg-bg-elev/60 border outline-none transition-all duration-fast',
                 'focus:scale-105',
-                state === 'error' && 'border-danger shadow-[0_0_24px_oklch(70%_0.22_25_/_0.4)]',
-                state === 'success' && 'border-success shadow-[0_0_24px_oklch(78%_0.22_142_/_0.4)]',
+                state === 'error' && 'border-danger',
+                state === 'success' && 'border-success',
                 state !== 'error' && state !== 'success' && v && 'border-accent shadow-glow',
                 state !== 'error' && state !== 'success' && !v && (active ? 'border-accent/60' : 'border-border')
               )}

@@ -48,7 +48,7 @@ export default function MatchesPage() {
             <Sparkles size={11} /> AI Job Matching
           </div>
           <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest">
-            Roles <span className="gradient-text italic">picked for you</span>.
+            Roles <span className="text-accent italic">picked for you</span>.
           </h1>
           <p className="mt-3 text-muted max-w-xl">
             Scored on skills, experience, location, recency, and your past activity. Explanations powered by WORK AI.
@@ -62,9 +62,9 @@ export default function MatchesPage() {
       {/* Stats strip */}
       {data.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
-          <Stat icon={TrendingUp} label="Average match" value={`${avg}%`} tone="oklch(78% 0.18 200)" />
-          <Stat icon={Sparkles} label="Top-tier matches" value={`${topTier}`} tone="oklch(78% 0.22 142)" />
-          <Stat icon={Briefcase} label="Live roles ranked" value={`${data.length}`} tone="oklch(70% 0.24 340)" />
+          <Stat icon={TrendingUp} label="Average match" value={`${avg}%`} tone="var(--accent)" />
+          <Stat icon={Sparkles} label="Top-tier matches" value={`${topTier}`} tone="var(--success)" />
+          <Stat icon={Briefcase} label="Live roles ranked" value={`${data.length}`} tone="var(--stamp)" />
         </div>
       )}
 
@@ -162,10 +162,7 @@ export default function MatchesPage() {
 function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: string; tone: string }) {
   return (
     <Card variant="glass" className="flex items-center gap-3">
-      <div
-        className="size-9 rounded-xl grid place-items-center shadow-glow"
-        style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}
-      >
+      <div className="size-9 rounded-xl grid place-items-center shadow-glow" style={{ background: 'var(--accent)' }}>
         <Icon size={14} />
       </div>
       <div>

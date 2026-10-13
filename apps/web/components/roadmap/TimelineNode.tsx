@@ -21,10 +21,10 @@ const KIND_ICON = {
 } as const;
 
 const KIND_TONE = {
-  skill: 'oklch(72% 0.2 264)',
-  project: 'oklch(70% 0.24 340)',
-  resource: 'oklch(78% 0.18 200)',
-  milestone: 'oklch(75% 0.22 50)'
+  skill: 'var(--accent)',
+  project: 'var(--stamp)',
+  resource: 'var(--accent)',
+  milestone: 'var(--warning)'
 } as const;
 
 interface Props {
@@ -65,7 +65,7 @@ export function TimelineNode({ step, index, side, onToggle }: Props) {
             'relative size-10 rounded-full grid place-items-center transition border-2',
             step.done ? 'border-transparent shadow-glow' : 'border-border bg-bg hover:border-border-strong'
           )}
-          style={step.done ? { background: `linear-gradient(135deg, ${tone}, var(--accent))` } : undefined}
+          style={step.done ? { background: 'var(--accent)' } : undefined}
           aria-label={step.done ? 'Mark not done' : 'Mark done'}
         >
           {/* Pulse ring on done */}

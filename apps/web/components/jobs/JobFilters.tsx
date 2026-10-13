@@ -42,7 +42,7 @@ const LEVELS: { id: ExperienceLevel; label: string }[] = [
   { id: 'principal', label: 'Principal' }
 ];
 
-const REGIONS = ['NA', 'EMEA', 'APAC', 'LATAM', 'MENA'];
+const REGIONS = ['Centre', 'Est', 'Ouest', 'Sud', 'Hauts-Plateaux'];
 
 const TOP_SKILLS = [
   'TypeScript',
@@ -155,7 +155,7 @@ export function JobFilters({ filters, facets, onChange }: Props) {
             className="w-full accent-[var(--accent)]"
           />
           <p className="mt-1 text-2xs text-muted tabular-nums">
-            {filters.salaryMin ? `${(filters.salaryMin / 1000).toFixed(0)}k+ USD` : 'Any'}
+            {filters.salaryMin ? `${(filters.salaryMin / 1000).toFixed(0)}k+ DA` : 'Any'}
           </p>
         </div>
       </Section>

@@ -35,28 +35,28 @@ const ROLES = [
     label: 'Student',
     desc: 'Find internships, build CV, learn.',
     icon: GraduationCap,
-    color: 'oklch(72% 0.2 264)'
+    color: 'var(--accent)'
   },
   {
     id: 'recruiter',
     label: 'Recruiter',
     desc: 'Hire top talent, fast.',
     icon: Briefcase,
-    color: 'oklch(70% 0.24 340)'
+    color: 'var(--stamp)'
   },
   {
     id: 'company',
     label: 'Company',
     desc: 'Manage roles + brand page.',
     icon: Building2,
-    color: 'oklch(80% 0.14 200)'
+    color: 'var(--accent)'
   },
   {
     id: 'university',
     label: 'University',
     desc: 'Verify students, share programs.',
     icon: School,
-    color: 'oklch(85% 0.18 130)'
+    color: 'var(--success)'
   }
 ] as const;
 
@@ -169,7 +169,7 @@ export default function RegisterPage() {
             {step === 0 && (
               <>
                 <h1 className="font-display text-3xl tracking-tighter">
-                  Welcome to <span className="gradient-text">WORK</span>.
+                  Welcome to <span className="text-accent">WORK</span>.
                 </h1>
                 <p className="mt-2 text-sm text-muted">Pick what you are. We'll tailor the experience.</p>
                 <div className="mt-6 grid grid-cols-2 gap-3">
@@ -185,7 +185,7 @@ export default function RegisterPage() {
                     >
                       <div
                         className="size-10 rounded-xl grid place-items-center mb-3 shadow-glow"
-                        style={{ background: `linear-gradient(135deg, ${r.color}, oklch(70% 0.24 340))` }}
+                        style={{ background: r.color }}
                       >
                         <r.icon size={18} className="text-white" />
                       </div>

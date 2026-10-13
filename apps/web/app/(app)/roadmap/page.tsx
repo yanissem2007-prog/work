@@ -69,15 +69,13 @@ export default function RoadmapHubPage() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-12"
       >
-        <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-50" />
-        <div className="absolute inset-0 -z-10 noise opacity-40" />
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Map size={11} /> AI Roadmap Generator
         </div>
         <h1 className="mt-4 font-display text-4xl md:text-5xl tracking-tightest max-w-2xl">
           Tell me where you want to go.
           <br />
-          <span className="gradient-text italic">I'll plot the route.</span>
+          <span className="text-accent italic">I'll plot the route.</span>
         </h1>
         <p className="mt-3 text-muted max-w-xl">
           Get a phased roadmap with measurable steps, projects, and resources — tailored to your level and time.

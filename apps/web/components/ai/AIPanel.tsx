@@ -30,8 +30,8 @@ const QUICK = [
   },
   {
     icon: MessageCircleQuestion,
-    label: 'Mock interview',
-    prompt: 'Run one behavioral interview question for a senior engineer role.'
+    label: 'Prepare an interview',
+    prompt: 'Help me prepare for a job interview: likely questions and how to answer them.'
   }
 ];
 
@@ -140,7 +140,7 @@ export function AIPanel({ open, onOpenChange }: Props) {
                     className="text-center pt-4 pb-6"
                   >
                     <h2 className="font-display text-2xl tracking-tighter">
-                      Ask me <span className="gradient-text italic">anything</span>.
+                      Ask me <span className="text-accent italic">anything</span>.
                     </h2>
                     <p className="text-xs text-muted mt-1">I see your profile, 200k+ jobs, your applications.</p>
                   </motion.div>

@@ -35,16 +35,6 @@ const ICON: Record<string, LucideIcon> = {
   query: Sparkles
 };
 
-const TONE: Record<string, string> = {
-  jobs: 'oklch(78% 0.18 200)',
-  users: 'oklch(72% 0.2 264)',
-  companies: 'oklch(78% 0.22 142)',
-  communities: 'oklch(70% 0.24 340)',
-  posts: 'oklch(75% 0.22 50)',
-  events: 'oklch(78% 0.18 70)',
-  gigs: 'oklch(72% 0.2 320)'
-};
-
 interface Suggestion {
   type: string;
   label: string;
@@ -169,7 +159,6 @@ export function SearchOverlay() {
                 <AnimatePresence initial={false}>
                   {items.map((s, i) => {
                     const Icon = ICON[s.type] ?? Sparkles;
-                    const tone = TONE[s.type] ?? 'var(--accent)';
                     const isActive = i === active;
                     return (
                       <motion.li
@@ -189,7 +178,7 @@ export function SearchOverlay() {
                         >
                           <div
                             className="size-8 rounded-lg grid place-items-center shrink-0 shadow-glow"
-                            style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}
+                            style={{ background: 'var(--accent)' }}
                           >
                             <Icon size={13} />
                           </div>

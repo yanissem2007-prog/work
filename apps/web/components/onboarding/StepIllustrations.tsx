@@ -27,7 +27,7 @@ export function FindJobsScene() {
             <Briefcase size={14} className="text-accent-fg" />
           </div>
           <div className="flex-1">
-            <p className="text-2xs text-muted">Stripe</p>
+            <p className="text-2xs text-muted">Yassir</p>
             <p className="text-xs font-medium leading-tight">Senior Engineer</p>
           </div>
         </div>
@@ -49,7 +49,7 @@ export function FindJobsScene() {
           <Sparkles size={9} /> 96% match
         </span>
         <p className="mt-1 text-xs font-medium">Design Engineer</p>
-        <p className="text-2xs text-muted">Linear · SF</p>
+        <p className="text-2xs text-muted">Djezzy · Alger</p>
       </motion.div>
 
       <motion.div
@@ -58,7 +58,7 @@ export function FindJobsScene() {
         className="absolute left-12 bottom-10 glass-strong rounded-2xl p-3 w-48 shadow-lg"
       >
         <p className="text-xs font-medium">Founding Engineer</p>
-        <p className="text-2xs text-muted">Vercel · NYC</p>
+        <p className="text-2xs text-muted">Sonatrach · Hassi Messaoud</p>
       </motion.div>
 
       <Orb />
@@ -125,10 +125,10 @@ export function CreateCVScene() {
 /* ---------- 3. Communities ---------- */
 export function CommunitiesScene() {
   const items = [
-    { name: 'Frontend Cult', members: '24.1k', y: 'top-8', x: 'left-6', delay: 0.1, color: 'oklch(72% 0.2 264)' },
-    { name: 'Design Heroes', members: '18.6k', y: 'top-4', x: 'right-6', delay: 0.25, color: 'oklch(70% 0.24 340)' },
-    { name: 'Algeria Tech', members: '9.4k', y: 'bottom-16', x: 'left-10', delay: 0.4, color: 'oklch(80% 0.14 200)' },
-    { name: 'CS Students', members: '32.7k', y: 'bottom-8', x: 'right-12', delay: 0.55, color: 'oklch(85% 0.18 130)' }
+    { name: 'Frontend Cult', members: '24.1k', y: 'top-8', x: 'left-6', delay: 0.1, color: 'var(--accent)' },
+    { name: 'Design Heroes', members: '18.6k', y: 'top-4', x: 'right-6', delay: 0.25, color: 'var(--stamp)' },
+    { name: 'Algeria Tech', members: '9.4k', y: 'bottom-16', x: 'left-10', delay: 0.4, color: 'var(--accent)' },
+    { name: 'CS Students', members: '32.7k', y: 'bottom-8', x: 'right-12', delay: 0.55, color: 'var(--success)' }
   ];
   return (
     <Scene>
@@ -140,10 +140,7 @@ export function CommunitiesScene() {
           className={`absolute ${c.x} ${c.y} glass-strong rounded-2xl p-3 w-44`}
         >
           <div className="flex items-center gap-2">
-            <div
-              className="size-9 rounded-xl grid place-items-center shadow-glow"
-              style={{ background: `linear-gradient(135deg, ${c.color}, oklch(70% 0.24 340))` }}
-            >
+            <div className="size-9 rounded-xl grid place-items-center shadow-glow" style={{ background: c.color }}>
               <Users size={14} className="text-white" />
             </div>
             <div>
@@ -171,7 +168,7 @@ export function RecruitersScene() {
           <div className="size-8 rounded-full bg-grad-accent shadow-glow" />
           <div>
             <p className="text-xs font-medium leading-tight">Mia Tanaka</p>
-            <p className="text-[10px] text-muted">Head of Talent · Linear</p>
+            <p className="text-[10px] text-muted">Responsable RH · Djezzy</p>
           </div>
         </div>
         <div className="mt-2 bg-surface-2 rounded-xl rounded-tl-sm px-2.5 py-1.5">
@@ -280,12 +277,7 @@ export function FeedScene() {
 
 /* shared */
 function Scene({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="relative w-full h-full overflow-hidden rounded-3xl bg-grad-mesh">
-      <div className="absolute inset-0 noise" />
-      {children}
-    </div>
-  );
+  return <div className="relative w-full h-full overflow-hidden rounded-3xl bg-grad-mesh">{children}</div>;
 }
 
 function Orb() {

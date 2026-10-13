@@ -28,7 +28,7 @@ const PEOPLE = [
     name: 'Demo User',
     email: 'demo@work.app',
     role: 'student',
-    headline: 'Full-stack student · Algiers',
+    headline: 'Étudiant en informatique · USTHB',
     skills: ['TypeScript', 'React', 'Node.js']
   },
   {
@@ -36,199 +36,177 @@ const PEOPLE = [
     name: 'Sara Bouali',
     email: 'sara@work.app',
     role: 'student',
-    headline: 'Senior Product Designer',
-    skills: ['Figma', 'Design Systems', 'Motion']
+    headline: 'Designer produit · Alger',
+    skills: ['Figma', 'Design Systems', 'UX Research']
   },
   {
     handle: 'yanis',
     name: 'Yanis Berrouba',
     email: 'yanis@work.app',
     role: 'recruiter',
-    headline: 'Founder · Atlas',
-    skills: ['Hiring', 'Product']
+    companyName: 'Yassir',
+    headline: 'Talent Acquisition · Yassir',
+    skills: ['Recrutement', 'Tech']
   },
   {
-    handle: 'mia',
-    name: 'Mia Tanaka',
-    email: 'mia@work.app',
+    handle: 'meriem',
+    name: 'Meriem Tahar',
+    email: 'meriem@work.app',
     role: 'recruiter',
-    headline: 'Head of Talent · Linear',
-    skills: ['Recruiting']
+    companyName: 'Djezzy',
+    headline: 'Responsable RH · Djezzy',
+    skills: ['Recrutement']
   },
   {
     handle: 'omar',
-    name: 'Omar K.',
+    name: 'Omar Kaci',
     email: 'omar@work.app',
     role: 'student',
-    headline: 'Frontend Engineer',
-    skills: ['React', 'CSS', 'GSAP']
+    headline: 'Développeur frontend · Oran',
+    skills: ['React', 'CSS', 'Next.js']
   },
   {
     handle: 'aicha',
-    name: 'Aïcha L.',
+    name: 'Aïcha Lounis',
     email: 'aicha@work.app',
     role: 'student',
-    headline: 'ML Engineer',
-    skills: ['Python', 'PyTorch', 'CUDA']
+    headline: 'Data scientist · Constantine',
+    skills: ['Python', 'PyTorch', 'SQL']
   },
   {
-    handle: 'leo',
-    name: 'Leo Martin',
-    email: 'leo@work.app',
+    handle: 'lyes',
+    name: 'Lyes Mansouri',
+    email: 'lyes@work.app',
     role: 'student',
-    headline: 'iOS Developer',
-    skills: ['Swift', 'UIKit']
+    headline: 'Développeur mobile · Sétif',
+    skills: ['Kotlin', 'Flutter']
   },
   {
     handle: 'nour',
-    name: 'Nour H.',
+    name: 'Nour Hamidi',
     email: 'nour@work.app',
     role: 'student',
-    headline: 'Growth & Brand',
-    skills: ['Marketing', 'Content']
+    headline: 'Marketing digital · Béjaïa',
+    skills: ['Marketing', 'Contenu']
   }
 ];
 
 const POSTS = [
-  'Shipped our new onboarding flow today — activation up 38%. The team killed it. 🚀',
-  'Hot take: one shipped project beats five tutorials. Build in public.',
-  'We are hiring 2 design engineers at Atlas. DM me if motion + systems is your thing.',
-  'Spent the weekend rebuilding my portfolio with Next.js + Framer Motion. Worth it.',
-  'Reminder: your network is your net worth. Comment one thing you shipped this week.',
-  'Just passed a Staff-level system design loop. Happy to share my prep notes. 🧵',
-  'CSS container queries changed how I build responsive components. No more media-query soup.',
-  'Algeria tech scene is heating up. Who is building something cool right now?',
-  'Mock interviews on WORK got me 3 callbacks. The AI feedback is unreasonably good.',
-  'Design tip: contrast in scale > decoration. Make one thing huge, keep the rest quiet.'
+  "Nouveau parcours d'inscription livré chez nous — activation +38 %. Bravo à toute l'équipe.",
+  'Un projet terminé vaut mieux que cinq tutoriels. Construisez en public.',
+  'On recrute 2 ingénieurs backend à Alger. Écrivez-moi si les paiements et la fiabilité vous parlent.',
+  "J'ai refait mon portfolio ce week-end avec Next.js. Ça valait le coup.",
+  'Votre réseau compte autant que votre CV. Partagez en commentaire ce que vous avez livré cette semaine.',
+  "Stage de fin d'études validé chez Sonatrach. Je partage mes notes de préparation si ça aide.",
+  'Les container queries CSS ont changé ma façon de construire des composants responsive.',
+  "La scène tech algérienne bouge vite. Qui construit quelque chose d'intéressant en ce moment ?",
+  "Conseil design : jouez sur les contrastes d'échelle plutôt que sur la décoration.",
+  "Retour d'expérience : trois candidatures ciblées valent mieux que trente envoyées au hasard."
 ];
 
 const COMPANIES = [
-  {
-    slug: 'stripe',
-    name: 'Stripe',
-    industry: 'Fintech',
-    size: '5k+',
-    location: 'Remote',
-    accent: 'oklch(62% 0.2 264)'
-  },
-  {
-    slug: 'linear',
-    name: 'Linear',
-    industry: 'Productivity',
-    size: '51-200',
-    location: 'San Francisco',
-    accent: 'oklch(70% 0.18 280)'
-  },
-  {
-    slug: 'vercel',
-    name: 'Vercel',
-    industry: 'Developer Tools',
-    size: '201-500',
-    location: 'NYC',
-    accent: 'oklch(20% 0 0)'
-  },
-  {
-    slug: 'anthropic',
-    name: 'Anthropic',
-    industry: 'AI',
-    size: '501-1k',
-    location: 'Remote',
-    accent: 'oklch(72% 0.12 60)'
-  }
+  { slug: 'yassir', name: 'Yassir', industry: 'Mobilité & paiement', size: '1k-5k', location: 'Alger' },
+  { slug: 'djezzy', name: 'Djezzy', industry: 'Télécommunications', size: '1k-5k', location: 'Alger' },
+  { slug: 'sonatrach', name: 'Sonatrach', industry: 'Énergie', size: '5k+', location: 'Alger' },
+  { slug: 'ooredoo', name: 'Ooredoo Algérie', industry: 'Télécommunications', size: '1k-5k', location: 'Alger' },
+  { slug: 'temtem-one', name: 'Temtem One', industry: 'Logiciel', size: '51-200', location: 'Alger' },
+  { slug: 'chargily', name: 'Chargily', industry: 'Fintech', size: '11-50', location: 'Alger' }
 ];
 
+// Monthly gross salaries in DZD, in line with the Algerian market.
 const JOBS = [
   {
-    title: 'Senior Frontend Engineer',
-    company: 'stripe',
+    title: 'Développeur Full-Stack',
+    company: 'yassir',
     type: 'full-time',
     experienceLevel: 'senior',
-    remote: true,
-    region: 'NA',
-    salaryMin: 220000,
-    salaryMax: 280000,
-    skills: ['TypeScript', 'React', 'GraphQL']
+    remote: false,
+    location: 'Alger',
+    region: 'Centre',
+    salaryMin: 130000,
+    salaryMax: 190000,
+    skills: ['TypeScript', 'React', 'Node.js']
   },
   {
-    title: 'Design Engineer',
-    company: 'linear',
+    title: 'Ingénieur Data',
+    company: 'djezzy',
     type: 'full-time',
     experienceLevel: 'mid',
     remote: false,
-    location: 'San Francisco',
-    region: 'NA',
-    salaryMin: 190000,
-    salaryMax: 240000,
-    skills: ['Motion', 'Design Systems', 'CSS']
+    location: 'Alger',
+    region: 'Centre',
+    salaryMin: 120000,
+    salaryMax: 170000,
+    skills: ['Python', 'SQL', 'Spark']
   },
   {
-    title: 'Founding Engineer',
-    company: 'vercel',
+    title: 'Ingénieur DevOps',
+    company: 'sonatrach',
     type: 'full-time',
     experienceLevel: 'senior',
     remote: false,
-    location: 'NYC',
-    region: 'NA',
-    salaryMin: 240000,
-    salaryMax: 320000,
-    skills: ['Next.js', 'Edge', 'TypeScript']
+    location: 'Hassi Messaoud',
+    region: 'Sud',
+    salaryMin: 180000,
+    salaryMax: 260000,
+    skills: ['Docker', 'Kubernetes', 'Linux']
   },
   {
-    title: 'Staff ML Engineer',
-    company: 'anthropic',
+    title: 'Développeur Mobile',
+    company: 'ooredoo',
     type: 'full-time',
-    experienceLevel: 'staff',
-    remote: true,
-    region: 'NA',
-    salaryMin: 330000,
-    salaryMax: 420000,
-    skills: ['Python', 'PyTorch', 'LLM']
+    experienceLevel: 'mid',
+    remote: false,
+    location: 'Oran',
+    region: 'Ouest',
+    salaryMin: 110000,
+    salaryMax: 160000,
+    skills: ['Kotlin', 'Flutter']
   },
   {
-    title: 'Frontend Intern',
-    company: 'linear',
+    title: 'Designer Produit',
+    company: 'temtem-one',
+    type: 'full-time',
+    experienceLevel: 'mid',
+    remote: true,
+    location: 'Télétravail',
+    region: 'Centre',
+    salaryMin: 90000,
+    salaryMax: 140000,
+    skills: ['Figma', 'Design Systems']
+  },
+  {
+    title: 'Stage Développeur Frontend',
+    company: 'chargily',
     type: 'internship',
     experienceLevel: 'intern',
-    remote: true,
-    region: 'EMEA',
-    salaryMin: 40000,
-    salaryMax: 60000,
+    remote: false,
+    location: 'Constantine',
+    region: 'Est',
+    salaryMin: 35000,
+    salaryMax: 45000,
     skills: ['React', 'TypeScript']
-  },
-  {
-    title: 'Product Designer',
-    company: 'stripe',
-    type: 'full-time',
-    experienceLevel: 'mid',
-    remote: true,
-    region: 'EMEA',
-    salaryMin: 120000,
-    salaryMax: 160000,
-    skills: ['Figma', 'Prototyping']
   }
 ];
 
 const COMMUNITIES = [
   {
-    slug: 'frontend-cult',
-    name: 'Frontend Cult',
-    description: 'React, motion, CSS wizardry.',
-    accent: 'oklch(72% 0.2 264)',
+    slug: 'frontend-dz',
+    name: 'Frontend DZ',
+    description: 'React, CSS et interfaces — la communauté frontend algérienne.',
     tags: ['React', 'CSS']
   },
   {
     slug: 'algeria-tech',
     name: 'Algeria Tech',
-    description: 'Builders & founders from Algeria.',
-    accent: 'oklch(80% 0.14 200)',
+    description: 'Développeurs et fondateurs qui construisent en Algérie.',
     tags: ['Startup']
   },
   {
-    slug: 'design-heroes',
-    name: 'Design Heroes',
-    description: 'Product design, systems, craft.',
-    accent: 'oklch(70% 0.24 340)',
-    tags: ['Figma', 'Systems']
+    slug: 'design-dz',
+    name: 'Design DZ',
+    description: 'Design produit, systèmes et artisanat.',
+    tags: ['Figma', 'Design']
   }
 ];
 
@@ -265,7 +243,7 @@ async function seed() {
   logger.info(`users: ${Object.keys(users).length}`);
 
   // Follows — everyone follows the first 3 "influencers"
-  const influencers = [users.sara, users.yanis, users.mia];
+  const influencers = [users.sara, users.yanis, users.meriem];
   for (const u of Object.values(users)) {
     for (const inf of influencers) {
       if (String(u._id) === String(inf._id)) continue;
@@ -300,9 +278,9 @@ async function seed() {
       ...j,
       companyId: co._id,
       recruiterId: users.yanis._id,
-      description: `We are looking for a ${j.title}. You will ship product end to end, work with a small senior team, and own meaningful surface area. Strong fundamentals in ${j.skills.join(', ')} expected.`,
+      description: `Nous recherchons un(e) ${j.title}. Vous livrerez des fonctionnalités de bout en bout au sein d'une équipe à taille humaine, avec de vraies responsabilités. Bonne maîtrise attendue de : ${j.skills.join(', ')}.`,
       status: 'open',
-      currency: j.salaryMin && j.salaryMin < 80000 ? 'EUR' : 'USD'
+      currency: 'DZD'
     });
     jobCount++;
   }

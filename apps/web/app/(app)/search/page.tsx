@@ -29,13 +29,13 @@ import { cn } from '@/lib/utils';
 type Type = 'jobs' | 'users' | 'companies' | 'communities' | 'posts' | 'events' | 'gigs';
 
 const TYPES: { id: Type; label: string; icon: LucideIcon; tone: string }[] = [
-  { id: 'jobs', label: 'Jobs', icon: Briefcase, tone: 'oklch(78% 0.18 200)' },
-  { id: 'users', label: 'People', icon: UserIcon, tone: 'oklch(72% 0.2 264)' },
-  { id: 'companies', label: 'Companies', icon: Building2, tone: 'oklch(78% 0.22 142)' },
-  { id: 'communities', label: 'Communities', icon: Users, tone: 'oklch(70% 0.24 340)' },
-  { id: 'posts', label: 'Posts', icon: MessageSquare, tone: 'oklch(75% 0.22 50)' },
-  { id: 'events', label: 'Events', icon: Calendar, tone: 'oklch(78% 0.18 70)' },
-  { id: 'gigs', label: 'Gigs', icon: ShoppingBag, tone: 'oklch(72% 0.2 320)' }
+  { id: 'jobs', label: 'Jobs', icon: Briefcase, tone: 'var(--accent)' },
+  { id: 'users', label: 'People', icon: UserIcon, tone: 'var(--accent)' },
+  { id: 'companies', label: 'Companies', icon: Building2, tone: 'var(--success)' },
+  { id: 'communities', label: 'Communities', icon: Users, tone: 'var(--stamp)' },
+  { id: 'posts', label: 'Posts', icon: MessageSquare, tone: 'var(--warning)' },
+  { id: 'events', label: 'Events', icon: Calendar, tone: 'var(--warning)' },
+  { id: 'gigs', label: 'Gigs', icon: ShoppingBag, tone: 'var(--stamp)' }
 ];
 
 interface Hit {
@@ -93,13 +93,11 @@ function SearchInner() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-6 sm:p-8"
       >
-        <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-50" />
-        <div className="absolute inset-0 -z-10 noise opacity-40" />
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Search size={11} /> Universal search
         </div>
         <h1 className="mt-3 font-display text-3xl md:text-4xl tracking-tightest">
-          Find <span className="gradient-text italic">anything</span> on WORK.
+          Find <span className="text-accent italic">anything</span> on WORK.
         </h1>
 
         <div className="mt-5 flex gap-2 flex-wrap">
@@ -190,7 +188,7 @@ function SearchInner() {
               <header className="flex items-center gap-2 mb-3">
                 <div
                   className="size-8 rounded-xl grid place-items-center shadow-glow"
-                  style={{ background: `linear-gradient(135deg, ${t.tone}, var(--accent))` }}
+                  style={{ background: 'var(--accent)' }}
                 >
                   <t.icon size={13} />
                 </div>
@@ -218,7 +216,7 @@ function SearchInner() {
                           ) : (
                             <div
                               className="size-10 rounded-lg shadow-glow grid place-items-center shrink-0"
-                              style={{ background: `linear-gradient(135deg, ${t.tone}, var(--accent))` }}
+                              style={{ background: 'var(--accent)' }}
                             >
                               <t.icon size={13} />
                             </div>

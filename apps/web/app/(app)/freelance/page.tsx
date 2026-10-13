@@ -27,11 +27,11 @@ import { cn } from '@/lib/utils';
 type Cat = 'design' | 'development' | 'editing' | 'writing' | 'marketing';
 
 const CATEGORIES: { id: Cat; label: string; icon: LucideIcon; tone: string }[] = [
-  { id: 'design', label: 'Design', icon: Palette, tone: 'oklch(70% 0.24 340)' },
-  { id: 'development', label: 'Development', icon: Code2, tone: 'oklch(72% 0.2 264)' },
-  { id: 'editing', label: 'Editing', icon: Scissors, tone: 'oklch(78% 0.18 200)' },
-  { id: 'writing', label: 'Writing', icon: PenLine, tone: 'oklch(75% 0.22 50)' },
-  { id: 'marketing', label: 'Marketing', icon: Megaphone, tone: 'oklch(78% 0.22 142)' }
+  { id: 'design', label: 'Design', icon: Palette, tone: 'var(--stamp)' },
+  { id: 'development', label: 'Development', icon: Code2, tone: 'var(--accent)' },
+  { id: 'editing', label: 'Editing', icon: Scissors, tone: 'var(--accent)' },
+  { id: 'writing', label: 'Writing', icon: PenLine, tone: 'var(--warning)' },
+  { id: 'marketing', label: 'Marketing', icon: Megaphone, tone: 'var(--success)' }
 ];
 
 const SORTS = [
@@ -68,13 +68,11 @@ export default function FreelancePage() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-12"
       >
-        <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-50" />
-        <div className="absolute inset-0 -z-10 noise opacity-40" />
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <ShoppingBag size={11} /> Freelance marketplace
         </div>
         <h1 className="mt-4 font-display text-4xl md:text-5xl tracking-tightest max-w-2xl">
-          Hire <span className="gradient-text italic">talent</span> · sell your skills.
+          Hire <span className="text-accent italic">talent</span> · sell your skills.
         </h1>
         <p className="mt-3 text-muted max-w-xl">
           Verified student freelancers. Premium design, code, editing, writing and marketing. Pay only when you're
@@ -142,7 +140,7 @@ export default function FreelancePage() {
               >
                 <div
                   className="size-9 rounded-xl grid place-items-center mb-2 shadow-glow"
-                  style={{ background: `linear-gradient(135deg, ${c.tone}, var(--accent))` }}
+                  style={{ background: 'var(--accent)' }}
                 >
                   <c.icon size={14} className="text-white" />
                 </div>

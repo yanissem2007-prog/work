@@ -13,8 +13,6 @@ import {
   PlayCircle,
   Bookmark,
   UserPlus,
-  Gauge,
-  Mic,
   Target,
   Trophy,
   Zap,
@@ -53,8 +51,6 @@ const SECTIONS: NavSection[] = [
       { href: '/jobs', key: 'jobs', icon: Briefcase },
       { href: '/matches', key: 'matches', icon: Target },
       { href: '/cv-builder', key: 'cvBuilder', icon: FileText },
-      { href: '/cv-analyzer', key: 'cvScore', icon: Gauge },
-      { href: '/interview', key: 'interview', icon: Mic },
       { href: '/coach', key: 'coach', icon: Compass },
       { href: '/roadmap', key: 'roadmaps', icon: Map },
       { href: '/projects', key: 'projects', icon: Rocket },
@@ -150,7 +146,6 @@ export function Sidebar() {
               : 'border-border bg-surface/40 text-fg-soft hover:text-fg hover:border-border-strong'
           )}
         >
-          <span className="absolute inset-0 -z-10 mesh opacity-[0.18]" />
           <span className="size-6 rounded-lg bg-grad-accent grid place-items-center shrink-0 shadow-glow">
             <Sparkles size={13} className="text-accent-fg" />
           </span>

@@ -12,7 +12,6 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { Input, Textarea } from '@/components/ui/Input';
-import { AnimatedNumber } from '@/components/micro';
 import { cn, formatRelative } from '@/lib/utils';
 
 interface Step {
@@ -84,8 +83,6 @@ export default function CoachSessionPage() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-6 sm:p-8"
       >
-        <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-40" />
-        <div className="absolute inset-0 -z-10 noise opacity-30" />
         <Badge variant="soft" dot dotColor="var(--accent)" className="capitalize">
           {session.focus} coach
         </Badge>
@@ -97,7 +94,7 @@ export default function CoachSessionPage() {
             <div className="flex items-center justify-between mb-1.5 text-2xs text-muted">
               <span>Progress</span>
               <span className="tabular-nums">
-                <AnimatedNumber value={done} className="font-medium text-fg" /> / {total} · {pct}%
+                <span className="font-medium text-fg">{done}</span> / {total} · {pct}%
               </span>
             </div>
             <div className="h-2 rounded-full bg-surface-2 overflow-hidden">

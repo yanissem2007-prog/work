@@ -74,12 +74,9 @@ export default function CvDashboardPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Card variant="glass" interactive tilt glow className="group !p-0 overflow-hidden">
+            <Card variant="glass" interactive className="group !p-0 overflow-hidden">
               <button onClick={() => router.push(`/cv-builder/${cv._id}`)} className="block w-full">
-                <div
-                  className="relative aspect-[3/4] overflow-hidden"
-                  style={{ background: `linear-gradient(135deg, ${cv.accent}, oklch(70% 0.24 340))` }}
-                >
+                <div className="relative aspect-[3/4] overflow-hidden" style={{ background: cv.accent }}>
                   <div className="absolute inset-3 rounded-lg bg-white/95 p-4 text-black overflow-hidden">
                     <div className="space-y-1.5">
                       <div className="h-2 w-24 bg-black rounded" />

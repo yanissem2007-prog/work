@@ -11,8 +11,6 @@
     "bookmarks": "Bookmarks",
     "ai": "AI Studio",
     "cvBuilder": "CV Builder",
-    "cvScore": "CV Score",
-    "interview": "Mock Interview",
     "marketplace": "Marketplace",
     "events": "Events",
     "roadmaps": "Roadmaps",
@@ -147,13 +145,9 @@
     },
     "hero": {
       "eyebrow": "The career operating system",
-      "titlePre": "Where",
-      "rotating": ["careers", "talent", "futures", "ambition"],
-      "titlePost": "take shape",
       "subtitle": "Hiring, a professional network, a student ecosystem and an AI career mentor — in a single workspace. Built in Algiers, for Algeria.",
       "ctaPrimary": "Start free",
       "ctaSecondary": "Explore jobs",
-      "scroll": "Scroll",
       "searchPlaceholder": "Search…",
       "card": {
         "name": "Sara Bouali",
@@ -161,21 +155,8 @@
         "post": "We shipped our new onboarding — activation up 38%. We're hiring 2 engineers in Algiers. 🚀",
         "jobTitle": "Full-Stack Developer",
         "location": "Algiers · Hybrid"
-      }
-    },
-    "ticker": {
-      "roles": [
-        "Full-Stack Developer",
-        "Product Designer",
-        "Data Engineer",
-        "Project Manager",
-        "Mobile Developer",
-        "Network Engineer",
-        "Growth Manager",
-        "Data Analyst",
-        "DevOps Engineer",
-        "Community Manager"
-      ]
+      },
+      "title": "Where <em>careers</em> take shape."
     },
     "capabilities": {
       "label": "The platform",
@@ -197,7 +178,7 @@
         },
         "ai": {
           "t": "Your AI career mentor",
-          "d": "Coach, CV analyzer, roadmap generator, mock interviews. Always on, always tailored."
+          "d": "Coach, CV builder, learning roadmaps, project ideas. Always on, always tailored."
         }
       }
     },
@@ -284,6 +265,9 @@
       },
       "rights": "All rights reserved.",
       "crafted": "Crafted in Algiers 🇩🇿"
+    },
+    "companies": {
+      "label": "Hiring on WORK"
     }
   },
   "agent": {
@@ -307,8 +291,7 @@
       "profile": "Profile",
       "proof": "Proof",
       "market": "Market fit",
-      "momentum": "Momentum",
-      "interview": "Interview"
+      "momentum": "Momentum"
     },
     "weakest": "Holding you back",
     "nextMove": "Next move",
@@ -381,12 +364,8 @@
       },
       "prepInterview": {
         "title": "Prepare your interview",
-        "why": "{count, plural, =1 {1 application reached} other {# applications reached}} interview stage."
-      },
-      "practiceInterview": {
-        "title": "Run a mock interview",
-        "why": "Practice is what moves interview scores most.",
-        "whyScore": "Last score {score}/100. 70 is the bar."
+        "why": "{count, plural, =1 {1 application reached} other {# applications reached}} interview stage.",
+        "ask": "I have a job interview coming up. Give me the likely questions and help me prepare strong answers."
       },
       "startRoadmap": {
         "title": "Start a learning roadmap",

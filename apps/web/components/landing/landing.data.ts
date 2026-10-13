@@ -11,10 +11,10 @@
  */
 
 export const CAPABILITIES = [
-  { id: 'jobs', n: '01', href: '/jobs' },
-  { id: 'feed', n: '02', href: '/feed' },
-  { id: 'communities', n: '03', href: '/communities' },
-  { id: 'ai', n: '04', href: '/ai' }
+  { id: 'jobs', href: '/jobs' },
+  { id: 'feed', href: '/feed' },
+  { id: 'communities', href: '/communities' },
+  { id: 'ai', href: '/ai' }
 ] as const;
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id'];

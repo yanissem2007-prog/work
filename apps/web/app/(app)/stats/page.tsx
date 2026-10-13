@@ -65,7 +65,7 @@ export default function StatsPage() {
           <Trophy size={11} /> Your stats
         </div>
         <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest">
-          Keep the <span className="gradient-text italic">streak alive</span>.
+          Keep the <span className="text-accent italic">streak alive</span>.
         </h1>
       </header>
 
@@ -81,8 +81,7 @@ export default function StatsPage() {
 
         <Card variant="glass" className="flex items-center gap-3">
           <div className="relative">
-            <div className="absolute inset-0 rounded-full blur-2xl opacity-50 bg-grad-aurora" />
-            <div className="relative size-12 rounded-2xl bg-gradient-to-br from-[oklch(75%_0.22_50)] to-[oklch(70%_0.22_25)] shadow-glow grid place-items-center">
+            <div className="relative size-12 rounded-2xl bg-warning shadow-glow grid place-items-center">
               <Flame size={16} className="text-white" />
             </div>
           </div>
@@ -178,8 +177,7 @@ export default function StatsPage() {
                   <span
                     className="font-display text-lg tracking-tighter tabular-nums w-6 text-center"
                     style={{
-                      color:
-                        i < 3 ? ['oklch(75% 0.22 50)', 'oklch(78% 0.06 0)', 'oklch(60% 0.13 50)'][i] : 'var(--muted)'
+                      color: i < 3 ? ['var(--warning)', 'var(--muted)', 'var(--warning)'][i] : 'var(--muted)'
                     }}
                   >
                     {row.rank}

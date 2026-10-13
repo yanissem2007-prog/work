@@ -8,7 +8,6 @@ export const XP_EVENTS = {
   'profile.avatar': { xp: 15, oncePerLife: true },
   'cv.create': { xp: 25, oncePerLife: true },
   'cv.export': { xp: 10 },
-  'cv.analyze': { xp: 30, dailyCap: 60 },
   'post.create': { xp: 5, dailyCap: 30 },
   'post.liked-by-others': { xp: 1, dailyCap: 20 },
   'comment.create': { xp: 2, dailyCap: 20 },
@@ -17,8 +16,6 @@ export const XP_EVENTS = {
   'channel.message': { xp: 1, dailyCap: 20 },
   'job.apply': { xp: 10, dailyCap: 60 },
   'job.save': { xp: 2 },
-  'interview.complete': { xp: 40 },
-  'interview.score90': { xp: 60 },
   'friend.add': { xp: 5 },
   'streak.day': { xp: 10 }
 } as const;
@@ -43,7 +40,6 @@ export interface UserStats {
   counts: Record<XpEventId, number>;
   bestStreak: number;
   currentStreak: number;
-  interviews: { count: number; bestScore: number };
 }
 
 export const BADGES: BadgeDef[] = [
@@ -62,14 +58,6 @@ export const BADGES: BadgeDef[] = [
     rarity: 'common',
     icon: 'FileText',
     check: (s) => (s.counts['cv.create'] ?? 0) > 0
-  },
-  {
-    id: 'cv-analyst',
-    name: 'CV Analyst',
-    description: 'Ran your first CV Score.',
-    rarity: 'common',
-    icon: 'Gauge',
-    check: (s) => (s.counts['cv.analyze'] ?? 0) > 0
   },
   {
     id: 'apply-10',
@@ -110,22 +98,6 @@ export const BADGES: BadgeDef[] = [
     rarity: 'epic',
     icon: 'Crown',
     check: (s) => (s.counts['community.create'] ?? 0) > 0
-  },
-  {
-    id: 'interview-1',
-    name: 'Practice Makes Perfect',
-    description: 'Completed your first mock interview.',
-    rarity: 'common',
-    icon: 'Award',
-    check: (s) => s.interviews.count >= 1
-  },
-  {
-    id: 'interview-ace',
-    name: 'Interview Ace',
-    description: 'Scored 90+ on a mock interview.',
-    rarity: 'legendary',
-    icon: 'Trophy',
-    check: (s) => s.interviews.bestScore >= 90
   },
   {
     id: 'streak-7',

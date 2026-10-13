@@ -25,14 +25,10 @@ const fadeUp = (delay = 0) => ({
   transition: { delay, duration: 0.7, ease: [0.16, 1, 0.3, 1] }
 });
 
-function Scene({ children, accent = 'oklch(72% 0.2 264)' }: { children: React.ReactNode; accent?: string }) {
+function Scene({ children, accent = 'var(--accent)' }: { children: React.ReactNode; accent?: string }) {
   return (
     <div className="relative w-full h-full overflow-hidden rounded-3xl">
-      <div
-        className="absolute inset-0"
-        style={{ background: `linear-gradient(135deg, ${accent}, oklch(70% 0.24 340))` }}
-      />
-      <div className="absolute inset-0 noise opacity-30" />
+      <div className="absolute inset-0" style={{ background: accent }} />
       <motion.div
         animate={{ scale: [1, 1.08, 1], rotate: [0, 60, 0] }}
         transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
@@ -47,7 +43,7 @@ function Scene({ children, accent = 'oklch(72% 0.2 264)' }: { children: React.Re
 /* 1 — Welcome */
 export function WelcomeScene() {
   return (
-    <Scene accent="oklch(72% 0.2 264)">
+    <Scene accent="var(--accent)">
       <motion.div {...fadeUp(0.1)} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
         <motion.div
           animate={{ scale: [1, 1.1, 1], rotate: [0, 360] }}
@@ -74,7 +70,7 @@ export function WelcomeScene() {
 /* 2 — Identity */
 export function IdentityScene() {
   return (
-    <Scene accent="oklch(70% 0.24 340)">
+    <Scene accent="var(--stamp)">
       <motion.div
         {...fadeUp(0.1)}
         {...float(6)}
@@ -114,11 +110,11 @@ export function IdentityScene() {
 /* 3 — Jobs */
 export function JobsScene() {
   return (
-    <Scene accent="oklch(78% 0.18 200)">
+    <Scene accent="var(--accent)">
       <motion.div {...fadeUp(0.1)} {...float(6)} className="absolute left-6 top-10 glass-strong rounded-2xl p-4 w-56">
         <Briefcase size={14} className="text-accent mb-2" />
         <p className="text-xs font-medium">Senior Engineer</p>
-        <p className="text-2xs text-muted">Stripe · Remote · $220k</p>
+        <p className="text-2xs text-muted">Yassir · Alger · 130k DA</p>
         <span className="mt-2 inline-block text-[10px] text-accent">✦ 96% match</span>
       </motion.div>
       <motion.div
@@ -127,7 +123,7 @@ export function JobsScene() {
         className="absolute right-8 top-16 glass-strong rounded-2xl p-4 w-48"
       >
         <p className="text-xs font-medium">Founding Eng</p>
-        <p className="text-2xs text-muted">Vercel · NYC</p>
+        <p className="text-2xs text-muted">Sonatrach · Hassi Messaoud</p>
       </motion.div>
       <motion.div
         {...fadeUp(0.5)}
@@ -143,7 +139,7 @@ export function JobsScene() {
 /* 4 — Social */
 export function SocialScene() {
   return (
-    <Scene accent="oklch(70% 0.24 340)">
+    <Scene accent="var(--stamp)">
       <motion.div {...fadeUp(0.1)} {...float(7)} className="absolute left-6 right-6 top-8 glass-strong rounded-2xl p-4">
         <p className="text-2xs text-muted">Yacine · 2h</p>
         <p className="text-xs mt-1">Shipped our AI-native onboarding today. 🚀</p>
@@ -176,7 +172,7 @@ export function CommunitiesScene() {
     { x: 55, y: 65, label: 'Algeria Tech' }
   ];
   return (
-    <Scene accent="oklch(78% 0.22 142)">
+    <Scene accent="var(--success)">
       {dots.map((d, i) => (
         <motion.div
           key={d.label}
@@ -197,7 +193,7 @@ export function CommunitiesScene() {
 /* 6 — AI */
 export function AIScene() {
   return (
-    <Scene accent="oklch(72% 0.2 264)">
+    <Scene accent="var(--accent)">
       <motion.div
         animate={{ scale: [1, 1.06, 1], rotate: [0, 360] }}
         transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
@@ -220,13 +216,13 @@ export function AIScene() {
 /* 7 — Messaging */
 export function MessagingScene() {
   return (
-    <Scene accent="oklch(75% 0.22 50)">
+    <Scene accent="var(--warning)">
       <motion.div
         {...fadeUp(0.1)}
         {...float(7)}
         className="absolute left-6 top-10 glass-strong rounded-2xl px-3 py-2 w-52"
       >
-        <p className="text-2xs text-muted">Mia · Head of Talent · Linear</p>
+        <p className="text-2xs text-muted">Meriem · Responsable RH · Djezzy</p>
         <p className="text-xs mt-1">Hey Sara — free this week?</p>
       </motion.div>
       <motion.div
@@ -250,11 +246,11 @@ export function MessagingScene() {
 /* 8 — Achievements */
 export function AchievementsScene() {
   return (
-    <Scene accent="oklch(75% 0.22 50)">
+    <Scene accent="var(--warning)">
       <motion.div
         animate={{ scale: [1, 1.12, 1], rotate: [0, 8, -8, 0] }}
         transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-24 rounded-3xl bg-gradient-to-br from-warning to-danger shadow-glow grid place-items-center"
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-24 rounded-3xl bg-warning shadow-glow grid place-items-center"
       >
         <Trophy size={28} className="text-white" />
       </motion.div>
@@ -271,7 +267,7 @@ export function AchievementsScene() {
 /* 9 — Mission ready */
 export function MissionScene() {
   return (
-    <Scene accent="oklch(78% 0.22 142)">
+    <Scene accent="var(--success)">
       <motion.div
         animate={{ y: [0, -10, 0] }}
         transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}

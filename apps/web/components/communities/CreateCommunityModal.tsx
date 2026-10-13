@@ -7,14 +7,7 @@ import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
-const ACCENTS = [
-  'oklch(72% 0.2 264)',
-  'oklch(70% 0.24 340)',
-  'oklch(80% 0.14 200)',
-  'oklch(85% 0.18 130)',
-  'oklch(75% 0.22 50)',
-  'oklch(68% 0.22 25)'
-];
+const ACCENTS = ['var(--accent)', 'var(--stamp)', 'var(--accent)', 'var(--success)', 'var(--warning)', 'var(--danger)'];
 
 export function CreateCommunityModal({
   open,
@@ -73,10 +66,7 @@ export function CreateCommunityModal({
     >
       <div className="space-y-4">
         <div className="relative">
-          <div
-            className="h-24 rounded-xl border border-border overflow-hidden"
-            style={{ background: `linear-gradient(135deg, ${accent}, oklch(70% 0.24 340))` }}
-          />
+          <div className="h-24 rounded-xl border border-border overflow-hidden" style={{ background: accent }} />
           <div className="absolute -bottom-7 left-4 size-16 rounded-2xl bg-bg-elev ring-4 ring-bg-elev grid place-items-center font-display text-2xl tracking-tighter">
             {name.slice(0, 1).toUpperCase() || 'C'}
           </div>

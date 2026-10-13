@@ -20,7 +20,7 @@ const LINKS = [
 export function TopNav() {
   const openSearch = useSearchStore((s) => s.toggle);
   const { scrollY } = useScroll();
-  const bg = useTransform(scrollY, [0, 80], ['oklch(0% 0 0 / 0)', 'var(--glass-bg)']);
+  const bg = useTransform(scrollY, [0, 80], ['color-mix(in srgb, var(--muted) 0%, transparent)', 'var(--glass-bg)']);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {

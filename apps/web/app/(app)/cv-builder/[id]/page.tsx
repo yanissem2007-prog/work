@@ -22,14 +22,7 @@ const TEMPLATES: { id: CvTemplate; label: string }[] = [
   { id: 'mono', label: 'Mono' }
 ];
 
-const ACCENTS = [
-  'oklch(62% 0.22 264)',
-  'oklch(70% 0.24 340)',
-  'oklch(80% 0.14 200)',
-  'oklch(72% 0.2 142)',
-  'oklch(75% 0.22 50)',
-  'oklch(18% 0 0)'
-];
+const ACCENTS = ['var(--accent)', 'var(--stamp)', 'var(--accent)', 'var(--success)', 'var(--warning)', 'var(--muted)'];
 
 const ADDABLE: { type: CvSectionType; label: string }[] = [
   { type: 'certifications', label: 'Certifications' },

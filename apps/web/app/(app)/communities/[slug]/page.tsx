@@ -50,9 +50,7 @@ export default function CommunityPage() {
           <div
             className="size-16 rounded-2xl bg-grad-accent mx-auto grid place-items-center shadow-glow mb-5"
             style={{
-              background: community.accent
-                ? `linear-gradient(135deg, ${community.accent}, oklch(70% 0.24 340))`
-                : undefined
+              background: community.accent ? community.accent : undefined
             }}
           >
             <Users2 size={22} className="text-white" />

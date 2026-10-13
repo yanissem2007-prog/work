@@ -88,9 +88,7 @@ export default function ProfilePage() {
           {profile.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.cover} alt="" className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full bg-grad-aurora animate-aurora" />
-          )}
+          ) : null}
           <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-bg-elev to-transparent" />
         </div>
         <div className="relative px-5 sm:px-6 pb-5">
@@ -312,7 +310,7 @@ export default function ProfilePage() {
               </Card>
             )}
             {profile.portfolio?.map((p, i) => (
-              <Card key={i} variant="glass" interactive tilt glow>
+              <Card key={i} variant="glass" interactive>
                 {p.image && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.image} alt={p.title} className="w-full h-40 object-cover rounded-xl mb-3" />

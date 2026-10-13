@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { motion } from 'framer-motion';
 import { Sparkles, Rss, RotateCcw } from 'lucide-react';
 import type { AgentBrief } from '@work/types';
 import { api } from '@/lib/api';
@@ -12,8 +11,6 @@ import { DimensionRail } from '@/components/agent/DimensionRail';
 import { MissionRow, NextMove } from '@/components/agent/MissionCard';
 import { HiringPanel, MarketPanel, PipelinePanel } from '@/components/agent/SignalPanels';
 import { weakestDimension } from '@/components/agent/brief';
-
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
  * Mission Control. Home is no longer a feed to scroll — it is a brief from the
@@ -66,15 +63,10 @@ export default function HomePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       {/* ── Brief header ── */}
-      <motion.header
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: EASE }}
-        className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between"
-      >
+      <header className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted">
-            <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-hidden />
+            <span className="h-px w-6 bg-accent" aria-hidden />
             {t('eyebrow')}
           </p>
           <h1 className="mt-3 font-display text-[length:clamp(1.75rem,1.15rem+1.6vw,2.5rem)] font-medium leading-[1.1] tracking-tight">
@@ -89,7 +81,7 @@ export default function HomePage() {
             tierLabel={t(`tiers.${data.readiness.tier}`)}
           />
         )}
-      </motion.header>
+      </header>
 
       {data.readiness && <DimensionRail readiness={data.readiness} />}
       {data.hiring && <HiringPanel hiring={data.hiring} />}
@@ -150,8 +142,8 @@ function BriefSkeleton() {
         </div>
         <div className="size-36 rounded-full bg-surface sm:size-40" />
       </div>
-      <div className="grid grid-cols-2 gap-6 sm:grid-cols-5">
-        {Array.from({ length: 5 }, (_, i) => (
+      <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="h-8 rounded bg-surface" />
         ))}
       </div>

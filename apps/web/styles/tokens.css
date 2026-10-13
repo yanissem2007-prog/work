@@ -5,8 +5,8 @@
 
 :root {
   /* — Typography scale (fluid clamps) — */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Geist', 'Inter Tight', 'Inter', sans-serif;
+  --font-sans: var(--font-plex), 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-registre), 'Archivo', ui-sans-serif, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
 
   --text-2xs: clamp(0.625rem, 0.6rem + 0.1vw, 0.6875rem);
@@ -45,11 +45,11 @@
   --space-24: 6rem;
   --space-section: clamp(4rem, 3rem + 5vw, 10rem);
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.875rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 1.5rem;
-  --radius-2xl: 2rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
   --radius-pill: 999px;
 
   /* — Motion — */
@@ -82,32 +82,36 @@
   --blur-2xl: 140px;
 
   /* ─────────────────────────────────────────────
-     LIGHT THEME
+     LIGHT THEME — "Registre": the ink of an official register, the limewash
+     of "Alger la Blanche", the blue of Casbah doors, the red of a stamp.
      ───────────────────────────────────────────── */
-  --bg: oklch(99% 0.003 250);
-  --bg-elev: oklch(100% 0 0);
-  --surface: oklch(97% 0.004 250);
-  --surface-2: oklch(94% 0.006 250);
-  --fg: oklch(15% 0.01 264);
-  --fg-soft: oklch(28% 0.012 264);
-  --muted: oklch(50% 0.015 264);
-  --muted-2: oklch(64% 0.012 264);
-  --border: oklch(90% 0.008 250);
-  --border-strong: oklch(82% 0.01 250);
-  --ring: oklch(62% 0.22 264 / 0.5);
+  --encre: #0c1116;
+  --chaux: #edf0ee;
+  --casbah: #1e5f7b;
+  --stamp: #a8352c;
+  --cedre: #2e5b4e;
+  --poussiere: #8d9a9e;
 
-  --accent: oklch(62% 0.22 264);
-  --accent-hover: oklch(58% 0.24 264);
-  --accent-fg: oklch(99% 0 0);
-  --violet: oklch(65% 0.24 300);
-  --cyan: oklch(80% 0.14 200);
-  --magenta: oklch(70% 0.24 340);
-  --lime: oklch(85% 0.18 130);
+  --bg: var(--chaux);
+  --bg-elev: #ffffff;
+  --surface: #e4e8e6;
+  --surface-2: #d8ddda;
+  --fg: var(--encre);
+  --fg-soft: #24313a;
+  --muted: #5d6b70;
+  --muted-2: var(--poussiere);
+  --border: #cdd4d1;
+  --border-strong: #b3bcb8;
+  --ring: rgb(30 95 123 / 0.45);
 
-  --success: oklch(70% 0.18 150);
-  --warning: oklch(80% 0.16 80);
-  --danger: oklch(62% 0.24 25);
-  --info: oklch(70% 0.16 230);
+  --accent: var(--casbah);
+  --accent-hover: #17506a;
+  --accent-fg: #ffffff;
+
+  --success: var(--cedre);
+  --warning: #a4661b;
+  --danger: var(--stamp);
+  --info: var(--casbah);
 
   /* — Shadows (layered, premium) — */
   --shadow-xs: 0 1px 2px oklch(15% 0 0 / 0.04);
@@ -118,75 +122,57 @@
     0 1px 1px oklch(15% 0 0 / 0.05), 0 8px 16px -4px oklch(15% 0 0 / 0.08), 0 24px 48px -12px oklch(15% 0 0 / 0.12);
   --shadow-xl:
     0 2px 2px oklch(15% 0 0 / 0.06), 0 16px 32px -8px oklch(15% 0 0 / 0.1), 0 40px 80px -16px oklch(15% 0 0 / 0.18);
-  --shadow-glow: 0 0 0 1px oklch(62% 0.22 264 / 0.3), 0 8px 40px -8px oklch(62% 0.22 264 / 0.45);
+  --shadow-glow: none;
   --shadow-inset: inset 0 1px 0 oklch(100% 0 0 / 0.6), inset 0 -1px 0 oklch(15% 0 0 / 0.04);
 
-  /* — Glass — */
-  --glass-bg: oklch(100% 0 0 / 0.62);
-  --glass-border: oklch(100% 0 0 / 0.7);
-  --glass-highlight: oklch(100% 0 0 / 0.5);
-  --glass-shadow:
-    0 1px 0 oklch(100% 0 0 / 0.7) inset, 0 -1px 0 oklch(15% 0 0 / 0.05) inset, 0 10px 40px -10px oklch(15% 0 0 / 0.18);
-
-  /* — Gradients — */
-  --grad-accent: linear-gradient(135deg, oklch(62% 0.22 264), oklch(70% 0.24 340));
-  --grad-aurora:
-    radial-gradient(at 20% 0%, oklch(75% 0.2 264 / 0.4), transparent 50%),
-    radial-gradient(at 80% 20%, oklch(75% 0.22 320 / 0.35), transparent 50%),
-    radial-gradient(at 40% 90%, oklch(80% 0.18 200 / 0.3), transparent 50%);
-  --grad-mesh:
-    radial-gradient(at 15% 10%, oklch(80% 0.18 264 / 0.35), transparent 55%),
-    radial-gradient(at 85% 15%, oklch(78% 0.2 320 / 0.32), transparent 55%),
-    radial-gradient(at 50% 95%, oklch(85% 0.16 180 / 0.28), transparent 60%);
-  --grad-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  --grad-shine: linear-gradient(120deg, transparent 30%, oklch(100% 0 0 / 0.55) 50%, transparent 70%);
+  /* — Flat surfaces: no glass, no glow, no decorative gradients — */
+  --glass-bg: var(--bg-elev);
+  --glass-border: var(--border);
+  --glass-highlight: transparent;
+  --glass-shadow: none;
+  --grad-accent: linear-gradient(var(--accent), var(--accent));
+  --grad-aurora: none;
+  --grad-mesh: none;
+  --grad-noise: none;
+  --grad-shine: none;
 }
 
 /* ─────────────────────────────────────────────
    DARK THEME — cinematic, deep, premium
    ───────────────────────────────────────────── */
 .dark {
-  --bg: oklch(10% 0.012 264);
-  --bg-elev: oklch(13% 0.014 264);
-  --surface: oklch(15% 0.014 264);
-  --surface-2: oklch(19% 0.016 264);
-  --fg: oklch(98% 0.005 250);
-  --fg-soft: oklch(88% 0.008 250);
-  --muted: oklch(68% 0.012 250);
-  --muted-2: oklch(52% 0.012 250);
-  --border: oklch(24% 0.014 264);
-  --border-strong: oklch(32% 0.016 264);
-  --ring: oklch(72% 0.2 264 / 0.55);
+  --bg: var(--encre);
+  --bg-elev: #121a21;
+  --surface: #161f27;
+  --surface-2: #1d2831;
+  --fg: var(--chaux);
+  --fg-soft: #c6cfcc;
+  --muted: #8d9a9e;
+  --muted-2: #6b7a7f;
+  --border: #22303a;
+  --border-strong: #31424e;
+  --ring: rgb(74 156 192 / 0.5);
 
-  --accent: oklch(72% 0.2 264);
-  --accent-hover: oklch(78% 0.21 264);
-  --accent-fg: oklch(12% 0.01 264);
+  /* Casbah blue and stamp red lifted to hold contrast on ink. */
+  --accent: #4a9cc0;
+  --accent-hover: #63b0d2;
+  --accent-fg: var(--encre);
+  --stamp: #d9584c;
+  --success: #4f9179;
+  --warning: #d29a4c;
+  --danger: #d9584c;
+  --info: #4a9cc0;
 
-  --shadow-xs: 0 1px 2px oklch(0% 0 0 / 0.4);
-  --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.5), 0 2px 6px oklch(0% 0 0 / 0.35);
-  --shadow-md:
-    0 1px 1px oklch(0% 0 0 / 0.4), 0 4px 12px -2px oklch(0% 0 0 / 0.5), 0 16px 32px -8px oklch(0% 0 0 / 0.55);
-  --shadow-lg:
-    0 1px 1px oklch(0% 0 0 / 0.5), 0 12px 24px -6px oklch(0% 0 0 / 0.55), 0 32px 64px -16px oklch(0% 0 0 / 0.7);
-  --shadow-xl:
-    0 4px 4px oklch(0% 0 0 / 0.5), 0 24px 48px -12px oklch(0% 0 0 / 0.6), 0 60px 120px -24px oklch(0% 0 0 / 0.85);
-  --shadow-glow: 0 0 0 1px oklch(72% 0.2 264 / 0.35), 0 12px 60px -8px oklch(72% 0.2 264 / 0.55);
-  --shadow-inset: inset 0 1px 0 oklch(100% 0 0 / 0.08), inset 0 -1px 0 oklch(0% 0 0 / 0.4);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
+  --shadow-md: 0 2px 6px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 6px 18px rgb(0 0 0 / 0.5);
+  --shadow-xl: 0 12px 32px rgb(0 0 0 / 0.55);
+  --shadow-glow: none;
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.04);
 
-  --glass-bg: oklch(18% 0.014 264 / 0.55);
-  --glass-border: oklch(100% 0 0 / 0.08);
-  --glass-highlight: oklch(100% 0 0 / 0.06);
-  --glass-shadow:
-    0 1px 0 oklch(100% 0 0 / 0.08) inset, 0 -1px 0 oklch(0% 0 0 / 0.4) inset, 0 20px 60px -10px oklch(0% 0 0 / 0.6);
-
-  --grad-aurora:
-    radial-gradient(at 18% 0%, oklch(60% 0.28 264 / 0.55), transparent 55%),
-    radial-gradient(at 82% 18%, oklch(55% 0.3 320 / 0.45), transparent 55%),
-    radial-gradient(at 50% 95%, oklch(60% 0.24 200 / 0.4), transparent 60%);
-  --grad-mesh:
-    radial-gradient(at 15% 10%, oklch(45% 0.3 264 / 0.55), transparent 55%),
-    radial-gradient(at 85% 20%, oklch(45% 0.28 320 / 0.45), transparent 55%),
-    radial-gradient(at 50% 100%, oklch(50% 0.22 180 / 0.4), transparent 60%);
+  --glass-bg: var(--bg-elev);
+  --glass-border: var(--border);
 }
 
 /* ─────────────────────────────────────────────
@@ -213,7 +199,7 @@ body {
 }
 
 ::selection {
-  background: oklch(72% 0.2 264 / 0.3);
+  background: rgb(30 95 123 / 0.25);
   color: var(--fg);
 }
 
@@ -250,48 +236,26 @@ body {
   color: var(--muted);
 }
 
-.glass {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--blur-md)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(140%);
-  box-shadow: var(--glass-shadow);
-}
-.glass-strong {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(var(--blur-lg)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(160%);
-  box-shadow: var(--glass-shadow);
-}
+/* Former "glass" utilities, kept as names so markup stays stable, now render
+   as plain bordered panels — no blur, no translucency. */
+.glass,
+.glass-strong,
 .glass-frost {
-  background: color-mix(in oklch, var(--surface) 80%, transparent);
+  background: var(--bg-elev);
   border: 1px solid var(--border);
-  backdrop-filter: blur(var(--blur-xl)) saturate(180%);
-  -webkit-backdrop-filter: blur(var(--blur-xl)) saturate(180%);
 }
 
-.mesh {
-  background-image: var(--grad-mesh);
-}
+/* Decorative backdrops are retired. */
+.mesh,
 .aurora {
-  background-image: var(--grad-aurora);
+  background-image: none;
 }
 .noise::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: var(--grad-noise);
-  opacity: 0.4;
-  mix-blend-mode: overlay;
+  content: none;
 }
 
 .gradient-text {
-  background: var(--grad-accent);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--accent);
 }
 
 .shine {
@@ -299,17 +263,7 @@ body {
   overflow: hidden;
 }
 .shine::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--grad-shine);
-  background-size: 200% 100%;
-  transform: translateX(-100%);
-  transition: transform 0.9s var(--ease-out-expo);
-  pointer-events: none;
-}
-.shine:hover::before {
-  transform: translateX(100%);
+  content: none;
 }
 
 .ring-focus:focus-visible {
@@ -420,73 +374,9 @@ body {
   animation: scale-in 0.4s var(--ease-out-expo) both;
 }
 
-/* ============================================================
-   Landing skin · "Registre"
-   ------------------------------------------------------------
-   The identity of the marketing page, scoped to [data-skin]
-   rather than :root — the 47 app pages keep their own palette
-   and nothing downstream shifts.
-
-   Colours are named after what they are borrowed from:
-   the ink of an official register, the limewash of "Alger la
-   Blanche", the blue of Casbah doors, the red of a validation
-   stamp, and the cedar green of the Djurdjura.
-   ============================================================ */
-[data-skin='registre'] {
-  --encre: #0c1116;
-  --chaux: #edf0ee;
-  --casbah: #1e5f7b;
-  --stamp: #a8352c;
-  --cedre: #2e5b4e;
-  --poussiere: #8d9a9e;
-
-  --bg: var(--chaux);
-  --bg-elev: #ffffff;
-  --surface: #e4e8e6;
-  --surface-2: #d8ddda;
-  --fg: var(--encre);
-  --fg-soft: #24313a;
-  --muted: #5d6b70;
-  --muted-2: var(--poussiere);
-  --border: #cdd4d1;
-  --border-strong: #b3bcb8;
-  --accent: var(--casbah);
-  --accent-hover: #17506a;
-  --accent-fg: var(--chaux);
-  --success: var(--cedre);
-
-  --font-display: var(--font-registre), 'Archivo', ui-sans-serif, sans-serif;
-}
-
-.dark [data-skin='registre'] {
-  --bg: var(--encre);
-  --bg-elev: #121a21;
-  --surface: #161f27;
-  --surface-2: #1d2831;
-  --fg: var(--chaux);
-  --fg-soft: #c6cfcc;
-  --muted: #8d9a9e;
-  --muted-2: #6b7a7f;
-  --border: #22303a;
-  --border-strong: #31424e;
-  /* Casbah blue and stamp red lifted to hold contrast on ink. */
-  --accent: #4a9cc0;
-  --accent-hover: #63b0d2;
-  --accent-fg: var(--encre);
-  --success: #4f9179;
-  --stamp: #d9584c;
-}
-
 /* Arabic gets a real typeface rather than a system fallback — the page ships
    in five locales and the identity has to survive in all of them. */
 :root:lang(ar) {
   --font-sans: var(--font-arabic), 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
-  --font-display: var(--font-arabic), 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
-}
-
-/* The skin sets a Latin display face; inside an Arabic document that would
-   fall back to a system font for every heading. Arabic keeps Plex for both
-   roles — the identity has to hold in all five locales, not just the Latin ones. */
-[data-skin='registre']:lang(ar) {
   --font-display: var(--font-arabic), 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
 }

@@ -149,7 +149,7 @@ export default function WriteReviewPage() {
             label="Location"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            placeholder="Remote / NYC"
+            placeholder="Télétravail / Alger"
           />
         </div>
       </Card>

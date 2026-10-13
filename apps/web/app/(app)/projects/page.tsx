@@ -24,19 +24,18 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
-import { TiltCard, SpotlightCard, MagneticLink, LiquidButton, Stagger, StaggerItem } from '@/components/micro';
 import { GithubConnectModal } from '@/components/projects/GithubConnectModal';
 import { cn } from '@/lib/utils';
 
 type Kind = 'portfolio' | 'github' | 'startup' | 'challenge' | 'realworld';
 type Status = 'suggested' | 'saved' | 'in_progress' | 'built';
 
-const KINDS: { id: Kind; label: string; icon: LucideIcon; tone: string }[] = [
-  { id: 'portfolio', label: 'Portfolio', icon: FolderGit2, tone: 'oklch(72% 0.2 264)' },
-  { id: 'github', label: 'Open-source', icon: Github, tone: 'oklch(78% 0.06 0)' },
-  { id: 'startup', label: 'Startup', icon: Rocket, tone: 'oklch(70% 0.24 340)' },
-  { id: 'challenge', label: 'Challenge', icon: Trophy, tone: 'oklch(78% 0.22 142)' },
-  { id: 'realworld', label: 'Real-world', icon: Globe2, tone: 'oklch(75% 0.22 50)' }
+const KINDS: { id: Kind; label: string; icon: LucideIcon }[] = [
+  { id: 'portfolio', label: 'Portfolio', icon: FolderGit2 },
+  { id: 'github', label: 'Open-source', icon: Github },
+  { id: 'startup', label: 'Startup', icon: Rocket },
+  { id: 'challenge', label: 'Challenge', icon: Trophy },
+  { id: 'realworld', label: 'Real-world', icon: Globe2 }
 ];
 
 const STATUS_LABEL: Record<Status, string> = {
@@ -112,13 +111,11 @@ export default function ProjectsPage() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-10"
       >
-        <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-50" />
-        <div className="absolute inset-0 -z-10 noise opacity-40" />
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Sparkles size={11} /> AI project ideas
         </div>
         <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest max-w-2xl">
-          Build the thing that <span className="gradient-text italic">lands the job</span>.
+          Build the thing that <span className="text-accent italic">lands the job</span>.
         </h1>
         <p className="mt-2 text-sm text-muted max-w-xl">
           Type your career goal, pick the kinds you want, and I'll generate 6 buildable ideas tailored to your skills.
@@ -126,7 +123,7 @@ export default function ProjectsPage() {
       </motion.section>
 
       {/* Generator */}
-      <SpotlightCard className="rounded-3xl border border-border bg-bg-elev/40 p-6 sm:p-8" color="oklch(72% 0.2 264)">
+      <section className="rounded-lg border border-border bg-bg-elev p-6 sm:p-8">
         <p className="text-eyebrow mb-3">Your career goal (optional)</p>
         <Input
           variant="glass"
@@ -155,12 +152,10 @@ export default function ProjectsPage() {
           })}
         </div>
 
-        <MagneticLink>
-          <LiquidButton onClick={() => suggest.mutate()} className="mt-5">
-            <Sparkles size={14} /> {suggest.isPending ? 'Generating…' : 'Generate ideas'} <ArrowRight size={14} />
-          </LiquidButton>
-        </MagneticLink>
-      </SpotlightCard>
+        <Button onClick={() => suggest.mutate()} loading={suggest.isPending} className="mt-5">
+          {suggest.isPending ? 'Generating…' : 'Generate ideas'} <ArrowRight size={14} />
+        </Button>
+      </section>
 
       {/* Status filter */}
       <div className="flex gap-1.5 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
@@ -193,110 +188,104 @@ export default function ProjectsPage() {
       )}
 
       {/* Grid */}
-      <Stagger className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {list.data?.map((idea) => {
           const k = KINDS.find((x) => x.id === idea.kind)!;
           return (
-            <StaggerItem key={idea._id}>
-              <TiltCard max={6} className="h-full">
-                <Card variant="glass" className="h-full !p-0 overflow-hidden hover-lift">
-                  <div
-                    className="relative h-24"
-                    style={{ background: `linear-gradient(135deg, ${idea.color ?? k.tone}, var(--accent))` }}
-                  >
-                    <div className="absolute inset-0 noise opacity-30" />
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                      <Badge variant="soft" className="backdrop-blur">
-                        <k.icon size={11} /> {k.label}
-                      </Badge>
-                    </div>
-                    <div className="absolute top-3 right-3">
-                      <Badge variant="soft" className="capitalize backdrop-blur">
-                        {idea.difficulty}
-                      </Badge>
-                    </div>
+            <div key={idea._id}>
+              <Card className="h-full !p-0 overflow-hidden">
+                <div className="relative h-14 border-b border-border bg-surface">
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                    <Badge variant="soft">
+                      <k.icon size={11} /> {k.label}
+                    </Badge>
                   </div>
-                  <div className="p-4 space-y-3">
-                    <p className="font-display text-lg tracking-tighter leading-tight">{idea.title}</p>
-                    <p className="text-sm text-fg-soft line-clamp-3">{idea.summary}</p>
-                    {idea.why && (
-                      <p className="text-2xs text-accent flex items-start gap-1.5">
-                        <Sparkles size={11} className="mt-0.5 shrink-0" /> {idea.why}
-                      </p>
-                    )}
+                  <div className="absolute top-3 right-3">
+                    <Badge variant="soft" className="capitalize">
+                      {idea.difficulty}
+                    </Badge>
+                  </div>
+                </div>
+                <div className="p-4 space-y-3">
+                  <p className="font-display text-lg tracking-tighter leading-tight">{idea.title}</p>
+                  <p className="text-sm text-fg-soft line-clamp-3">{idea.summary}</p>
+                  {idea.why && (
+                    <p className="text-2xs text-accent flex items-start gap-1.5">
+                      <Sparkles size={11} className="mt-0.5 shrink-0" /> {idea.why}
+                    </p>
+                  )}
 
-                    <div className="flex flex-wrap gap-1">
-                      {idea.stack.slice(0, 6).map((s) => (
-                        <Badge key={s} variant="soft">
-                          {s}
-                        </Badge>
-                      ))}
-                    </div>
+                  <div className="flex flex-wrap gap-1">
+                    {idea.stack.slice(0, 6).map((s) => (
+                      <Badge key={s} variant="soft">
+                        {s}
+                      </Badge>
+                    ))}
+                  </div>
 
-                    <div className="flex items-center justify-between text-2xs text-muted">
-                      <span>~{idea.estimatedWeeks}w</span>
-                      <span className="capitalize">{STATUS_LABEL[idea.status]}</span>
-                    </div>
+                  <div className="flex items-center justify-between text-2xs text-muted">
+                    <span>~{idea.estimatedWeeks}w</span>
+                    <span className="capitalize">{STATUS_LABEL[idea.status]}</span>
+                  </div>
 
-                    <div className="flex gap-2 pt-2 border-t border-border">
-                      {idea.status === 'suggested' && (
-                        <Button
-                          size="sm"
-                          variant="glass"
-                          className="flex-1"
-                          onClick={() => update.mutate({ id: idea._id, status: 'saved' })}
-                        >
-                          <Bookmark size={13} /> Save
-                        </Button>
-                      )}
-                      {(idea.status === 'saved' || idea.status === 'suggested') && (
-                        <Button
-                          size="sm"
-                          variant="accent"
-                          className="flex-1"
-                          onClick={() => update.mutate({ id: idea._id, status: 'in_progress' })}
-                        >
-                          <Hammer size={13} /> Build
-                        </Button>
-                      )}
-                      {idea.status === 'in_progress' && (
-                        <Button
-                          size="sm"
-                          variant="accent"
-                          className="flex-1"
-                          onClick={() => update.mutate({ id: idea._id, status: 'built' })}
-                        >
-                          <CheckCircle2 size={13} /> Mark built
-                        </Button>
-                      )}
-                      {idea.status === 'built' && (
-                        <Badge variant="success" dot className="flex-1 justify-center py-1.5">
-                          <CheckCircle2 size={12} /> Shipped
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="flex gap-2 pt-2">
-                      <Button size="xs" variant="ghost" className="flex-1" onClick={() => setGhProjectId(idea._id)}>
-                        <Github size={11} /> {idea.repoUrl ? 'Re-connect repo' : 'Connect GitHub'}
+                  <div className="flex gap-2 pt-2 border-t border-border">
+                    {idea.status === 'suggested' && (
+                      <Button
+                        size="sm"
+                        variant="glass"
+                        className="flex-1"
+                        onClick={() => update.mutate({ id: idea._id, status: 'saved' })}
+                      >
+                        <Bookmark size={13} /> Save
                       </Button>
-                      {idea.repoUrl && (
-                        <a
-                          href={idea.repoUrl}
-                          target="_blank"
-                          rel="noopener"
-                          className="inline-flex items-center text-2xs text-accent px-2 py-1 rounded-pill border border-accent/30 hover:bg-accent/10"
-                        >
-                          <ExternalLink size={10} />
-                        </a>
-                      )}
-                    </div>
+                    )}
+                    {(idea.status === 'saved' || idea.status === 'suggested') && (
+                      <Button
+                        size="sm"
+                        variant="accent"
+                        className="flex-1"
+                        onClick={() => update.mutate({ id: idea._id, status: 'in_progress' })}
+                      >
+                        <Hammer size={13} /> Build
+                      </Button>
+                    )}
+                    {idea.status === 'in_progress' && (
+                      <Button
+                        size="sm"
+                        variant="accent"
+                        className="flex-1"
+                        onClick={() => update.mutate({ id: idea._id, status: 'built' })}
+                      >
+                        <CheckCircle2 size={13} /> Mark built
+                      </Button>
+                    )}
+                    {idea.status === 'built' && (
+                      <Badge variant="success" dot className="flex-1 justify-center py-1.5">
+                        <CheckCircle2 size={12} /> Shipped
+                      </Badge>
+                    )}
                   </div>
-                </Card>
-              </TiltCard>
-            </StaggerItem>
+                  <div className="flex gap-2 pt-2">
+                    <Button size="xs" variant="ghost" className="flex-1" onClick={() => setGhProjectId(idea._id)}>
+                      <Github size={11} /> {idea.repoUrl ? 'Re-connect repo' : 'Connect GitHub'}
+                    </Button>
+                    {idea.repoUrl && (
+                      <a
+                        href={idea.repoUrl}
+                        target="_blank"
+                        rel="noopener"
+                        className="inline-flex items-center text-2xs text-accent px-2 py-1 rounded-pill border border-accent/30 hover:bg-accent/10"
+                      >
+                        <ExternalLink size={10} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            </div>
           );
         })}
-      </Stagger>
+      </div>
 
       <GithubConnectModal
         open={!!ghProjectId}

@@ -13,12 +13,12 @@ import { formatRelative, cn } from '@/lib/utils';
 const FLOW: ApplicationStatus[] = ['submitted', 'reviewing', 'interview', 'offer'];
 
 const STATUS_COLOR: Record<ApplicationStatus, string> = {
-  submitted: 'oklch(72% 0.2 264)',
-  reviewing: 'oklch(80% 0.14 200)',
-  interview: 'oklch(75% 0.22 50)',
-  offer: 'oklch(72% 0.2 142)',
-  rejected: 'oklch(65% 0.2 25)',
-  withdrawn: 'oklch(60% 0 0)'
+  submitted: 'var(--accent)',
+  reviewing: 'var(--accent)',
+  interview: 'var(--warning)',
+  offer: 'var(--success)',
+  rejected: 'var(--danger)',
+  withdrawn: 'var(--muted)'
 };
 
 export default function ApplicationsPage() {

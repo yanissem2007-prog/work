@@ -156,7 +156,7 @@ export default function FriendsPage() {
       {tab === 'suggestions' && (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {suggestions.data?.map((u) => (
-            <Card key={u.id} variant="glass" interactive tilt glow>
+            <Card key={u.id} variant="glass" interactive>
               <div className="flex items-center gap-3 mb-3">
                 <Avatar src={u.avatar} name={u.name} ring />
                 <div className="min-w-0">

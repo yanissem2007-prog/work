@@ -25,13 +25,7 @@ export function MatchRing({ value, size = 88, stroke = 8 }: Props) {
   }, [value, progress]);
 
   const tone =
-    value >= 85
-      ? 'oklch(78% 0.22 142)'
-      : value >= 70
-        ? 'oklch(78% 0.18 200)'
-        : value >= 55
-          ? 'oklch(78% 0.18 70)'
-          : 'oklch(70% 0.22 25)';
+    value >= 85 ? 'var(--success)' : value >= 70 ? 'var(--accent)' : value >= 55 ? 'var(--warning)' : 'var(--danger)';
 
   return (
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>

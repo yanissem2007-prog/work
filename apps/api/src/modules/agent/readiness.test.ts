@@ -70,11 +70,11 @@ describe('computeReadiness', () => {
     expect(r.tier).toBe('foundation');
   });
 
-  it('weights the five dimensions into one score', () => {
+  it('weights the four dimensions into one score', () => {
     const s = blankTalent();
     const r = computeReadiness({ ...s, market: { ...s.market, topMatch: 80 } });
     expect(r.dimensions.market).toBe(80);
-    expect(r.score).toBe(20); // market weighs 25%
+    expect(r.score).toBe(24); // market weighs 30%
   });
 
   it('does not mutate its input', () => {

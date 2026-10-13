@@ -73,7 +73,7 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
           <Badge
             variant={review.recommend ? 'success' : 'soft'}
             dot
-            dotColor={review.recommend ? 'oklch(78% 0.22 142)' : 'oklch(70% 0.22 25)'}
+            dotColor={review.recommend ? 'var(--success)' : 'var(--danger)'}
             className="mt-1 text-2xs"
           >
             {review.recommend ? (
@@ -92,15 +92,10 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
       <h3 className="font-display text-lg tracking-tight leading-snug">"{review.title}"</h3>
 
       <div className="mt-3 grid sm:grid-cols-2 gap-3">
-        {review.pros && <Section title="Pros" tone="oklch(78% 0.22 142)" text={review.pros} />}
-        {review.cons && <Section title="Cons" tone="oklch(70% 0.22 25)" text={review.cons} />}
+        {review.pros && <Section title="Pros" tone="var(--success)" text={review.pros} />}
+        {review.cons && <Section title="Cons" tone="var(--danger)" text={review.cons} />}
         {review.advice && (
-          <Section
-            title="Advice to management"
-            tone="oklch(72% 0.2 264)"
-            text={review.advice}
-            className="sm:col-span-2"
-          />
+          <Section title="Advice to management" tone="var(--accent)" text={review.advice} className="sm:col-span-2" />
         )}
       </div>
 
@@ -110,7 +105,7 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
           <div key={k} className="rounded-lg bg-surface p-1.5 text-center">
             <p
               className="font-display text-sm tabular-nums"
-              style={{ color: v >= 4 ? 'oklch(78% 0.22 142)' : v >= 3 ? 'oklch(78% 0.18 200)' : 'oklch(78% 0.18 70)' }}
+              style={{ color: v >= 4 ? 'var(--success)' : v >= 3 ? 'var(--accent)' : 'var(--warning)' }}
             >
               {v}
             </p>

@@ -20,11 +20,11 @@ export interface GigCardData {
 }
 
 const CAT_TONE: Record<string, string> = {
-  design: 'oklch(70% 0.24 340)',
-  development: 'oklch(72% 0.2 264)',
-  editing: 'oklch(78% 0.18 200)',
-  writing: 'oklch(75% 0.22 50)',
-  marketing: 'oklch(78% 0.22 142)'
+  design: 'var(--stamp)',
+  development: 'var(--accent)',
+  editing: 'var(--accent)',
+  writing: 'var(--warning)',
+  marketing: 'var(--success)'
 };
 
 export function GigCard({ gig, index = 0 }: { gig: GigCardData; index?: number }) {
@@ -49,7 +49,7 @@ export function GigCard({ gig, index = 0 }: { gig: GigCardData; index?: number }
               className="size-full object-cover transition duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="size-full" style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }} />
+            <div className="size-full" style={{ background: 'var(--accent)' }} />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
           <div className="absolute top-3 left-3 flex items-center gap-1.5">

@@ -82,19 +82,14 @@ export default function SellerDashboardPage() {
 
       {/* Stat strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Stat
-          icon={DollarSign}
-          label="Revenue"
-          value={`$${(a.revenue ?? 0).toLocaleString()}`}
-          tone="oklch(78% 0.22 142)"
-        />
-        <Stat icon={ShoppingBag} label="Orders" value={String(a.orders)} tone="oklch(78% 0.18 200)" />
-        <Stat icon={Eye} label="Views" value={a.views.toLocaleString()} tone="oklch(72% 0.2 264)" />
+        <Stat icon={DollarSign} label="Revenue" value={`$${(a.revenue ?? 0).toLocaleString()}`} tone="var(--success)" />
+        <Stat icon={ShoppingBag} label="Orders" value={String(a.orders)} tone="var(--accent)" />
+        <Stat icon={Eye} label="Views" value={a.views.toLocaleString()} tone="var(--accent)" />
         <Stat
           icon={Star}
           label="Avg rating"
           value={a.rating.avg ? a.rating.avg.toFixed(1) : '—'}
-          tone="oklch(75% 0.22 50)"
+          tone="var(--warning)"
         />
       </div>
 
@@ -146,9 +141,7 @@ export default function SellerDashboardPage() {
                   {g.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={g.cover} alt="" className="size-full object-cover" />
-                  ) : (
-                    <div className="size-full bg-grad-aurora" />
-                  )}
+                  ) : null}
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium leading-tight line-clamp-2">{g.title}</p>
@@ -220,10 +213,7 @@ export default function SellerDashboardPage() {
 function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: string; tone: string }) {
   return (
     <Card variant="glass" className="flex items-center gap-3">
-      <div
-        className="size-10 rounded-xl grid place-items-center shadow-glow"
-        style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}
-      >
+      <div className="size-10 rounded-xl grid place-items-center shadow-glow" style={{ background: 'var(--accent)' }}>
         <Icon size={14} />
       </div>
       <div>

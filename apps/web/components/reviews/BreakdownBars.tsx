@@ -20,7 +20,7 @@ export function BreakdownBars({ breakdown }: Props) {
       {ROWS.map((r, i) => {
         const v = breakdown[r.key] ?? 0;
         const pct = (v / 5) * 100;
-        const tone = v >= 4 ? 'oklch(78% 0.22 142)' : v >= 3 ? 'oklch(78% 0.18 200)' : 'oklch(78% 0.18 70)';
+        const tone = v >= 4 ? 'var(--success)' : v >= 3 ? 'var(--accent)' : 'var(--warning)';
         return (
           <motion.div
             key={r.key}
@@ -46,7 +46,7 @@ export function BreakdownBars({ breakdown }: Props) {
                 transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
                 className="h-full origin-left"
                 style={{
-                  background: `linear-gradient(90deg, var(--accent), ${tone})`,
+                  background: 'var(--accent)',
                   boxShadow: `0 0 6px ${tone}`
                 }}
               />

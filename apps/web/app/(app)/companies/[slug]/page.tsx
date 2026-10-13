@@ -128,9 +128,7 @@ export default function CompanyPage() {
           {c.banner ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={c.banner} alt="" className="size-full object-cover" />
-          ) : (
-            <div className="size-full bg-grad-aurora animate-aurora" />
-          )}
+          ) : null}
         </div>
         <div className="relative px-6 sm:px-8 pb-6">
           <div className="-mt-10 flex items-end justify-between flex-wrap gap-3">

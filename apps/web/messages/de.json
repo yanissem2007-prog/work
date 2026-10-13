@@ -11,8 +11,6 @@
     "bookmarks": "Gemerkt",
     "ai": "KI-Studio",
     "cvBuilder": "Lebenslauf-Editor",
-    "cvScore": "Lebenslauf-Score",
-    "interview": "Übungsinterview",
     "marketplace": "Marktplatz",
     "events": "Events",
     "roadmaps": "Roadmaps",
@@ -147,13 +145,9 @@
     },
     "hero": {
       "eyebrow": "Das Betriebssystem für deine Karriere",
-      "titlePre": "Wo",
-      "rotating": ["Karrieren", "Talente", "Zukunft", "Ambition"],
-      "titlePost": "Gestalt annehmen.",
       "subtitle": "Recruiting, ein berufliches Netzwerk, ein Studierenden-Ökosystem und ein KI-Karrierementor — in einem einzigen Workspace. Entwickelt in Algier, für Algerien.",
       "ctaPrimary": "Kostenlos starten",
       "ctaSecondary": "Jobs entdecken",
-      "scroll": "Scrollen",
       "searchPlaceholder": "Suchen…",
       "card": {
         "name": "Sara Bouali",
@@ -161,21 +155,8 @@
         "post": "Neues Onboarding ist live — Aktivierung +38 %. Wir stellen 2 Engineers in Algier ein. 🚀",
         "jobTitle": "Full-Stack-Entwickler",
         "location": "Algier · Hybrid"
-      }
-    },
-    "ticker": {
-      "roles": [
-        "Full-Stack-Entwickler",
-        "Produktdesigner",
-        "Data Engineer",
-        "Projektleiter",
-        "Mobile-Entwickler",
-        "Netzwerktechniker",
-        "Growth Manager",
-        "Datenanalyst",
-        "DevOps Engineer",
-        "Community Manager"
-      ]
+      },
+      "title": "Wo <em>Karrieren</em> Gestalt annehmen."
     },
     "capabilities": {
       "label": "Die Plattform",
@@ -197,7 +178,7 @@
         },
         "ai": {
           "t": "Dein KI-Karrierementor",
-          "d": "Coach, Lebenslauf-Analyse, Roadmaps und Übungsinterviews. Immer verfügbar, immer auf dich zugeschnitten."
+          "d": "Coach, Lebenslauf-Editor, Lern-Roadmaps und Projektideen. Immer verfügbar, immer auf dich zugeschnitten."
         }
       }
     },
@@ -284,6 +265,9 @@
       },
       "rights": "Alle Rechte vorbehalten.",
       "crafted": "Gemacht in Algier 🇩🇿"
+    },
+    "companies": {
+      "label": "Sie stellen über WORK ein"
     }
   },
   "agent": {
@@ -307,8 +291,7 @@
       "profile": "Profil",
       "proof": "Nachweise",
       "market": "Markt-Fit",
-      "momentum": "Schwung",
-      "interview": "Interview"
+      "momentum": "Schwung"
     },
     "weakest": "Bremst dich",
     "nextMove": "Nächster Schritt",
@@ -381,12 +364,8 @@
       },
       "prepInterview": {
         "title": "Bereite dein Interview vor",
-        "why": "{count, plural, =1 {1 Bewerbung hat} other {# Bewerbungen haben}} die Interviewphase erreicht."
-      },
-      "practiceInterview": {
-        "title": "Mach ein Übungsinterview",
-        "why": "Übung hebt den Interview-Score am stärksten.",
-        "whyScore": "Letzter Score: {score}/100. Die Messlatte liegt bei 70."
+        "why": "{count, plural, =1 {1 Bewerbung hat} other {# Bewerbungen haben}} die Interviewphase erreicht.",
+        "ask": "Ich habe bald ein Vorstellungsgespräch. Nenn mir die wahrscheinlichen Fragen und hilf mir, starke Antworten vorzubereiten."
       },
       "startRoadmap": {
         "title": "Starte eine Lern-Roadmap",

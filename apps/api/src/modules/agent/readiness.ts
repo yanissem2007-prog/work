@@ -9,17 +9,16 @@ import type {
 } from './agent.types';
 
 /**
- * Career readiness: one score (0–100) built from five dimensions.
+ * Career readiness: one score (0–100) built from four dimensions.
  * Pure functions only — the same model is reused by the mission engine to
  * simulate "what if you did X", so every impact figure is computed, not guessed.
  */
 
 const WEIGHTS: Readonly<Record<Dimension, number>> = {
-  profile: 0.2,
-  proof: 0.2,
-  market: 0.25,
-  momentum: 0.2,
-  interview: 0.15
+  profile: 0.25,
+  proof: 0.25,
+  market: 0.3,
+  momentum: 0.2
 };
 
 /** Points per profile element; they sum to 100. */
@@ -74,10 +73,6 @@ export function momentumScore(p: PipelineSignals): number {
   return clamp(volume + stage - decay);
 }
 
-export function interviewScore(i: TalentSignals['interview']): number {
-  return clamp(i.lastScore ?? 0);
-}
-
 export function tierFor(score: number): Tier {
   if (score >= 85) return 'standout';
   if (score >= 70) return 'ready';
@@ -90,8 +85,7 @@ export function computeReadiness(s: TalentSignals): Readiness {
     profile: profileScore(s.profile),
     proof: proofScore(s.cv, s.roadmap),
     market: marketScore(s.market),
-    momentum: momentumScore(s.pipeline),
-    interview: interviewScore(s.interview)
+    momentum: momentumScore(s.pipeline)
   };
   const weighted = (Object.keys(WEIGHTS) as Dimension[]).reduce((sum, d) => sum + dimensions[d] * WEIGHTS[d], 0);
   const score = clamp(weighted);

@@ -9,8 +9,6 @@ import { computeReadiness, CV_FRESH_DAYS, SKILLS_TARGET } from './readiness';
  */
 
 export const MAX_MISSIONS = 6;
-/** Interview score treated as "ready" when simulating practice. */
-export const PASS_SCORE = 70;
 /** Top-match score worth applying to. */
 const APPLY_THRESHOLD = 70;
 /** Below this many live applications, the agent pushes the user to apply. */
@@ -44,14 +42,13 @@ const missingProfileFields = (s: TalentSignals): number =>
 
 const TALENT_RULES: readonly TalentRule[] = [
   {
+    // Not modelled in readiness (no score to move), but nothing is more
+    // time-sensitive: it opens the agent chat pre-filled to prepare the interview.
     id: 'prepInterview',
-    dimension: 'interview',
-    href: '/interview',
+    dimension: 'momentum',
+    href: '/ai',
     when: (s) => s.pipeline.interview > 0,
-    simulate: (s) => ({
-      ...s,
-      interview: { ...s.interview, lastScore: Math.max(s.interview.lastScore ?? 0, PASS_SCORE) }
-    }),
+    simulate: (s) => s,
     params: (s) => ({ count: s.pipeline.interview }),
     urgency: () => 3,
     urgent: () => true
@@ -141,17 +138,6 @@ const TALENT_RULES: readonly TalentRule[] = [
     simulate: (s) => ({ ...s, pipeline: { ...s.pipeline, active: s.pipeline.active + 1 } }),
     params: (s) => ({ match: s.market.topMatch ?? 0 }),
     weight: { talent: 1.3 }
-  },
-  {
-    id: 'practiceInterview',
-    dimension: 'interview',
-    href: '/interview',
-    when: (s) => s.pipeline.interview === 0 && (s.interview.lastScore ?? 0) < PASS_SCORE,
-    simulate: (s) => ({ ...s, interview: { ...s.interview, lastScore: PASS_SCORE } }),
-    params: (s): Record<string, string | number> =>
-      s.interview.lastScore === null ? {} : { score: s.interview.lastScore },
-    variant: (s) => (s.interview.lastScore === null ? undefined : 'whyScore'),
-    weight: { student: 1.2 }
   },
   {
     id: 'startRoadmap',

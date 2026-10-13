@@ -91,9 +91,6 @@ export default function RoadmapPage() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-10"
       >
-        <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-50" />
-        <div className="absolute inset-0 -z-10 noise opacity-40" />
-
         <div className="flex items-center gap-2 flex-wrap mb-3">
           <Badge variant="soft" dot dotColor="var(--accent)">
             <Map size={11} /> Roadmap

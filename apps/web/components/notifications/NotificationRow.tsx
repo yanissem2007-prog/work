@@ -48,12 +48,12 @@ const ICON: Record<string, LucideIcon> = {
 };
 
 const CATEGORY_TONE: Record<string, string> = {
-  social: 'oklch(70% 0.24 340)',
-  messages: 'oklch(72% 0.2 264)',
-  jobs: 'oklch(78% 0.18 200)',
-  events: 'oklch(75% 0.22 50)',
-  communities: 'oklch(78% 0.22 142)',
-  system: 'oklch(78% 0.06 0)'
+  social: 'var(--stamp)',
+  messages: 'var(--accent)',
+  jobs: 'var(--accent)',
+  events: 'var(--warning)',
+  communities: 'var(--success)',
+  system: 'var(--muted)'
 };
 
 interface Actor {
@@ -116,7 +116,7 @@ export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
           ) : (
             <div
               className="size-9 rounded-xl grid place-items-center shadow-glow"
-              style={{ background: `linear-gradient(135deg, ${tone}, var(--accent))` }}
+              style={{ background: 'var(--accent)' }}
             >
               <Icon size={14} />
             </div>

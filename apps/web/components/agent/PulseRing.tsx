@@ -1,9 +1,6 @@
-'use client';
-import { motion } from 'framer-motion';
 import { ringStroke } from './brief';
 
 const RADIUS = 52;
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 interface Props {
   score: number;
@@ -11,7 +8,7 @@ interface Props {
   tierLabel: string;
 }
 
-/** Readiness gauge: one ring, one number. Draws once on mount. */
+/** Readiness gauge: one ring, one number. */
 export function PulseRing({ score, label, tierLabel }: Props) {
   const { dasharray, dashoffset } = ringStroke(score, RADIUS);
 
@@ -30,7 +27,7 @@ export function PulseRing({ score, label, tierLabel }: Props) {
           const y = 60 + Math.sin(angle) * (RADIUS + 7);
           return <circle key={pct} cx={x} cy={y} r="1.1" fill="var(--muted)" />;
         })}
-        <motion.circle
+        <circle
           cx="60"
           cy="60"
           r={RADIUS}
@@ -39,9 +36,7 @@ export function PulseRing({ score, label, tierLabel }: Props) {
           strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray={dasharray}
-          initial={{ strokeDashoffset: dasharray }}
-          animate={{ strokeDashoffset: dashoffset }}
-          transition={{ duration: 1.2, ease: EASE }}
+          strokeDashoffset={dashoffset}
         />
       </svg>
       <div className="text-center">

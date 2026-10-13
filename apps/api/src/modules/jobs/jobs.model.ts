@@ -17,7 +17,7 @@ const JobSchema = new Schema(
     region: String, // e.g. "EMEA", "NA", "APAC", "MENA"
     salaryMin: { type: Number, index: true },
     salaryMax: Number,
-    currency: { type: String, default: 'USD' },
+    currency: { type: String, default: 'DZD' },
     skills: { type: [String], index: true },
     // Lowercased copy of `skills`, kept in sync by the hooks below. Matching
     // queries this one; `skills` keeps the recruiter's casing for display.

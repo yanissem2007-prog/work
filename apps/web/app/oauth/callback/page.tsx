@@ -30,7 +30,6 @@ function OAuthInner() {
 
   return (
     <main className="relative grid place-items-center min-h-dvh">
-      <div className="pointer-events-none fixed inset-0 -z-10 mesh aurora animate-aurora opacity-70" />
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}

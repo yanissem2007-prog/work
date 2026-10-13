@@ -18,7 +18,7 @@ describe('weakestDimension', () => {
     const r: AgentReadiness = {
       score: 50,
       tier: 'building',
-      dimensions: { profile: 80, proof: 60, market: 20, momentum: 40, interview: 30 }
+      dimensions: { profile: 80, proof: 60, market: 20, momentum: 40 }
     };
     expect(weakestDimension(r)).toBe('market');
   });
@@ -27,7 +27,7 @@ describe('weakestDimension', () => {
     const r: AgentReadiness = {
       score: 0,
       tier: 'foundation',
-      dimensions: { profile: 0, proof: 0, market: 0, momentum: 0, interview: 0 }
+      dimensions: { profile: 0, proof: 0, market: 0, momentum: 0 }
     };
     expect(weakestDimension(r)).toBe('profile');
   });
@@ -39,9 +39,7 @@ describe('whyKey', () => {
   });
 
   it('honours a variant', () => {
-    expect(whyKey(mission({ id: 'practiceInterview', variant: 'whyScore' }))).toBe(
-      'missions.practiceInterview.whyScore'
-    );
+    expect(whyKey(mission({ id: 'refreshCv', variant: 'whyLong' }))).toBe('missions.refreshCv.whyLong');
   });
 });
 

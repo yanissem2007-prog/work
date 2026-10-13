@@ -3,7 +3,6 @@ import { ProfileModel } from '../users/profile.model';
 import { CvModel } from '../cv/cv.model';
 import { ApplicationModel, JobModel } from '../jobs/jobs.model';
 import { CompanyModel } from '../jobs/company.model';
-import { InterviewModel } from '../interview/interview.model';
 import { RoadmapModel } from '../roadmap/roadmap.model';
 import { matchService } from '../match/match.service';
 import { HttpError } from '../../middleware/error';
@@ -61,7 +60,7 @@ async function gatherMarket(userId: string): Promise<MarketSignals> {
 }
 
 async function gatherTalent(userId: string, persona: 'student' | 'talent'): Promise<TalentSignals> {
-  const [user, profile, cvCount, lastCv, apps, lastInterview, interviewsDone, roadmap, market] = await Promise.all([
+  const [user, profile, cvCount, lastCv, apps, roadmap, market] = await Promise.all([
     UserModel.findById(userId).select('avatar headline bio location skills emailVerified').lean(),
     ProfileModel.findOne({ userId }).select('experience education').lean(),
     CvModel.countDocuments({ userId }),
@@ -69,8 +68,6 @@ async function gatherTalent(userId: string, persona: 'student' | 'talent'): Prom
     ApplicationModel.find({ userId, status: { $in: LIVE_STATUSES } })
       .select('status updatedAt')
       .lean(),
-    InterviewModel.findOne({ userId, status: 'completed' }).sort({ completedAt: -1 }).select('report').lean(),
-    InterviewModel.countDocuments({ userId, status: 'completed' }),
     RoadmapModel.findOne({ userId }).sort({ createdAt: -1 }).select('progress').lean(),
     gatherMarket(userId)
   ]);
@@ -101,7 +98,6 @@ async function gatherTalent(userId: string, persona: 'student' | 'talent'): Prom
       offer: apps.filter((a) => a.status === 'offer').length,
       stale: apps.filter(isStale).length
     },
-    interview: { completed: interviewsDone, lastScore: lastInterview?.report?.score ?? null },
     roadmap: { total: roadmap?.progress?.stepsTotal ?? 0, done: roadmap?.progress?.stepsDone ?? 0 }
   };
 }

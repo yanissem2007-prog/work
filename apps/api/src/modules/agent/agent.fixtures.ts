@@ -15,7 +15,6 @@ export const blankTalent = (): TalentSignals => ({
   cv: { count: 0, daysSinceEdit: null },
   market: { topMatch: null, strongMatches: 0, gap: null },
   pipeline: { active: 0, interview: 0, offer: 0, stale: 0 },
-  interview: { completed: 0, lastScore: null },
   roadmap: { total: 0, done: 0 }
 });
 

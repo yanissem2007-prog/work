@@ -16,11 +16,11 @@ type Type = 'workshop' | 'hackathon' | 'conference' | 'meetup' | 'webinar';
 type Scope = 'upcoming' | 'live' | 'past';
 
 const TYPES: { id: Type; label: string; icon: LucideIcon; tone: string }[] = [
-  { id: 'hackathon', label: 'Hackathons', icon: Code2, tone: 'oklch(70% 0.24 340)' },
-  { id: 'workshop', label: 'Workshops', icon: Sparkles, tone: 'oklch(78% 0.18 200)' },
-  { id: 'conference', label: 'Conferences', icon: Briefcase, tone: 'oklch(72% 0.2 264)' },
-  { id: 'meetup', label: 'Meetups', icon: Users2, tone: 'oklch(78% 0.22 142)' },
-  { id: 'webinar', label: 'Webinars', icon: Mic, tone: 'oklch(75% 0.22 50)' }
+  { id: 'hackathon', label: 'Hackathons', icon: Code2, tone: 'var(--stamp)' },
+  { id: 'workshop', label: 'Workshops', icon: Sparkles, tone: 'var(--accent)' },
+  { id: 'conference', label: 'Conferences', icon: Briefcase, tone: 'var(--accent)' },
+  { id: 'meetup', label: 'Meetups', icon: Users2, tone: 'var(--success)' },
+  { id: 'webinar', label: 'Webinars', icon: Mic, tone: 'var(--warning)' }
 ];
 
 const SCOPES: { id: Scope; label: string }[] = [
@@ -54,13 +54,11 @@ export default function EventsPage() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl glass-strong overflow-hidden p-8 sm:p-12"
       >
-        <div className="absolute inset-0 -z-10 mesh aurora animate-aurora opacity-50" />
-        <div className="absolute inset-0 -z-10 noise opacity-40" />
         <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Calendar size={11} /> Events & Hackathons
         </div>
         <h1 className="mt-4 font-display text-4xl md:text-5xl tracking-tightest max-w-2xl">
-          Where careers <span className="gradient-text italic">happen live</span>.
+          Where careers <span className="text-accent italic">happen live</span>.
         </h1>
         <p className="mt-3 text-muted max-w-xl">
           Hackathons, workshops, conferences and meetups hosted by communities and universities. RSVP in a click, get
@@ -112,7 +110,7 @@ export default function EventsPage() {
               >
                 <div
                   className="size-9 rounded-xl grid place-items-center mb-2 shadow-glow"
-                  style={{ background: `linear-gradient(135deg, ${t.tone}, var(--accent))` }}
+                  style={{ background: 'var(--accent)' }}
                 >
                   <t.icon size={14} />
                 </div>

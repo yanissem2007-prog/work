@@ -141,10 +141,7 @@ export default function EventDetailPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={event.banner} alt="" className="size-full object-cover" />
           ) : (
-            <div
-              className="size-full"
-              style={{ background: `linear-gradient(135deg, ${event.accent ?? 'var(--accent)'}, oklch(70% 0.24 340))` }}
-            />
+            <div className="size-full" style={{ background: event.accent ?? 'var(--accent)' }} />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-bg-elev via-bg-elev/40 to-transparent" />
         </div>

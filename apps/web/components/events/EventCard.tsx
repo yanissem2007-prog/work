@@ -25,11 +25,11 @@ export interface EventCardData {
 }
 
 const TYPE_TONE: Record<string, string> = {
-  workshop: 'oklch(78% 0.18 200)',
-  hackathon: 'oklch(70% 0.24 340)',
-  conference: 'oklch(72% 0.2 264)',
-  meetup: 'oklch(78% 0.22 142)',
-  webinar: 'oklch(75% 0.22 50)'
+  workshop: 'var(--accent)',
+  hackathon: 'var(--stamp)',
+  conference: 'var(--accent)',
+  meetup: 'var(--success)',
+  webinar: 'var(--warning)'
 };
 
 export function EventCard({ event, index = 0 }: { event: EventCardData; index?: number }) {
@@ -56,10 +56,7 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
               className="size-full object-cover transition duration-700 group-hover:scale-105"
             />
           ) : (
-            <div
-              className="size-full"
-              style={{ background: `linear-gradient(135deg, ${event.accent ?? tone}, var(--accent))` }}
-            />
+            <div className="size-full" style={{ background: 'var(--accent)' }} />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 

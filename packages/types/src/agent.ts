@@ -5,7 +5,7 @@
 
 export type AgentPersona = 'student' | 'talent' | 'recruiter';
 
-export type AgentDimension = 'profile' | 'proof' | 'market' | 'momentum' | 'interview';
+export type AgentDimension = 'profile' | 'proof' | 'market' | 'momentum';
 
 export type AgentTier = 'foundation' | 'building' | 'ready' | 'standout';
 
@@ -19,7 +19,6 @@ export type AgentMissionId =
   | 'applyTopMatch'
   | 'followUp'
   | 'prepInterview'
-  | 'practiceInterview'
   | 'startRoadmap'
   | 'linkCompany'
   | 'postJob'

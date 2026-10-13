@@ -11,8 +11,6 @@
     "bookmarks": "Guardados",
     "ai": "Estudio IA",
     "cvBuilder": "Creador de CV",
-    "cvScore": "Puntuación de CV",
-    "interview": "Entrevista simulada",
     "marketplace": "Mercado",
     "events": "Eventos",
     "roadmaps": "Hojas de ruta",
@@ -147,13 +145,9 @@
     },
     "hero": {
       "eyebrow": "El sistema operativo de tu carrera",
-      "titlePre": "Donde",
-      "rotating": ["las carreras", "el talento", "el futuro", "la ambición"],
-      "titlePost": "toman forma.",
       "subtitle": "Reclutamiento, una red profesional, un ecosistema estudiantil y un mentor de carrera con IA — en un solo espacio. Creado en Argel, para Argelia.",
       "ctaPrimary": "Empezar gratis",
       "ctaSecondary": "Ver empleos",
-      "scroll": "Desplázate",
       "searchPlaceholder": "Buscar…",
       "card": {
         "name": "Sara Bouali",
@@ -161,21 +155,8 @@
         "post": "Lanzamos el nuevo onboarding — activación +38 %. Buscamos 2 ingenieros en Argel. 🚀",
         "jobTitle": "Desarrollador Full-Stack",
         "location": "Argel · Híbrido"
-      }
-    },
-    "ticker": {
-      "roles": [
-        "Desarrollador Full-Stack",
-        "Diseñador de producto",
-        "Ingeniero de datos",
-        "Jefe de proyecto",
-        "Desarrollador móvil",
-        "Ingeniero de redes",
-        "Responsable de growth",
-        "Analista de datos",
-        "Ingeniero DevOps",
-        "Community manager"
-      ]
+      },
+      "title": "Donde <em>las carreras</em> toman forma."
     },
     "capabilities": {
       "label": "La plataforma",
@@ -197,7 +178,7 @@
         },
         "ai": {
           "t": "Tu mentor de carrera con IA",
-          "d": "Coach, análisis de CV, hojas de ruta y entrevistas simuladas. Siempre disponible, siempre a tu medida."
+          "d": "Coach, creador de CV, hojas de ruta y ideas de proyectos. Siempre disponible, siempre a tu medida."
         }
       }
     },
@@ -284,6 +265,9 @@
       },
       "rights": "Todos los derechos reservados.",
       "crafted": "Hecho en Argel 🇩🇿"
+    },
+    "companies": {
+      "label": "Contratan en WORK"
     }
   },
   "agent": {
@@ -307,8 +291,7 @@
       "profile": "Perfil",
       "proof": "Pruebas",
       "market": "Encaje de mercado",
-      "momentum": "Impulso",
-      "interview": "Entrevista"
+      "momentum": "Impulso"
     },
     "weakest": "Lo que te frena",
     "nextMove": "Siguiente paso",
@@ -381,12 +364,8 @@
       },
       "prepInterview": {
         "title": "Prepara tu entrevista",
-        "why": "{count, plural, =1 {1 postulación llegó} other {# postulaciones llegaron}} a la fase de entrevista."
-      },
-      "practiceInterview": {
-        "title": "Haz una entrevista simulada",
-        "why": "La práctica es lo que más sube la nota de entrevista.",
-        "whyScore": "Última nota: {score}/100. El listón está en 70."
+        "why": "{count, plural, =1 {1 postulación llegó} other {# postulaciones llegaron}} a la fase de entrevista.",
+        "ask": "Tengo una entrevista de trabajo pronto. Dame las preguntas probables y ayúdame a preparar buenas respuestas."
       },
       "startRoadmap": {
         "title": "Empieza una hoja de ruta",

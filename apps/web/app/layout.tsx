@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Fraunces, Archivo, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { IBM_Plex_Sans, JetBrains_Mono, Archivo, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import { LOCALE_META, LOCALES, DEFAULT_LOCALE, type Locale } from '@/i18n/config';
@@ -8,26 +8,21 @@ import '@/styles/globals.css';
 import { Providers } from '@/providers/Providers';
 import { SkipNav } from '@/components/a11y/SkipNav';
 import { RouteProgress } from '@/components/effects/RouteProgress';
-import { CursorFollower } from '@/components/effects/CursorFollower';
-import { PageTransition } from '@/components/effects/PageTransition';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap', preload: true });
-const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
-// Editorial display serif — gives the brand a human, designed character
-// instead of the generic geometric-sans "SaaS template" look.
-// Variable font: when `axes` are specified, next/font requires `weight` to be
-// omitted (the full variable weight range is loaded automatically).
-const fraunces = Fraunces({
+// Text face: IBM Plex Sans — technical and legible, pairs with the Arabic cut below.
+const plexSans = IBM_Plex_Sans({
   subsets: ['latin'],
-  variable: '--font-display',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-plex',
   display: 'swap',
-  axes: ['opsz', 'SOFT', 'WONK']
+  preload: true
 });
-// Dense grotesque used by the landing's "Registre" skin — it carries the
-// form-header energy the identity is built on, where a serif would read soft.
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
+// Display face: Archivo, a dense grotesque with the form-header energy of the
+// "Registre" identity.
 const archivo = Archivo({ subsets: ['latin'], variable: '--font-registre', display: 'swap' });
-// The landing ships in Arabic. A Latin-only display face would silently fall
-// back to a system font for `ar`, so the identity needs a real Arabic partner.
+// The site ships in Arabic. A Latin-only face would silently fall back to a
+// system font for `ar`, so the identity needs a real Arabic partner.
 const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic'],
   weight: ['400', '500', '600', '700'],
@@ -92,17 +87,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${inter.variable} ${mono.variable} ${fraunces.variable} ${archivo.variable} ${plexArabic.variable}`}
+      className={`${plexSans.variable} ${mono.variable} ${archivo.variable} ${plexArabic.variable}`}
     >
       <body className="antialiased font-sans selection:bg-accent/30 selection:text-fg">
         <SkipNav />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <Providers>
             <RouteProgress />
-            <CursorFollower />
-            <div id="main">
-              <PageTransition>{children}</PageTransition>
-            </div>
+            <div id="main">{children}</div>
           </Providers>
         </NextIntlClientProvider>
       </body>

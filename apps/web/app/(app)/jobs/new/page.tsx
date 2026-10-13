@@ -17,7 +17,7 @@ import type { Company, JobType, ExperienceLevel } from '@work/types';
 
 const TYPES: JobType[] = ['full-time', 'part-time', 'internship', 'contract'];
 const LEVELS: ExperienceLevel[] = ['intern', 'entry', 'mid', 'senior', 'staff', 'principal'];
-const REGIONS = ['NA', 'EMEA', 'APAC', 'LATAM', 'MENA'];
+const REGIONS = ['Centre', 'Est', 'Ouest', 'Sud', 'Hauts-Plateaux'];
 
 export default function NewJobPage() {
   const router = useRouter();
@@ -174,7 +174,7 @@ export default function NewJobPage() {
         <div className="grid sm:grid-cols-2 gap-3">
           <Input
             label="Location"
-            placeholder="Algiers / NYC / SF"
+            placeholder="Alger / Oran / Constantine"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           />
@@ -192,7 +192,7 @@ export default function NewJobPage() {
       </Card>
 
       <Card variant="glass">
-        <p className="text-eyebrow mb-3">Salary range (USD)</p>
+        <p className="text-eyebrow mb-3">Monthly salary range (DZD)</p>
         <div className="grid sm:grid-cols-2 gap-3">
           <Input
             type="number"

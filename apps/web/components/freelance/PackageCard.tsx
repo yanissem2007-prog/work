@@ -24,9 +24,9 @@ interface Props {
 }
 
 const TONE: Record<Pkg['tier'], string> = {
-  basic: 'oklch(78% 0.18 200)',
-  standard: 'oklch(72% 0.2 264)',
-  premium: 'oklch(75% 0.22 50)'
+  basic: 'var(--accent)',
+  standard: 'var(--accent)',
+  premium: 'var(--warning)'
 };
 
 export function PackageCard({ pkg, selected, onSelect, onBuy, busy }: Props) {
@@ -56,7 +56,7 @@ export function PackageCard({ pkg, selected, onSelect, onBuy, busy }: Props) {
 
       <p className="mt-4 font-display text-3xl tracking-tightest tabular-nums">
         ${pkg.price}
-        <span className="text-2xs text-muted ml-1 tracking-normal">{pkg.currency ?? 'USD'}</span>
+        <span className="text-2xs text-muted ml-1 tracking-normal">{pkg.currency ?? 'DZD'}</span>
       </p>
 
       <div className="mt-3 flex gap-3 text-2xs text-muted">

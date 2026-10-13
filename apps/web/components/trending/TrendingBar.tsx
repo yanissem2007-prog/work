@@ -17,7 +17,7 @@ export function TrendingBar({ value, max, tone = 'var(--accent)' }: Props) {
         transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
         className="h-full origin-left"
         style={{
-          background: `linear-gradient(90deg, var(--accent), ${tone})`,
+          background: 'var(--accent)',
           boxShadow: `0 0 8px ${tone}`
         }}
       />

@@ -21,7 +21,6 @@ const readyTalent = (): TalentSignals => ({
   cv: { count: 1, daysSinceEdit: 5 },
   market: { topMatch: 90, strongMatches: 12, gap: null },
   pipeline: { active: 5, interview: 0, offer: 0, stale: 0 },
-  interview: { completed: 3, lastScore: 85 },
   roadmap: { total: 5, done: 5 }
 });
 
@@ -44,13 +43,10 @@ describe('buildTalentMissions', () => {
 
   it('puts interview preparation first when an interview is booked', () => {
     const s = readyTalent();
-    const ms = buildTalentMissions({
-      ...s,
-      pipeline: { ...s.pipeline, interview: 1 },
-      interview: { completed: 0, lastScore: null }
-    });
+    const ms = buildTalentMissions({ ...s, pipeline: { ...s.pipeline, interview: 1 } });
     expect(ms[0].id).toBe('prepInterview');
     expect(ms[0].urgent).toBe(true);
+    expect(ms[0].href).toBe('/ai');
   });
 
   it('flags idle applications as urgent once two or more stall', () => {
@@ -74,15 +70,6 @@ describe('buildTalentMissions', () => {
     const student = find(buildTalentMissions({ ...s, persona: 'student' }), 'createCv');
     const talent = find(buildTalentMissions(s), 'createCv');
     expect(student!.priority).toBeGreaterThan(talent!.priority);
-  });
-
-  it('uses the score variant once an interview has been practised', () => {
-    const practice = find(
-      buildTalentMissions({ ...blankTalent(), interview: { completed: 1, lastScore: 40 } }),
-      'practiceInterview'
-    );
-    expect(practice?.variant).toBe('whyScore');
-    expect(practice?.params.score).toBe(40);
   });
 
   it('returns nothing when there is nothing worth doing', () => {

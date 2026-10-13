@@ -1,6 +1,6 @@
 /**
  * The career agent turns raw platform data into a brief:
- *   - readiness: how ready the user is, scored on five dimensions;
+ *   - readiness: how ready the user is, scored on four dimensions;
  *   - missions:  the few concrete moves that would raise that score most.
  *
  * The API only sends ids and numeric params. All copy lives in the web i18n
@@ -12,7 +12,7 @@
 
 export type Persona = 'student' | 'talent' | 'recruiter';
 
-export type Dimension = 'profile' | 'proof' | 'market' | 'momentum' | 'interview';
+export type Dimension = 'profile' | 'proof' | 'market' | 'momentum';
 
 export type Tier = 'foundation' | 'building' | 'ready' | 'standout';
 
@@ -50,7 +50,6 @@ export interface TalentSignals {
   cv: { count: number; daysSinceEdit: number | null };
   market: MarketSignals;
   pipeline: PipelineSignals;
-  interview: { completed: number; lastScore: number | null };
   roadmap: { total: number; done: number };
 }
 
@@ -83,7 +82,6 @@ export type MissionId =
   | 'applyTopMatch'
   | 'followUp'
   | 'prepInterview'
-  | 'practiceInterview'
   | 'startRoadmap'
   | 'linkCompany'
   | 'postJob'

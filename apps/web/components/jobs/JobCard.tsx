@@ -109,7 +109,7 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
   );
 }
 
-export function fmtSalary(min?: number, max?: number, ccy = 'USD') {
+export function fmtSalary(min?: number, max?: number, ccy = 'DZD') {
   const fmt = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
   if (min && max) return `${fmt(min)}–${fmt(max)} ${ccy}`;
   if (min) return `${fmt(min)}+ ${ccy}`;

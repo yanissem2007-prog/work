@@ -80,7 +80,7 @@ export default function AIPage() {
                 <Sparkles size={28} className="text-accent-fg" />
               </div>
               <h1 className="mt-6 font-display text-4xl tracking-tightest">
-                What can I help you <span className="gradient-text">build</span>?
+                What can I help you <span className="text-accent">build</span>?
               </h1>
               <p className="mt-2 text-muted">
                 Ask anything career-related. I see your profile, your applications, and 200k+ live jobs.

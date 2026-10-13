@@ -10,8 +10,6 @@ import { notificationRouter } from './modules/notifications/notifications.routes
 import { cvRouter } from './modules/cv/cv.routes';
 import { aiRouter } from './modules/ai/ai.routes';
 import { mediaRouter } from './modules/media/media.routes';
-import { analyzerRouter } from './modules/cv-analyzer/analyzer.routes';
-import { interviewRouter } from './modules/interview/interview.routes';
 import { matchRouter } from './modules/match/match.routes';
 import { gamificationRouter } from './modules/gamification/gamification.routes';
 import { freelanceRouter } from './modules/freelance/freelance.routes';
@@ -37,8 +35,6 @@ router.use('/notifications', notificationRouter);
 router.use('/cv', cvRouter);
 router.use('/ai', aiRouter);
 router.use('/media', mediaRouter);
-router.use('/cv-analyzer', analyzerRouter);
-router.use('/interview', interviewRouter);
 router.use('/match', matchRouter);
 router.use('/gamification', gamificationRouter);
 router.use('/freelance', freelanceRouter);

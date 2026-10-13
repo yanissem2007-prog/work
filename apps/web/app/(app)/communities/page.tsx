@@ -96,17 +96,12 @@ export default function CommunitiesPage() {
 
 function CommunityCard({ c, cta, onJoin }: { c: Community; cta: string; onJoin?: () => void }) {
   return (
-    <Card variant="glass" interactive tilt glow className="!p-0 overflow-hidden">
-      <div
-        className="h-20 relative"
-        style={{ background: c.accent ? `linear-gradient(135deg, ${c.accent}, oklch(70% 0.24 340))` : undefined }}
-      >
+    <Card variant="glass" interactive className="!p-0 overflow-hidden">
+      <div className="h-20 relative" style={{ background: c.accent ? c.accent : undefined }}>
         {c.banner ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={c.banner} alt="" className="w-full h-full object-cover" />
-        ) : (
-          <div className="absolute inset-0 bg-grad-aurora animate-aurora" />
-        )}
+        ) : null}
       </div>
       <div className="p-4 -mt-8">
         <div className="size-14 rounded-2xl bg-bg-elev ring-4 ring-bg-elev grid place-items-center text-xl font-display tracking-tighter mb-3">

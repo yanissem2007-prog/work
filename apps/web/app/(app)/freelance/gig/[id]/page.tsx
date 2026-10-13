@@ -109,9 +109,7 @@ export default function GigDetailPage() {
             {gig.cover ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={gig.cover} alt={gig.title} className="size-full object-cover" />
-            ) : (
-              <div className="size-full bg-grad-aurora animate-aurora" />
-            )}
+            ) : null}
           </div>
           {gig.gallery && gig.gallery.length > 0 && (
             <div className="mt-3 grid grid-cols-4 gap-2">
@@ -246,7 +244,7 @@ export default function GigDetailPage() {
               {selectedPkg.deliveryDays} day delivery · {selectedPkg.revisions} revisions
             </p>
             <p className="mt-2 font-display text-2xl tracking-tightest tabular-nums">
-              ${selectedPkg.price} {selectedPkg.currency ?? 'USD'}
+              {selectedPkg.price} {selectedPkg.currency ?? 'DZD'}
             </p>
           </Card>
 
