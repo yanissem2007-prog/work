@@ -9,7 +9,8 @@ services:
     plan: free
     region: frankfurt # closest free region to Algeria
     rootDir: . # monorepo root (npm workspaces)
-    buildCommand: npm install && npm run build -w @work/api
+    # --include=dev: NODE_ENV=production would otherwise skip TypeScript, needed to build.
+    buildCommand: npm install --include=dev && npm run build -w @work/api
     startCommand: npm run start -w @work/api
     healthCheckPath: /health
     autoDeploy: true
@@ -17,7 +18,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
-        value: '20'
+        value: '22'
       # ── set these in the dashboard (Environment tab) ──
       - key: CORS_ORIGIN # https://<your-vercel-app>.vercel.app
         sync: false
