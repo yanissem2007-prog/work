@@ -22,7 +22,8 @@ const Env = z.object({
   PORT: z.coerce.number().default(4000),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
   MONGODB_URI: z.string(),
-  REDIS_URL: z.string().default('redis://localhost:6379'),
+  // Optional: without it (or if it stops answering) the app uses MongoDB instead.
+  REDIS_URL: z.string().optional(),
   JWT_ACCESS_SECRET: z.string().min(16),
   JWT_REFRESH_SECRET: z.string().min(16),
   JWT_ACCESS_TTL: z.string().default('15m'),

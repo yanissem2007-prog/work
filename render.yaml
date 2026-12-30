@@ -24,7 +24,7 @@ services:
         sync: false
       - key: MONGODB_URI # mongodb+srv://...  (MongoDB Atlas)
         sync: false
-      - key: REDIS_URL # rediss://...        (Upstash)
+      - key: REDIS_URL # rediss://... (Upstash) — optional, MongoDB takes over without it
         sync: false
       - key: OPENAI_API_KEY # gsk_...             (Groq)
         sync: false

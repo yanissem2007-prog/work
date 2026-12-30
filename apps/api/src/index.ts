@@ -1,8 +1,8 @@
 import 'dotenv/config';
 import http from 'http';
 import { createApp } from './app';
-import { connectDB } from './config/db';
-import { redis } from './config/redis';
+import { connectDB, ensureIndexes } from './config/db';
+import { connectRedis, disconnectRedis } from './config/redis';
 import { attachSockets } from './sockets';
 import { logger } from './config/logger';
 import { env } from './config/env';
@@ -12,7 +12,7 @@ import { initSentry } from './config/sentry';
 async function main() {
   initSentry();
   await connectDB();
-  await redis.ping();
+  await connectRedis();
 
   const app = createApp();
   const server = http.createServer(app);
@@ -23,12 +23,13 @@ async function main() {
   });
 
   await startJobs();
+  await ensureIndexes();
 
   const shutdown = async () => {
     logger.info('shutting down');
     await stopJobs();
     server.close();
-    await redis.quit();
+    await disconnectRedis();
     process.exit(0);
   };
   process.on('SIGINT', shutdown);

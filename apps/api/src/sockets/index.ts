@@ -3,7 +3,7 @@ import { Server } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
-import { pub, sub } from '../config/redis';
+import { redisClient } from '../config/redis';
 import { logger } from '../config/logger';
 import { registerChat } from './chat.handler';
 import { registerPresence } from './presence.handler';
@@ -15,7 +15,9 @@ export function attachSockets(server: HttpServer) {
   const io = new Server(server, {
     cors: { origin: env.CORS_ORIGIN.split(','), credentials: true }
   });
-  io.adapter(createAdapter(pub, sub));
+  // Several API instances need Redis to share rooms; a single one does not.
+  const redis = redisClient();
+  if (redis) io.adapter(createAdapter(redis.duplicate(), redis.duplicate()));
   setIO(io);
 
   io.use((socket, next) => {

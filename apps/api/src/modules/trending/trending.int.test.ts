@@ -131,7 +131,7 @@ describe('GET /api/v1/trending', () => {
 
   it('recomputes when the cache holds garbage', async () => {
     const { redis } = await import('../../config/redis');
-    await redis.set('trending:overview', '{not json');
+    await redis.set('trending:overview', '{not json', 'EX', 60);
     const res = await request(h.app).get('/api/v1/trending');
     expect(res.status).toBe(200);
     expect(res.body.data.posts).toEqual([]);

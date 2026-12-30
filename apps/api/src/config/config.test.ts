@@ -19,6 +19,7 @@ const bull = vi.hoisted(() => ({
     upsertJobScheduler: vi.fn(async () => undefined),
     removeJobScheduler: vi.fn(async () => undefined),
     add: vi.fn(async () => undefined),
+    on: vi.fn(),
     close: vi.fn(async () => undefined)
   },
   worker: { on: vi.fn(), close: vi.fn(async () => undefined) },
@@ -37,11 +38,21 @@ vi.mock('bullmq', () => ({
 }));
 
 const ioredis = vi.hoisted(() => ({
-  instances: [] as Array<{ url: string; opts: unknown; quit: ReturnType<typeof vi.fn> }>
+  instances: [] as Array<{ url: string; opts: unknown; quit: ReturnType<typeof vi.fn>; on: ReturnType<typeof vi.fn> }>,
+  connect: vi.fn(async () => undefined)
 }));
 vi.mock('ioredis', () => ({
   default: vi.fn(function IORedis(url: string, opts: unknown) {
-    const inst = { url, opts, quit: vi.fn(async () => 'OK'), duplicate: vi.fn(() => ({ url })) };
+    const inst = {
+      url,
+      opts,
+      quit: vi.fn(async () => 'OK'),
+      duplicate: vi.fn(() => ({ url })),
+      on: vi.fn(),
+      connect: ioredis.connect,
+      ping: vi.fn(async () => 'PONG'),
+      disconnect: vi.fn()
+    };
     ioredis.instances.push(inst);
     return inst;
   })
@@ -67,6 +78,8 @@ import { REFRESH_COOKIE, refreshCookieOpts } from './cookies';
 const original = { ...env };
 
 beforeEach(() => {
+  // vi.resetModules() reloads our files but not mongoose, which keeps the compiled model.
+  mongoose.deleteModel(/^KeyValue$/);
   vi.spyOn(logger, 'info').mockImplementation(() => undefined);
   vi.spyOn(logger, 'error').mockImplementation(() => undefined);
 });
@@ -223,26 +236,40 @@ describe('redis', () => {
     expect(ioredis.instances.some((i) => i.url === 'redis://cache.work.dz:6379')).toBe(false);
   });
 
-  it('opens a real connection to REDIS_URL elsewhere', async () => {
+  it('uses REDIS_URL when it answers, and steps back when the connection drops', async () => {
     vi.resetModules();
-    process.env.NODE_ENV = 'development';
     ioredis.instances.length = 0;
-    try {
-      await import('./redis');
-      expect(ioredis.instances[0]).toMatchObject({
-        url: 'redis://cache.work.dz:6379',
-        opts: { maxRetriesPerRequest: null }
-      });
-    } finally {
-      process.env.NODE_ENV = 'test';
-    }
+    const { connectRedis, redisClient, disconnectRedis } = await import('./redis');
+    expect(await connectRedis()).toBe(true);
+    const inst = ioredis.instances[0];
+    expect(inst.url).toBe('redis://cache.work.dz:6379');
+    expect(redisClient()).toBe(inst);
+    const events = inst.on.mock.calls.map((c) => c[0]);
+    expect(events).toEqual(['error', 'close', 'ready']);
+    await disconnectRedis();
+    expect(inst.quit).toHaveBeenCalled();
+    expect(redisClient()).toBeNull();
+  });
+
+  it('starts without Redis when the host is gone or not configured', async () => {
+    vi.resetModules();
+    ioredis.connect.mockRejectedValueOnce(new Error('getaddrinfo ENOTFOUND'));
+    const { connectRedis, redisClient } = await import('./redis');
+    expect(await connectRedis()).toBe(false);
+    expect(redisClient()).toBeNull();
+
+    const { env: freshEnv } = await import('./env');
+    freshEnv.REDIS_URL = undefined;
+    expect(await connectRedis()).toBe(false);
   });
 });
 
 describe('background jobs', () => {
-  async function loadJobs(digest: boolean) {
+  async function loadJobs(digest: boolean, withRedis = true) {
     vi.resetModules();
     process.env.RUN_DIGEST_LOOP = digest ? 'true' : '';
+    const { connectRedis } = await import('./redis');
+    if (withRedis) await connectRedis();
     ioredis.instances.length = 0;
     Object.values(bull.queue).forEach((f) => f.mockClear());
     bull.worker.on.mockClear();
@@ -297,6 +324,24 @@ describe('background jobs', () => {
     expect(bull.worker.close).toHaveBeenCalledWith(true);
     expect(bull.queue.close).toHaveBeenCalled();
     expect(ioredis.instances.every((i) => i.quit.mock.calls.length === 1)).toBe(true);
+  });
+
+  it('falls back to in-process timers without Redis', async () => {
+    vi.useFakeTimers();
+    try {
+      const { startJobs, stopJobs } = await loadJobs(false, false);
+      tasks.tickReminders.mockClear();
+      await startJobs();
+      expect(bull.queue.add).not.toHaveBeenCalled();
+      expect(tasks.tickReminders).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(tasks.tickReminders).toHaveBeenCalledTimes(2);
+      await stopJobs();
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(tasks.tickReminders).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('stops cleanly even if jobs never started', async () => {
