@@ -32,7 +32,7 @@ function Scene({ children, accent = 'var(--accent)' }: { children: React.ReactNo
       <motion.div
         animate={{ scale: [1, 1.08, 1], rotate: [0, 60, 0] }}
         transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-72 rounded-full blur-3xl opacity-50"
+        className="absolute inset-0 m-auto size-72 rounded-full blur-3xl opacity-50"
         style={{ background: accent }}
       />
       {children}
@@ -45,7 +45,7 @@ export function WelcomeScene() {
   const t = useTranslations('onboarding.scenes');
   return (
     <Scene accent="var(--accent)">
-      <motion.div {...fadeUp(0.1)} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+      <motion.div {...fadeUp(0.1)} className="absolute inset-0 m-auto size-fit text-center">
         <motion.div
           animate={{ scale: [1, 1.1, 1], rotate: [0, 360] }}
           transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
@@ -73,11 +73,7 @@ export function IdentityScene() {
   const t = useTranslations('onboarding.scenes');
   return (
     <Scene accent="var(--blue)">
-      <motion.div
-        {...fadeUp(0.1)}
-        {...float(6)}
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 panel rounded-2xl p-5 w-64"
-      >
+      <motion.div {...fadeUp(0.1)} {...float(6)} className="absolute inset-0 m-auto h-fit panel rounded-2xl p-5 w-64">
         <div className="size-14 rounded-2xl bg-accent mx-auto grid place-items-center mb-3">
           <UserIcon size={18} className="text-accent-fg" />
         </div>
@@ -124,7 +120,7 @@ export function JobsScene() {
       <motion.div
         {...fadeUp(0.5)}
         {...float(8, 1)}
-        className="absolute left-1/2 -translate-x-1/2 bottom-8 panel rounded-pill px-3 py-1.5 text-2xs"
+        className="absolute inset-x-0 mx-auto w-fit bottom-8 panel rounded-pill px-3 py-1.5 text-2xs"
       >
         <MapPin size={11} className="inline mr-1" /> {t('liveRoles')}
       </motion.div>
@@ -196,7 +192,7 @@ export function AIScene() {
       <motion.div
         animate={{ scale: [1, 1.06, 1], rotate: [0, 360] }}
         transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-28 rounded-full bg-accent grid place-items-center"
+        className="absolute inset-0 m-auto size-28 rounded-full bg-accent grid place-items-center"
       >
         <Bot size={28} className="text-accent-fg" />
       </motion.div>
@@ -247,7 +243,7 @@ export function AchievementsScene() {
       <motion.div
         animate={{ scale: [1, 1.12, 1], rotate: [0, 8, -8, 0] }}
         transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-24 rounded-3xl bg-warning grid place-items-center"
+        className="absolute inset-0 m-auto size-24 rounded-3xl bg-warning grid place-items-center"
       >
         <Trophy size={28} className="text-white" />
       </motion.div>
@@ -269,7 +265,7 @@ export function MissionScene() {
       <motion.div
         animate={{ y: [0, -10, 0] }}
         transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-28 rounded-3xl bg-accent grid place-items-center"
+        className="absolute inset-0 m-auto size-28 rounded-3xl bg-accent grid place-items-center"
       >
         <Rocket size={32} className="text-accent-fg" />
       </motion.div>

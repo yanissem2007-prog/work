@@ -46,7 +46,7 @@ export function ServerRail({ onCreate }: Props) {
                 'rounded-3xl group-hover:rounded-2xl',
                 active && 'rounded-2xl ring-2 ring-accent'
               )}
-              style={{ background: c.accent ?? 'var(--surface-2)' }}
+              style={{ background: c.accent ?? 'linear-gradient(120deg, var(--accent), var(--blue))' }}
             >
               {c.icon ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -58,7 +58,7 @@ export function ServerRail({ onCreate }: Props) {
             {active && (
               <motion.span
                 layoutId="server-active"
-                className="absolute -left-3 top-1/2 -translate-y-1/2 w-1 h-7 bg-fg rounded-r"
+                className="absolute -start-3 inset-y-0 my-auto w-1 h-7 bg-fg rounded-r"
               />
             )}
             <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2 py-1 rounded-md text-xs bg-bg-elev border border-border opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap z-50">

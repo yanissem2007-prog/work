@@ -29,7 +29,7 @@ export function Topbar() {
       <button
         onClick={openSearch}
         aria-label={t('openSearch')}
-        className="group flex-1 max-w-md inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-border bg-bg-elev text-muted text-start hover:text-fg hover:border-border-strong transition-colors"
+        className="group min-w-0 flex-1 max-w-md inline-flex items-center gap-2 h-10 px-3 rounded-xl border border-border bg-bg-elev text-muted text-start hover:text-fg hover:border-border-strong transition-colors"
       >
         <Search size={15} className="shrink-0" />
         <span className="text-sm truncate">{t('searchPlaceholder')}</span>

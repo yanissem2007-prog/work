@@ -24,7 +24,7 @@ export function FloatingAIButton() {
     return () => window.removeEventListener('keydown', h);
   }, []);
 
-  // These screens keep their own controls in that corner.
+  // These screens keep their own controls in that corner. Phones have the assistant in the dock.
   const covered = /^\/(ai|messages|cv-builder\/|communities\/)/.test(path ?? '');
   if (!user) return null;
 
@@ -35,7 +35,7 @@ export function FloatingAIButton() {
           onClick={() => setOpen(true)}
           aria-label={t('openAssistant')}
           title={`${t('askAi')} (Ctrl I)`}
-          className="no-print fixed bottom-24 end-4 z-40 grid size-12 place-items-center rounded-full bg-accent text-accent-fg shadow-lg transition hover:brightness-110 active:scale-95 lg:bottom-6 sm:end-6"
+          className="no-print fixed bottom-6 end-6 z-40 hidden size-12 place-items-center rounded-full bg-accent text-accent-fg shadow-lg transition hover:brightness-110 active:scale-95 lg:grid"
         >
           <Sparkles size={18} />
         </button>

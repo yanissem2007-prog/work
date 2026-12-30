@@ -114,10 +114,21 @@ export default function CvEditorPage() {
     window.print();
   }
 
+  async function stopSharing() {
+    try {
+      await api.delete(`/cv/${id}/publish`);
+      setCv((c) => c && { ...c, publicSlug: undefined });
+      toast.success(t('unshared'));
+    } catch {
+      toast.error(t('shareFailed'));
+    }
+  }
+
   async function share() {
     try {
       const r = await api.post(`/cv/${id}/publish`);
       const url = `${window.location.origin}/cv/${r.data.data.publicSlug}`;
+      setCv((c) => c && { ...c, publicSlug: r.data.data.publicSlug });
       await navigator.clipboard.writeText(url);
       toast.success(t('linkCopied'));
     } catch {
@@ -171,6 +182,11 @@ export default function CvEditorPage() {
           )}
         </div>
 
+        {cv.publicSlug && (
+          <Button size="sm" variant="ghost" onClick={stopSharing}>
+            {t('stopSharing')}
+          </Button>
+        )}
         <Button size="sm" variant="panel" onClick={share}>
           <Share2 size={13} /> {t('share')}
         </Button>

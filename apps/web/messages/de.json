@@ -639,7 +639,7 @@
     },
     "joinFailed": "Beitritt fehlgeschlagen",
     "loadFailed": "Communitys konnten nicht geladen werden",
-    "noneFound": "Noch keine Community. Gründe die erste.",
+    "noneFound": "Hier gibt es nichts weiter. Du kannst eine Community gründen.",
     "inviteOnly": "Nur mit Einladung",
     "roleNames": {
       "owner": "Inhaber",
@@ -1459,7 +1459,9 @@
       "addSection": "Abschnitt hinzufügen",
       "edit": "Bearbeiten",
       "preview": "Vorschau",
-      "shareFailed": "Link konnte nicht kopiert werden"
+      "shareFailed": "Link konnte nicht kopiert werden",
+      "stopSharing": "Nicht mehr teilen",
+      "unshared": "Der öffentliche Link funktioniert nicht mehr"
     },
     "sectionTypes": {
       "personal": "Persönliche Daten",
@@ -1932,14 +1934,6 @@
     "panel": "Seitenleiste",
     "toggleTheme": "Design wechseln",
     "skipToContent": "Zum Inhalt springen",
-    "commandPalette": {
-      "placeholder": "Suchen oder springen zu…",
-      "empty": "Keine Ergebnisse.",
-      "navigation": "Navigation",
-      "openFeed": "Feed öffnen",
-      "browseJobs": "Jobs durchsuchen",
-      "openMessages": "Nachrichten öffnen"
-    },
     "oauthButtons": {
       "continueWith": "Weiter mit {provider}"
     },

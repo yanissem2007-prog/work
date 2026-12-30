@@ -3,7 +3,6 @@ import { useAuthStore } from './authStore';
 import { useChatStore } from './chatStore';
 import { ONBOARDING_TOTAL, useOnboardingStore } from './onboardingStore';
 import { useSearchStore } from './searchStore';
-import { useUIStore } from './uiStore';
 import type { User } from '@work/types';
 
 const sara = { _id: 'u1', name: 'Sara Bouali', handle: 'sara' } as unknown as User;
@@ -92,20 +91,12 @@ describe('onboardingStore', () => {
   });
 });
 
-describe('searchStore and uiStore', () => {
+describe('searchStore', () => {
   it('toggles the search overlay', () => {
     useSearchStore.getState().setOpen(false);
     useSearchStore.getState().toggle();
     expect(useSearchStore.getState().open).toBe(true);
     useSearchStore.getState().setOpen(false);
     expect(useSearchStore.getState().open).toBe(false);
-  });
-
-  it('toggles the command palette and sidebar', () => {
-    useUIStore.getState().setCmdk(true);
-    expect(useUIStore.getState().cmdkOpen).toBe(true);
-    const collapsed = useUIStore.getState().sidebarCollapsed;
-    useUIStore.getState().toggleSidebar();
-    expect(useUIStore.getState().sidebarCollapsed).toBe(!collapsed);
   });
 });

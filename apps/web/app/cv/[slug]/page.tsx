@@ -1,5 +1,4 @@
 'use client';
-import {} from 'react';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';

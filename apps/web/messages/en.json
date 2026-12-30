@@ -639,7 +639,7 @@
     },
     "joinFailed": "Could not join",
     "loadFailed": "Communities could not be loaded",
-    "noneFound": "No community here yet. Create the first one.",
+    "noneFound": "Nothing else to show here. You can create a community.",
     "inviteOnly": "Invitation required",
     "roleNames": {
       "owner": "Owner",
@@ -1459,7 +1459,9 @@
       "addSection": "Add section",
       "edit": "Edit",
       "preview": "Preview",
-      "shareFailed": "The link could not be copied"
+      "shareFailed": "The link could not be copied",
+      "stopSharing": "Stop sharing",
+      "unshared": "The public link no longer works"
     },
     "sectionTypes": {
       "personal": "Personal",
@@ -1932,14 +1934,6 @@
     "panel": "Panel",
     "toggleTheme": "Toggle theme",
     "skipToContent": "Skip to content",
-    "commandPalette": {
-      "placeholder": "Search or jump to…",
-      "empty": "No results.",
-      "navigation": "Navigation",
-      "openFeed": "Open Feed",
-      "browseJobs": "Browse Jobs",
-      "openMessages": "Open Messages"
-    },
     "oauthButtons": {
       "continueWith": "Continue with {provider}"
     },

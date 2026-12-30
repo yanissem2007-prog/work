@@ -83,7 +83,7 @@ export default function NotificationsPage() {
             {counts.data?.total ? t('unreadCount', { count: counts.data.total }) : t('allCaughtUp')}
           </h1>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="panel" size="sm" onClick={() => markRead.mutate(undefined)} loading={markRead.isPending}>
             <CheckCheck size={13} /> {t('markAllRead')}
           </Button>
@@ -126,7 +126,7 @@ export default function NotificationsPage() {
         <button
           onClick={() => setUnreadOnly((v) => !v)}
           className={cn(
-            'ml-auto rounded-pill px-3 py-1.5 text-xs border transition shrink-0',
+            'ms-auto rounded-pill px-3 py-1.5 text-xs border transition shrink-0',
             unreadOnly
               ? 'border-accent bg-accent/10 text-accent'
               : 'border-border bg-surface hover:border-border-strong'

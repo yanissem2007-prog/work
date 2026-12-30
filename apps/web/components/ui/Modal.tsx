@@ -55,8 +55,8 @@ export function Modal({
                 exit={{ opacity: 0, y: 12, scale: 0.97, filter: 'blur(6px)' }}
                 transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                 className={cn(
-                  'fixed left-1/2 top-1/2 z-[61] w-[92vw] -translate-x-1/2 -translate-y-1/2',
-                  'rounded-2xl p-7',
+                  'fixed inset-0 z-[61] m-auto h-fit w-[92vw]',
+                  'max-h-[90dvh] overflow-y-auto rounded-2xl p-5 sm:p-7',
                   variant === 'panel' ? 'panel' : 'bg-bg-elev border border-border shadow-xl',
                   sizes[size],
                   className
@@ -71,7 +71,7 @@ export function Modal({
                   </div>
                   <Dialog.Close
                     aria-label={t('close')}
-                    className="text-muted hover:text-fg transition rounded-lg p-1 -mr-1 -mt-1"
+                    className="text-muted hover:text-fg transition rounded-lg p-1 -me-1 -mt-1"
                   >
                     <X size={18} />
                   </Dialog.Close>

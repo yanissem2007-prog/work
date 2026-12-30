@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MotionConfig } from 'framer-motion';
 import { useState } from 'react';
 import { SocketProvider } from './SocketProvider';
-import { CommandPalette } from '@/components/ui/CommandPalette';
 import { Toaster } from 'sonner';
 
 /** Toasts follow the site's theme, not the computer's. */
@@ -27,7 +26,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
           {/* Calm UI by design: Framer keeps only opacity changes, no sliding. */}
           <MotionConfig reducedMotion="always">
             {children}
-            <CommandPalette />
             <ThemedToaster />
           </MotionConfig>
         </SocketProvider>

@@ -37,6 +37,9 @@ export default function CommunitiesPage() {
     queryFn: async () => (await api.get('/communities', { params: { q, category } })).data.data
   });
 
+  // Those already joined have their own list above, unless the reader is searching.
+  const others = q || category ? discover.data : discover.data?.filter((c) => !c.joined);
+
   async function join(slug: string) {
     try {
       await api.post(`/communities/${slug}/join`);
@@ -100,14 +103,14 @@ export default function CommunitiesPage() {
           ))}
         </div>
         {discover.isError && <p className="py-10 text-center text-muted">{t('loadFailed')}</p>}
-        {discover.data?.length === 0 && <p className="py-10 text-center text-muted">{t('noneFound')}</p>}
+        {others?.length === 0 && <p className="py-10 text-center text-muted">{t('noneFound')}</p>}
         {discover.isLoading && (
           <div className="grid place-items-center py-10">
             <Spinner />
           </div>
         )}
         <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {discover.data?.map((c) => (
+          {others?.map((c) => (
             <CommunityCard
               key={c._id}
               c={c}

@@ -357,7 +357,7 @@ function ProfileTab() {
               }
             }}
           />
-          <Button variant="panel" onClick={addSkill}>
+          <Button variant="panel" onClick={addSkill} aria-label={t('career.add')}>
             <Plus size={14} />
           </Button>
         </div>

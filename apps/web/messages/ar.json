@@ -639,7 +639,7 @@
     },
     "joinFailed": "تعذر الانضمام",
     "loadFailed": "تعذر تحميل المجتمعات",
-    "noneFound": "لا يوجد مجتمع هنا بعد. أنشئ الأول.",
+    "noneFound": "لا شيء آخر هنا. يمكنك إنشاء مجتمع.",
     "inviteOnly": "بدعوة فقط",
     "roleNames": {
       "owner": "المالك",
@@ -1459,7 +1459,9 @@
       "addSection": "إضافة قسم",
       "edit": "تعديل",
       "preview": "معاينة",
-      "shareFailed": "تعذر نسخ الرابط"
+      "shareFailed": "تعذر نسخ الرابط",
+      "stopSharing": "إيقاف المشاركة",
+      "unshared": "لم يعد الرابط العام يعمل"
     },
     "sectionTypes": {
       "personal": "المعلومات الشخصية",
@@ -1932,14 +1934,6 @@
     "panel": "لوحة",
     "toggleTheme": "تبديل المظهر",
     "skipToContent": "انتقل إلى المحتوى",
-    "commandPalette": {
-      "placeholder": "ابحث أو انتقل إلى…",
-      "empty": "لا توجد نتائج.",
-      "navigation": "التنقل",
-      "openFeed": "فتح الموجز",
-      "browseJobs": "تصفّح الوظائف",
-      "openMessages": "فتح الرسائل"
-    },
     "oauthButtons": {
       "continueWith": "المتابعة باستخدام {provider}"
     },
