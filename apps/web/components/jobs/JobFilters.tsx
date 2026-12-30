@@ -4,19 +4,26 @@ import { useTranslations } from 'next-intl';
 import { Check, X } from 'lucide-react';
 import type { JobType, ExperienceLevel } from '@work/types';
 import { cn } from '@/lib/utils';
-import { countActive, NO_FILTERS, type Filters } from '@/lib/jobSearch';
 
-export interface JobFacets {
-  total: number;
-  remote: number;
-  byType: { _id: string; count: number }[];
-  byLevel: { _id: string; count: number }[];
-  byRegion: { _id: string; count: number }[];
+export interface Filters {
+  q?: string;
+  type: JobType[];
+  experience: ExperienceLevel[];
+  remote: boolean;
+  region: string[];
+  skills: string[];
+  salaryMin?: number;
 }
 
 interface Props {
   filters: Filters;
-  facets?: JobFacets;
+  facets?: {
+    total: number;
+    remote: number;
+    byType: { _id: string; count: number }[];
+    byLevel: { _id: string; count: number }[];
+    byRegion: { _id: string; count: number }[];
+  };
   onChange: (f: Filters) => void;
 }
 
@@ -48,12 +55,16 @@ export function JobFilters({ filters, facets, onChange }: Props) {
     onChange({ ...filters, [key]: arr });
   }
   function clear() {
-    // The search text, place and order are not in this panel, so they stay.
-    const { q, wilaya, radius, sort } = filters;
-    onChange({ ...NO_FILTERS, q, wilaya, radius, sort });
+    onChange({ type: [], experience: [], remote: false, region: [], skills: [] });
   }
 
-  const activeCount = countActive(filters);
+  const activeCount =
+    filters.type.length +
+    filters.experience.length +
+    filters.region.length +
+    filters.skills.length +
+    (filters.remote ? 1 : 0) +
+    (filters.salaryMin ? 1 : 0);
 
   return (
     <aside className="space-y-6 lg:sticky lg:top-4">
@@ -134,7 +145,7 @@ export function JobFilters({ filters, facets, onChange }: Props) {
             className="w-full accent-[var(--accent)]"
           />
           <p className="mt-1 text-2xs text-muted tabular-nums">
-            {filters.salaryMin ? `${filters.salaryMin.toLocaleString('fr-FR')}+ DA` : t('salaryAny')}
+            {filters.salaryMin ? `${(filters.salaryMin / 1000).toFixed(0)}k+ DA` : t('salaryAny')}
           </p>
         </div>
       </Section>
@@ -174,13 +185,13 @@ function Chip({
       className={cn(
         'inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-xs border transition',
         checked
-          ? 'bg-plate border-plate-ink text-plate-ink'
+          ? 'bg-accent/10 border-accent text-accent'
           : 'bg-surface border-border text-fg-soft hover:border-border-strong'
       )}
     >
       {checked && <Check size={11} />}
       {label}
-      {count !== undefined && <span className="opacity-70 tabular-nums">{count}</span>}
+      {count !== undefined && <span className="text-muted tabular-nums">{count}</span>}
     </button>
   );
 }

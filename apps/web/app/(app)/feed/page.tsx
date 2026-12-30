@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -92,7 +91,7 @@ export default function FeedPage() {
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
-                  <tab.icon size={14} className="relative z-10" />
+                  <tab.icon size={14} />
                   <span className="relative z-10">{t(tab.labelKey)}</span>
                 </button>
               );
@@ -167,26 +166,25 @@ function FeedSkeleton() {
 
 function TrendingTopics() {
   const t = useTranslations('feed');
-  const { data } = useQuery<{ skills: Array<{ skill: string; jobMentions: number }> }>({
-    queryKey: ['trending'],
-    queryFn: async () => (await api.get('/trending')).data.data
-  });
-  const skills = data?.skills.filter((s) => s.jobMentions > 0).slice(0, 5) ?? [];
-  if (skills.length === 0) return null;
+  const tags = [
+    { tag: 'AI', count: '24.1k' },
+    { tag: 'frontend', count: '18.2k' },
+    { tag: 'algeria', count: '9.4k' },
+    { tag: 'remote', count: '14.7k' },
+    { tag: 'design', count: '11.3k' }
+  ];
   return (
     <Card variant="panel" size="md">
       <CardTitle className="text-base">{t('trending')}</CardTitle>
       <CardDescription className="mt-1">{t('trendingSubtitle')}</CardDescription>
       <ul className="mt-4 space-y-2">
-        {skills.map((s) => (
-          <li key={s.skill}>
-            <Link
-              href={`/search?q=${encodeURIComponent(s.skill)}`}
-              className="flex items-center justify-between rounded-md px-2 py-1.5 hover:bg-surface"
-            >
-              <span className="text-sm">{s.skill}</span>
-              <span className="text-xs text-muted">{t('skillJobs', { count: s.jobMentions })}</span>
-            </Link>
+        {tags.map((tag) => (
+          <li
+            key={tag.tag}
+            className="flex items-center justify-between hover:bg-surface rounded-lg px-2 py-1.5 cursor-pointer"
+          >
+            <span className="text-sm">#{tag.tag}</span>
+            <span className="text-2xs text-muted">{tag.count}</span>
           </li>
         ))}
       </ul>

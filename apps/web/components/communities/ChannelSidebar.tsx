@@ -53,7 +53,7 @@ export function ChannelSidebar({ community, activeChannelId, onSelect, onCreateC
             <div key={type}>
               <button
                 onClick={() => setOpen((s) => ({ ...s, [type]: !s[type] }))}
-                className="w-full flex items-center justify-between px-2 py-1 text-2xs text-muted hover:text-fg"
+                className="w-full flex items-center justify-between px-2 py-1 text-2xs uppercase tracking-caps text-muted hover:text-fg"
               >
                 <span className="flex items-center gap-1">
                   {isOpen ? <ChevronDown size={11} /> : <ChevronRight size={11} />}

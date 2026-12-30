@@ -25,8 +25,7 @@
     "sectionNetwork": "Red",
     "sectionYou": "Tú",
     "level": "Nivel {level}",
-    "replayTour": "Repetir el recorrido",
-    "plate": "Mi matrícula"
+    "replayTour": "Repetir el recorrido"
   },
   "common": {
     "save": "Guardar",
@@ -114,8 +113,7 @@
       "createMyAccount": "Crear mi cuenta",
       "doneTitle": "Ya estás dentro.",
       "doneSubtitle": "Hemos enviado un enlace de verificación a <strong>{email}</strong>.",
-      "genericError": "Algo salió mal",
-      "getPlate": "Recoger mi matrícula"
+      "genericError": "Algo salió mal"
     },
     "validation": {
       "tooShort": "Demasiado corto",
@@ -254,14 +252,14 @@
       "identityHeadline": "Ingeniero sénior · Argel",
       "cvScore": "Puntuación IA de tu CV: <b>{score}</b>",
       "portfolioAttached": "Portafolio adjunto",
-      "match": "{percent} % de coincidencia",
+      "match": "{percent} % de coincidencia",
       "liveRoles": "Ofertas activas",
       "authorTime": "{name} · {hours} h",
       "socialPost": "Hoy lanzamos nuestro onboarding nativo con IA. 🚀",
       "newFollowers": "{count, plural, one {+# nuevo seguidor} other {+# nuevos seguidores}}",
       "communityMeta": "canales · miembros",
       "aiPrompt": "Sugiéreme 5 empleos que encajen con mis habilidades.",
-      "aiReply": "Encontré 12: los 3 primeros encajan con tu perfil en un 92 %.",
+      "aiReply": "Encontré 12: los 3 primeros encajan con tu perfil en un 92 %.",
       "recruiterMessage": "Hola, Sara. ¿Tienes tiempo esta semana?",
       "you": "Tú",
       "replyThursday": "¿El jueves a las 15:00?",
@@ -302,7 +300,7 @@
     "following": "Siguiendo",
     "newPosts": "{count, plural, =1 {1 publicación nueva} other {# publicaciones nuevas}}",
     "caughtUp": "{count, plural, one {Estás al día · # publicación} other {Estás al día · # publicaciones}}",
-    "trendingSubtitle": "Lo más pedido en los empleos",
+    "trendingSubtitle": "De qué está hablando la gente",
     "suggested": "Sugerencias para ti",
     "composer": {
       "posted": "Publicado en tu red",
@@ -345,8 +343,7 @@
       "notFound": "Publicación no encontrada",
       "notFoundHint": "Puede que se haya eliminado o que ahora sea privada.",
       "backHome": "Volver al inicio"
-    },
-    "skillJobs": "{count, plural, =1 {1 empleo} other {# empleos}}"
+    }
   },
   "jobs": {
     "title": "Empleos",
@@ -471,33 +468,7 @@
     "applicationsSubtitle": "Sigue cada puesto al que te has postulado.",
     "applicationsEmpty": "Aún no tienes candidaturas.",
     "jobFallback": "Empleo",
-    "appliedAgo": "Postulado {time}",
-    "distance": "a {km} km de casa",
-    "loadFailed": "No se pudieron cargar los empleos",
-    "retry": "Reintentar",
-    "showAll": "Ver todos los empleos",
-    "map": {
-      "toggle": "Mapa",
-      "label": "Filtrar por wilaya",
-      "hint": "Toca una wilaya para ver sus empleos. Las amarillas están contratando.",
-      "around": "Alrededor de {wilaya}:",
-      "only": "Solo esta wilaya",
-      "km": "{km} km",
-      "all": "Toda Argelia",
-      "widen": "Buscar a 200 km",
-      "median": "Salario mensual mediano"
-    },
-    "sort": {
-      "recent": "Más recientes",
-      "salary": "Mejor pagados"
-    },
-    "watch": {
-      "off": "Avísame",
-      "on": "Aviso activo",
-      "added": "Te avisaremos de nuevos empleos en {wilaya}.",
-      "removed": "Avisos detenidos para {wilaya}.",
-      "failed": "No se pudo cambiar el aviso."
-    }
+    "appliedAgo": "Postulado {time}"
   },
   "communities": {
     "title": "Comunidades",
@@ -794,76 +765,144 @@
       "home": "Inicio"
     },
     "notFound": {
-      "title": "Esta página no existe.",
+      "title": "Perdido en el <em>espacio</em>.",
+      "body": "Esta página no existe… todavía.",
       "cta": "Llévame al inicio"
     }
   },
   "landing": {
     "nav": {
+      "platform": "Plataforma",
+      "algeria": "Argelia",
       "jobs": "Empleos",
-      "score": "Tu puntuación",
-      "tools": "Herramientas",
-      "signIn": "Entrar",
-      "join": "Crear una cuenta",
-      "plate": "Tu matrícula"
+      "signIn": "Iniciar sesión",
+      "join": "Únete gratis"
     },
     "hero": {
-      "title": "<line>Elige tu wilaya.</line><line>Mira quién contrata.</line>",
-      "board": "Elegir una wilaya",
-      "jobs": "{count, plural, =0 {sin empleos} =1 {1 empleo} other {# empleos}}",
-      "total": "{count, plural, =1 {1 empleo abierto} other {# empleos abiertos}} en Argelia",
-      "subtitle": "Empleos cerca de ti, un CV limpio y un plan para conseguir el puesto. Gratis para candidatos."
+      "eyebrow": "El sistema operativo de tu carrera",
+      "subtitle": "Reclutamiento, una red profesional, un ecosistema estudiantil y un mentor de carrera con IA — en un solo espacio. Creado en Argel, para Argelia.",
+      "ctaPrimary": "Empezar gratis",
+      "ctaSecondary": "Ver empleos",
+      "searchPlaceholder": "Buscar…",
+      "card": {
+        "name": "Sara Bouali",
+        "role": "Diseñadora de producto · 2h",
+        "post": "Lanzamos el nuevo onboarding — activación +38 %. Buscamos 2 ingenieros en Argel. 🚀",
+        "jobTitle": "Desarrollador Full-Stack",
+        "location": "Argel · Híbrido"
+      },
+      "title": "Donde <em>las carreras</em> toman forma."
     },
-    "score": {
-      "title": "¿Listo para postularte?",
-      "body": "WORK te puntúa sobre 100 y te dice qué hacer después. El cálculo es público: marca lo que ya tienes y mira tu puntuación.",
-      "legend": "Lo que ya tengo",
-      "steps": {
-        "profile": "Un perfil completo, email verificado",
-        "cv": "Un CV al día",
-        "roadmap": "Mi plan de formación terminado",
-        "match": "Un empleo que encaja conmigo al 90 %",
-        "apply": "5 candidaturas en curso",
-        "interview": "Una entrevista programada"
-      }
-    },
-    "tools": {
-      "title": "Del CV al primer día de trabajo",
+    "capabilities": {
+      "label": "La plataforma",
+      "titleLine1": "Un solo espacio.",
+      "titleAccent": "Todo",
+      "titleLine2": "lo que tu carrera necesita.",
       "items": {
         "jobs": {
-          "t": "Empleos ordenados para ti",
-          "d": "Cada empleo recibe un porcentaje según tus competencias, tu nivel y tu ciudad. Ves lo que te falta antes de postularte."
+          "t": "Empleos que te encuentran",
+          "d": "La IA ordena las vacantes de toda Argelia según tus habilidades, salario y ambiciones. Postula en un clic, con seguimiento completo."
         },
-        "cv": {
-          "t": "Un CV con su propio enlace",
-          "d": "Rellena las secciones, elige una plantilla, comparte el enlace o imprímelo. Puedes guardar varios, uno por tipo de puesto."
-        },
-        "coach": {
-          "t": "Un plan semana a semana",
-          "d": "Fija un objetivo y una fecha. El coach divide el camino en pasos y lo ajusta si te retrasas."
+        "feed": {
+          "t": "Un feed con sustancia",
+          "d": "Publica, sigue, comenta, comparte. Contenido profesional real, sin ruido."
         },
         "communities": {
-          "t": "Gente de tu sector",
-          "d": "Salas por sector y por universidad, para preguntar o enterarte de un puesto antes que nadie."
+          "t": "Comunidades reinventadas",
+          "d": "Espacios por sector y por universidad — canales, roles, eventos y chat en tiempo real."
+        },
+        "ai": {
+          "t": "Tu mentor de carrera con IA",
+          "d": "Coach, creador de CV, hojas de ruta y ideas de proyectos. Siempre disponible, siempre a tu medida."
         }
       }
     },
+    "algeria": {
+      "label": "Creado en Argelia",
+      "titlePre": "Una red para el talento",
+      "titleAccent": "argelino",
+      "titlePost": ".",
+      "body": "De Argel a Tamanrasset — estudiantes, freelancers, ingenieros y emprendedores en una sola plataforma. Oportunidades locales, estándares globales.",
+      "stats": {
+        "wilayas": "wilayas cubiertas",
+        "regions": "regiones: Centro, Este, Oeste, Sur",
+        "languages": "idiomas, incluida escritura de derecha a izquierda"
+      }
+    },
+    "jobs": {
+      "label": "Tendencia esta semana",
+      "titlePre": "Vacantes ordenadas",
+      "titleAccent": "para ti",
+      "all": "Todos los empleos",
+      "salaryUnit": "DA/mes",
+      "remote": "Remoto",
+      "items": {
+        "fullstack": {
+          "title": "Desarrollador Full-Stack",
+          "loc": "Argel · Híbrido"
+        },
+        "data": {
+          "title": "Ingeniero de datos",
+          "loc": "Argel"
+        },
+        "design": {
+          "title": "Diseñador de producto",
+          "loc": "Remoto · Argelia"
+        },
+        "devops": {
+          "title": "Ingeniero DevOps",
+          "loc": "Hassi Messaoud"
+        },
+        "mobile": {
+          "title": "Desarrollador móvil",
+          "loc": "Orán"
+        }
+      },
+      "wilayaLabel": "Wilaya"
+    },
+    "metrics": {
+      "wilayas": "wilayas cubiertas",
+      "languages": "idiomas de interfaz, árabe incluido",
+      "price": "para candidatos, siempre",
+      "mentor": "agente de carrera"
+    },
+    "closing": {
+      "label": "Empezar",
+      "titlePre": "El trabajo de",
+      "titleAccent": "tu vida",
+      "titlePost": "empieza aquí.",
+      "ctaPrimary": "Crear mi cuenta",
+      "ctaSecondary": "Iniciar sesión"
+    },
     "footer": {
-      "tagline": "WORK, la plataforma de carrera para Argelia. Disponible en español, francés, árabe, inglés y alemán."
+      "tagline": "El sistema operativo de carrera para la próxima generación. Creado en Argel.",
+      "product": "Producto",
+      "company": "Empresa",
+      "resources": "Recursos",
+      "legal": "Legal",
+      "links": {
+        "jobs": "Empleos",
+        "feed": "Feed",
+        "communities": "Comunidades",
+        "ai": "Estudio IA",
+        "cv": "Creador de CV",
+        "about": "Sobre nosotros",
+        "careers": "Empleo",
+        "press": "Prensa",
+        "brand": "Marca",
+        "help": "Ayuda",
+        "blog": "Blog",
+        "api": "API",
+        "status": "Estado",
+        "privacy": "Privacidad",
+        "terms": "Términos",
+        "security": "Seguridad"
+      },
+      "rights": "Todos los derechos reservados.",
+      "crafted": "Hecho en Argel 🇩🇿"
     },
-    "board": {
-      "median": "Salario mediano: {amount} DA al mes",
-      "empty": "Hoy no hay nada en {wilaya}.",
-      "nearest": "Lo más cercano:",
-      "km": "{km} km",
-      "all": "Empleos en {wilaya}",
-      "watch": "Avísame de {wilaya}",
-      "demo": "Sitio de demostración: estos empleos son ejemplos."
-    },
-    "plate": {
-      "title": "Tu matrícula te espera",
-      "body": "Al registrarte recibes tu número: un orden, el año y tu wilaya ({wilaya}). Es único, aparece en tu perfil y puedes compartirlo.",
-      "cta": "Conseguir mi matrícula"
+    "companies": {
+      "label": "Contratan en WORK"
     }
   },
   "agent": {
@@ -1085,9 +1124,7 @@
     "you": "Tú",
     "user": "Usuario",
     "ai": "IA",
-    "getPro": "Hazte Pro",
-    "waking": "El servidor se está despertando. La primera carga puede tardar un minuto.",
-    "signIn": "Entrar"
+    "getPro": "Hazte Pro"
   },
   "companies": {
     "writeReview": "Escribir una reseña",
@@ -1110,7 +1147,7 @@
     "noOpenRoles": "No hay puestos abiertos por ahora.",
     "overall": "Valoración general",
     "reviewsCount": "{count, plural, =0 {Sin reseñas} one {# reseña} other {# reseñas}}",
-    "recommendPct": "{pct} % la recomienda",
+    "recommendPct": "{pct} % la recomienda",
     "stars": "Estrellas",
     "reviewsEmpty": "Sé el primero en compartir tu experiencia."
   },
@@ -1273,7 +1310,7 @@
     "allSessions": "Todas las sesiones",
     "focusCoach": "Coach de {focus}",
     "progress": "Progreso",
-    "progressValue": "<strong>{done}</strong> / {total} · {pct} %",
+    "progressValue": "<strong>{done}</strong> / {total} · {pct} %",
     "plan": "Plan",
     "due": "Vence {when}",
     "aiInsights": "Consejos de la IA",
@@ -1319,7 +1356,7 @@
     "roadmapBadge": "Ruta",
     "weeks": "{count, plural, one {# semana} other {# semanas}}",
     "progress": "Progreso",
-    "progressValue": "{done} / {total} pasos · {pct} %",
+    "progressValue": "{done} / {total} pasos · {pct} %",
     "careerPaths": "Salidas profesionales que abre",
     "finalProject": "Proyecto final",
     "phaseLabel": "Fase {number} · {weeks, plural, one {# semana} other {# semanas}}"
@@ -1450,6 +1487,20 @@
       "website": "Sitio web",
       "skillPlaceholder": "Escribe una habilidad y pulsa Intro",
       "aiSkills": "Sugerir habilidades con IA"
+    }
+  },
+  "map": {
+    "ariaLabel": "Ciudades argelinas en WORK",
+    "cities": {
+      "alger": "Argel",
+      "oran": "Orán",
+      "constantine": "Constantina",
+      "annaba": "Annaba",
+      "tlemcen": "Tremecén",
+      "setif": "Sétif",
+      "bechar": "Béchar",
+      "ouargla": "Uargla",
+      "tamanrasset": "Tamanrasset"
     }
   },
   "badges": {
@@ -1857,8 +1908,7 @@
       "openMessages": "Abrir mensajes"
     },
     "oauthButtons": {
-      "continueWith": "Continuar con {provider}",
-      "or": "o"
+      "continueWith": "Continuar con {provider}"
     },
     "levelBar": {
       "level": "Nv. {level}",
@@ -1890,27 +1940,6 @@
     },
     "cvTemplate": {
       "yourName": "Tu nombre"
-    }
-  },
-  "plate": {
-    "mine": "Tu matrícula",
-    "claimTitle": "Recoge tu matrícula",
-    "claimBody": "Como en un coche: un número de orden, el año y la wilaya. Aparece en tu perfil y puedes compartirla.",
-    "claim": "Recoger mi matrícula de {wilaya}",
-    "permanent": "Una vez emitida, la matrícula no cambia.",
-    "choose": "Elegir la wilaya de la matrícula",
-    "download": "Descargar la imagen",
-    "share": "Copiar el enlace",
-    "copied": "Enlace copiado.",
-    "copyFailed": "No se pudo copiar el enlace.",
-    "drawFailed": "No se pudo crear la imagen.",
-    "failed": "No se pudo emitir la matrícula.",
-    "seeProfile": "Ver el perfil",
-    "getMine": "Conseguir la mía",
-    "legend": {
-      "serial": "Tu puesto entre los miembros de {wilaya} ese año",
-      "series": "1 para un coche particular, luego el año {year}",
-      "wilaya": "{wilaya}"
     }
   }
 }

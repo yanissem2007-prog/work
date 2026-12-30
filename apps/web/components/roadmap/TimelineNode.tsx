@@ -121,7 +121,7 @@ function Card({ step, done, tone }: { step: Step; done?: boolean; tone: string }
         <p className={cn('mt-1 text-xs text-muted line-clamp-3', done && 'line-through')}>{step.description}</p>
       )}
       {step.kind && (
-        <span className="mt-2 inline-block text-[10px] font-medium" style={{ color: tone }}>
+        <span className="mt-2 inline-block text-[10px] uppercase tracking-caps font-medium" style={{ color: tone }}>
           {t(`kinds.${step.kind}`)}
         </span>
       )}

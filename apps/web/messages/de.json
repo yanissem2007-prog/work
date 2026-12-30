@@ -25,8 +25,7 @@
     "sectionNetwork": "Netzwerk",
     "sectionYou": "Du",
     "level": "Level {level}",
-    "replayTour": "Tour wiederholen",
-    "plate": "Mein Kennzeichen"
+    "replayTour": "Tour wiederholen"
   },
   "common": {
     "save": "Speichern",
@@ -114,8 +113,7 @@
       "createMyAccount": "Mein Konto erstellen",
       "doneTitle": "Du bist dabei.",
       "doneSubtitle": "Wir haben einen Bestätigungslink an <strong>{email}</strong> gesendet.",
-      "genericError": "Etwas ist schiefgelaufen",
-      "getPlate": "Mein Kennzeichen abholen"
+      "genericError": "Etwas ist schiefgelaufen"
     },
     "validation": {
       "tooShort": "Zu kurz",
@@ -254,14 +252,14 @@
       "identityHeadline": "Senior Engineer · Algier",
       "cvScore": "KI-Bewertung deines Lebenslaufs: <b>{score}</b>",
       "portfolioAttached": "Portfolio angehängt",
-      "match": "{percent} % Übereinstimmung",
+      "match": "{percent} % Übereinstimmung",
       "liveRoles": "Aktuelle Stellen",
       "authorTime": "{name} · vor {hours} Std.",
       "socialPost": "Heute ist unser KI-natives Onboarding live gegangen. 🚀",
       "newFollowers": "{count, plural, one {+# neuer Follower} other {+# neue Follower}}",
       "communityMeta": "Kanäle · Mitglieder",
       "aiPrompt": "Schlag mir 5 Jobs vor, die zu meinen Skills passen.",
-      "aiReply": "12 gefunden – die Top 3 passen zu 92 % zu deinem Profil.",
+      "aiReply": "12 gefunden – die Top 3 passen zu 92 % zu deinem Profil.",
       "recruiterMessage": "Hallo Sara – hast du diese Woche Zeit?",
       "you": "Du",
       "replyThursday": "Donnerstag um 15 Uhr?",
@@ -302,7 +300,7 @@
     "following": "Folge ich",
     "newPosts": "{count, plural, =1 {1 neuer Beitrag} other {# neue Beiträge}}",
     "caughtUp": "{count, plural, one {Du bist auf dem neuesten Stand · # Beitrag} other {Du bist auf dem neuesten Stand · # Beiträge}}",
-    "trendingSubtitle": "In offenen Jobs am meisten gefragt",
+    "trendingSubtitle": "Worüber gerade gesprochen wird",
     "suggested": "Vorschläge für dich",
     "composer": {
       "posted": "In deinem Netzwerk veröffentlicht",
@@ -345,8 +343,7 @@
       "notFound": "Beitrag nicht gefunden",
       "notFoundHint": "Er wurde möglicherweise gelöscht oder auf privat gestellt.",
       "backHome": "Zur Startseite"
-    },
-    "skillJobs": "{count, plural, =1 {1 Job} other {# Jobs}}"
+    }
   },
   "jobs": {
     "title": "Jobs",
@@ -471,33 +468,7 @@
     "applicationsSubtitle": "Behalte jede Bewerbung im Blick.",
     "applicationsEmpty": "Noch keine Bewerbungen.",
     "jobFallback": "Stelle",
-    "appliedAgo": "Beworben {time}",
-    "distance": "{km} km von zu Hause",
-    "loadFailed": "Die Jobs konnten nicht geladen werden",
-    "retry": "Erneut versuchen",
-    "showAll": "Alle Jobs ansehen",
-    "map": {
-      "toggle": "Karte",
-      "label": "Nach Wilaya filtern",
-      "hint": "Tippe auf eine Wilaya, um ihre Jobs zu sehen. Gelbe stellen ein.",
-      "around": "Rund um {wilaya}:",
-      "only": "Nur diese Wilaya",
-      "km": "{km} km",
-      "all": "Ganz Algerien",
-      "widen": "Im Umkreis von 200 km suchen",
-      "median": "Mittleres Monatsgehalt"
-    },
-    "sort": {
-      "recent": "Neueste",
-      "salary": "Bestbezahlt"
-    },
-    "watch": {
-      "off": "Benachrichtigen",
-      "on": "Hinweis aktiv",
-      "added": "Du erfährst von neuen Jobs in {wilaya}.",
-      "removed": "Hinweise für {wilaya} beendet.",
-      "failed": "Der Hinweis konnte nicht geändert werden."
-    }
+    "appliedAgo": "Beworben {time}"
   },
   "communities": {
     "title": "Communities",
@@ -794,76 +765,144 @@
       "home": "Startseite"
     },
     "notFound": {
-      "title": "Diese Seite gibt es nicht.",
+      "title": "Verloren im <em>All</em>.",
+      "body": "Diese Seite gibt es nicht – noch nicht.",
       "cta": "Zur Startseite"
     }
   },
   "landing": {
     "nav": {
+      "platform": "Plattform",
+      "algeria": "Algerien",
       "jobs": "Jobs",
-      "score": "Dein Score",
-      "tools": "Werkzeuge",
       "signIn": "Anmelden",
-      "join": "Konto erstellen",
-      "plate": "Dein Kennzeichen"
+      "join": "Kostenlos starten"
     },
     "hero": {
-      "title": "<line>Wähle deine Wilaya.</line><line>Sieh, wer einstellt.</line>",
-      "board": "Wilaya auswählen",
-      "jobs": "{count, plural, =0 {keine Jobs} =1 {1 Job} other {# Jobs}}",
-      "total": "{count, plural, =1 {1 offene Stelle} other {# offene Stellen}} in Algerien",
-      "subtitle": "Jobs in deiner Nähe, ein sauberer Lebenslauf und ein Plan bis zur Zusage. Kostenlos für Bewerber."
+      "eyebrow": "Das Betriebssystem für deine Karriere",
+      "subtitle": "Recruiting, ein berufliches Netzwerk, ein Studierenden-Ökosystem und ein KI-Karrierementor — in einem einzigen Workspace. Entwickelt in Algier, für Algerien.",
+      "ctaPrimary": "Kostenlos starten",
+      "ctaSecondary": "Jobs entdecken",
+      "searchPlaceholder": "Suchen…",
+      "card": {
+        "name": "Sara Bouali",
+        "role": "Produktdesignerin · 2 Std.",
+        "post": "Neues Onboarding ist live — Aktivierung +38 %. Wir stellen 2 Engineers in Algier ein. 🚀",
+        "jobTitle": "Full-Stack-Entwickler",
+        "location": "Algier · Hybrid"
+      },
+      "title": "Wo <em>Karrieren</em> Gestalt annehmen."
     },
-    "score": {
-      "title": "Bereit für die Bewerbung?",
-      "body": "WORK bewertet dich mit bis zu 100 Punkten und sagt dir den nächsten Schritt. Die Rechnung ist offen: Hake ab, was du schon hast.",
-      "legend": "Das habe ich schon",
-      "steps": {
-        "profile": "Vollständiges Profil, E-Mail bestätigt",
-        "cv": "Aktueller Lebenslauf",
-        "roadmap": "Lernplan abgeschlossen",
-        "match": "Eine Stelle, die zu 90 % passt",
-        "apply": "5 laufende Bewerbungen",
-        "interview": "Ein Gespräch vereinbart"
-      }
-    },
-    "tools": {
-      "title": "Vom Lebenslauf bis zum ersten Arbeitstag",
+    "capabilities": {
+      "label": "Die Plattform",
+      "titleLine1": "Ein Workspace.",
+      "titleAccent": "Alles",
+      "titleLine2": "was deine Karriere braucht.",
       "items": {
         "jobs": {
-          "t": "Jobs für dich sortiert",
-          "d": "Jede Stelle bekommt einen Prozentwert nach Fähigkeiten, Niveau und Stadt. Du siehst vor der Bewerbung, was fehlt."
+          "t": "Jobs, die dich finden",
+          "d": "Die KI sortiert offene Stellen in ganz Algerien nach deinen Skills, deinem Gehalt und deinen Zielen. Bewerbung mit einem Klick, lückenlos nachverfolgt."
         },
-        "cv": {
-          "t": "Ein Lebenslauf mit eigenem Link",
-          "d": "Abschnitte ausfüllen, Vorlage wählen, Link teilen oder drucken. Du kannst mehrere behalten, einen pro Art von Stelle."
-        },
-        "coach": {
-          "t": "Ein Plan, Woche für Woche",
-          "d": "Setze Ziel und Datum. Der Coach teilt den Weg in Schritte und passt ihn an, wenn du zurückfällst."
+        "feed": {
+          "t": "Ein Feed mit Substanz",
+          "d": "Posten, folgen, kommentieren, teilen. Beruflicher Inhalt ohne Lärm."
         },
         "communities": {
-          "t": "Leute aus deinem Fach",
-          "d": "Räume nach Fachgebiet und Universität, um zu fragen oder vor allen anderen von einer Stelle zu hören."
+          "t": "Communities neu gedacht",
+          "d": "Räume nach Fachgebiet und Universität — Kanäle, Rollen, Events und Echtzeit-Chat."
+        },
+        "ai": {
+          "t": "Dein KI-Karrierementor",
+          "d": "Coach, Lebenslauf-Editor, Lern-Roadmaps und Projektideen. Immer verfügbar, immer auf dich zugeschnitten."
         }
       }
     },
+    "algeria": {
+      "label": "Entwickelt in Algerien",
+      "titlePre": "Ein Netzwerk für",
+      "titleAccent": "algerische",
+      "titlePost": "Talente.",
+      "body": "Von Algier bis Tamanrasset — Studierende, Freelancer, Ingenieure und Gründer auf einer Plattform. Lokale Chancen, internationale Standards.",
+      "stats": {
+        "wilayas": "Wilayas abgedeckt",
+        "regions": "Regionen: Zentrum, Osten, Westen, Süden",
+        "languages": "Sprachen, inklusive Rechts-nach-links"
+      }
+    },
+    "jobs": {
+      "label": "Diese Woche im Trend",
+      "titlePre": "Stellen sortiert",
+      "titleAccent": "für dich",
+      "all": "Alle Jobs",
+      "salaryUnit": "DA/Monat",
+      "remote": "Remote",
+      "items": {
+        "fullstack": {
+          "title": "Full-Stack-Entwickler",
+          "loc": "Algier · Hybrid"
+        },
+        "data": {
+          "title": "Data Engineer",
+          "loc": "Algier"
+        },
+        "design": {
+          "title": "Produktdesigner",
+          "loc": "Remote · Algerien"
+        },
+        "devops": {
+          "title": "DevOps Engineer",
+          "loc": "Hassi Messaoud"
+        },
+        "mobile": {
+          "title": "Mobile-Entwickler",
+          "loc": "Oran"
+        }
+      },
+      "wilayaLabel": "Wilaya"
+    },
+    "metrics": {
+      "wilayas": "Wilayas abgedeckt",
+      "languages": "Sprachen, Arabisch inklusive",
+      "price": "für Bewerber, immer",
+      "mentor": "Karriere-Agent"
+    },
+    "closing": {
+      "label": "Loslegen",
+      "titlePre": "Die Arbeit",
+      "titleAccent": "deines Lebens",
+      "titlePost": "beginnt hier.",
+      "ctaPrimary": "Konto erstellen",
+      "ctaSecondary": "Anmelden"
+    },
     "footer": {
-      "tagline": "WORK, die Karriereplattform für Algerien. Verfügbar auf Deutsch, Französisch, Arabisch, Englisch und Spanisch."
+      "tagline": "Das Karriere-Betriebssystem der nächsten Generation. Entwickelt in Algier.",
+      "product": "Produkt",
+      "company": "Unternehmen",
+      "resources": "Ressourcen",
+      "legal": "Rechtliches",
+      "links": {
+        "jobs": "Jobs",
+        "feed": "Feed",
+        "communities": "Communities",
+        "ai": "KI-Studio",
+        "cv": "Lebenslauf-Editor",
+        "about": "Über uns",
+        "careers": "Karriere",
+        "press": "Presse",
+        "brand": "Marke",
+        "help": "Hilfe",
+        "blog": "Blog",
+        "api": "API",
+        "status": "Status",
+        "privacy": "Datenschutz",
+        "terms": "AGB",
+        "security": "Sicherheit"
+      },
+      "rights": "Alle Rechte vorbehalten.",
+      "crafted": "Gemacht in Algier 🇩🇿"
     },
-    "board": {
-      "median": "Mittleres Gehalt: {amount} DA im Monat",
-      "empty": "Heute nichts in {wilaya}.",
-      "nearest": "Am nächsten:",
-      "km": "{km} km",
-      "all": "Jobs in {wilaya}",
-      "watch": "Hinweis für {wilaya}",
-      "demo": "Demoseite: Diese Stellen sind Beispiele."
-    },
-    "plate": {
-      "title": "Dein Kennzeichen wartet",
-      "body": "Bei der Anmeldung bekommst du deine Nummer: Rang, Jahr und deine Wilaya ({wilaya}). Sie ist einmalig, steht in deinem Profil und lässt sich teilen.",
-      "cta": "Mein Kennzeichen holen"
+    "companies": {
+      "label": "Sie stellen über WORK ein"
     }
   },
   "agent": {
@@ -900,7 +939,7 @@
       "title": "Marktsignal",
       "topMatch": "Bester Match",
       "strong": "{n, plural, =0 {Noch keine starken Matches} =1 {1 starker Match} other {# starke Matches}}",
-      "gap": "{skill} wird in {share} % der Stellen verlangt, die am besten zu dir passen.",
+      "gap": "{skill} wird in {share} % der Stellen verlangt, die am besten zu dir passen.",
       "noGap": "Deine Skills decken die Stellen ab, die am besten zu dir passen.",
       "empty": "Noch keine offenen Stellen zum Auswerten."
     },
@@ -947,12 +986,12 @@
       },
       "learnGap": {
         "title": "Lerne {skill}",
-        "why": "Gefragt in {share} % der Stellen, die am besten zu dir passen.",
+        "why": "Gefragt in {share} % der Stellen, die am besten zu dir passen.",
         "ask": "Erstelle mir einen 4-Wochen-Plan, um {skill} zu lernen – mit kostenlosen Ressourcen und einem Portfolio-Projekt."
       },
       "applyTopMatch": {
         "title": "Bewirb dich auf deinen Top-Match",
-        "why": "Eine Stelle mit {match} % Match ist gerade offen."
+        "why": "Eine Stelle mit {match} % Match ist gerade offen."
       },
       "followUp": {
         "title": "{count, plural, =1 {Hake bei 1 Bewerbung nach} other {Hake bei # Bewerbungen nach}}",
@@ -1085,9 +1124,7 @@
     "you": "Du",
     "user": "Benutzer",
     "ai": "KI",
-    "getPro": "Pro holen",
-    "waking": "Der Server wacht auf. Das erste Laden kann eine Minute dauern.",
-    "signIn": "Anmelden"
+    "getPro": "Pro holen"
   },
   "companies": {
     "writeReview": "Bewertung schreiben",
@@ -1110,7 +1147,7 @@
     "noOpenRoles": "Derzeit keine offenen Stellen.",
     "overall": "Gesamt",
     "reviewsCount": "{count, plural, =0 {Keine Bewertungen} one {# Bewertung} other {# Bewertungen}}",
-    "recommendPct": "{pct} % empfehlen",
+    "recommendPct": "{pct} % empfehlen",
     "stars": "Sterne",
     "reviewsEmpty": "Teile als Erste:r deine Erfahrungen."
   },
@@ -1273,7 +1310,7 @@
     "allSessions": "Alle Sitzungen",
     "focusCoach": "{focus}-Coach",
     "progress": "Fortschritt",
-    "progressValue": "<strong>{done}</strong> / {total} · {pct} %",
+    "progressValue": "<strong>{done}</strong> / {total} · {pct} %",
     "plan": "Plan",
     "due": "Fällig {when}",
     "aiInsights": "KI-Einblicke",
@@ -1319,7 +1356,7 @@
     "roadmapBadge": "Roadmap",
     "weeks": "{count, plural, one {# Woche} other {# Wochen}}",
     "progress": "Fortschritt",
-    "progressValue": "{done} / {total} Schritte · {pct} %",
+    "progressValue": "{done} / {total} Schritte · {pct} %",
     "careerPaths": "Karrierewege, die sich eröffnen",
     "finalProject": "Abschlussprojekt",
     "phaseLabel": "Phase {number} · {weeks, plural, one {# Woche} other {# Wochen}}"
@@ -1450,6 +1487,20 @@
       "website": "Website",
       "skillPlaceholder": "Kenntnis eingeben und Enter drücken",
       "aiSkills": "Kenntnisse per KI vorschlagen"
+    }
+  },
+  "map": {
+    "ariaLabel": "Algerische Städte auf WORK",
+    "cities": {
+      "alger": "Algier",
+      "oran": "Oran",
+      "constantine": "Constantine",
+      "annaba": "Annaba",
+      "tlemcen": "Tlemcen",
+      "setif": "Sétif",
+      "bechar": "Béchar",
+      "ouargla": "Ouargla",
+      "tamanrasset": "Tamanrasset"
     }
   },
   "badges": {
@@ -1857,8 +1908,7 @@
       "openMessages": "Nachrichten öffnen"
     },
     "oauthButtons": {
-      "continueWith": "Weiter mit {provider}",
-      "or": "oder"
+      "continueWith": "Weiter mit {provider}"
     },
     "levelBar": {
       "level": "Lvl {level}",
@@ -1890,27 +1940,6 @@
     },
     "cvTemplate": {
       "yourName": "Dein Name"
-    }
-  },
-  "plate": {
-    "mine": "Dein Kennzeichen",
-    "claimTitle": "Hol dein Kennzeichen ab",
-    "claimBody": "Wie am Auto: laufende Nummer, Jahr, dann die Wilaya. Es steht in deinem Profil und du kannst es teilen.",
-    "claim": "Kennzeichen für {wilaya} abholen",
-    "permanent": "Einmal vergeben, ändert sich ein Kennzeichen nicht mehr.",
-    "choose": "Wilaya des Kennzeichens wählen",
-    "download": "Bild herunterladen",
-    "share": "Link kopieren",
-    "copied": "Link kopiert.",
-    "copyFailed": "Der Link konnte nicht kopiert werden.",
-    "drawFailed": "Das Bild konnte nicht erstellt werden.",
-    "failed": "Das Kennzeichen konnte nicht vergeben werden.",
-    "seeProfile": "Profil ansehen",
-    "getMine": "Meins holen",
-    "legend": {
-      "serial": "Dein Rang unter den Mitgliedern aus {wilaya} in jenem Jahr",
-      "series": "1 für einen Privatwagen, dann das Jahr {year}",
-      "wilaya": "{wilaya}"
     }
   }
 }

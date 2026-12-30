@@ -140,7 +140,7 @@ export default function NewJobPage() {
 
       <Card variant="panel" className="grid sm:grid-cols-2 gap-4">
         <div>
-          <p className="text-2xs text-muted mb-2">{t('form.type')}</p>
+          <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('form.type')}</p>
           <div className="flex flex-wrap gap-1.5">
             {JOB_TYPES.map((jt) => (
               <Chip key={jt} active={type === jt} onClick={() => setType(jt)}>
@@ -150,7 +150,7 @@ export default function NewJobPage() {
           </div>
         </div>
         <div>
-          <p className="text-2xs text-muted mb-2">{t('level')}</p>
+          <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('level')}</p>
           <div className="flex flex-wrap gap-1.5">
             {EXPERIENCE_LEVELS.map((l) => (
               <Chip key={l} active={experienceLevel === l} onClick={() => setExperienceLevel(l)}>
@@ -179,7 +179,7 @@ export default function NewJobPage() {
             onChange={(e) => setLocation(e.target.value)}
           />
           <div>
-            <p className="text-2xs text-muted mb-2">{t('region')}</p>
+            <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('region')}</p>
             <div className="flex flex-wrap gap-1.5">
               {REGIONS.map((r) => (
                 <Chip key={r} active={region === r} onClick={() => setRegion(region === r ? '' : r)}>

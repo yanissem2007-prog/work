@@ -1,100 +1,66 @@
 'use client';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
+import { Search, SlidersHorizontal, Plus, Briefcase, Bookmark } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useLocale, useTranslations } from 'next-intl';
-import { Bookmark, Briefcase, Map as MapIcon, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
-import type { Job } from '@work/types';
 import { api } from '@/lib/api';
-import { countActive, filtersFromUrl, filtersToParams, NO_FILTERS, RADII, type Filters } from '@/lib/jobSearch';
-import { countsOf, type MarketOverview } from '@/lib/market';
-import { wilayaName } from '@/lib/wilayas';
-import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { Sheet } from '@/components/ui/Sheet';
-import { Plate } from '@/components/brand/Plate';
 import { JobCard } from '@/components/jobs/JobCard';
-import { JobFilters, type JobFacets } from '@/components/jobs/JobFilters';
-import { WatchButton } from '@/components/jobs/WatchButton';
-import { WilayaMap } from '@/components/map/WilayaMap';
-import { useAuthStore } from '@/stores/authStore';
-import { useDebounce } from '@/hooks/useDebounce';
+import { JobFilters, type Filters } from '@/components/jobs/JobFilters';
+import { useAuth } from '@/hooks/useAuth';
+import type { Job } from '@work/types';
 
-interface Page {
-  items: Job[];
-  cursor?: string;
-}
+const DEFAULT: Filters = { type: [], experience: [], remote: false, region: [], skills: [] };
 
 export default function JobsPage() {
-  return (
-    <Suspense>
-      <Jobs />
-    </Suspense>
-  );
-}
-
-/** The URL is the only copy of the filters; this reads it and writes it back. */
-function useJobFilters() {
-  const router = useRouter();
-  const path = usePathname();
-  const params = useSearchParams();
-  const filters = filtersFromUrl(new URLSearchParams(params));
-  const setFilters = useCallback(
-    (next: Filters) => {
-      const query = new URLSearchParams(filtersToParams(next)).toString();
-      router.replace(query ? `${path}?${query}` : path, { scroll: false });
-    },
-    [router, path]
-  );
-  return [filters, setFilters] as const;
-}
-
-function Jobs() {
   const t = useTranslations('jobs');
-  const locale = useLocale();
-  const [filters, setFilters] = useJobFilters();
+  const router = useRouter();
+  const { user } = useAuth();
+  const [q, setQ] = useState('');
+  const [filters, setFilters] = useState<Filters>(DEFAULT);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [mapOpen, setMapOpen] = useState(true);
-  const user = useAuthStore((s) => s.user);
-  // On a phone, someone who already chose a place wants the jobs first.
-  useEffect(() => {
-    if (window.innerWidth < 1024 && new URLSearchParams(window.location.search).has('wilaya')) setMapOpen(false);
-  }, []);
-  const params = filtersToParams(filters);
+  const sentinel = useRef<HTMLDivElement>(null);
 
-  // Typing stays local and reaches the URL once it settles.
-  const [text, setText] = useState(filters.q);
-  const settled = useDebounce(text, 300);
-  useEffect(() => {
-    if (settled !== filters.q) setFilters({ ...filters, q: settled });
-    // Only a settled keystroke may write; other filter changes keep `q` as is.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settled]);
+  const params = useMemo(
+    () => ({
+      q: q || undefined,
+      type: filters.type.join(',') || undefined,
+      experience: filters.experience.join(',') || undefined,
+      remote: filters.remote ? 'true' : undefined,
+      region: filters.region.join(',') || undefined,
+      skills: filters.skills.join(',') || undefined,
+      salaryMin: filters.salaryMin
+    }),
+    [q, filters]
+  );
 
-  const { data: overview } = useQuery({
-    queryKey: ['market'],
-    queryFn: async () => (await api.get('/wilayas')).data.data as MarketOverview
-  });
-  const { data: facets } = useQuery({
-    queryKey: ['jobs', 'facets', params],
-    queryFn: async () => (await api.get('/jobs/facets', { params })).data.data as JobFacets,
-    placeholderData: keepPreviousData
-  });
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, refetch } = useInfiniteQuery({
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteQuery<
+    { items: Job[]; cursor?: string },
+    Error,
+    { pages: { items: Job[]; cursor?: string }[]; pageParams: unknown[] },
+    [string, typeof params],
+    string | undefined
+  >({
     queryKey: ['jobs', params],
-    initialPageParam: undefined as string | undefined,
-    queryFn: async ({ pageParam }): Promise<Page> => {
+    initialPageParam: undefined,
+    queryFn: async ({ pageParam }) => {
       const r = await api.get('/jobs', { params: { ...params, cursor: pageParam } });
       return { items: r.data.data, cursor: r.data.meta?.cursor };
     },
     getNextPageParam: (last) => last.cursor
   });
-  const jobs = data?.pages.flatMap((p) => p.items) ?? [];
 
-  const sentinel = useRef<HTMLDivElement>(null);
+  const { data: facets } = useQuery({
+    queryKey: ['jobs', 'facets', params],
+    queryFn: async () => (await api.get('/jobs/facets', { params })).data.data
+  });
+
   useEffect(() => {
     if (!sentinel.current || !hasNextPage) return;
     const obs = new IntersectionObserver(([e]) => e.isIntersecting && fetchNextPage(), { rootMargin: '600px 0px' });
@@ -102,167 +68,85 @@ function Jobs() {
     return () => obs.disconnect();
   }, [hasNextPage, fetchNextPage]);
 
-  const { wilaya } = filters;
-  const here = overview?.wilayas.find((w) => w.code === wilaya);
+  const jobs = data?.pages.flatMap((p) => p.items) ?? [];
   const isRecruiter = user?.role === 'recruiter' || user?.role === 'company';
-  const active = countActive(filters);
 
   return (
-    <div className="space-y-7">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex items-center gap-5">
-          {wilaya && <Plate size="xl">{wilaya}</Plate>}
-          <div>
-            <h1 className="font-display text-[length:clamp(3rem,7vw,6rem)] leading-[0.9]">
-              {wilaya ? wilayaName(wilaya, locale) : t('title')}
-            </h1>
-            <p className="mt-1 text-lg text-muted" aria-live="polite">
-              {facets ? t('openRoles', { count: facets.total }) : t('loadingEllipsis')}
-            </p>
-          </div>
+    <div className="space-y-6">
+      <header className="flex items-end justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="font-display text-3xl tracking-tighter">{t('title')}</h1>
+          <p className="text-sm text-muted mt-1">
+            {facets ? t('openRoles', { count: facets.total }) : t('loadingEllipsis')} ·{' '}
+            {t('remoteCount', { count: facets?.remote ?? 0 })}
+          </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {wilaya && <WatchButton wilaya={wilaya} />}
-          {user && (
-            <>
-              <Button variant="panel" asChild>
-                <Link href="/jobs/saved">
-                  <Bookmark size={16} /> {t('saved')}
-                </Link>
-              </Button>
-              <Button variant="panel" asChild>
-                <Link href="/jobs/applications">
-                  <Briefcase size={16} /> {t('myApplications')}
-                </Link>
-              </Button>
-            </>
-          )}
+        <div className="flex gap-2">
+          <Link href="/jobs/saved">
+            <Button variant="panel" size="sm">
+              <Bookmark size={14} /> {t('saved')}
+            </Button>
+          </Link>
+          <Link href="/jobs/applications">
+            <Button variant="panel" size="sm">
+              <Briefcase size={14} /> {t('myApplications')}
+            </Button>
+          </Link>
           {isRecruiter && (
-            <Button variant="accent" asChild>
-              <Link href="/jobs/new">
-                <Plus size={16} /> {t('postJob')}
-              </Link>
+            <Button variant="accent" size="sm" onClick={() => router.push('/jobs/new')}>
+              <Plus size={14} /> {t('postJob')}
             </Button>
           )}
         </div>
       </header>
 
       <div className="flex gap-2">
-        <div className="min-w-0 flex-1">
+        <div className="flex-1">
           <Input
-            leading={<Search size={18} />}
+            variant="panel"
+            leading={<Search size={16} />}
             placeholder={t('search')}
-            aria-label={t('search')}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
           />
         </div>
-        <Button
-          variant="panel"
-          aria-pressed={mapOpen}
-          aria-label={t('map.toggle')}
-          onClick={() => setMapOpen((v) => !v)}
-        >
-          <MapIcon size={17} /> <span className="hidden sm:inline">{t('map.toggle')}</span>
-        </Button>
         <Button variant="panel" className="lg:hidden" onClick={() => setFiltersOpen(true)}>
-          <SlidersHorizontal size={17} /> <span className="hidden sm:inline">{t('filters')}</span>
-          {active > 0 && ` ${active}`}
+          <SlidersHorizontal size={14} /> {t('filters')}
         </Button>
       </div>
 
-      {mapOpen && (
-        <section className="grid gap-5 rounded-xl border border-border bg-bg-elev p-3 sm:p-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-8">
-          <WilayaMap
-            ground="paper"
-            label={t('map.label')}
-            counts={countsOf(overview)}
-            selected={wilaya ?? null}
-            // Tapping the chosen wilaya again goes back to the whole country.
-            onSelect={(code) => setFilters({ ...filters, wilaya: code === wilaya ? undefined : code })}
-          />
-          {wilaya ? (
-            <div className="flex flex-col gap-5 lg:py-2">
-              {here?.medianSalary && (
-                <p>
-                  <span className="block text-muted">{t('map.median')}</span>
-                  <span className="font-display text-4xl">{here.medianSalary.toLocaleString('fr-FR')} DA</span>
-                </p>
-              )}
-              <div>
-                <p className="mb-2 text-muted">{t('map.around', { wilaya: wilayaName(wilaya, locale) })}</p>
-                <div className="flex flex-wrap gap-2">
-                  {RADII.map((km) => (
-                    <Choice key={km} on={filters.radius === km} onClick={() => setFilters({ ...filters, radius: km })}>
-                      {km === 0 ? t('map.only') : t('map.km', { km })}
-                    </Choice>
-                  ))}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setFilters({ ...filters, wilaya: undefined, radius: 0 })}
-                className="inline-flex items-center gap-1.5 self-start font-semibold underline underline-offset-4 hover:no-underline lg:mt-auto"
-              >
-                <X size={16} /> {t('map.all')}
-              </button>
-            </div>
-          ) : (
-            <p className="max-w-[34ch] text-lg lg:py-2">{t('map.hint')}</p>
-          )}
-        </section>
-      )}
-
-      <div className="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
+      <div className="grid lg:grid-cols-[260px_1fr] gap-6">
         <div className="hidden lg:block">
           <JobFilters filters={filters} facets={facets} onChange={setFilters} />
         </div>
 
-        <div className="min-w-0 space-y-3">
-          <div className="flex justify-end gap-2">
-            <Choice on={filters.sort === 'recent'} onClick={() => setFilters({ ...filters, sort: 'recent' })}>
-              {t('sort.recent')}
-            </Choice>
-            <Choice on={filters.sort === 'salary'} onClick={() => setFilters({ ...filters, sort: 'salary' })}>
-              {t('sort.salary')}
-            </Choice>
-          </div>
-
+        <div className="space-y-3 min-w-0">
           {isLoading && (
-            <div className="grid place-items-center py-16">
+            <div className="grid place-items-center py-10">
               <Spinner />
             </div>
           )}
-          {isError && (
-            <Notice title={t('loadFailed')}>
-              <Button variant="panel" onClick={() => refetch()}>
-                {t('retry')}
-              </Button>
-            </Notice>
-          )}
-          {!isLoading && !isError && jobs.length === 0 && (
-            <Notice title={t('emptyFiltered')} hint={t('emptyFilteredHint')}>
-              {wilaya && filters.radius < 200 ? (
-                <Button variant="accent" onClick={() => setFilters({ ...filters, radius: 200 })}>
-                  {t('map.widen')}
-                </Button>
-              ) : (
-                <Button variant="panel" onClick={() => (setText(''), setFilters(NO_FILTERS))}>
-                  {t('showAll')}
-                </Button>
-              )}
-            </Notice>
+          {!isLoading && jobs.length === 0 && (
+            <div className="panel rounded-2xl py-16 text-center">
+              <p className="font-medium">{t('emptyFiltered')}</p>
+              <p className="text-sm text-muted mt-1">{t('emptyFilteredHint')}</p>
+            </div>
           )}
 
-          {jobs.map((j) => (
-            <JobCard key={j._id} job={j} saved={j.saved} />
-          ))}
+          <motion.div layout className="space-y-3">
+            {jobs.map((j) => (
+              <JobCard key={j._id} job={j} onClick={() => router.push(`/jobs/${j._id}`)} />
+            ))}
+          </motion.div>
 
           <div ref={sentinel} />
           {isFetchingNextPage && (
             <div className="grid place-items-center py-4">
               <Spinner size={18} />
             </div>
+          )}
+          {!hasNextPage && jobs.length > 0 && (
+            <p className="text-center text-2xs text-muted py-6">{t('endOfResults', { count: jobs.length })}</p>
           )}
         </div>
       </div>
@@ -272,32 +156,6 @@ function Jobs() {
           <JobFilters filters={filters} facets={facets} onChange={setFilters} />
         </div>
       </Sheet>
-    </div>
-  );
-}
-
-function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={cn(
-        'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
-        on ? 'border-fg bg-fg text-bg' : 'border-border-strong text-fg-soft hover:border-fg'
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
-function Notice({ title, hint, children }: { title: string; hint?: string; children?: React.ReactNode }) {
-  return (
-    <div className="rounded-lg border border-border bg-bg-elev px-6 py-14 text-center">
-      <p className="font-display text-3xl">{title}</p>
-      {hint && <p className="mt-2 text-muted">{hint}</p>}
-      <div className="mt-6">{children}</div>
     </div>
   );
 }

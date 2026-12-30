@@ -18,13 +18,11 @@ import {
   Flame,
   Map,
   Compass,
-  RectangleHorizontal,
   type LucideIcon
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
-import { Logo } from '@/components/brand/Plate';
 import { useOnboardingStore } from '@/stores/onboardingStore';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
@@ -67,7 +65,6 @@ const SECTIONS: NavSection[] = [
     items: [
       { href: '/bookmarks', key: 'bookmarks', icon: Bookmark },
       { href: '/stats', key: 'stats', icon: Trophy },
-      { href: '/plate', key: 'plate', icon: RectangleHorizontal },
       { href: '/profile', key: 'profile', icon: User }
     ]
   }
@@ -76,7 +73,7 @@ const SECTIONS: NavSection[] = [
 const itemClass = (active: boolean) =>
   cn(
     'flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors border',
-    active ? 'bg-plate border-plate text-plate-ink' : 'border-transparent text-muted hover:text-fg hover:bg-surface'
+    active ? 'bg-surface-2 border-border text-fg' : 'border-transparent text-muted hover:text-fg hover:bg-surface'
   );
 
 export function Sidebar() {
@@ -99,8 +96,9 @@ export function Sidebar() {
   return (
     <aside className="hidden lg:flex flex-col w-64 shrink-0 border-r border-border bg-bg sticky top-0 h-screen">
       <div className="p-5 pb-3">
-        <Link href="/" aria-label="WORK" className="mb-5 inline-flex px-2">
-          <Logo />
+        <Link href="/" className="flex items-center gap-2 mb-5 px-2 font-display text-lg tracking-tight">
+          <span className="inline-block size-6 rounded-sm bg-accent" aria-hidden />
+          WORK
         </Link>
 
         {me.data && (
@@ -114,21 +112,21 @@ export function Sidebar() {
               </span>
               {me.data.profile.streak.current > 0 && (
                 <span className="text-2xs text-warning flex items-center gap-0.5">
-                  <Flame size={12} /> {me.data.profile.streak.current}
+                  <Flame size={9} /> {me.data.profile.streak.current}
                 </span>
               )}
             </div>
             <div className="mt-1.5 h-1 bg-surface-2 rounded-sm overflow-hidden">
               <div className="h-full bg-accent" style={{ width: `${Math.round(me.data.level.progress * 100)}%` }} />
             </div>
-            <p className="mt-1 text-xs text-muted tabular-nums">{me.data.profile.totalXp.toLocaleString()} XP</p>
+            <p className="mt-1 text-[10px] text-muted tabular-nums">{me.data.profile.totalXp.toLocaleString()} XP</p>
           </Link>
         )}
       </div>
 
       <div className="px-5">
         <Link href="/ai" className={itemClass(isActive('/ai'))}>
-          <Sparkles size={17} className="shrink-0" />
+          <Sparkles size={17} className="shrink-0 text-accent" />
           <span className="font-medium">{t('ai')}</span>
         </Link>
       </div>
@@ -137,7 +135,9 @@ export function Sidebar() {
         {SECTIONS.map((section, si) => (
           <div key={si} className="flex flex-col gap-0.5">
             {section.labelKey && (
-              <p className="px-3 pt-1 pb-1 text-xs text-muted-2 select-none">{t(section.labelKey)}</p>
+              <p className="px-3 pt-1 pb-1 text-[10px] font-mono uppercase tracking-caps text-muted-2 select-none">
+                {t(section.labelKey)}
+              </p>
             )}
             {section.items.map(({ href, key, icon: Icon }) => {
               const active = isActive(href);

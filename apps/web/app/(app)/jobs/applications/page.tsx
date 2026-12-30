@@ -111,7 +111,12 @@ export default function ApplicationsPage() {
                       <div
                         className={cn('flex-1 h-1 rounded-full transition-colors', reached ? 'bg-accent' : 'bg-border')}
                       />
-                      <span className={cn('text-[10px] shrink-0', reached ? 'text-fg' : 'text-muted')}>
+                      <span
+                        className={cn(
+                          'text-[10px] uppercase tracking-caps shrink-0',
+                          reached ? 'text-fg' : 'text-muted'
+                        )}
+                      >
                         {t(`applicationStatus.${stage}`)}
                       </span>
                     </div>

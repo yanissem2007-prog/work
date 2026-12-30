@@ -42,7 +42,7 @@ const STEPS: StepId[] = [
   'mission'
 ];
 
-const accent = (chunks: React.ReactNode) => <span>{chunks}</span>;
+const accent = (chunks: React.ReactNode) => <span className="text-accent italic">{chunks}</span>;
 
 interface MissionItem {
   key: keyof MissionState;
@@ -181,7 +181,7 @@ export function Onboarding() {
                       <Bot size={14} className="text-accent-fg" />
                     </div>
                     <div>
-                      <p className="text-2xs text-accent flex items-center gap-1.5">
+                      <p className="text-2xs uppercase tracking-caps text-accent flex items-center gap-1.5">
                         <Sparkles size={10} /> WORK AI
                       </p>
                       <p className="text-sm mt-0.5">

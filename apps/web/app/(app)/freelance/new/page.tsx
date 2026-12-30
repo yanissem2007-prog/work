@@ -105,7 +105,7 @@ export default function NewGigPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <header>
-        <div className="inline-flex items-center gap-1.5 text-2xs px-3 py-1 rounded-pill bg-accent/10 text-accent">
+        <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Sparkles size={11} /> {t('new.eyebrow')}
         </div>
         <h1 className="mt-3 font-display text-4xl tracking-tightest">{t('new.title')}</h1>
@@ -196,7 +196,7 @@ export default function NewGigPage() {
               transition={{ delay: i * 0.05 }}
             >
               <Card variant="panel" className="space-y-3">
-                <p className="text-2xs capitalize text-accent">{t(`tiers.${p.tier}`)}</p>
+                <p className="text-2xs uppercase tracking-caps capitalize text-accent">{t(`tiers.${p.tier}`)}</p>
                 <Input
                   variant="panel"
                   size="sm"

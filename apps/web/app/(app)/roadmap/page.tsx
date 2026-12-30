@@ -69,13 +69,13 @@ export default function RoadmapHubPage() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl panel overflow-hidden p-8 sm:p-12"
       >
-        <div className="inline-flex items-center gap-1.5 text-2xs px-3 py-1 rounded-pill bg-accent/10 text-accent">
+        <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Map size={11} /> {t('badge')}
         </div>
         <h1 className="mt-4 font-display text-4xl md:text-5xl tracking-tightest max-w-2xl">
           {t('titleLead')}
           <br />
-          <span>{t('titleAccent')}</span>
+          <span className="text-accent italic">{t('titleAccent')}</span>
         </h1>
         <p className="mt-3 text-muted max-w-xl">{t('intro')}</p>
 

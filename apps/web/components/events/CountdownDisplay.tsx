@@ -14,11 +14,11 @@ export function CountdownDisplay({ startsAt, endsAt, size = 'md' }: Props) {
   const c = useCountdown(startsAt, endsAt);
 
   if (c.status === 'past') {
-    return <span className="text-2xs text-muted">{t('ended')}</span>;
+    return <span className="text-2xs uppercase tracking-caps text-muted">{t('ended')}</span>;
   }
   if (c.status === 'live') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-2xs text-danger">
+      <span className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps text-danger">
         <span className="size-2 rounded-full bg-danger animate-pulse" /> {t('liveNow')}
       </span>
     );
@@ -50,7 +50,7 @@ export function CountdownDisplay({ startsAt, endsAt, size = 'md' }: Props) {
           >
             {String(cell.value).padStart(2, '0')}
           </motion.div>
-          <p className="text-[10px] text-muted pb-1">{cell.label}</p>
+          <p className="text-[10px] uppercase tracking-caps text-muted pb-1">{cell.label}</p>
         </div>
       ))}
     </div>

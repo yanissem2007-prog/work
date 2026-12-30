@@ -53,7 +53,7 @@ export function WelcomeScene() {
         >
           <span className="font-display text-3xl tracking-tightest text-accent-fg">W</span>
         </motion.div>
-        <p className="text-white/90 text-2xs">{t('systemOnline')}</p>
+        <p className="text-white/90 text-2xs uppercase tracking-caps">{t('systemOnline')}</p>
       </motion.div>
       {Array.from({ length: 14 }).map((_, i) => (
         <motion.div

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentMission, AgentReadiness } from '@work/types';
-import { missionHref, weakestDimension, whyKey } from './brief';
+import { missionHref, ringStroke, weakestDimension, whyKey } from './brief';
 
 const mission = (over: Partial<AgentMission> = {}): AgentMission => ({
   id: 'createCv',
@@ -52,5 +52,18 @@ describe('missionHref', () => {
     expect(missionHref(mission({ id: 'learnGap', href: '/ai' }), 'Plan for docker & k8s?')).toBe(
       '/ai?ask=Plan%20for%20docker%20%26%20k8s%3F'
     );
+  });
+});
+
+describe('ringStroke', () => {
+  it('leaves the ring empty at 0 and full at 100', () => {
+    const r = 10;
+    const c = 2 * Math.PI * r;
+    expect(ringStroke(0, r).dashoffset).toBeCloseTo(c);
+    expect(ringStroke(100, r).dashoffset).toBeCloseTo(0);
+  });
+
+  it('clamps out-of-range scores', () => {
+    expect(ringStroke(140, 10).dashoffset).toBeCloseTo(0);
   });
 });

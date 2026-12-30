@@ -132,7 +132,7 @@ function VerifyInner() {
               <ShieldCheck size={16} className="text-accent-fg" />
             </div>
             <div>
-              <p className="text-2xs text-accent">{t('otp.eyebrow')}</p>
+              <p className="text-2xs uppercase tracking-caps text-accent">{t('otp.eyebrow')}</p>
               <h1 className="font-display text-2xl tracking-tighter">{t('checkInbox')}</h1>
             </div>
           </div>

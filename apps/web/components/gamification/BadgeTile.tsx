@@ -66,7 +66,7 @@ export function BadgeTile({ name, description, icon, rarity, owned }: Props) {
       </div>
       <p className="mt-3 text-sm font-medium">{name}</p>
       <p className="mt-0.5 text-2xs text-muted line-clamp-2 min-h-[1.6em]">{description}</p>
-      <p className="mt-2 text-[10px]" style={{ color: owned ? tone : 'var(--muted)' }}>
+      <p className="mt-2 text-[10px] uppercase tracking-caps" style={{ color: owned ? tone : 'var(--muted)' }}>
         {t(`rarity.${rarity}`)}
       </p>
     </div>

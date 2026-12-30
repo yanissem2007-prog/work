@@ -134,7 +134,7 @@ export function GithubConnectModal({ open, onOpenChange, projectId }: Props) {
 
               {meta.readmeExcerpt && (
                 <div className="mt-3 rounded-xl bg-surface p-3 border border-border">
-                  <p className="text-2xs text-muted mb-1.5">{t('readmeExcerpt')}</p>
+                  <p className="text-2xs uppercase tracking-caps text-muted mb-1.5">{t('readmeExcerpt')}</p>
                   <p className="text-xs text-fg-soft line-clamp-6 whitespace-pre-wrap">{meta.readmeExcerpt}</p>
                 </div>
               )}

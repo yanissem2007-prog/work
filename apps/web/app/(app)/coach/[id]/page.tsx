@@ -295,7 +295,7 @@ function CheckInForm({ sessionId, onPosted }: { sessionId: string; onPosted: () 
           animate={{ opacity: 1, y: 0 }}
           className="mt-3 rounded-xl bg-accent/10 border border-accent/30 p-3"
         >
-          <p className="text-2xs text-accent mb-1 flex items-center gap-1">
+          <p className="text-2xs uppercase tracking-caps text-accent mb-1 flex items-center gap-1">
             <MessageCircleHeart size={11} /> {t('coachLabel')}
           </p>
           <p className="text-sm text-fg-soft">{insight}</p>

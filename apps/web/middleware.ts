@@ -3,10 +3,7 @@ import { LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE, type Locale } from '@/i18n/conf
 
 const PROTECTED = [
   '/feed',
-  '/jobs/new',
-  '/jobs/manage',
-  '/jobs/saved',
-  '/jobs/applications',
+  '/jobs',
   '/messages',
   '/communities',
   '/ai',
@@ -18,15 +15,13 @@ const PROTECTED = [
   '/matches',
   '/coach',
   '/projects',
+  '/cv-analyzer',
+  '/interview',
   '/roadmap',
   '/trending',
   '/events',
   '/freelance',
-  '/stats',
-  '/bookmarks',
-  '/friends',
-  '/search',
-  '/plate'
+  '/stats'
 ];
 const AUTH_ONLY = ['/login', '/register'];
 
@@ -50,11 +45,10 @@ export function middleware(req: NextRequest) {
   const hasSession = req.cookies.has('work_auth') || req.cookies.has('work_rt');
 
   // Auth gates
-  if (PROTECTED.some((p) => pathname === p || pathname.startsWith(`${p}/`)) && !hasSession) {
+  if (PROTECTED.some((p) => pathname.startsWith(p)) && !hasSession) {
     const url = req.nextUrl.clone();
     url.pathname = '/login';
-    url.search = '';
-    url.searchParams.set('next', pathname + req.nextUrl.search);
+    url.searchParams.set('next', pathname);
     return NextResponse.redirect(url);
   }
   if (AUTH_ONLY.some((p) => pathname.startsWith(p)) && hasSession) {

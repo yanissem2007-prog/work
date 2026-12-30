@@ -26,14 +26,11 @@ import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
 import { useSalaryFormatter } from '@/components/jobs/JobCard';
 import { ApplyDrawer } from '@/components/jobs/ApplyDrawer';
-import { Plate } from '@/components/brand/Plate';
-import { useHomeWilaya } from '@/hooks/useHomeWilaya';
-import { distanceKm, wilayaFromLocation } from '@/lib/wilayas';
+import { MatchRing } from '@/components/match/MatchRing';
 import { formatRelative } from '@/lib/utils';
 
 export default function JobDetailPage() {
   const t = useTranslations('jobs');
-  const home = useHomeWilaya();
   const formatSalary = useSalaryFormatter();
   const { id } = useParams();
   const { user } = useAuth();
@@ -69,8 +66,6 @@ export default function JobDetailPage() {
   if (!job) return <p className="text-muted">{t('notFound')}</p>;
 
   const isRecruiter = user?.id === job.recruiterId;
-  const place = job.remote ? null : wilayaFromLocation(job.location);
-  const km = home && place ? distanceKm(home, place) : null;
 
   return (
     <div className="space-y-6">
@@ -103,7 +98,7 @@ export default function JobDetailPage() {
                 {t('applicants', { count: job.applicantsCount ?? 0 })}
               </Badge>
             </div>
-            <h1 className="font-display text-[length:clamp(2.6rem,5.5vw,5rem)] leading-[0.92]">{job.title}</h1>
+            <h1 className="font-display text-3xl tracking-tighter">{job.title}</h1>
             <div className="mt-3 flex flex-wrap gap-3 text-sm text-muted">
               <span className="flex items-center gap-1">
                 {job.remote ? (
@@ -122,7 +117,6 @@ export default function JobDetailPage() {
               <span className="flex items-center gap-1">
                 <GraduationCap size={14} /> {t(`levels.${job.experienceLevel}`)}
               </span>
-              {!!km && <span className="font-semibold text-fg">{t('distance', { km })}</span>}
               <span>· {t('posted', { time: formatRelative(job.createdAt) })}</span>
             </div>
             {(job.salaryMin || job.salaryMax) && (
@@ -132,10 +126,8 @@ export default function JobDetailPage() {
 
           {matchScore && (
             <div className="hidden sm:flex flex-col items-center gap-1 shrink-0">
-              <Plate size="lg" tone="ink">
-                {matchScore.match}%
-              </Plate>
-              <p className="text-2xs text-muted">{t('yourMatch')}</p>
+              <MatchRing value={matchScore.match} size={96} />
+              <p className="text-2xs uppercase tracking-caps text-muted">{t('yourMatch')}</p>
             </div>
           )}
 

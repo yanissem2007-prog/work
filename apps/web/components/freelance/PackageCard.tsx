@@ -50,7 +50,7 @@ export function PackageCard({ pkg, selected, onSelect, onBuy, busy }: Props) {
           style={{ background: `radial-gradient(circle, ${tone}, transparent 60%)` }}
         />
       )}
-      <p className="text-2xs capitalize" style={{ color: tone }}>
+      <p className="text-2xs uppercase tracking-caps capitalize" style={{ color: tone }}>
         {t(`tiers.${pkg.tier}`)}
       </p>
       <p className="mt-1 font-medium leading-tight">{pkg.title}</p>

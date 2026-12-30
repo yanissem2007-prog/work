@@ -5,7 +5,6 @@ import { MotionConfig } from 'framer-motion';
 import { useState } from 'react';
 import { SocketProvider } from './SocketProvider';
 import { CommandPalette } from '@/components/ui/CommandPalette';
-import { ServerWaking } from '@/components/layout/ServerWaking';
 import { Toaster } from 'sonner';
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -21,7 +20,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <SocketProvider>
           {/* Calm UI by design: Framer keeps only opacity changes, no sliding. */}
           <MotionConfig reducedMotion="always">
-            <ServerWaking />
             {children}
             <CommandPalette />
             <Toaster theme="system" richColors position="bottom-right" />

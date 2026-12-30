@@ -25,8 +25,7 @@
     "sectionNetwork": "Réseau",
     "sectionYou": "Vous",
     "level": "Niveau {level}",
-    "replayTour": "Revoir la visite",
-    "plate": "Ma plaque"
+    "replayTour": "Revoir la visite"
   },
   "common": {
     "save": "Enregistrer",
@@ -114,8 +113,7 @@
       "createMyAccount": "Créer mon compte",
       "doneTitle": "C’est fait.",
       "doneSubtitle": "Nous avons envoyé un lien de vérification à <strong>{email}</strong>.",
-      "genericError": "Une erreur est survenue",
-      "getPlate": "Retirer ma plaque"
+      "genericError": "Une erreur est survenue"
     },
     "validation": {
       "tooShort": "Trop court",
@@ -254,14 +252,14 @@
       "identityHeadline": "Ingénieur senior · Alger",
       "cvScore": "Score IA de votre CV : <b>{score}</b>",
       "portfolioAttached": "Portfolio joint",
-      "match": "{percent} % de correspondance",
+      "match": "{percent} % de correspondance",
       "liveRoles": "Offres en ligne",
       "authorTime": "{name} · {hours} h",
       "socialPost": "Notre onboarding natif IA est en ligne aujourd'hui. 🚀",
       "newFollowers": "{count, plural, one {+# nouvel abonné} other {+# nouveaux abonnés}}",
       "communityMeta": "salons · membres",
       "aiPrompt": "Propose-moi 5 offres adaptées à mes compétences.",
-      "aiReply": "12 trouvées — les 3 premières correspondent à 92 % à votre profil.",
+      "aiReply": "12 trouvées — les 3 premières correspondent à 92 % à votre profil.",
       "recruiterMessage": "Bonjour Sara — disponible cette semaine ?",
       "you": "Vous",
       "replyThursday": "Jeudi à 15 h ?",
@@ -302,7 +300,7 @@
     "following": "Abonnements",
     "newPosts": "{count, plural, =1 {1 nouvelle publication} other {# nouvelles publications}}",
     "caughtUp": "{count, plural, =1 {Vous êtes à jour · 1 publication} other {Vous êtes à jour · # publications}}",
-    "trendingSubtitle": "Les plus demandées dans les offres",
+    "trendingSubtitle": "Ce dont tout le monde parle",
     "suggested": "Suggestions pour vous",
     "composer": {
       "posted": "Publié sur votre réseau",
@@ -345,8 +343,7 @@
       "notFound": "Publication introuvable",
       "notFoundHint": "Elle a peut-être été supprimée ou rendue privée.",
       "backHome": "Retour à l'accueil"
-    },
-    "skillJobs": "{count, plural, =1 {1 offre} other {# offres}}"
+    }
   },
   "jobs": {
     "title": "Emplois",
@@ -471,33 +468,7 @@
     "applicationsSubtitle": "Suivez chaque poste auquel vous avez postulé.",
     "applicationsEmpty": "Aucune candidature pour le moment.",
     "jobFallback": "Offre",
-    "appliedAgo": "Candidature {time}",
-    "distance": "à {km} km de chez vous",
-    "loadFailed": "Les offres n'ont pas pu être chargées",
-    "retry": "Réessayer",
-    "showAll": "Voir toutes les offres",
-    "map": {
-      "toggle": "Carte",
-      "label": "Filtrer par wilaya",
-      "hint": "Touchez une wilaya pour voir ses offres. En jaune, celles qui recrutent.",
-      "around": "Autour de {wilaya} :",
-      "only": "La wilaya seule",
-      "km": "{km} km",
-      "all": "Toute l'Algérie",
-      "widen": "Chercher à 200 km",
-      "median": "Salaire médian par mois"
-    },
-    "sort": {
-      "recent": "Plus récentes",
-      "salary": "Mieux payées"
-    },
-    "watch": {
-      "off": "Me prévenir",
-      "on": "Alerte active",
-      "added": "Vous serez prévenu des prochaines offres à {wilaya}.",
-      "removed": "Alerte arrêtée pour {wilaya}.",
-      "failed": "L'alerte n'a pas pu être modifiée."
-    }
+    "appliedAgo": "Candidature {time}"
   },
   "communities": {
     "title": "Communautés",
@@ -594,7 +565,7 @@
     "stop": "Arrêter",
     "send": "Envoyer",
     "disclaimer": "WORK AI peut faire des erreurs. Vérifiez les informations importantes.",
-    "streamError": "Une erreur est survenue. Réessayez.",
+    "streamError": "Une erreur est survenue. Réessaie.",
     "openFullPage": "Ouvrir en pleine page",
     "close": "Fermer",
     "openAssistant": "Ouvrir WORK AI",
@@ -794,88 +765,156 @@
       "home": "Accueil"
     },
     "notFound": {
-      "title": "Cette page n'existe pas.",
+      "title": "Perdu dans l’<em>espace</em>.",
+      "body": "Cette page n’existe pas — pas encore.",
       "cta": "Retour à l’accueil"
     }
   },
   "landing": {
     "nav": {
+      "platform": "Plateforme",
+      "algeria": "Algérie",
       "jobs": "Offres",
-      "score": "Votre score",
-      "tools": "Outils",
       "signIn": "Se connecter",
-      "join": "Créer un compte",
-      "plate": "Votre plaque"
+      "join": "Rejoindre"
     },
     "hero": {
-      "title": "<line>Choisissez votre wilaya.</line><line>Voyez qui recrute.</line>",
-      "board": "Choisir une wilaya",
-      "jobs": "{count, plural, =0 {aucune offre} =1 {1 offre} other {# offres}}",
-      "total": "{count, plural, =1 {1 offre ouverte} other {# offres ouvertes}} en Algérie",
-      "subtitle": "Les offres près de chez vous, un CV propre et un plan pour décrocher le poste. Gratuit pour les candidats."
+      "eyebrow": "Le système d'exploitation de ta carrière",
+      "subtitle": "Le recrutement, un réseau professionnel, un écosystème étudiant et un mentor IA — réunis dans un seul espace. Conçu à Alger, pour l'Algérie.",
+      "ctaPrimary": "Commencer gratuitement",
+      "ctaSecondary": "Voir les offres",
+      "searchPlaceholder": "Rechercher…",
+      "card": {
+        "name": "Sara Bouali",
+        "role": "Designer Produit · 2h",
+        "post": "Nouveau parcours d'inscription livré — activation +38 %. On recrute 2 ingénieurs à Alger. 🚀",
+        "jobTitle": "Développeur Full-Stack",
+        "location": "Alger · Hybride"
+      },
+      "title": "Là où <em>les carrières</em> prennent forme."
     },
-    "score": {
-      "title": "Prêt à postuler ?",
-      "body": "WORK vous note sur 100 et vous dit quoi faire ensuite. Le calcul est public : cochez ce que vous avez déjà et regardez votre score.",
-      "legend": "Ce que j'ai déjà",
-      "steps": {
-        "profile": "Un profil complet, email vérifié",
-        "cv": "Un CV à jour",
-        "roadmap": "Mon plan de formation terminé",
-        "match": "Une offre qui me correspond à 90 %",
-        "apply": "5 candidatures en cours",
-        "interview": "Un entretien prévu"
-      }
-    },
-    "tools": {
-      "title": "Du CV à la première journée de travail",
+    "capabilities": {
+      "label": "La plateforme",
+      "titleLine1": "Un seul espace.",
+      "titleAccent": "Tout",
+      "titleLine2": "ce dont ta carrière a besoin.",
       "items": {
         "jobs": {
-          "t": "Des offres triées pour vous",
-          "d": "Chaque offre reçoit un pourcentage selon vos compétences, votre niveau et votre ville. Vous voyez ce qui vous manque avant de postuler."
+          "t": "Les offres viennent à toi",
+          "d": "L'IA classe les offres partout en Algérie selon tes compétences, ton salaire et tes ambitions. Candidature en un clic, suivie de bout en bout."
         },
-        "cv": {
-          "t": "Un CV en ligne",
-          "d": "Remplissez les sections, choisissez un modèle, partagez le lien ou imprimez. Vous pouvez en garder plusieurs, un par type de poste."
-        },
-        "coach": {
-          "t": "Un plan semaine par semaine",
-          "d": "Donnez votre objectif et une date. Le coach découpe le chemin en étapes et l'ajuste quand vous prenez du retard."
+        "feed": {
+          "t": "Un fil qui a du fond",
+          "d": "Publie, suis, commente, partage. La substance professionnelle, sans le bruit."
         },
         "communities": {
-          "t": "Des gens du métier",
-          "d": "Des salons par domaine et par université, pour poser une question ou entendre parler d'un poste avant tout le monde."
+          "t": "Les communautés, repensées",
+          "d": "Des espaces par domaine et par université — salons, rôles, événements, discussion en temps réel."
+        },
+        "ai": {
+          "t": "Ton mentor carrière IA",
+          "d": "Coach, créateur de CV, feuilles de route, idées de projets. Disponible en continu, toujours personnalisé."
         }
       }
     },
+    "algeria": {
+      "label": "Conçu en Algérie",
+      "titlePre": "Un réseau pour les talents",
+      "titleAccent": "algériens",
+      "titlePost": ".",
+      "body": "D'Alger à Tamanrasset — étudiants, freelances, ingénieurs et porteurs de projet sur une même plateforme. Des opportunités locales, des standards internationaux.",
+      "stats": {
+        "wilayas": "wilayas couvertes",
+        "regions": "régions : Centre, Est, Ouest, Sud",
+        "languages": "langues, arabe de droite à gauche inclus"
+      }
+    },
+    "jobs": {
+      "label": "Tendances cette semaine",
+      "titlePre": "Des offres classées",
+      "titleAccent": "pour toi",
+      "all": "Toutes les offres",
+      "salaryUnit": "DA/mois",
+      "remote": "Télétravail",
+      "items": {
+        "fullstack": {
+          "title": "Développeur Full-Stack",
+          "loc": "Alger · Hybride"
+        },
+        "data": {
+          "title": "Ingénieur Data",
+          "loc": "Alger"
+        },
+        "design": {
+          "title": "Designer Produit",
+          "loc": "Télétravail · Algérie"
+        },
+        "devops": {
+          "title": "Ingénieur DevOps",
+          "loc": "Hassi Messaoud"
+        },
+        "mobile": {
+          "title": "Développeur Mobile",
+          "loc": "Oran"
+        }
+      },
+      "wilayaLabel": "Wilaya"
+    },
+    "metrics": {
+      "wilayas": "wilayas couvertes",
+      "languages": "langues d'interface, dont l'arabe",
+      "price": "pour les candidats, toujours",
+      "mentor": "agent carrière"
+    },
+    "closing": {
+      "label": "Commencer",
+      "titlePre": "Le travail de",
+      "titleAccent": "ta vie",
+      "titlePost": "commence ici.",
+      "ctaPrimary": "Créer mon compte",
+      "ctaSecondary": "Se connecter"
+    },
     "footer": {
-      "tagline": "WORK, la plateforme carrière pour l'Algérie. Disponible en français, arabe, anglais, espagnol et allemand."
+      "tagline": "Le système d'exploitation de carrière de la nouvelle génération. Conçu à Alger.",
+      "product": "Produit",
+      "company": "Entreprise",
+      "resources": "Ressources",
+      "legal": "Légal",
+      "links": {
+        "jobs": "Offres",
+        "feed": "Fil",
+        "communities": "Communautés",
+        "ai": "Studio IA",
+        "cv": "Créateur de CV",
+        "about": "À propos",
+        "careers": "Carrières",
+        "press": "Presse",
+        "brand": "Marque",
+        "help": "Aide",
+        "blog": "Blog",
+        "api": "API",
+        "status": "Statut",
+        "privacy": "Confidentialité",
+        "terms": "Conditions",
+        "security": "Sécurité"
+      },
+      "rights": "Tous droits réservés.",
+      "crafted": "Conçu à Alger 🇩🇿"
     },
-    "board": {
-      "median": "Salaire médian : {amount} DA par mois",
-      "empty": "Pas d'offre à {wilaya} aujourd'hui.",
-      "nearest": "Au plus près :",
-      "km": "{km} km",
-      "all": "Les offres à {wilaya}",
-      "watch": "Me prévenir pour {wilaya}",
-      "demo": "Site de démonstration : ces offres sont des exemples."
-    },
-    "plate": {
-      "title": "Votre plaque vous attend",
-      "body": "À l'inscription, vous recevez votre numéro : un rang, l'année, et votre wilaya ({wilaya}). Il est unique, il s'affiche sur votre profil et il se partage.",
-      "cta": "Obtenir ma plaque"
+    "companies": {
+      "label": "Ils recrutent sur WORK"
     }
   },
   "agent": {
     "eyebrow": "Agent carrière",
-    "greeting": "Bonjour {name}.",
+    "greeting": "Salut {name}.",
     "headline": {
-      "foundation": "Posons les fondations.",
-      "building": "Vous prenez de l'élan.",
-      "ready": "Vous pouvez y aller.",
-      "standout": "Vous sortez du lot."
+      "foundation": "Posons tes fondations.",
+      "building": "Tu prends de l'élan.",
+      "ready": "Tu es prêt·e. À toi de jouer.",
+      "standout": "Tu sors du lot. Reste affûté·e."
     },
-    "hiringHeadline": "Votre bureau de recrutement.",
+    "hiringHeadline": "Ton bureau de recrutement.",
     "readiness": "Préparation",
     "tiers": {
       "foundation": "Fondations",
@@ -889,19 +928,19 @@
       "market": "Adéquation marché",
       "momentum": "Dynamique"
     },
-    "weakest": "Ce qui vous freine",
+    "weakest": "Ce qui te freine",
     "nextMove": "Prochaine action",
     "queue": "Ensuite",
     "impact": "+{n} pts",
     "urgent": "Maintenant",
     "go": "Y aller",
-    "allClear": "Rien d'urgent. Tout est en ordre.",
+    "allClear": "Rien d'urgent. Tu maîtrises.",
     "market": {
       "title": "Signal marché",
       "topMatch": "Meilleur match",
       "strong": "{n, plural, =0 {Pas encore de match fort} =1 {1 match fort} other {# matchs forts}}",
-      "gap": "{skill} est demandé dans {share} % des postes qui vous correspondent le mieux.",
-      "noGap": "Vos compétences couvrent les postes qui vous correspondent.",
+      "gap": "{skill} est demandé dans {share} % des postes qui te correspondent le mieux.",
+      "noGap": "Tes compétences couvrent les postes qui te correspondent.",
       "empty": "Pas encore d'offres à analyser."
     },
     "pipeline": {
@@ -922,65 +961,65 @@
     "askPrompt": "Mon score de préparation est de {score}/100 ({tier}). Mon point faible : {weakest}. Sur quoi me concentrer cette semaine ?",
     "askHiring": "J'ai {open} postes ouverts et {review} candidatures à examiner. Comment recruter plus vite cette semaine ?",
     "network": "Fil du réseau",
-    "error": "Impossible de charger votre bilan.",
+    "error": "Impossible de charger ton briefing.",
     "retry": "Réessayer",
     "missions": {
       "verifyEmail": {
-        "title": "Vérifiez votre email",
+        "title": "Vérifie ton email",
         "why": "Les recruteurs ne font confiance qu’aux profils vérifiés."
       },
       "completeProfile": {
-        "title": "Complétez votre profil",
-        "why": "{missing, plural, =1 {1 section manquante} other {# sections manquantes}}. Les recruteurs ignorent les profils inachevés."
+        "title": "Complète ton profil",
+        "why": "{missing, plural, =1 {1 section manquante} other {# sections manquantes}} — les recruteurs ignorent les profils inachevés."
       },
       "addSkills": {
-        "title": "Ajoutez vos compétences",
-        "why": "Le matching repose sur vos compétences. Vous en listez {count} sur les 8 recommandées."
+        "title": "Ajoute tes compétences",
+        "why": "Le matching repose sur tes compétences. Tu en listes {count} sur les 8 recommandées."
       },
       "createCv": {
-        "title": "Créez votre CV",
-        "why": "Pas encore de CV. C'est la première chose qu'un recruteur ouvre."
+        "title": "Crée ton CV",
+        "why": "Pas encore de CV — c'est la première chose qu'un recruteur ouvre."
       },
       "refreshCv": {
-        "title": "Mettez votre CV à jour",
+        "title": "Mets ton CV à jour",
         "why": "Dernière modification il y a {days} jours."
       },
       "learnGap": {
-        "title": "Apprenez {skill}",
-        "why": "Demandé dans {share} % des postes qui vous correspondent le mieux.",
+        "title": "Apprends {skill}",
+        "why": "Demandé dans {share} % des postes qui te correspondent le mieux.",
         "ask": "Fais-moi un plan de 4 semaines pour apprendre {skill}, avec des ressources gratuites et un projet pour mon portfolio."
       },
       "applyTopMatch": {
-        "title": "Postulez à votre meilleur match",
-        "why": "Un poste à {match} % de correspondance est ouvert."
+        "title": "Postule à ton meilleur match",
+        "why": "Un poste à {match} % de correspondance est ouvert."
       },
       "followUp": {
-        "title": "{count, plural, =1 {Relancez 1 candidature} other {Relancez # candidatures}}",
+        "title": "{count, plural, =1 {Relance 1 candidature} other {Relance # candidatures}}",
         "why": "Aucun mouvement depuis plus de 10 jours. Un message court en relance la plupart."
       },
       "prepInterview": {
-        "title": "Préparez votre entretien",
+        "title": "Prépare ton entretien",
         "why": "{count, plural, =1 {1 candidature est passée} other {# candidatures sont passées}} à l'étape entretien.",
         "ask": "J'ai un entretien d'embauche bientôt. Donne-moi les questions probables et aide-moi à préparer de bonnes réponses."
       },
       "startRoadmap": {
-        "title": "Lancez une feuille de route",
-        "why": "Un plan transforme vos lacunes en progrès hebdomadaires."
+        "title": "Lance une feuille de route",
+        "why": "Un plan transforme tes lacunes en progrès hebdomadaires."
       },
       "linkCompany": {
-        "title": "Créez la page de votre entreprise",
+        "title": "Crée la page de ton entreprise",
         "why": "Chaque offre publiée y est rattachée."
       },
       "postJob": {
-        "title": "Publiez votre première offre",
+        "title": "Publie ta première offre",
         "why": "Les candidats des 58 wilayas sont matchés automatiquement."
       },
       "reviewApplicants": {
-        "title": "{count, plural, =1 {Examinez 1 candidature} other {Examinez # candidatures}}",
+        "title": "{count, plural, =1 {Examine 1 candidature} other {Examine # candidatures}}",
         "why": "Répondre vite, c’est décrocher les meilleurs profils."
       },
       "publishDrafts": {
-        "title": "{count, plural, =1 {Publiez 1 brouillon} other {Publiez # brouillons}}",
+        "title": "{count, plural, =1 {Publie 1 brouillon} other {Publie # brouillons}}",
         "why": "Un brouillon n'atteint personne."
       }
     }
@@ -1085,9 +1124,7 @@
     "you": "Vous",
     "user": "Utilisateur",
     "ai": "IA",
-    "getPro": "Passer à Pro",
-    "waking": "Le serveur se réveille. Le premier chargement peut prendre une minute.",
-    "signIn": "Se connecter"
+    "getPro": "Passer à Pro"
   },
   "companies": {
     "writeReview": "Rédiger un avis",
@@ -1110,7 +1147,7 @@
     "noOpenRoles": "Aucun poste ouvert pour le moment.",
     "overall": "Note globale",
     "reviewsCount": "{count, plural, =0 {Aucun avis} one {# avis} other {# avis}}",
-    "recommendPct": "{pct} % recommandent",
+    "recommendPct": "{pct} % recommandent",
     "stars": "Étoiles",
     "reviewsEmpty": "Soyez le premier à partager votre expérience."
   },
@@ -1273,7 +1310,7 @@
     "allSessions": "Toutes les sessions",
     "focusCoach": "Coach {focus}",
     "progress": "Progression",
-    "progressValue": "<strong>{done}</strong> / {total} · {pct} %",
+    "progressValue": "<strong>{done}</strong> / {total} · {pct} %",
     "plan": "Plan",
     "due": "Échéance {when}",
     "aiInsights": "Analyses IA",
@@ -1319,7 +1356,7 @@
     "roadmapBadge": "Roadmap",
     "weeks": "{count, plural, one {# semaine} other {# semaines}}",
     "progress": "Progression",
-    "progressValue": "{done} / {total} étapes · {pct} %",
+    "progressValue": "{done} / {total} étapes · {pct} %",
     "careerPaths": "Carrières accessibles",
     "finalProject": "Projet final",
     "phaseLabel": "Phase {number} · {weeks, plural, one {# semaine} other {# semaines}}"
@@ -1450,6 +1487,20 @@
       "website": "Site web",
       "skillPlaceholder": "Saisissez une compétence, puis Entrée",
       "aiSkills": "Compétences suggérées par l'IA"
+    }
+  },
+  "map": {
+    "ariaLabel": "Villes algériennes sur WORK",
+    "cities": {
+      "alger": "Alger",
+      "oran": "Oran",
+      "constantine": "Constantine",
+      "annaba": "Annaba",
+      "tlemcen": "Tlemcen",
+      "setif": "Sétif",
+      "bechar": "Béchar",
+      "ouargla": "Ouargla",
+      "tamanrasset": "Tamanrasset"
     }
   },
   "badges": {
@@ -1857,8 +1908,7 @@
       "openMessages": "Ouvrir les messages"
     },
     "oauthButtons": {
-      "continueWith": "Continuer avec {provider}",
-      "or": "ou"
+      "continueWith": "Continuer avec {provider}"
     },
     "levelBar": {
       "level": "Niv. {level}",
@@ -1890,27 +1940,6 @@
     },
     "cvTemplate": {
       "yourName": "Votre nom"
-    }
-  },
-  "plate": {
-    "mine": "Votre plaque",
-    "claimTitle": "Retirez votre plaque",
-    "claimBody": "Comme sur une voiture : un numéro d'ordre, l'année, puis la wilaya. Elle apparaît sur votre profil et vous pouvez la partager.",
-    "claim": "Retirer ma plaque pour {wilaya}",
-    "permanent": "Une plaque ne change plus une fois délivrée.",
-    "choose": "Choisir la wilaya de la plaque",
-    "download": "Télécharger l'image",
-    "share": "Copier le lien",
-    "copied": "Lien copié.",
-    "copyFailed": "Le lien n'a pas pu être copié.",
-    "drawFailed": "L'image n'a pas pu être créée.",
-    "failed": "La plaque n'a pas pu être délivrée.",
-    "seeProfile": "Voir le profil",
-    "getMine": "Obtenir la mienne",
-    "legend": {
-      "serial": "Votre rang à {wilaya} cette année-là",
-      "series": "1 pour une voiture particulière, puis l'année {year}",
-      "wilaya": "{wilaya}"
     }
   }
 }

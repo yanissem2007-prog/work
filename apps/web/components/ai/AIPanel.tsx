@@ -134,7 +134,7 @@ export function AIPanel({ open, onOpenChange }: Props) {
                   >
                     <h2 className="font-display text-2xl tracking-tighter">
                       {t.rich('panelEmptyTitle', {
-                        accent: (chunks) => <span>{chunks}</span>
+                        accent: (chunks) => <span className="text-accent italic">{chunks}</span>
                       })}
                     </h2>
                     <p className="text-xs text-muted mt-1">{t('panelEmptyBody')}</p>

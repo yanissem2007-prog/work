@@ -22,11 +22,6 @@ export default function MessagesPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [groupOpen, setGroupOpen] = useState(false);
 
-  // A profile's "Message" button lands here with ?room=<id>.
-  useEffect(() => {
-    setActiveId(new URLSearchParams(window.location.search).get('room'));
-  }, []);
-
   const { data: rooms = [] } = useQuery<ConversationRoom[]>({
     queryKey: ['rooms'],
     queryFn: async () => (await api.get('/chat/rooms')).data.data

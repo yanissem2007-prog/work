@@ -25,5 +25,5 @@ export async function login(page: Page, email: string) {
   await page.getByRole('button', { name: /sign in/i }).click();
   // Wait for the post-login redirect to land so it can't override the next goto().
   await expect(page).toHaveURL(/\/home/);
-  await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(/hello/i);
+  await expect(page.getByText(/career agent/i).first()).toBeVisible();
 }

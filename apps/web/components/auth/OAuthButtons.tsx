@@ -1,42 +1,25 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/Button';
-import { api } from '@/lib/api';
 import { API_URL } from '@/lib/apiUrl';
+
+const API = API_URL;
 
 export function OAuthButtons({ label }: { label?: string }) {
   const t = useTranslations('ui.oauthButtons');
   const text = (provider: string) => (label ? `${label} ${provider}` : t('continueWith', { provider }));
-  const { data } = useQuery<{ google: boolean; github: boolean }>({
-    queryKey: ['auth', 'providers'],
-    queryFn: async () => (await api.get('/auth/providers')).data.data,
-    staleTime: Infinity
-  });
-  // Only offer what the server can actually complete.
-  if (!data?.google && !data?.github) return null;
-
   return (
-    <div className="mt-6 space-y-4">
-      <p className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-        {t('or')}
-      </p>
-      <div className="grid gap-2 sm:grid-flow-col sm:auto-cols-fr">
-        {data.google && (
-          <Button variant="panel" asChild>
-            <a href={`${API_URL}/auth/oauth/google`}>
-              <GoogleIcon /> {text('Google')}
-            </a>
-          </Button>
-        )}
-        {data.github && (
-          <Button variant="panel" asChild>
-            <a href={`${API_URL}/auth/oauth/github`}>
-              <GitHubIcon /> {text('GitHub')}
-            </a>
-          </Button>
-        )}
-      </div>
+    <div className="grid grid-cols-2 gap-2">
+      <Button variant="panel" asChild>
+        <a href={`${API}/auth/oauth/google`}>
+          <GoogleIcon /> {text('Google')}
+        </a>
+      </Button>
+      <Button variant="panel" asChild>
+        <a href={`${API}/auth/oauth/github`}>
+          <GitHubIcon /> {text('GitHub')}
+        </a>
+      </Button>
     </div>
   );
 }

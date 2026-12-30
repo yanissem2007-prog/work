@@ -70,7 +70,7 @@ export default function LoginPage() {
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className="w-full max-w-md"
     >
-      <div>
+      <div className="panel rounded-3xl p-7 sm:p-9">
         <h1 className="font-display text-3xl tracking-tighter">{t('login.title')}</h1>
         <p className="mt-2 text-sm text-muted">{t('login.subtitle')}</p>
 
@@ -102,7 +102,12 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <OAuthButtons />
+        <div className="mt-6 flex items-center gap-3 text-2xs uppercase tracking-caps text-muted">
+          <span className="flex-1 h-px bg-border" /> {t('or')} <span className="flex-1 h-px bg-border" />
+        </div>
+        <div className="mt-4">
+          <OAuthButtons />
+        </div>
 
         <p className="mt-7 text-center text-xs text-muted">
           {t('noAccount')}{' '}
