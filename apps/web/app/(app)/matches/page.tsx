@@ -66,7 +66,7 @@ export default function MatchesPage() {
         <div className="grid grid-cols-3 gap-3">
           <Stat icon={TrendingUp} label={t('stats.average')} value={`${avg}%`} tone="var(--accent)" />
           <Stat icon={Sparkles} label={t('stats.topTier')} value={`${topTier}`} tone="var(--success)" />
-          <Stat icon={Briefcase} label={t('stats.ranked')} value={`${data.length}`} tone="var(--stamp)" />
+          <Stat icon={Briefcase} label={t('stats.ranked')} value={`${data.length}`} tone="var(--blue)" />
         </div>
       )}
 

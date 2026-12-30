@@ -1,3 +1,6 @@
+/** Theme colour that still accepts an opacity, as in `bg-accent/10`. */
+const token = (name) => `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
@@ -14,27 +17,25 @@ module.exports = {
     },
     extend: {
       colors: {
-        bg: 'var(--bg)',
-        'bg-elev': 'var(--bg-elev)',
-        fg: 'var(--fg)',
-        'fg-soft': 'var(--fg-soft)',
-        muted: 'var(--muted)',
-        'muted-2': 'var(--muted-2)',
-        surface: 'var(--surface)',
-        'surface-2': 'var(--surface-2)',
-        border: 'var(--border)',
-        'border-strong': 'var(--border-strong)',
-        accent: 'var(--accent)',
-        'accent-hover': 'var(--accent-hover)',
-        'accent-fg': 'var(--accent-fg)',
-        violet: 'var(--violet)',
-        cyan: 'var(--cyan)',
-        magenta: 'var(--magenta)',
-        lime: 'var(--lime)',
-        success: 'var(--success)',
-        warning: 'var(--warning)',
-        danger: 'var(--danger)',
-        info: 'var(--info)'
+        bg: token('--bg'),
+        'bg-elev': token('--bg-elev'),
+        fg: token('--fg'),
+        'fg-soft': token('--fg-soft'),
+        muted: token('--muted'),
+        'muted-2': token('--muted-2'),
+        surface: token('--surface'),
+        'surface-2': token('--surface-2'),
+        border: token('--border'),
+        'border-strong': token('--border-strong'),
+        accent: token('--accent'),
+        'accent-hover': token('--accent-hover'),
+        'accent-fg': token('--accent-fg'),
+        blue: token('--blue'),
+        midnight: token('--midnight'),
+        success: token('--success'),
+        warning: token('--warning'),
+        danger: token('--danger'),
+        info: token('--info')
       },
       fontFamily: {
         sans: ['var(--font-sans)'],
@@ -66,6 +67,7 @@ module.exports = {
         lg: 'var(--radius-lg)',
         xl: 'var(--radius-xl)',
         '2xl': 'var(--radius-2xl)',
+        '3xl': 'var(--radius-3xl)',
         pill: 'var(--radius-pill)'
       },
       boxShadow: {

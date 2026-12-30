@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Paperclip, ImagePlus, Send, Smile, X, Loader2 } from 'lucide-react';
+import { Paperclip, ImagePlus, Send, X, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
@@ -193,9 +193,6 @@ export function Composer({ roomId, onSend }: Props) {
             placeholder={t('placeholder')}
             className="flex-1 bg-transparent resize-none outline-none text-sm py-1.5 max-h-40"
           />
-          <button className="text-muted hover:text-fg p-1" aria-label={t('emoji')}>
-            <Smile size={16} />
-          </button>
         </div>
 
         <button

@@ -4,7 +4,12 @@ import Link from 'next/link';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations } from 'next-intl';
-import { Plus, Eye, Users2, ChevronDown, ChevronUp, Mail } from 'lucide-react';
+import { Plus, Eye, Users2, ChevronDown, Pencil } from 'lucide-react';
+import { toast } from 'sonner';
+import { MessageButton } from '@/components/chat/MessageButton';
+import { Select } from '@/components/ui/Select';
+import { apiErrorMessage } from '@/lib/errors';
+import { RECRUITING_ROLES } from '@/lib/roles';
 import type { Application, Job, ApplicationStatus } from '@work/types';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
@@ -16,7 +21,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { formatRelative, cn } from '@/lib/utils';
 
 export default function ManageJobsPage() {
-  useAuth({ required: true, roles: ['recruiter', 'company', 'admin'] });
+  useAuth({ required: true, roles: RECRUITING_ROLES });
   const t = useTranslations('jobs');
 
   const { data: jobs = [], isLoading } = useQuery<Job[]>({
@@ -31,11 +36,11 @@ export default function ManageJobsPage() {
           <h1 className="font-display text-3xl tracking-tighter">{t('manageTitle')}</h1>
           <p className="text-sm text-muted mt-1">{t('manageSubtitle')}</p>
         </div>
-        <Link href="/jobs/new">
-          <Button variant="accent">
+        <Button variant="accent" asChild>
+          <Link href="/jobs/new">
             <Plus size={14} /> {t('newJob')}
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </header>
 
       {isLoading && (
@@ -62,36 +67,63 @@ export default function ManageJobsPage() {
 
 function JobRow({ job }: { job: Job }) {
   const t = useTranslations('jobs');
+  const tc = useTranslations('common');
+  const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const isOpen = job.status === 'open';
+
+  const setStatus = useMutation({
+    mutationFn: (status: Job['status']) => api.patch(`/jobs/${job._id}`, { status }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['my-jobs'] }),
+    onError: (e) => toast.error(apiErrorMessage(e, tc('actionFailed')))
+  });
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="panel rounded-2xl overflow-hidden"
-    >
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center gap-4 p-5 text-left hover:bg-surface-2/30 transition"
-      >
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <p className="font-medium">{job.title}</p>
-            <Badge variant={job.status === 'open' ? 'success' : 'soft'} dot>
-              {t(`jobStatus.${job.status}`)}
-            </Badge>
-          </div>
-          <p className="text-xs text-muted">
-            {formatRelative(job.createdAt)} · {t('views', { count: job.viewsCount ?? 0 })}
-          </p>
+    <article className="panel rounded-2xl overflow-hidden">
+      <div className="flex flex-wrap items-center gap-3 p-5">
+        <button
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          className="flex min-w-0 flex-1 basis-64 items-center gap-3 text-start"
+        >
+          <ChevronDown size={18} className={cn('shrink-0 text-muted transition-transform', open && 'rotate-180')} />
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="font-medium">{job.title}</span>
+              <Badge variant={isOpen ? 'success' : 'soft'} dot>
+                {t(`jobStatus.${job.status}`)}
+              </Badge>
+            </span>
+            <span className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted">
+              <span>{formatRelative(job.createdAt)}</span>
+              <span>{t('views', { count: job.viewsCount ?? 0 })}</span>
+              <span className="flex items-center gap-1">
+                <Users2 size={13} /> {t('applicants', { count: job.applicantsCount ?? 0 })}
+              </span>
+            </span>
+          </span>
+        </button>
+        <div className="flex gap-1">
+          <Button size="icon" variant="ghost" asChild>
+            <Link href={`/jobs/${job._id}`} aria-label={t('view')}>
+              <Eye size={16} />
+            </Link>
+          </Button>
+          <Button size="icon" variant="ghost" asChild>
+            <Link href={`/jobs/${job._id}/edit`} aria-label={t('editJob')}>
+              <Pencil size={16} />
+            </Link>
+          </Button>
+          <Button
+            size="sm"
+            variant="panel"
+            loading={setStatus.isPending}
+            onClick={() => setStatus.mutate(isOpen ? 'closed' : 'open')}
+          >
+            {t(isOpen ? 'closeJob' : 'reopenJob')}
+          </Button>
         </div>
-        <Badge variant="soft" dot dotColor="var(--accent)">
-          <Users2 size={11} /> {t('applicants', { count: job.applicantsCount ?? 0 })}
-        </Badge>
-        <Link href={`/jobs/${job._id}`} className="text-muted hover:text-fg p-1" aria-label={t('view')}>
-          <Eye size={14} />
-        </Link>
-        {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-      </button>
+      </div>
 
       <AnimatePresence>
         {open && (
@@ -106,7 +138,7 @@ function JobRow({ job }: { job: Job }) {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </article>
   );
 }
 
@@ -114,6 +146,7 @@ const STATUS_FLOW: ApplicationStatus[] = ['submitted', 'reviewing', 'interview',
 
 function ApplicantsList({ jobId }: { jobId: string }) {
   const t = useTranslations('jobs');
+  const tc = useTranslations('common');
   const qc = useQueryClient();
   const { data: apps = [], isLoading } = useQuery<Application[]>({
     queryKey: ['job-applications', jobId],
@@ -123,7 +156,8 @@ function ApplicantsList({ jobId }: { jobId: string }) {
   const updateStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: ApplicationStatus }) =>
       api.patch(`/jobs/applications/${id}/status`, { status }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['job-applications', jobId] })
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['job-applications', jobId] }),
+    onError: (e) => toast.error(apiErrorMessage(e, tc('actionFailed')))
   });
 
   if (isLoading)
@@ -137,37 +171,50 @@ function ApplicantsList({ jobId }: { jobId: string }) {
   return (
     <div className="divide-y divide-border">
       {apps.map((a) => (
-        <div key={a._id} className="p-4 flex items-center gap-3 flex-wrap">
-          <Avatar src={a.applicant?.avatar} name={a.applicant?.name ?? '—'} ring />
-          <div className="flex-1 min-w-0">
-            <p className="font-medium text-sm">{a.applicant?.name}</p>
-            <p className="text-xs text-muted truncate">{a.applicant?.headline ?? '—'}</p>
-          </div>
-          <Badge variant="soft" className="capitalize">
-            {t(`applicationStatus.${a.status}`)}
-          </Badge>
-          <div className="flex gap-1">
-            {STATUS_FLOW.map((s) => (
-              <button
-                key={s}
-                onClick={() => updateStatus.mutate({ id: a._id, status: s })}
-                className={cn(
-                  'text-2xs px-2 py-1 rounded-md border transition capitalize',
-                  a.status === s ? 'border-accent text-accent bg-accent/10' : 'border-border text-muted hover:text-fg'
-                )}
+        <div key={a._id} className="p-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <Avatar src={a.applicant?.avatar} name={a.applicant?.name ?? '—'} />
+            <div className="min-w-0 flex-1 basis-40">
+              <Link href={`/profile/${a.applicant?.handle}`} className="font-medium hover:underline">
+                {a.applicant?.name}
+              </Link>
+              <p className="truncate text-sm text-muted">{a.applicant?.headline ?? a.applicant?.location}</p>
+            </div>
+            {a.status === 'withdrawn' ? (
+              <Badge variant="soft">{t('applicationStatus.withdrawn')}</Badge>
+            ) : (
+              <Select
+                aria-label={t('applicationStage')}
+                className="w-auto"
+                value={a.status}
+                disabled={updateStatus.isPending}
+                onChange={(e) => updateStatus.mutate({ id: a._id, status: e.target.value as ApplicationStatus })}
               >
-                {t(`applicationStatus.${s}`)}
-              </button>
-            ))}
+                {STATUS_FLOW.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`applicationStatus.${s}`)}
+                  </option>
+                ))}
+              </Select>
+            )}
+            <MessageButton userId={a.userId} iconOnly aria-label={t('messageApplicant')} />
           </div>
+          {a.coverLetter && (
+            <details className="mt-3">
+              <summary className="cursor-pointer text-sm text-accent">{t('readLetter')}</summary>
+              <p className="mt-2 max-w-prose whitespace-pre-wrap leading-relaxed">{a.coverLetter}</p>
+            </details>
+          )}
           {a.cvUrl && (
-            <a href={a.cvUrl} target="_blank" rel="noopener" className="text-2xs text-accent hover:underline">
-              {t('applyForm.cv')}
+            <a
+              href={a.cvUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-block text-sm text-accent hover:underline"
+            >
+              {t('openCv')}
             </a>
           )}
-          <Button size="icon" variant="ghost" aria-label={t('messageApplicant')}>
-            <Mail size={14} />
-          </Button>
         </div>
       ))}
     </div>

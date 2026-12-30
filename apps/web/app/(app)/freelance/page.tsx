@@ -27,7 +27,7 @@ import type { GigCategory as Cat } from '@/components/freelance/labels';
 import { cn } from '@/lib/utils';
 
 const CATEGORIES: { id: Cat; icon: LucideIcon; tone: string }[] = [
-  { id: 'design', icon: Palette, tone: 'var(--stamp)' },
+  { id: 'design', icon: Palette, tone: 'var(--blue)' },
   { id: 'development', icon: Code2, tone: 'var(--accent)' },
   { id: 'editing', icon: Scissors, tone: 'var(--accent)' },
   { id: 'writing', icon: PenLine, tone: 'var(--warning)' },

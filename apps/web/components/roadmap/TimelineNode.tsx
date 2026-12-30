@@ -23,7 +23,7 @@ const KIND_ICON = {
 
 const KIND_TONE = {
   skill: 'var(--accent)',
-  project: 'var(--stamp)',
+  project: 'var(--blue)',
   resource: 'var(--accent)',
   milestone: 'var(--warning)'
 } as const;

@@ -6,7 +6,8 @@ import { useRouter, useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, MessageCircle, Sparkles, Eye, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Sparkles, Eye, ShoppingBag } from 'lucide-react';
+import { MessageButton } from '@/components/chat/MessageButton';
 import { api } from '@/lib/api';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
@@ -35,6 +36,7 @@ interface Pkg {
 
 interface Gig {
   _id: string;
+  sellerId: string;
   slug: string;
   title: string;
   description: string;
@@ -230,9 +232,7 @@ export default function GigDetailPage() {
                 <p className="text-xs text-muted">{t('gig.clarifications')}</p>
                 <p className="text-sm font-medium">{t('gig.messageSeller')}</p>
               </div>
-              <Button size="sm" variant="panel">
-                <MessageCircle size={13} /> {t('gig.contact')}
-              </Button>
+              <MessageButton userId={gig.sellerId} />
             </Card>
           )}
         </aside>

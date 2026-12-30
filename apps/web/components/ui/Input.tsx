@@ -12,9 +12,9 @@ const inputBase = cva(
   {
     variants: {
       size: {
-        sm: 'h-9 text-sm',
-        md: 'h-11 text-sm',
-        lg: 'h-13 text-base'
+        sm: 'h-9 text-base sm:text-sm',
+        md: 'h-11 text-base sm:text-sm',
+        lg: 'h-12 text-base'
       }
     },
     defaultVariants: { size: 'md' }
@@ -24,15 +24,15 @@ const inputBase = cva(
 const wrapVariants = cva(
   [
     'group relative flex items-center gap-2 px-3.5',
-    'border bg-surface rounded-xl',
+    'border rounded-xl',
     'transition-all duration-normal ease-out-expo',
-    'focus-within:border-accent focus-within:',
+    'focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20',
     'has-[:disabled]:opacity-60'
   ],
   {
     variants: {
       variant: {
-        surface: 'border-border bg-surface',
+        surface: 'border-border-strong bg-bg-elev',
         panel: 'panel border-transparent',
         outline: 'bg-transparent border-border-strong'
       },
@@ -125,7 +125,7 @@ export const FloatingInput = forwardRef<HTMLInputElement, InputProps>(
           className={cn(
             'peer h-14 w-full rounded-xl bg-surface border border-border px-4 pt-5 pb-1.5',
             'text-sm text-fg outline-none transition-all duration-normal',
-            'focus:border-accent focus:',
+            'focus:border-accent focus:ring-2 focus:ring-accent/20',
             error && 'border-danger',
             className
           )}
@@ -171,10 +171,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           id={taId}
           aria-invalid={!!error}
           className={cn(
-            'w-full min-h-24 rounded-xl bg-surface border px-4 py-3',
-            'text-sm text-fg outline-none transition-all duration-normal resize-y',
-            'focus:border-accent focus:',
-            error ? 'border-danger' : 'border-border',
+            'w-full min-h-24 rounded-xl bg-bg-elev border px-4 py-3',
+            'text-base sm:text-sm text-fg outline-none transition-all duration-normal resize-y',
+            'focus:border-accent focus:ring-2 focus:ring-accent/20',
+            error ? 'border-danger' : 'border-border-strong',
             className
           )}
           {...p}

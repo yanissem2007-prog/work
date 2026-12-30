@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { UserPlus, UserCheck, X, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { MessageButton } from '@/components/chat/MessageButton';
 import { api } from '@/lib/api';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -114,9 +115,7 @@ export default function FriendsPage() {
                   </Link>
                   <p className="text-2xs text-muted truncate">{u.headline ?? `@${u.handle}`}</p>
                 </div>
-                <Button size="sm" variant="panel">
-                  {tc('message')}
-                </Button>
+                <MessageButton userId={u.id} />
               </Card>
             ))}
           </div>

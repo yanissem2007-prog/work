@@ -13,7 +13,10 @@ import { CreateChannelModal } from '@/components/communities/CreateChannelModal'
 import { CreateCommunityModal } from '@/components/communities/CreateCommunityModal';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
+import { toast } from 'sonner';
+import { CommunityInfoModal, Rules } from '@/components/communities/CommunityInfoModal';
+import { apiErrorMessage } from '@/lib/errors';
 
 export default function CommunityPage() {
   const t = useTranslations('communities');
@@ -23,6 +26,10 @@ export default function CommunityPage() {
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
   const [createChannelOpen, setCreateChannelOpen] = useState(false);
   const [createCommunityOpen, setCreateCommunityOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  // Phones show either the channel list or the conversation.
+  const [listOpen, setListOpen] = useState(false);
+  const invite = useSearchParams().get('invite') ?? undefined;
 
   const { data: community, isLoading } = useQuery<Community>({
     queryKey: ['community', slug],
@@ -44,10 +51,21 @@ export default function CommunityPage() {
     );
   if (!community) return <p className="text-muted">{t('notFound')}</p>;
 
+  const inviteOnly = community.visibility === 'private' && !invite;
+  async function join() {
+    try {
+      await api.post(`/communities/${slug}/join`, { code: invite });
+      void qc.invalidateQueries({ queryKey: ['community', slug] });
+      void qc.invalidateQueries({ queryKey: ['communities'] });
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('joinFailed')));
+    }
+  }
+
   // Not a member yet → join CTA
   if (!community.viewer?.role) {
     return (
-      <div className="-mx-4 sm:-mx-6 -my-6 min-h-[80dvh] grid place-items-center">
+      <div className="app-canvas grid place-items-center">
         <div className="panel rounded-3xl p-10 max-w-md text-center">
           <div
             className="size-16 rounded-2xl bg-accent mx-auto grid place-items-center mb-5"
@@ -60,17 +78,17 @@ export default function CommunityPage() {
           <h1 className="font-display text-3xl tracking-tighter">{community.name}</h1>
           <p className="text-sm text-muted mt-2">{community.description}</p>
           <p className="text-xs text-muted mt-3">{t('members', { count: community.membersCount })}</p>
+          <div className="mt-5 text-start text-sm">
+            <Rules rules={community.rules} />
+          </div>
           <Button
             variant="accent"
 
             className="mt-6 w-full"
-            onClick={async () => {
-              await api.post(`/communities/${slug}/join`);
-              qc.invalidateQueries({ queryKey: ['community', slug] });
-              qc.invalidateQueries({ queryKey: ['communities', 'mine'] });
-            }}
+            disabled={inviteOnly}
+            onClick={join}
           >
-            {t('joinCommunity')}
+            {t(inviteOnly ? 'inviteOnly' : 'joinCommunity')}
           </Button>
         </div>
       </div>
@@ -80,22 +98,27 @@ export default function CommunityPage() {
   const activeChannel: Channel | undefined = community.channels.find((c) => c._id === activeChannelId);
 
   return (
-    <div className="-mx-4 sm:-mx-6 -my-6 h-[100dvh] flex bg-bg-elev/30">
+    <div className="app-canvas flex bg-bg-elev/30">
       <ServerRail onCreate={() => setCreateCommunityOpen(true)} />
       <ChannelSidebar
         community={community}
         activeChannelId={activeChannelId ?? undefined}
-        onSelect={(ch) => setActiveChannelId(ch._id)}
+        open={listOpen}
+        onSelect={(ch) => {
+          setActiveChannelId(ch._id);
+          setListOpen(false);
+        }}
         onCreateChannel={() => setCreateChannelOpen(true)}
-        onSettings={() => router.push(`/communities/${slug}/settings`)}
+        onInfo={() => setInfoOpen(true)}
       />
       {activeChannel ? (
-        <ChannelView community={community} channel={activeChannel} />
+        !listOpen && <ChannelView community={community} channel={activeChannel} onBack={() => setListOpen(true)} />
       ) : (
         <div className="flex-1 grid place-items-center text-muted text-sm">{t('pickChannel')}</div>
       )}
       <MemberList community={community} />
 
+      {infoOpen && <CommunityInfoModal community={community} open onOpenChange={setInfoOpen} />}
       <CreateChannelModal
         open={createChannelOpen}
         onOpenChange={setCreateChannelOpen}

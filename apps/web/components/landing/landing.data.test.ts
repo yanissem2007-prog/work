@@ -1,40 +1,42 @@
 import { describe, expect, it } from 'vitest';
 import en from '@/messages/en.json';
-import { ALGERIA_STATS, CAPABILITIES, COMPANIES, HERO_JOB, JOBS, METRICS, WILAYAS } from './landing.data';
+import fr from '@/messages/fr.json';
+import ar from '@/messages/ar.json';
+import es from '@/messages/es.json';
+import de from '@/messages/de.json';
+import { AUDIENCES, COMMUNITY_TOPICS, EXAMPLE_JOB, FOOTER_LINKS, MAIN_LINKS, MILESTONES } from './landing.data';
 
-const landing = en.landing as Record<string, Record<string, unknown>>;
+const all = { en, fr, ar, es, de };
 
-describe('landing data', () => {
-  it('uses official two-digit wilaya codes', () => {
-    for (const code of Object.keys(WILAYAS)) expect(code).toMatch(/^(0[1-9]|[1-5]\d)$/);
-  });
+/** Every path to a text, e.g. "landing.hero.title". */
+const paths = (value: unknown, prefix = ''): string[] =>
+  typeof value === 'object' && value !== null
+    ? Object.entries(value).flatMap(([k, v]) => paths(v, prefix ? `${prefix}.${k}` : k))
+    : [prefix];
 
-  it('places every on-site job in a known wilaya and remote jobs nowhere', () => {
-    for (const job of [...JOBS, HERO_JOB]) {
-      const remote = 'remote' in job && job.remote;
-      if (remote) expect(job.wilaya).toBeNull();
-      else expect(WILAYAS[job.wilaya as string]).toBeDefined();
-      expect(job.match).toBeGreaterThan(0);
-      expect(job.match).toBeLessThanOrEqual(100);
+describe('landing page', () => {
+  it('has a label for every link, audience, topic and milestone', () => {
+    for (const { site, landing } of Object.values(all)) {
+      const links = site.links as Record<string, string>;
+      for (const l of [...MAIN_LINKS, ...Object.values(FOOTER_LINKS).flat()]) expect(links[l.id]).toBeTruthy();
+      for (const a of AUDIENCES) expect(landing.audience.items[a]).toBeTruthy();
+      for (const t of COMMUNITY_TOPICS) expect(landing.communities.topics[t]).toBeTruthy();
+      for (const m of MILESTONES) expect(landing.hero.milestones[m.id]).toBeTruthy();
     }
   });
 
-  it('quotes monthly salaries in dinars as "min – max"', () => {
-    for (const job of JOBS) {
-      const [min, max] = job.salary.split('–').map((s) => Number(s.replace(/\s/g, '')));
-      expect(min).toBeLessThan(max);
-      expect(min).toBeGreaterThanOrEqual(30_000);
-    }
+  it('has no placeholder link', () => {
+    for (const l of [...MAIN_LINKS, ...Object.values(FOOTER_LINKS).flat()]) expect(l.href).toMatch(/^(\/\w|https:)/);
   });
 
-  it('has a translated label for every metric, stat and capability', () => {
-    const terrain = (landing.terrain ?? landing.algeria) as { stats: Record<string, string> };
-    for (const m of METRICS) expect((landing.metrics as Record<string, string>)[m.id]).toBeTruthy();
-    for (const s of ALGERIA_STATS) expect(terrain.stats[s.id]).toBeTruthy();
-    expect(CAPABILITIES.length).toBeGreaterThan(0);
+  it('shows a coherent example salary', () => {
+    expect(EXAMPLE_JOB.salaryMin).toBeLessThan(EXAMPLE_JOB.salaryMax);
   });
+});
 
-  it('lists each employer once', () => {
-    expect(new Set(COMPANIES).size).toBe(COMPANIES.length);
-  });
+it('ships the same texts in all five languages', () => {
+  const reference = paths(en).sort();
+  for (const [locale, messages] of Object.entries(all)) {
+    expect({ locale, paths: paths(messages).sort() }).toEqual({ locale, paths: reference });
+  }
 });

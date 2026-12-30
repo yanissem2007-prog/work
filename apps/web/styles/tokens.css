@@ -1,13 +1,13 @@
 /* ============================================================
    WORK · Design Tokens
-   "Registre" palette · IBM Plex Sans + Archivo
+   Midnight, white, violet and blue · Geist
    ============================================================ */
 
 :root {
   /* — Typography scale (fluid clamps) — */
-  --font-sans: var(--font-plex), 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-registre), 'Archivo', ui-sans-serif, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', monospace;
 
   --text-2xs: clamp(0.625rem, 0.6rem + 0.1vw, 0.6875rem);
   --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
@@ -45,11 +45,12 @@
   --space-24: 6rem;
   --space-section: clamp(4rem, 3rem + 5vw, 10rem);
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.75rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.125rem;
   --radius-pill: 999px;
 
   /* — Motion — */
@@ -82,36 +83,32 @@
   --blur-2xl: 140px;
 
   /* ─────────────────────────────────────────────
-     LIGHT THEME — "Registre": the ink of an official register, the limewash
-     of "Alger la Blanche", the blue of Casbah doors, the red of a stamp.
+     LIGHT THEME — white surfaces on a cool page. Midnight carries the text and
+     the main buttons; violet marks what is active; blue only informs.
      ───────────────────────────────────────────── */
-  --encre: #0c1116;
-  --chaux: #edf0ee;
-  --casbah: #1e5f7b;
-  --stamp: #a8352c;
-  --cedre: #2e5b4e;
-  --poussiere: #8d9a9e;
+  --midnight: #0a1024;
 
-  --bg: var(--chaux);
+  --bg: #f5f6fb;
   --bg-elev: #ffffff;
-  --surface: #e4e8e6;
-  --surface-2: #d8ddda;
-  --fg: var(--encre);
-  --fg-soft: #24313a;
-  --muted: #5d6b70;
-  --muted-2: var(--poussiere);
-  --border: #cdd4d1;
-  --border-strong: #b3bcb8;
-  --ring: rgb(30 95 123 / 0.45);
+  --surface: #eceef6;
+  --surface-2: #e1e4f0;
+  --fg: var(--midnight);
+  --fg-soft: #2b3352;
+  --muted: #565e7c;
+  --muted-2: #666e8c;
+  --border: #dde0ec;
+  --border-strong: #c0c5d9;
+  --ring: rgb(91 61 245 / 0.4);
 
-  --accent: var(--casbah);
-  --accent-hover: #17506a;
+  --accent: #5b3df5;
+  --accent-hover: #4a2ee0;
   --accent-fg: #ffffff;
+  --blue: #1f5eff;
 
-  --success: var(--cedre);
-  --warning: #a4661b;
-  --danger: var(--stamp);
-  --info: var(--casbah);
+  --success: #0b7a55;
+  --warning: #96580a;
+  --danger: #c92a3e;
+  --info: var(--blue);
 
   /* — Shadows (layered, premium) — */
   --shadow-xs: 0 1px 2px oklch(15% 0 0 / 0.04);
@@ -126,30 +123,31 @@
 }
 
 /* ─────────────────────────────────────────────
-   DARK THEME — ink background, lifted accents
+   DARK THEME — midnight background, lifted accents
    ───────────────────────────────────────────── */
 .dark {
-  --bg: var(--encre);
-  --bg-elev: #121a21;
-  --surface: #161f27;
-  --surface-2: #1d2831;
-  --fg: var(--chaux);
-  --fg-soft: #c6cfcc;
-  --muted: #8d9a9e;
-  --muted-2: #6b7a7f;
-  --border: #22303a;
-  --border-strong: #31424e;
-  --ring: rgb(74 156 192 / 0.5);
+  --bg: #080d1d;
+  --bg-elev: #0f162c;
+  --surface: #151d38;
+  --surface-2: #1e2849;
+  --fg: #eef0fb;
+  --fg-soft: #c8cee6;
+  --muted: #99a2c4;
+  --muted-2: #828bb0;
+  --border: #202a4b;
+  --border-strong: #34406b;
+  --ring: rgb(157 139 255 / 0.5);
 
-  /* Casbah blue and stamp red lifted to hold contrast on ink. */
-  --accent: #4a9cc0;
-  --accent-hover: #63b0d2;
-  --accent-fg: var(--encre);
-  --stamp: #d9584c;
-  --success: #4f9179;
-  --warning: #d29a4c;
-  --danger: #d9584c;
-  --info: #4a9cc0;
+  /* Lifted to stay readable on midnight. */
+  --accent: #9d8bff;
+  --accent-hover: #b1a3ff;
+  --accent-fg: #0b0a24;
+  --blue: #74a2ff;
+
+  --success: #45c998;
+  --warning: #e3ab58;
+  --danger: #ff7685;
+  --info: var(--blue);
 
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
@@ -183,7 +181,7 @@ body {
 }
 
 ::selection {
-  background: rgb(30 95 123 / 0.25);
+  background: rgb(91 61 245 / 0.22);
   color: var(--fg);
 }
 
@@ -215,8 +213,7 @@ body {
 }
 .text-eyebrow {
   font-size: var(--text-xs);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -224,6 +221,12 @@ body {
 .panel {
   background: var(--bg-elev);
   border: 1px solid var(--border);
+}
+
+/* The one dark surface used in both themes: hero, closing, sign-in. */
+.midnight {
+  background: var(--midnight);
+  color: #eef0fb;
 }
 
 .ring-focus:focus-visible {
@@ -236,6 +239,28 @@ body {
 /* ─────────────────────────────────────────────
    Keyframes
    ───────────────────────────────────────────── */
+/* The career line of the hero draws itself once. */
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(-10%);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.animate-draw {
+  animation: draw 2.4s var(--ease-out-quart) both;
+}
+.animate-rise {
+  animation: rise 0.6s var(--ease-out-expo) both;
+}
+
 @keyframes shimmer {
   from {
     background-position: -200% 0;
@@ -266,6 +291,6 @@ body {
 /* Arabic gets a real typeface rather than a system fallback — the page ships
    in five locales and the identity has to survive in all of them. */
 :root:lang(ar) {
-  --font-sans: var(--font-arabic), 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
-  --font-display: var(--font-arabic), 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
+  --font-sans: var(--font-arabic), var(--font-geist), ui-sans-serif, sans-serif;
+  --font-display: var(--font-arabic), var(--font-geist), ui-sans-serif, sans-serif;
 }

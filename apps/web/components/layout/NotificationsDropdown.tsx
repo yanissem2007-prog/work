@@ -50,6 +50,11 @@ export function NotificationsDropdown() {
     };
   }, [socket, qc]);
 
+  async function markOneRead(id: string) {
+    await api.patch(`/notifications/${id}`, { read: true }).catch(() => undefined);
+    void qc.invalidateQueries({ queryKey: ['notif-counts'] });
+  }
+
   async function markAllRead() {
     await api.patch('/notifications/read', { ids: list.data?.filter((n) => !n.read).map((n) => n._id) });
     qc.invalidateQueries({ queryKey: ['notif-counts'] });
@@ -162,7 +167,7 @@ export function NotificationsDropdown() {
                         notif={n}
                         variant="dropdown"
                         onClick={() => {
-                          if (!n.read) api.patch(`/notifications/${n._id}`, { read: true });
+                          if (!n.read) void markOneRead(n._id);
                           setOpen(false);
                         }}
                       />

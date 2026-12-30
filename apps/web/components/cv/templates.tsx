@@ -1,6 +1,7 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import type { Cv, CvSection } from '@work/types';
+import { cn } from '@/lib/utils';
 
 type Personal = {
   name?: string;
@@ -9,6 +10,7 @@ type Personal = {
   phone?: string;
   location?: string;
   website?: string;
+  photo?: string;
 };
 type ExpItem = {
   company?: string;
@@ -22,6 +24,8 @@ type ExpItem = {
 type EduItem = { school?: string; degree?: string; field?: string; start?: string; end?: string };
 type ProjectItem = { title?: string; description?: string; url?: string };
 type SkillItem = { name?: string } | string;
+type LanguageItem = { name?: string; level?: string };
+type CertificationItem = { name?: string; issuer?: string; year?: string };
 type LinkItem = { label?: string; url?: string };
 
 function personal(s?: CvSection): Personal {
@@ -35,6 +39,19 @@ function fmtDate(d?: string) {
   return dt.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
 }
 
+function Photo({ src, className }: { src?: string; className?: string }) {
+  if (!src) return null;
+  // eslint-disable-next-line @next/next/no-img-element -- printed as is, from the member's own storage
+  return <img src={src} alt="" className={cn('size-24 shrink-0 rounded-full object-cover', className)} />;
+}
+
+/** What gets printed: sections switched on that hold something. */
+function visibleSections(cv: Cv): CvSection[] {
+  const hasText = (item: unknown) =>
+    typeof item === 'string' ? !!item : Object.values(item ?? {}).some((v) => typeof v === 'string' && v.trim());
+  return cv.sections.filter((s) => s.visible && (s.content?.trim() || s.items?.some(hasText)));
+}
+
 interface PreviewProps {
   cv: Cv;
 }
@@ -42,23 +59,26 @@ interface PreviewProps {
 /** Heading for a section: the user's own title, else the localised section type. */
 function useSectionHeading() {
   const t = useTranslations('cv.sectionTypes');
-  return (s: CvSection) => s.title ?? t(s.type);
+  return (s: CvSection) => s.title || t(s.type);
 }
 
 /* ─── MINIMAL ─── */
 export function MinimalTemplate({ cv }: PreviewProps) {
-  const visible = cv.sections.filter((s) => s.visible);
+  const visible = visibleSections(cv);
   const p = personal(visible.find((s) => s.type === 'personal'));
   const t = useTranslations('ui.cvTemplate');
   const heading = useSectionHeading();
   return (
     <article className="p-12 text-black font-sans leading-relaxed" style={{ fontSize: 11 }}>
-      <header className="mb-6">
-        <h1 className="text-3xl tracking-tight font-semibold">{p.name || t('yourName')}</h1>
-        <p className="text-base text-neutral-600 mt-1">{p.headline}</p>
-        <p className="text-xs text-neutral-500 mt-2">
-          {[p.email, p.phone, p.location, p.website].filter(Boolean).join(' · ')}
-        </p>
+      <header className="mb-6 flex items-center justify-between gap-6">
+        <div>
+          <h1 className="text-3xl tracking-tight font-semibold">{p.name || t('yourName')}</h1>
+          <p className="text-base text-neutral-600 mt-1">{p.headline}</p>
+          <p className="text-xs text-neutral-500 mt-2">
+            {[p.email, p.phone, p.location, p.website].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+        <Photo src={p.photo} />
       </header>
 
       {visible.map((s) => {
@@ -81,7 +101,7 @@ export function MinimalTemplate({ cv }: PreviewProps) {
 
 /* ─── EDITORIAL — two columns ─── */
 export function EditorialTemplate({ cv }: PreviewProps) {
-  const visible = cv.sections.filter((s) => s.visible);
+  const visible = visibleSections(cv);
   const p = personal(visible.find((s) => s.type === 'personal'));
   const t = useTranslations('ui.cvTemplate');
   const heading = useSectionHeading();
@@ -90,9 +110,12 @@ export function EditorialTemplate({ cv }: PreviewProps) {
 
   return (
     <article className="text-black font-serif leading-relaxed" style={{ fontSize: 11 }}>
-      <div className="p-10 text-white" style={{ background: cv.accent }}>
-        <h1 className="text-4xl tracking-tighter font-bold">{p.name || t('yourName')}</h1>
-        <p className="text-lg mt-1 opacity-90">{p.headline}</p>
+      <div className="flex items-center justify-between gap-6 p-10 text-white" style={{ background: cv.accent }}>
+        <div>
+          <h1 className="text-4xl tracking-tighter font-bold">{p.name || t('yourName')}</h1>
+          <p className="text-lg mt-1 opacity-90">{p.headline}</p>
+        </div>
+        <Photo src={p.photo} />
       </div>
       <div className="grid grid-cols-[1fr_180px] gap-8 p-10">
         <div>
@@ -123,7 +146,7 @@ export function EditorialTemplate({ cv }: PreviewProps) {
 
 /* ─── BRUTALIST ─── */
 export function BrutalistTemplate({ cv }: PreviewProps) {
-  const visible = cv.sections.filter((s) => s.visible);
+  const visible = visibleSections(cv);
   const p = personal(visible.find((s) => s.type === 'personal'));
   const t = useTranslations('ui.cvTemplate');
   const heading = useSectionHeading();
@@ -149,7 +172,7 @@ export function BrutalistTemplate({ cv }: PreviewProps) {
 
 /* ─── MONO — premium dark/light typographic ─── */
 export function MonoTemplate({ cv }: PreviewProps) {
-  const visible = cv.sections.filter((s) => s.visible);
+  const visible = visibleSections(cv);
   const p = personal(visible.find((s) => s.type === 'personal'));
   const heading = useSectionHeading();
   return (
@@ -180,6 +203,38 @@ export function MonoTemplate({ cv }: PreviewProps) {
     </article>
   );
 }
+
+/* ─── ATS: one column, plain text, no photo, so parsing software reads it in order ─── */
+export function AtsTemplate({ cv }: PreviewProps) {
+  const visible = visibleSections(cv);
+  const p = personal(visible.find((s) => s.type === 'personal'));
+  const t = useTranslations('ui.cvTemplate');
+  const heading = useSectionHeading();
+  return (
+    <article
+      className="p-12 leading-relaxed text-black"
+      style={{ fontSize: 11, fontFamily: 'Arial, Helvetica, sans-serif' }}
+    >
+      <h1 className="text-xl font-bold">{p.name || t('yourName')}</h1>
+      <p>{p.headline}</p>
+      <p className="mb-5">{[p.email, p.phone, p.location, p.website].filter(Boolean).join(' | ')}</p>
+      {visible
+        .filter((s) => s.type !== 'personal')
+        .map((s) => (
+          <section key={s.id} className="mb-4">
+            <h2 className="mb-1.5 border-b border-black text-sm font-bold">{heading(s)}</h2>
+            {s.type === 'skills' ? (
+              <p>{(s.items as SkillItem[]).map(skillName).join(', ')}</p>
+            ) : (
+              <SectionBody section={s} />
+            )}
+          </section>
+        ))}
+    </article>
+  );
+}
+
+const skillName = (it: SkillItem) => (typeof it === 'string' ? it : (it.name ?? ''));
 
 /* ─── Body renderer ─── */
 function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: boolean; mono?: boolean }) {
@@ -231,7 +286,7 @@ function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: 
       return (
         <div className={dense ? 'flex flex-col gap-0.5' : 'flex flex-wrap gap-1.5'}>
           {(s.items as SkillItem[]).map((it, i) => {
-            const label = typeof it === 'string' ? it : (it.name ?? '');
+            const label = skillName(it);
             return dense ? (
               <span key={i} className="text-[11px]">
                 {label}
@@ -260,6 +315,29 @@ function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: 
         </div>
       );
 
+    case 'languages':
+      return (
+        <ul className="space-y-0.5 text-[11px]">
+          {(s.items as LanguageItem[]).map((l, i) => (
+            <li key={i}>
+              {l.name}
+              {l.level && <span className="text-neutral-500"> {tProfile(`levels.${l.level}`)}</span>}
+            </li>
+          ))}
+        </ul>
+      );
+
+    case 'certifications':
+      return (
+        <ul className="space-y-0.5 text-[11px]">
+          {(s.items as CertificationItem[]).map((c, i) => (
+            <li key={i}>
+              {c.name} <span className="text-neutral-500">{[c.issuer, c.year].filter(Boolean).join(', ')}</span>
+            </li>
+          ))}
+        </ul>
+      );
+
     case 'links':
       return (
         <ul className="space-y-0.5">
@@ -281,5 +359,6 @@ export const TEMPLATES_MAP = {
   minimal: MinimalTemplate,
   editorial: EditorialTemplate,
   brutalist: BrutalistTemplate,
-  mono: MonoTemplate
+  mono: MonoTemplate,
+  ats: AtsTemplate
 };

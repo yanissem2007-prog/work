@@ -4,11 +4,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'WORK — Where careers take shape',
     short_name: 'WORK',
-    description: 'The professional network reimagined. Jobs, communities, AI assistant, and CV builder.',
+    description: 'Jobs, network, communities, AI and CV in one place. Built in Algeria.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0a0a0a',
-    theme_color: '#0a0a0a',
+    background_color: '#0a1024',
+    theme_color: '#0a1024',
     orientation: 'portrait-primary',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

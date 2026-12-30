@@ -72,7 +72,7 @@ export function WelcomeScene() {
 export function IdentityScene() {
   const t = useTranslations('onboarding.scenes');
   return (
-    <Scene accent="var(--stamp)">
+    <Scene accent="var(--blue)">
       <motion.div
         {...fadeUp(0.1)}
         {...float(6)}
@@ -136,7 +136,7 @@ export function JobsScene() {
 export function SocialScene() {
   const t = useTranslations('onboarding.scenes');
   return (
-    <Scene accent="var(--stamp)">
+    <Scene accent="var(--blue)">
       <motion.div {...fadeUp(0.1)} {...float(7)} className="absolute left-6 right-6 top-8 panel rounded-2xl p-4">
         <p className="text-2xs text-muted">{t('authorTime', { name: 'Yacine', hours: 2 })}</p>
         <p className="text-xs mt-1">{t('socialPost')}</p>

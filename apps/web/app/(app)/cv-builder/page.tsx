@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Plus, Copy, Trash2, ExternalLink, Sparkles } from 'lucide-react';
-import type { Cv } from '@work/types';
+import { toast } from 'sonner';
+import type { Cv, CvSectionType } from '@work/types';
+import { CvThumbnail } from '@/components/cv/CvThumbnail';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -12,10 +14,23 @@ import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
 import { formatRelative } from '@/lib/utils';
 
+const SECTION_TYPES: CvSectionType[] = [
+  'personal',
+  'summary',
+  'experience',
+  'education',
+  'skills',
+  'projects',
+  'languages',
+  'links'
+];
+
 export default function CvDashboardPage() {
   const t = useTranslations('cv.dashboard');
   const tn = useTranslations('nav');
   const tc = useTranslations('common');
+  const ts = useTranslations('cv.sectionTypes');
+  const te = useTranslations('cv.editor');
   const router = useRouter();
   const qc = useQueryClient();
 
@@ -25,7 +40,14 @@ export default function CvDashboardPage() {
   });
 
   const create = useMutation({
-    mutationFn: async () => (await api.post('/cv', {})).data.data as Cv,
+    mutationFn: async () =>
+      (
+        await api.post('/cv', {
+          title: t('untitled'),
+          titles: Object.fromEntries(SECTION_TYPES.map((type) => [type, ts(type)]))
+        })
+      ).data.data as Cv,
+    onError: () => toast.error(tc('actionFailed')),
     onSuccess: (cv) => router.push(`/cv-builder/${cv._id}`)
   });
 
@@ -79,25 +101,14 @@ export default function CvDashboardPage() {
             transition={{ delay: i * 0.04, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           >
             <Card variant="panel" interactive className="group !p-0 overflow-hidden">
-              <button onClick={() => router.push(`/cv-builder/${cv._id}`)} className="block w-full">
-                <div className="relative aspect-[3/4] overflow-hidden" style={{ background: cv.accent }}>
-                  <div className="absolute inset-3 rounded-lg bg-white/95 p-4 text-black overflow-hidden">
-                    <div className="space-y-1.5">
-                      <div className="h-2 w-24 bg-black rounded" />
-                      <div className="h-1.5 w-32 bg-black/40 rounded" />
-                    </div>
-                    <div className="mt-3 space-y-1">
-                      {[80, 60, 70, 50, 75].map((w, i) => (
-                        <div key={i} className="h-1 bg-black/20 rounded" style={{ width: `${w}%` }} />
-                      ))}
-                    </div>
-                    <div className="mt-3 flex gap-1">
-                      {[1, 2, 3, 4].map((i) => (
-                        <div key={i} className="h-1.5 w-8 bg-black/30 rounded" />
-                      ))}
-                    </div>
-                  </div>
-                </div>
+              <button
+                onClick={() => router.push(`/cv-builder/${cv._id}`)}
+                className="block w-full"
+                aria-label={cv.title}
+              >
+                <span className="block border-b border-border">
+                  <CvThumbnail cv={cv} />
+                </span>
               </button>
 
               <div className="p-4 flex items-center justify-between">
@@ -107,12 +118,12 @@ export default function CvDashboardPage() {
                 </div>
                 <div className="flex items-center gap-1">
                   <Badge variant="soft" className="capitalize">
-                    {cv.template}
+                    {te(`templates.${cv.template}`)}
                   </Badge>
                 </div>
               </div>
 
-              <div className="px-4 pb-4 flex gap-2 opacity-0 group-hover:opacity-100 transition">
+              <div className="px-4 pb-4 flex gap-2">
                 <Button size="xs" variant="panel" onClick={() => duplicate.mutate(cv._id)}>
                   <Copy size={11} /> {t('duplicate')}
                 </Button>
@@ -126,7 +137,7 @@ export default function CvDashboardPage() {
                 <Button
                   size="xs"
                   variant="ghost"
-                  className="text-danger ml-auto"
+                  className="text-danger ms-auto"
                   aria-label={tc('delete')}
                   onClick={() => confirm(t('confirmDelete')) && remove.mutate(cv._id)}
                 >

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Hash, Megaphone, BookOpen, Calendar, Send, ImagePlus, Loader2, Lock } from 'lucide-react';
+import { ArrowLeft, Hash, Megaphone, BookOpen, Calendar, Send, ImagePlus, Loader2, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Channel, ChannelMessage, Community } from '@work/types';
 import { api } from '@/lib/api';
@@ -21,9 +21,11 @@ const HEADER_ICONS = { text: Hash, announcement: Megaphone, resource: BookOpen, 
 interface Props {
   community: Community;
   channel: Channel;
+  /** Phones only: back to the channel list. */
+  onBack: () => void;
 }
 
-export function ChannelView({ community, channel }: Props) {
+export function ChannelView({ community, channel, onBack }: Props) {
   const t = useTranslations('communities.channel');
   const me = useAuthStore((s) => s.user);
   const qc = useQueryClient();
@@ -45,7 +47,9 @@ export function ChannelView({ community, channel }: Props) {
     socket.emit('channel:join', { channelId: channel._id, communityId: community._id });
     const onNew = (m: ChannelMessage) => {
       if (m.channelId !== channel._id) return;
-      qc.setQueryData<ChannelMessage[]>(['channel', channel._id, 'messages'], (old) => [...(old ?? []), m]);
+      qc.setQueryData<ChannelMessage[]>(['channel', channel._id, 'messages'], (old = []) =>
+        old.some((known) => known._id === m._id) ? old : [...old, m]
+      );
     };
     const onDel = ({ id }: { id: string }) =>
       qc.setQueryData<ChannelMessage[]>(['channel', channel._id, 'messages'], (old) =>
@@ -78,6 +82,9 @@ export function ChannelView({ community, channel }: Props) {
   return (
     <section className="flex-1 flex flex-col h-full min-w-0">
       <header className="h-16 px-4 border-b border-border flex items-center gap-3">
+        <button className="-ms-2 p-2 md:hidden" onClick={onBack} aria-label={t('allChannels')}>
+          <ArrowLeft size={18} className="rtl:rotate-180" />
+        </button>
         <Icon size={18} className="text-muted" />
         <p className="font-medium">{channel.name}</p>
         {channel.topic && (
@@ -110,6 +117,9 @@ export function ChannelView({ community, channel }: Props) {
             <MessageBubble
               key={m._id}
               id={m._id}
+              path={`/communities/${community.slug}/channels/${channel._id}/messages/${m._id}`}
+              queryKey={['channel', channel._id, 'messages']}
+              canDelete={m.authorId === me?.id || can(role, 'message.delete-any')}
               content={m.content}
               attachments={m.attachments}
               reactions={m.reactions}
@@ -149,6 +159,7 @@ function ChannelComposer({
   reason?: string;
 }) {
   const t = useTranslations('communities.channel');
+  const qc = useQueryClient();
   const socket = useSocket();
   const fileRef = useRef<HTMLInputElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -205,6 +216,7 @@ function ChannelComposer({
       await api.post(`/communities/${slug}/channels/${channel._id}/messages`, { content: content.trim(), attachments });
       setContent('');
       setAttachments([]);
+      void qc.invalidateQueries({ queryKey: ['channel', channel._id, 'messages'] });
     } catch (e) {
       toast.error(apiErrorMessage(e, t('sendFailed')));
     }

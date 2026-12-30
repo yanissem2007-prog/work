@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Sparkles, ArrowRight, Briefcase, BookOpen, User as UserIcon, Cpu, Award, History } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Textarea } from '@/components/ui/Input';
@@ -38,6 +38,7 @@ const isFocus = (v: unknown): v is Focus => FOCI.some((f) => f.id === v);
 
 export default function CoachHubPage() {
   const t = useTranslations('coach');
+  const locale = useLocale();
   const te = useTranslations('errors');
   const router = useRouter();
   const [focus, setFocus] = useState<Focus>('career');
@@ -57,7 +58,7 @@ export default function CoachHubPage() {
     }
     setBusy(true);
     try {
-      const r = await api.post('/coach/sessions', { focus, goal, horizonWeeks: horizon });
+      const r = await api.post('/coach/sessions', { focus, goal, horizonWeeks: horizon, language: locale });
       router.push(`/coach/${r.data.data._id}`);
     } catch (e) {
       toast.error(apiErrorMessage(e, te('generic')));

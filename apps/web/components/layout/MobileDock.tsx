@@ -18,7 +18,7 @@ export function MobileDock() {
   const t = useTranslations();
   const path = usePathname();
   return (
-    <nav className="lg:hidden fixed bottom-3 inset-x-3 z-[50] panel rounded-2xl px-2 py-1.5 flex items-center justify-around">
+    <nav className="lg:hidden fixed bottom-3 inset-x-3 z-[50] panel rounded-2xl shadow-lg px-2 py-1.5 flex items-center justify-around">
       {DOCK.map(({ href, labelKey, icon: Icon, hero }) => {
         const active = path?.startsWith(href);
         if (hero) {
@@ -39,13 +39,13 @@ export function MobileDock() {
             href={href}
             className={cn(
               'relative flex flex-col items-center justify-center gap-0.5 px-3 py-2 text-2xs rounded-xl transition',
-              active ? 'text-fg' : 'text-muted'
+              active ? 'text-accent' : 'text-muted'
             )}
           >
             {active && (
               <motion.span
                 layoutId="dock-active"
-                className="absolute inset-0 rounded-xl bg-surface-2"
+                className="absolute inset-0 rounded-xl bg-accent/10"
                 transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               />
             )}

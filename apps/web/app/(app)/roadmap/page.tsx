@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Sparkles, ArrowRight, Map, Compass, Trophy } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Input } from '@/components/ui/Input';
@@ -24,6 +24,7 @@ const isLevel = (v: string): v is Level => (LEVELS as string[]).includes(v);
 
 export default function RoadmapHubPage() {
   const t = useTranslations('roadmap');
+  const locale = useLocale();
   const te = useTranslations('errors');
   const router = useRouter();
   const [goal, setGoal] = useState('');
@@ -53,7 +54,7 @@ export default function RoadmapHubPage() {
     }
     setBusy(true);
     try {
-      const r = await api.post('/roadmap/generate', { goal: text, level, hoursPerWeek: hours });
+      const r = await api.post('/roadmap/generate', { goal: text, level, hoursPerWeek: hours, language: locale });
       router.push(`/roadmap/${r.data.data._id}`);
     } catch (e) {
       toast.error(apiErrorMessage(e, te('generic')));

@@ -22,6 +22,12 @@ export default function MessagesPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [groupOpen, setGroupOpen] = useState(false);
 
+  // "Message" buttons across the site land here with the conversation to open.
+  // Read from window rather than useSearchParams to avoid a Suspense boundary.
+  useEffect(() => {
+    setActiveId(new URLSearchParams(window.location.search).get('room'));
+  }, []);
+
   const { data: rooms = [] } = useQuery<ConversationRoom[]>({
     queryKey: ['rooms'],
     queryFn: async () => (await api.get('/chat/rooms')).data.data
@@ -51,8 +57,8 @@ export default function MessagesPage() {
   const active = rooms.find((r) => r.id === activeId);
 
   return (
-    <div className="-mx-4 sm:-mx-6 -my-6 h-[calc(100dvh-0px)] lg:h-[calc(100dvh-0px)]">
-      <div className="h-full flex bg-bg-elev/40 lg:rounded-2xl overflow-hidden lg:border lg:border-border lg:my-4 lg:mx-4">
+    <div className="app-canvas">
+      <div className="h-full flex overflow-hidden bg-bg-elev">
         <div className={cn('flex w-full lg:w-auto h-full', activeId ? 'hidden lg:flex' : 'flex')}>
           <RoomList
             rooms={rooms}

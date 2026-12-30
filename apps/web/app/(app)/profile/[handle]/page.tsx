@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
@@ -12,13 +13,14 @@ import {
   Image as ImageIcon,
   FileText,
   CheckCircle2,
-  MessageSquare,
   UserPlus,
   UserCheck
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Post, Profile, User } from '@work/types';
+import { MessageButton } from '@/components/chat/MessageButton';
 import { api } from '@/lib/api';
+import { CAREER_LINE } from '@/components/brand/Logo';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -28,9 +30,9 @@ import { PostCard } from '@/components/feed/PostCard';
 import { useAuthStore } from '@/stores/authStore';
 import { cn, formatRelative } from '@/lib/utils';
 
-type Tab = 'posts' | 'about' | 'experience' | 'education' | 'portfolio' | 'cv';
+type Tab = 'posts' | 'about' | 'experience' | 'education' | 'portfolio';
 
-const TABS: Tab[] = ['posts', 'about', 'experience', 'education', 'portfolio', 'cv'];
+const TABS: Tab[] = ['posts', 'about', 'experience', 'education', 'portfolio'];
 
 export default function ProfilePage() {
   const t = useTranslations('profile');
@@ -38,7 +40,7 @@ export default function ProfilePage() {
   const { handle } = useParams();
   const me = useAuthStore((s) => s.user);
   const qc = useQueryClient();
-  const [tab, setTab] = useState<Tab>('posts');
+  const [tab, setTab] = useState<Tab>(me ? 'posts' : 'about');
 
   const { data: user, isLoading } = useQuery<
     User & { profile: Profile; counts: { followers: number; following: number } }
@@ -49,13 +51,13 @@ export default function ProfilePage() {
 
   const { data: follow } = useQuery<{ following: boolean }>({
     queryKey: ['is-following', user?.id],
-    enabled: !!user?.id && user?.id !== me?.id,
+    enabled: !!me && !!user?.id && user.id !== me.id,
     queryFn: async () => (await api.get(`/users/${user!.id}/is-following`)).data.data
   });
 
   const { data: posts } = useQuery<Post[]>({
     queryKey: ['posts', handle],
-    enabled: tab === 'posts',
+    enabled: tab === 'posts' && !!me,
     queryFn: async () => (await api.get(`/posts/user/${handle}`)).data.data
   });
 
@@ -84,8 +86,20 @@ export default function ProfilePage() {
           {profile.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.cover} alt="" className="w-full h-full object-cover" />
-          ) : null}
-          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-bg-elev to-transparent" />
+          ) : (
+            <div className="midnight relative h-full overflow-hidden">
+              <svg viewBox="0 0 32 32" className="absolute -top-24 end-0 h-[26rem] opacity-60" aria-hidden>
+                <path
+                  d={CAREER_LINE}
+                  fill="none"
+                  stroke="#5b3df5"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+          )}
         </div>
         <div className="relative px-5 sm:px-6 pb-5">
           <div className="-mt-12 sm:-mt-14 flex items-end justify-between">
@@ -95,11 +109,9 @@ export default function ProfilePage() {
               </div>
             </motion.div>
             <div className="flex gap-2 mt-2">
-              {!isMe && (
+              {!isMe && me && (
                 <>
-                  <Button size="sm" variant="panel">
-                    <MessageSquare size={14} /> {tc('message')}
-                  </Button>
+                  <MessageButton userId={user.id} />
                   <Button
                     size="sm"
                     variant={follow?.following ? 'panel' : 'accent'}
@@ -119,8 +131,8 @@ export default function ProfilePage() {
                 </>
               )}
               {isMe && (
-                <Button size="sm" variant="panel">
-                  {t('editProfile')}
+                <Button size="sm" variant="panel" asChild>
+                  <Link href="/settings">{t('editProfile')}</Link>
                 </Button>
               )}
             </div>
@@ -176,7 +188,7 @@ export default function ProfilePage() {
               </Badge>
             )}
             {profile.hiring && (
-              <Badge variant="accent" dot className="mt-3 ml-2">
+              <Badge variant="accent" dot className="mt-3 ms-2">
                 {t('hiring')}
               </Badge>
             )}
@@ -198,7 +210,7 @@ export default function ProfilePage() {
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-        {TABS.map((id) => {
+        {TABS.filter((id) => me || id !== 'posts').map((id) => {
           const active = tab === id;
           return (
             <button
@@ -230,10 +242,47 @@ export default function ProfilePage() {
           <Card variant="panel">
             <h3 className="font-display text-lg mb-3">{t('tabs.about')}</h3>
             <p className="text-sm text-fg-soft whitespace-pre-wrap">{user.bio || t('empty.about')}</p>
+            {!!profile.languages?.length && (
+              <section className="mt-6">
+                <h4 className="font-medium">{t('languages')}</h4>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {profile.languages.map((l) => (
+                    <li key={l.name}>
+                      {l.name} <span className="text-muted">{t(`levels.${l.level}`)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {!!profile.certifications?.length && (
+              <section className="mt-6">
+                <h4 className="font-medium">{t('certifications')}</h4>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {profile.certifications.map((c) => (
+                    <li key={c.name}>
+                      {c.url ? (
+                        <a
+                          href={c.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-accent hover:underline"
+                        >
+                          {c.name}
+                        </a>
+                      ) : (
+                        c.name
+                      )}{' '}
+                      <span className="text-muted">{[c.issuer, c.year].filter(Boolean).join(', ')}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {profile.socials && Object.values(profile.socials).some(Boolean) && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {Object.entries(profile.socials).map(([k, v]) =>
-                  v ? (
+                  // Links saved before the API checked them may hold anything.
+                  v && /^https?:/i.test(v) ? (
                     <a
                       key={k}
                       href={v}
@@ -332,12 +381,6 @@ export default function ProfilePage() {
               </Card>
             ))}
           </div>
-        )}
-
-        {tab === 'cv' && (
-          <Card variant="panel">
-            <Empty icon={FileText} text={t('empty.cv')} />
-          </Card>
         )}
       </div>
     </div>

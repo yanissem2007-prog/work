@@ -4,8 +4,6 @@ import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-// Professional, restrained buttons: clean color/hover states, a visible focus
-// ring, and a loading indicator. No pull, lift, scale or sweep.
 const buttonVariants = cva(
   [
     'relative inline-flex items-center justify-center gap-2',
@@ -17,11 +15,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: 'bg-fg text-bg shadow-sm hover:opacity-90',
-        accent: 'text-accent-fg bg-accent shadow-sm hover:brightness-[1.04]',
-        panel: 'panel text-fg hover:bg-surface-2/60',
+        accent: 'text-accent-fg bg-accent shadow-sm hover:bg-accent-hover',
+        panel: 'panel text-fg hover:bg-surface',
         outline: 'border border-border-strong text-fg hover:bg-surface',
         ghost: 'text-fg hover:bg-surface',
-        danger: 'bg-danger text-white hover:brightness-[1.04]',
+        danger: 'bg-danger text-white hover:brightness-110',
         link: 'text-accent underline-offset-4 hover:underline'
       },
       size: {
@@ -57,7 +55,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     }
 
     return (
-      <button ref={ref} disabled={loading || props.disabled} className={classes} {...props}>
+      <button ref={ref} className={classes} {...props} disabled={loading || props.disabled}>
         {loading && (
           <span className="inline-flex gap-1" aria-hidden>
             <span className="size-1.5 rounded-full bg-current animate-[dot-bounce_1.2s_infinite]" />
@@ -65,7 +63,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             <span className="size-1.5 rounded-full bg-current animate-[dot-bounce_1.2s_infinite] [animation-delay:0.3s]" />
           </span>
         )}
-        <span className={cn('inline-flex items-center gap-2', loading && 'opacity-0')}>{children}</span>
+        <span className={cn('inline-flex items-center gap-2', loading && 'opacity-60')}>{children}</span>
       </button>
     );
   }

@@ -3,34 +3,36 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
-import { Flame, Home, UserPlus2 } from 'lucide-react';
+import { Clock, Flame, Home, UserPlus2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { api } from '@/lib/api';
-import { useInfiniteFeed } from '@/hooks/useInfiniteFeed';
+import { useInfiniteFeed, type FeedScope } from '@/hooks/useInfiniteFeed';
 import { useSocket } from '@/providers/SocketProvider';
 import { PostCard } from '@/components/feed/PostCard';
 import { PostComposer } from '@/components/feed/PostComposer';
-import { Card, CardTitle, CardDescription } from '@/components/ui/Card';
+import { Card, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { Spinner } from '@/components/ui/Spinner';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
-import type { User } from '@work/types';
+import type { PostTopic, User } from '@work/types';
+import { TOPICS } from '@/components/feed/topics';
+import Link from 'next/link';
 
-type Scope = 'home' | 'trending' | 'following';
-
-const TABS: { id: Scope; labelKey: 'forYou' | 'trending' | 'following'; icon: LucideIcon }[] = [
-  { id: 'home', labelKey: 'forYou', icon: Home },
+const TABS: { id: FeedScope; labelKey: 'forYou' | 'latest' | 'trending' | 'following'; icon: LucideIcon }[] = [
+  { id: 'foryou', labelKey: 'forYou', icon: Home },
+  { id: 'home', labelKey: 'latest', icon: Clock },
   { id: 'trending', labelKey: 'trending', icon: Flame },
   { id: 'following', labelKey: 'following', icon: UserPlus2 }
 ];
 
 export default function FeedPage() {
   const t = useTranslations('feed');
-  const [scope, setScope] = useState<Scope>('home');
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteFeed(scope);
+  const [scope, setScope] = useState<FeedScope>('foryou');
+  const [topic, setTopic] = useState<PostTopic>();
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteFeed(scope, topic);
   const sentinel = useRef<HTMLDivElement>(null);
   const [newCount, setNewCount] = useState(0);
   const qc = useQueryClient();
@@ -68,11 +70,12 @@ export default function FeedPage() {
   const posts = data?.pages.flatMap((p) => p.items) ?? [];
 
   return (
-    <div className="grid lg:grid-cols-[1fr_320px] gap-6">
-      <div className="space-y-4 relative">
+    <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-8">
+      <h1 className="sr-only">{t('title')}</h1>
+      <div className="space-y-4 relative min-w-0">
         {/* Tabs */}
-        <div className="sticky top-14 z-10 -mx-4 sm:mx-0 px-4 sm:px-0 backdrop-blur-md bg-bg/70 border-b border-border">
-          <div className="flex gap-1 py-2">
+        <div className="-mx-4 sm:mx-0 px-4 sm:px-0 border-b border-border overflow-x-auto">
+          <div className="flex gap-1 pb-2">
             {TABS.map((tab) => {
               const active = scope === tab.id;
               return (
@@ -80,18 +83,18 @@ export default function FeedPage() {
                   key={tab.id}
                   onClick={() => setScope(tab.id)}
                   className={cn(
-                    'relative flex items-center gap-2 px-4 py-2 rounded-pill text-sm transition',
-                    active ? 'text-fg' : 'text-muted hover:text-fg'
+                    'relative flex items-center gap-2 px-4 py-2 rounded-pill text-sm whitespace-nowrap transition',
+                    active ? 'text-bg' : 'text-muted hover:text-fg'
                   )}
                 >
                   {active && (
                     <motion.span
                       layoutId="feed-tab"
-                      className="absolute inset-0 rounded-pill bg-surface-2 border border-border"
+                      className="absolute inset-0 rounded-pill bg-fg"
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
-                  <tab.icon size={14} />
+                  <tab.icon size={15} className="relative z-10" />
                   <span className="relative z-10">{t(tab.labelKey)}</span>
                 </button>
               );
@@ -106,12 +109,28 @@ export default function FeedPage() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -8, opacity: 0 }}
               onClick={loadNew}
-              className="sticky top-14 z-10 mx-auto block panel rounded-pill px-4 py-2 text-xs font-medium"
+              className="sticky top-20 z-10 mx-auto block panel rounded-pill px-4 py-2 text-xs font-medium"
             >
               ↑ {t('newPosts', { count: newCount })}
             </motion.button>
           )}
         </AnimatePresence>
+
+        <div className="flex gap-2 overflow-x-auto" role="group" aria-label={t('topic')}>
+          {TOPICS.map((id) => (
+            <button
+              key={id}
+              aria-pressed={topic === id}
+              onClick={() => setTopic(topic === id ? undefined : id)}
+              className={cn(
+                'whitespace-nowrap rounded-pill border px-3.5 py-1.5 text-sm transition-colors',
+                topic === id ? 'border-accent bg-accent/10 text-accent' : 'border-border text-muted hover:text-fg'
+              )}
+            >
+              {t(`topics.${id}`)}
+            </button>
+          ))}
+        </div>
 
         <PostComposer />
 
@@ -129,6 +148,13 @@ export default function FeedPage() {
           ))}
         </AnimatePresence>
 
+        {!isLoading && posts.length === 0 && (
+          <div className="panel rounded-2xl px-6 py-12 text-center">
+            <p className="font-medium">{t('emptyTitle')}</p>
+            <p className="mt-1 text-sm text-muted">{t(scope === 'following' ? 'emptyFollowing' : 'emptyHint')}</p>
+          </div>
+        )}
+
         <div ref={sentinel} />
         {isFetchingNextPage && (
           <div className="grid place-items-center py-6">
@@ -136,11 +162,11 @@ export default function FeedPage() {
           </div>
         )}
         {!hasNextPage && posts.length > 0 && (
-          <p className="text-center text-2xs text-muted py-6">{t('caughtUp', { count: posts.length })}</p>
+          <p className="text-center text-sm text-muted py-6">{t('caughtUp', { count: posts.length })}</p>
         )}
       </div>
 
-      <aside className="hidden lg:flex flex-col gap-4 sticky top-4 h-fit">
+      <aside className="hidden lg:flex flex-col gap-4 sticky top-24 h-fit">
         <TrendingTopics />
         <SuggestedPeople />
       </aside>
@@ -164,27 +190,26 @@ function FeedSkeleton() {
   );
 }
 
+/** Tags really used in public posts over the last month. */
 function TrendingTopics() {
   const t = useTranslations('feed');
-  const tags = [
-    { tag: 'AI', count: '24.1k' },
-    { tag: 'frontend', count: '18.2k' },
-    { tag: 'algeria', count: '9.4k' },
-    { tag: 'remote', count: '14.7k' },
-    { tag: 'design', count: '11.3k' }
-  ];
+  const { data } = useQuery<{ tag: string; count: number }[]>({
+    queryKey: ['feed-tags'],
+    queryFn: async () => (await api.get('/posts/tags')).data.data
+  });
+  if (!data?.length) return null;
   return (
     <Card variant="panel" size="md">
-      <CardTitle className="text-base">{t('trending')}</CardTitle>
-      <CardDescription className="mt-1">{t('trendingSubtitle')}</CardDescription>
-      <ul className="mt-4 space-y-2">
-        {tags.map((tag) => (
-          <li
-            key={tag.tag}
-            className="flex items-center justify-between hover:bg-surface rounded-lg px-2 py-1.5 cursor-pointer"
-          >
-            <span className="text-sm">#{tag.tag}</span>
-            <span className="text-2xs text-muted">{tag.count}</span>
+      <CardTitle className="text-base">{t('tagsTitle')}</CardTitle>
+      <ul className="mt-3">
+        {data.map(({ tag, count }) => (
+          <li key={tag}>
+            <Link
+              href={`/search?q=${encodeURIComponent(`#${tag}`)}`}
+              className="-mx-2 flex justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-surface"
+            >
+              #{tag} <span className="text-muted">{t('postCount', { count })}</span>
+            </Link>
           </li>
         ))}
       </ul>
@@ -214,7 +239,9 @@ function SuggestedPeople() {
           <li key={u.id} className="flex items-center gap-2">
             <Avatar src={u.avatar} name={u.name} size="sm" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{u.name}</p>
+              <Link href={`/profile/${u.handle}`} className="block truncate text-sm font-medium hover:underline">
+                {u.name}
+              </Link>
               <p className="text-2xs text-muted truncate">{u.headline ?? `@${u.handle}`}</p>
             </div>
             <Button size="xs" variant="panel" onClick={() => follow(u.id)}>

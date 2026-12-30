@@ -1,8 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { Search, SlidersHorizontal, Plus, Briefcase, Bookmark } from 'lucide-react';
 import Link from 'next/link';
@@ -12,35 +10,68 @@ import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { Sheet } from '@/components/ui/Sheet';
 import { JobCard } from '@/components/jobs/JobCard';
-import { JobFilters, type Filters } from '@/components/jobs/JobFilters';
+import { JobFilters, NO_FILTERS, type Filters } from '@/components/jobs/JobFilters';
 import { useAuth } from '@/hooks/useAuth';
+import { useDebounce } from '@/hooks/useDebounce';
 import type { Job } from '@work/types';
 
-const DEFAULT: Filters = { type: [], experience: [], remote: false, region: [], skills: [] };
+/** A link such as /jobs?q=react&wilaya=16&hybrid=true opens with those filters on. */
+function filtersFromUrl(): Filters {
+  const p = new URLSearchParams(window.location.search);
+  const list = <T extends string>(key: string) => (p.get(key)?.split(',').filter(Boolean) ?? []) as T[];
+  return {
+    type: list('type'),
+    experience: list('experience'),
+    region: list('region'),
+    skills: list('skills'),
+    wilaya: p.get('wilaya') ?? '',
+    remote: p.get('remote') === 'true',
+    hybrid: p.get('hybrid') === 'true',
+    salaryMin: Number(p.get('salaryMin')) || undefined
+  };
+}
 
 export default function JobsPage() {
   const t = useTranslations('jobs');
-  const router = useRouter();
   const { user } = useAuth();
   const [q, setQ] = useState('');
-  const [filters, setFilters] = useState<Filters>(DEFAULT);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [ready, setReady] = useState(false);
+  const search = useDebounce(q, 300);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const sentinel = useRef<HTMLDivElement>(null);
 
   const params = useMemo(
     () => ({
-      q: q || undefined,
+      q: search.trim() || undefined,
       type: filters.type.join(',') || undefined,
       experience: filters.experience.join(',') || undefined,
       remote: filters.remote ? 'true' : undefined,
+      hybrid: filters.hybrid ? 'true' : undefined,
+      wilaya: filters.wilaya || undefined,
       region: filters.region.join(',') || undefined,
       skills: filters.skills.join(',') || undefined,
       salaryMin: filters.salaryMin
     }),
-    [q, filters]
+    [search, filters]
   );
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useInfiniteQuery<
+  useEffect(() => {
+    setQ(new URLSearchParams(window.location.search).get('q') ?? '');
+    setFilters(filtersFromUrl());
+    setReady(true);
+  }, []);
+
+  // Keep the address shareable, without adding a history entry per keystroke.
+  useEffect(() => {
+    if (!ready) return;
+    const query = new URLSearchParams(
+      Object.entries(params).flatMap(([k, v]) => (v === undefined ? [] : [[k, String(v)]]))
+    ).toString();
+    window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
+  }, [params, ready]);
+
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isPending, isError, refetch } = useInfiniteQuery<
     { items: Job[]; cursor?: string },
     Error,
     { pages: { items: Job[]; cursor?: string }[]; pageParams: unknown[] },
@@ -48,6 +79,7 @@ export default function JobsPage() {
     string | undefined
   >({
     queryKey: ['jobs', params],
+    enabled: ready,
     initialPageParam: undefined,
     queryFn: async ({ pageParam }) => {
       const r = await api.get('/jobs', { params: { ...params, cursor: pageParam } });
@@ -58,6 +90,8 @@ export default function JobsPage() {
 
   const { data: facets } = useQuery({
     queryKey: ['jobs', 'facets', params],
+    enabled: ready,
+    placeholderData: keepPreviousData,
     queryFn: async () => (await api.get('/jobs/facets', { params })).data.data
   });
 
@@ -77,27 +111,30 @@ export default function JobsPage() {
         <div>
           <h1 className="font-display text-3xl tracking-tighter">{t('title')}</h1>
           <p className="text-sm text-muted mt-1">
-            {facets ? t('openRoles', { count: facets.total }) : t('loadingEllipsis')} ·{' '}
-            {t('remoteCount', { count: facets?.remote ?? 0 })}
+            {facets ? t('openRoles', { count: facets.total }) : t('loadingEllipsis')}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/jobs/saved">
-            <Button variant="panel" size="sm">
-              <Bookmark size={14} /> {t('saved')}
+        {user && (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="panel" size="sm" asChild>
+              <Link href="/jobs/saved">
+                <Bookmark size={14} /> {t('saved')}
+              </Link>
             </Button>
-          </Link>
-          <Link href="/jobs/applications">
-            <Button variant="panel" size="sm">
-              <Briefcase size={14} /> {t('myApplications')}
+            <Button variant="panel" size="sm" asChild>
+              <Link href={isRecruiter ? '/jobs/manage' : '/jobs/applications'}>
+                <Briefcase size={14} /> {t(isRecruiter ? 'manage' : 'myApplications')}
+              </Link>
             </Button>
-          </Link>
-          {isRecruiter && (
-            <Button variant="accent" size="sm" onClick={() => router.push('/jobs/new')}>
-              <Plus size={14} /> {t('postJob')}
-            </Button>
-          )}
-        </div>
+            {isRecruiter && (
+              <Button variant="accent" size="sm" asChild>
+                <Link href="/jobs/new">
+                  <Plus size={14} /> {t('postJob')}
+                </Link>
+              </Button>
+            )}
+          </div>
+        )}
       </header>
 
       <div className="flex gap-2">
@@ -106,6 +143,7 @@ export default function JobsPage() {
             variant="panel"
             leading={<Search size={16} />}
             placeholder={t('search')}
+            aria-label={t('search')}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -121,23 +159,31 @@ export default function JobsPage() {
         </div>
 
         <div className="space-y-3 min-w-0">
-          {isLoading && (
+          {isPending && (
             <div className="grid place-items-center py-10">
               <Spinner />
             </div>
           )}
-          {!isLoading && jobs.length === 0 && (
+          {isError && (
+            <div className="panel rounded-2xl py-16 text-center">
+              <p className="font-medium">{t('loadFailed')}</p>
+              <Button variant="panel" size="sm" className="mt-4" onClick={() => refetch()}>
+                {t('retry')}
+              </Button>
+            </div>
+          )}
+          {!isPending && !isError && jobs.length === 0 && (
             <div className="panel rounded-2xl py-16 text-center">
               <p className="font-medium">{t('emptyFiltered')}</p>
               <p className="text-sm text-muted mt-1">{t('emptyFilteredHint')}</p>
             </div>
           )}
 
-          <motion.div layout className="space-y-3">
+          <div className="space-y-3">
             {jobs.map((j) => (
-              <JobCard key={j._id} job={j} onClick={() => router.push(`/jobs/${j._id}`)} />
+              <JobCard key={j._id} job={j} />
             ))}
-          </motion.div>
+          </div>
 
           <div ref={sentinel} />
           {isFetchingNextPage && (
@@ -146,7 +192,7 @@ export default function JobsPage() {
             </div>
           )}
           {!hasNextPage && jobs.length > 0 && (
-            <p className="text-center text-2xs text-muted py-6">{t('endOfResults', { count: jobs.length })}</p>
+            <p className="text-center text-sm text-muted py-6">{t('endOfResults', { count: jobs.length })}</p>
           )}
         </div>
       </div>

@@ -17,7 +17,7 @@ type Type = 'workshop' | 'hackathon' | 'conference' | 'meetup' | 'webinar';
 type Scope = 'upcoming' | 'live' | 'past';
 
 const TYPES: { id: Type; icon: LucideIcon; tone: string }[] = [
-  { id: 'hackathon', icon: Code2, tone: 'var(--stamp)' },
+  { id: 'hackathon', icon: Code2, tone: 'var(--blue)' },
   { id: 'workshop', icon: Sparkles, tone: 'var(--accent)' },
   { id: 'conference', icon: Briefcase, tone: 'var(--accent)' },
   { id: 'meetup', icon: Users2, tone: 'var(--success)' },

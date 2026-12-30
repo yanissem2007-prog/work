@@ -10,6 +10,8 @@ import { Avatar } from '@/components/ui/Avatar';
 import { useChatStore } from '@/stores/chatStore';
 import { can } from '@/lib/communityPermissions';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/errors';
 
 interface MemberRow {
   id: string;
@@ -43,24 +45,30 @@ export function MemberList({ community }: { community: Community }) {
   });
 
   const byRole: Record<CommunityRole, MemberRow[]> = { owner: [], admin: [], moderator: [], member: [] };
-  members.forEach((m) => byRole[m.role].push(m));
+  // An account deleted since then leaves a membership without a user.
+  members.filter((m) => m.user).forEach((m) => byRole[m.role].push(m));
 
   async function action(verb: 'kick' | 'ban' | 'mute' | 'promote-mod' | 'promote-admin' | 'demote', m: MemberRow) {
     const userId = m.user._id ?? m.user.id;
-    if (verb === 'kick') await api.delete(`/communities/${community.slug}/members/${userId}`);
-    else if (verb === 'ban') await api.post(`/communities/${community.slug}/members/${userId}/ban`);
-    else if (verb === 'mute') await api.post(`/communities/${community.slug}/members/${userId}/mute`, { minutes: 60 });
-    else if (verb === 'promote-mod')
-      await api.patch(`/communities/${community.slug}/members/${userId}/role`, { role: 'moderator' });
-    else if (verb === 'promote-admin')
-      await api.patch(`/communities/${community.slug}/members/${userId}/role`, { role: 'admin' });
-    else if (verb === 'demote')
-      await api.patch(`/communities/${community.slug}/members/${userId}/role`, { role: 'member' });
-    qc.invalidateQueries({ queryKey: ['community', community.slug, 'members'] });
+    try {
+      if (verb === 'kick') await api.delete(`/communities/${community.slug}/members/${userId}`);
+      else if (verb === 'ban') await api.post(`/communities/${community.slug}/members/${userId}/ban`);
+      else if (verb === 'mute')
+        await api.post(`/communities/${community.slug}/members/${userId}/mute`, { minutes: 60 });
+      else if (verb === 'promote-mod')
+        await api.patch(`/communities/${community.slug}/members/${userId}/role`, { role: 'moderator' });
+      else if (verb === 'promote-admin')
+        await api.patch(`/communities/${community.slug}/members/${userId}/role`, { role: 'admin' });
+      else if (verb === 'demote')
+        await api.patch(`/communities/${community.slug}/members/${userId}/role`, { role: 'member' });
+      void qc.invalidateQueries({ queryKey: ['community', community.slug] });
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('failed')));
+    }
   }
 
   return (
-    <aside className="hidden xl:flex w-60 shrink-0 border-l border-border bg-bg-elev/30 flex-col">
+    <aside className="hidden xl:flex w-60 shrink-0 border-s border-border bg-bg-elev/30 flex-col">
       <header className="h-16 border-b border-border flex items-center px-4">
         <p className="text-eyebrow">{t('header', { count: community.membersCount })}</p>
       </header>
@@ -87,7 +95,7 @@ export function MemberList({ community }: { community: Community }) {
                       <Dropdown.Root>
                         <Dropdown.Trigger asChild>
                           <button
-                            className="opacity-0 group-hover:opacity-100 p-1 rounded text-muted hover:text-fg"
+                            className="opacity-60 group-hover:opacity-100 p-1 rounded text-muted hover:text-fg"
                             aria-label={t('manage')}
                           >
                             <MoreHorizontal size={14} />

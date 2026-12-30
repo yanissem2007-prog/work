@@ -1,10 +1,10 @@
 'use client';
 import { useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Building2,
   MapPin,
@@ -14,17 +14,21 @@ import {
   Bookmark,
   ArrowLeft,
   ExternalLink,
+  CalendarClock,
   CheckCircle2,
-  Sparkles,
+  Flag,
+  PenLine,
   Users2
 } from 'lucide-react';
-import type { Job } from '@work/types';
+import type { Application, Job } from '@work/types';
 import { api } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
-import { useSalaryFormatter } from '@/components/jobs/JobCard';
+import { JobCard, useSalaryFormatter } from '@/components/jobs/JobCard';
+import { ReportDialog } from '@/components/moderation/ReportDialog';
+import { useSaveJob } from '@/hooks/useSaveJob';
 import { ApplyDrawer } from '@/components/jobs/ApplyDrawer';
 import { MatchRing } from '@/components/match/MatchRing';
 import { formatRelative } from '@/lib/utils';
@@ -32,10 +36,13 @@ import { formatRelative } from '@/lib/utils';
 export default function JobDetailPage() {
   const t = useTranslations('jobs');
   const formatSalary = useSalaryFormatter();
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const locale = useLocale();
   const { user } = useAuth();
   const qc = useQueryClient();
   const [applyOpen, setApplyOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   const { data: job, isLoading } = useQuery<Job>({
     queryKey: ['job', id],
@@ -44,17 +51,26 @@ export default function JobDetailPage() {
 
   const { data: matchScore } = useQuery<{ match: number; matchedSkills: string[]; missingSkills: string[] }>({
     queryKey: ['match', 'job', id],
+    enabled: !!user,
     queryFn: async () => (await api.get(`/match/job/${id}`)).data.data
   });
 
-  const { data: myApps } = useQuery<{ jobId: string }[]>({
-    queryKey: ['my-applications-ids'],
+  const { data: myApps } = useQuery<Application[]>({
+    queryKey: ['my-applications'],
+    enabled: !!user,
     queryFn: async () => (await api.get('/jobs/applications')).data.data
   });
-  const applied = myApps?.some((a) => a.jobId === id);
+  const application = myApps?.find((a) => a.jobId === id);
 
-  async function save() {
-    await api.post(`/jobs/${id}/save`);
+  const { data: similar = [] } = useQuery<Job[]>({
+    queryKey: ['job', id, 'similar'],
+    queryFn: async () => (await api.get(`/jobs/${id}/similar`)).data.data
+  });
+  const { saved, toggle } = useSaveJob(id, job?.saved);
+
+  function apply() {
+    if (user) setApplyOpen(true);
+    else router.push(`/login?next=${encodeURIComponent(`/jobs/${id}`)}`);
   }
 
   if (isLoading)
@@ -65,12 +81,14 @@ export default function JobDetailPage() {
     );
   if (!job) return <p className="text-muted">{t('notFound')}</p>;
 
-  const isRecruiter = user?.id === job.recruiterId;
+  const isOwner = user?.id === job.recruiterId;
+  const deadline = job.expiresAt ? new Date(job.expiresAt) : null;
+  const isClosed = job.status !== 'open' || (!!deadline && deadline < new Date());
 
   return (
     <div className="space-y-6">
-      <Link href="/jobs" className="text-xs text-muted hover:text-fg inline-flex items-center gap-1">
-        <ArrowLeft size={12} /> {t('backToJobs')}
+      <Link href="/jobs" className="text-sm text-muted hover:text-fg inline-flex items-center gap-1">
+        <ArrowLeft size={14} className="rtl:-scale-x-100" /> {t('backToJobs')}
       </Link>
 
       {/* Hero */}
@@ -107,7 +125,7 @@ export default function JobDetailPage() {
                   </>
                 ) : (
                   <>
-                    <MapPin size={14} /> {job.location ?? '—'}
+                    <MapPin size={14} /> {[job.location, job.hybrid && t('hybrid')].filter(Boolean).join(', ') || '—'}
                   </>
                 )}
               </span>
@@ -117,7 +135,13 @@ export default function JobDetailPage() {
               <span className="flex items-center gap-1">
                 <GraduationCap size={14} /> {t(`levels.${job.experienceLevel}`)}
               </span>
-              <span>· {t('posted', { time: formatRelative(job.createdAt) })}</span>
+              {deadline && (
+                <span className="flex items-center gap-1">
+                  <CalendarClock size={14} />{' '}
+                  {t('deadline', { date: deadline.toLocaleDateString(locale, { day: 'numeric', month: 'long' }) })}
+                </span>
+              )}
+              <span>{t('posted', { time: formatRelative(job.createdAt) })}</span>
             </div>
             {(job.salaryMin || job.salaryMax) && (
               <p className="mt-3 text-lg font-medium">{formatSalary(job.salaryMin, job.salaryMax, job.currency)}</p>
@@ -127,29 +151,41 @@ export default function JobDetailPage() {
           {matchScore && (
             <div className="hidden sm:flex flex-col items-center gap-1 shrink-0">
               <MatchRing value={matchScore.match} size={96} />
-              <p className="text-2xs uppercase tracking-caps text-muted">{t('yourMatch')}</p>
+              <p className="text-sm text-muted">{t('yourMatch')}</p>
             </div>
           )}
 
           <div className="flex flex-col gap-2 w-full sm:w-auto sm:min-w-[180px]">
-            {isRecruiter ? (
-              <Link href={`/jobs/manage`}>
-                <Button variant="panel" size="lg" className="w-full">
-                  {t('manage')}
-                </Button>
-              </Link>
-            ) : applied ? (
+            {isOwner ? (
+              <Button variant="panel" size="lg" className="w-full" asChild>
+                <Link href="/jobs/manage">{t('manage')}</Link>
+              </Button>
+            ) : application ? (
+              <Button variant="panel" size="lg" className="w-full" asChild>
+                <Link href="/jobs/applications">
+                  <CheckCircle2 size={16} /> {t(`applicationStatus.${application.status}`)}
+                </Link>
+              </Button>
+            ) : isClosed ? (
               <Button variant="panel" size="lg" disabled className="w-full">
-                <CheckCircle2 size={16} /> {t('applied')}
+                {t('closed')}
               </Button>
             ) : (
-              <Button variant="accent" size="lg" className="w-full" onClick={() => setApplyOpen(true)}>
+              <Button variant="accent" size="lg" className="w-full" onClick={apply}>
                 {t('apply')}
               </Button>
             )}
-            <Button variant="panel" size="lg" className="w-full" onClick={save}>
-              <Bookmark size={16} /> {t('save')}
+            <Button variant="panel" size="lg" className="w-full" onClick={toggle} aria-pressed={saved}>
+              <Bookmark size={16} className={saved ? 'fill-current text-accent' : undefined} />{' '}
+              {t(saved ? 'saved' : 'save')}
             </Button>
+            {user && !isOwner && !application && !isClosed && (
+              <Button variant="ghost" size="sm" asChild>
+                <Link href={`/ai/cover-letter?job=${id}`}>
+                  <PenLine size={14} /> {t('draftLetter')}
+                </Link>
+              </Button>
+            )}
             {job.applyUrl && (
               <a href={job.applyUrl} target="_blank" rel="noopener">
                 <Button variant="ghost" size="sm" className="w-full text-xs">
@@ -161,12 +197,23 @@ export default function JobDetailPage() {
         </div>
       </motion.section>
 
-      <div className="grid lg:grid-cols-[1fr_280px] gap-6">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-6">
         <section className="space-y-6">
           <div className="panel rounded-2xl p-6">
             <h2 className="font-display text-xl tracking-tighter mb-3">{t('aboutRole')}</h2>
-            <p className="text-sm text-fg-soft whitespace-pre-wrap leading-relaxed">{job.description}</p>
+            <p className="whitespace-pre-wrap leading-relaxed text-fg-soft">{job.description}</p>
           </div>
+
+          {!!job.responsibilities?.length && (
+            <div className="panel rounded-2xl p-6">
+              <h2 className="font-display text-xl tracking-tighter mb-3">{t('responsibilities')}</h2>
+              <ul className="list-disc space-y-2 ps-5 marker:text-accent">
+                {job.responsibilities.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {job.skills.length > 0 && (
             <div className="panel rounded-2xl p-6">
@@ -184,18 +231,27 @@ export default function JobDetailPage() {
           {job.benefits && job.benefits.length > 0 && (
             <div className="panel rounded-2xl p-6">
               <h2 className="font-display text-xl tracking-tighter mb-3">{t('benefits')}</h2>
-              <ul className="grid sm:grid-cols-2 gap-2 text-sm">
+              <ul className="list-disc space-y-2 ps-5 marker:text-accent">
                 {job.benefits.map((b) => (
-                  <li key={b} className="flex items-center gap-2 text-fg-soft">
-                    <Sparkles size={12} className="text-accent" /> {b}
-                  </li>
+                  <li key={b}>{b}</li>
                 ))}
               </ul>
             </div>
           )}
+
+          {similar.length > 0 && (
+            <div>
+              <h2 className="mb-3 text-xl font-semibold tracking-tighter">{t('similar')}</h2>
+              <div className="space-y-3">
+                {similar.map((j) => (
+                  <JobCard key={j._id} job={j} />
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
-        <aside className="space-y-3 lg:sticky lg:top-4 h-fit">
+        <aside className="space-y-3 lg:sticky lg:top-24 h-fit">
           <div className="panel rounded-2xl p-5">
             <p className="text-eyebrow mb-3">{t('aboutCompany', { company: job.company?.name ?? '' })}</p>
             {job.company?.description && <p className="text-sm text-muted line-clamp-4">{job.company.description}</p>}
@@ -212,20 +268,26 @@ export default function JobDetailPage() {
                 </p>
               )}
             </div>
-            <Link href={`/companies/${job.company?.slug}`} className="mt-4 block">
-              <Button variant="panel" size="sm" className="w-full">
-                {t('viewCompany')}
+            {job.company && (
+              <Button variant="panel" size="sm" className="mt-4 w-full" asChild>
+                <Link href={`/companies/${job.company.slug}`}>{t('viewCompany')}</Link>
               </Button>
-            </Link>
+            )}
           </div>
+          {user && !isOwner && (
+            <Button variant="ghost" size="sm" className="text-muted" onClick={() => setReportOpen(true)}>
+              <Flag size={14} /> {t('report')}
+            </Button>
+          )}
         </aside>
       </div>
 
+      <ReportDialog kind="job" targetId={id} open={reportOpen} onOpenChange={setReportOpen} />
       <ApplyDrawer
         job={job}
         open={applyOpen}
         onOpenChange={setApplyOpen}
-        onApplied={() => qc.invalidateQueries({ queryKey: ['my-applications-ids'] })}
+        onApplied={() => qc.invalidateQueries({ queryKey: ['my-applications'] })}
       />
     </div>
   );

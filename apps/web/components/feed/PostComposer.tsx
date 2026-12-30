@@ -10,6 +10,10 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { useAuthStore } from '@/stores/authStore';
 import { cn } from '@/lib/utils';
+import { uploadFile } from '@/lib/upload';
+import { apiErrorMessage } from '@/lib/errors';
+import type { PostTopic } from '@work/types';
+import { TOPICS } from './topics';
 
 interface Media {
   url: string;
@@ -27,14 +31,17 @@ export function PostComposer() {
   const [content, setContent] = useState('');
   const [media, setMedia] = useState<Media[]>([]);
   const [visibility, setVisibility] = useState<'public' | 'connections'>('public');
+  const [topic, setTopic] = useState<PostTopic | ''>('');
   const [uploading, setUploading] = useState(false);
   const [focused, setFocused] = useState(false);
 
   const send = useMutation({
-    mutationFn: async () => (await api.post('/posts', { content: content.trim(), media, visibility })).data,
+    mutationFn: async () =>
+      (await api.post('/posts', { content: content.trim(), media, visibility, topic: topic || undefined })).data,
     onSuccess: () => {
       setContent('');
       setMedia([]);
+      setTopic('');
       if (taRef.current) taRef.current.style.height = 'auto';
       // Refresh both feed caches — /home reads ['home-feed'], /feed reads ['feed'].
       qc.invalidateQueries({ queryKey: ['feed'] });
@@ -65,25 +72,17 @@ export function PostComposer() {
     if (!files?.length) return;
     setUploading(true);
     try {
-      const { data: sig } = await api.post('/media/sign', { folder: 'posts' });
-      const sigData = sig.data;
-      const uploaded: Media[] = [];
-      for (const file of Array.from(files).slice(0, 4 - media.length)) {
-        const form = new FormData();
-        form.append('file', file);
-        form.append('api_key', sigData.apiKey);
-        form.append('timestamp', String(sigData.timestamp));
-        form.append('signature', sigData.signature);
-        form.append('folder', sigData.folder);
-        const r = await fetch(sigData.uploadUrl, { method: 'POST', body: form });
-        const j = await r.json();
-        if (j.secure_url) {
-          uploaded.push({ url: j.secure_url, type: file.type.startsWith('video') ? 'video' : 'image' });
-        }
-      }
+      const uploaded = await Promise.all(
+        Array.from(files)
+          .slice(0, 4 - media.length)
+          .map(async (file): Promise<Media> => ({
+            url: await uploadFile(file, 'posts'),
+            type: file.type.startsWith('video') ? 'video' : 'image'
+          }))
+      );
       setMedia((m) => [...m, ...uploaded]);
-    } catch {
-      toast.error(t('composer.uploadFailed'));
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('composer.uploadFailed')));
     } finally {
       setUploading(false);
     }
@@ -93,7 +92,7 @@ export function PostComposer() {
   const over = content.length > MAX;
 
   return (
-    <div className={cn('rounded-2xl p-4 transition-shadow duration-normal', focused ? 'panel' : 'panel')}>
+    <div className={'panel rounded-2xl p-4'}>
       <div className="flex gap-3">
         <Avatar src={user?.avatar} name={user?.name ?? t('composer.you')} ring />
         <div className="flex-1 min-w-0">
@@ -161,13 +160,26 @@ export function PostComposer() {
               </IconBtn>
               <button
                 onClick={() => setVisibility((v) => (v === 'public' ? 'connections' : 'public'))}
-                className="ml-1 inline-flex items-center gap-1.5 text-xs text-muted hover:text-fg px-2.5 py-1 rounded-pill border border-border hover:border-border-strong transition-colors"
+                className="ms-1 inline-flex h-8 items-center gap-1.5 text-sm text-muted hover:text-fg px-2.5 py-1 rounded-pill border border-border hover:border-border-strong transition-colors"
               >
                 {visibility === 'public' ? <Globe2 size={12} /> : <Users2 size={12} />}
                 {visibility === 'public' ? t('composer.visibilityPublic') : t('composer.visibilityConnections')}
               </button>
             </div>
 
+            <select
+              value={topic}
+              onChange={(e) => setTopic(e.target.value as PostTopic | '')}
+              aria-label={t('topic')}
+              className="me-auto h-8 rounded-pill border border-border bg-bg-elev px-2.5 text-sm text-muted"
+            >
+              <option value="">{t('noTopic')}</option>
+              {TOPICS.map((id) => (
+                <option key={id} value={id}>
+                  {t(`topics.${id}`)}
+                </option>
+              ))}
+            </select>
             <div className="flex items-center gap-3">
               {content.length > 0 && <CharRing pct={pct} over={over} remaining={MAX - content.length} />}
               <Button

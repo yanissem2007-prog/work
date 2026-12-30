@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, MessageCircle, Repeat2, Bookmark, Share2, MoreHorizontal, BadgeCheck, Eye } from 'lucide-react';
+import { Heart, MessageCircle, Repeat2, Bookmark, Share2, Eye } from 'lucide-react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { Post } from '@work/types';
@@ -13,15 +13,13 @@ import { api } from '@/lib/api';
 import { cn, formatRelative, formatFull, formatCompact } from '@/lib/utils';
 import { RichText } from './RichText';
 import { CommentThread } from './CommentThread';
+import { PostMenu } from './PostMenu';
 
 type PostViewer = NonNullable<Post['viewer']> & { reposted?: boolean };
 
 interface Props {
   post: Post;
 }
-
-// Roles that earn the verified mark.
-const VERIFIED_ROLES = new Set(['recruiter', 'company', 'university', 'admin']);
 
 export function PostCard({ post }: Props) {
   const t = useTranslations('feed.card');
@@ -37,8 +35,6 @@ export function PostCard({ post }: Props) {
   const [likes, setLikes] = useState(post.stats?.likes ?? 0);
   const [reposts, setReposts] = useState(post.stats?.reposts ?? 0);
   const [busyRepost, setBusyRepost] = useState(false);
-
-  const verified = VERIFIED_ROLES.has(post.author.role as string);
 
   async function toggleLike() {
     const prevLiked = liked;
@@ -118,11 +114,12 @@ export function PostCard({ post }: Props) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative panel rounded-2xl p-5 transition-colors hover:bg-bg-elev/60 before:absolute before:inset-y-5 before:left-0 before:w-px before:-translate-x-[1px] before:bg-accent before:opacity-0 before:transition-opacity before:duration-300 hover:before:opacity-60"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.25 }}
+      className="panel rounded-2xl p-5"
     >
+      {post.reason && <p className="mb-3 text-sm text-muted">{t(`reasons.${post.reason}`)}</p>}
       <header className="flex items-center gap-3">
         <Link href={`/profile/${post.author.handle}`} className="shrink-0">
           <Avatar src={post.author.avatar} name={post.author.name} ring />
@@ -133,7 +130,6 @@ export function PostCard({ post }: Props) {
             className="flex items-center gap-1.5 text-sm font-medium hover:underline underline-offset-2 w-fit"
           >
             <span className="truncate">{post.author.name}</span>
-            {verified && <BadgeCheck size={14} className="text-accent shrink-0" aria-label={t('verified')} />}
           </Link>
           <p className="text-xs text-muted truncate">
             <span>@{post.author.handle}</span>
@@ -144,12 +140,7 @@ export function PostCard({ post }: Props) {
             </time>
           </p>
         </div>
-        <button
-          aria-label={t('options')}
-          className="text-muted hover:text-fg p-1.5 rounded-lg hover:bg-surface transition-colors"
-        >
-          <MoreHorizontal size={16} />
-        </button>
+        <PostMenu post={post} />
       </header>
 
       <RichText text={post.content} className="mt-3 text-[15px] leading-relaxed whitespace-pre-wrap break-words" />
@@ -220,7 +211,7 @@ export function PostCard({ post }: Props) {
         <Action icon={<Share2 size={17} />} ariaLabel={t('share')} tone="accent" onClick={share} />
 
         {(post.stats?.views ?? 0) > 0 && (
-          <span className="ml-auto hidden xs:flex items-center gap-1 px-2 text-2xs text-muted-2 tabular-nums">
+          <span className="ms-auto hidden xs:flex items-center gap-1 px-2 text-2xs text-muted-2 tabular-nums">
             <Eye size={13} /> {formatCompact(post.stats.views)}
           </span>
         )}

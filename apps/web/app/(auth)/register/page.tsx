@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -40,7 +40,7 @@ const ROLES = [
   {
     id: 'recruiter',
     icon: Briefcase,
-    color: 'var(--stamp)'
+    color: 'var(--blue)'
   },
   {
     id: 'company',
@@ -77,12 +77,13 @@ export default function RegisterPage() {
   const tc = useTranslations('common');
   const STEPS = STEP_KEYS.map((k) => t(`register.steps.${k}`));
   const router = useRouter();
+  const asked = useSearchParams().get('role');
   const setUser = useAuthStore((s) => s.setUser);
   const setToken = useAuthStore((s) => s.setAccessToken);
 
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
-  const [role, setRole] = useState<Role>('student');
+  const [role, setRole] = useState<Role>(ROLES.find((r) => r.id === asked)?.id ?? 'student');
   const [form, setForm] = useState({
     name: '',
     handle: '',

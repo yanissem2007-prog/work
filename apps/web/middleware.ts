@@ -3,7 +3,10 @@ import { LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE, type Locale } from '@/i18n/conf
 
 const PROTECTED = [
   '/feed',
-  '/jobs',
+  '/jobs/new',
+  '/jobs/manage',
+  '/jobs/applications',
+  '/jobs/saved',
   '/messages',
   '/communities',
   '/ai',
@@ -15,15 +18,20 @@ const PROTECTED = [
   '/matches',
   '/coach',
   '/projects',
-  '/cv-analyzer',
-  '/interview',
   '/roadmap',
   '/trending',
   '/events',
   '/freelance',
-  '/stats'
+  '/stats',
+  '/friends',
+  '/bookmarks',
+  '/search',
+  '/moderation'
 ];
 const AUTH_ONLY = ['/login', '/register'];
+
+/** "/ai" covers "/ai/letter" but not "/aide". */
+const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
 function detectFromHeader(acceptLanguage: string | null): Locale {
   if (!acceptLanguage) return DEFAULT_LOCALE;
@@ -45,15 +53,17 @@ export function middleware(req: NextRequest) {
   const hasSession = req.cookies.has('work_auth') || req.cookies.has('work_rt');
 
   // Auth gates
-  if (PROTECTED.some((p) => pathname.startsWith(p)) && !hasSession) {
+  if (PROTECTED.some((p) => under(pathname, p)) && !hasSession) {
     const url = req.nextUrl.clone();
     url.pathname = '/login';
-    url.searchParams.set('next', pathname);
+    url.search = '';
+    url.searchParams.set('next', pathname + req.nextUrl.search);
     return NextResponse.redirect(url);
   }
-  if (AUTH_ONLY.some((p) => pathname.startsWith(p)) && hasSession) {
+  if (AUTH_ONLY.some((p) => under(pathname, p)) && hasSession) {
     const url = req.nextUrl.clone();
     url.pathname = '/home';
+    url.search = '';
     return NextResponse.redirect(url);
   }
 

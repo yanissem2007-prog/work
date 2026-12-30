@@ -76,14 +76,14 @@ export function AlgeriaMap({ active = null }: Props) {
               cx={c.x}
               cy={c.y}
               r={isActive ? 2 : c.hub ? 1.6 : 1.1}
-              fill={isActive ? 'var(--stamp)' : 'var(--accent)'}
+              fill={isActive ? 'var(--blue)' : 'var(--accent)'}
             />
             <text
               x={labelX}
               y={c.y - 0.4}
               textAnchor={anchorEnd ? 'end' : 'start'}
               className="font-mono"
-              style={{ fontSize: '2.6px', fontWeight: 600, fill: isActive ? 'var(--stamp)' : 'var(--fg)' }}
+              style={{ fontSize: '2.6px', fontWeight: 600, fill: isActive ? 'var(--blue)' : 'var(--fg)' }}
             >
               {c.code}
             </text>

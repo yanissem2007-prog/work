@@ -8,6 +8,8 @@ export interface AIMessage {
   role: 'user' | 'assistant';
   content: string;
   tools?: ToolEvent[];
+  /** Written by the site's fixed replies, not by a language model. */
+  scripted?: boolean;
 }
 
 export interface ToolEvent {
@@ -16,7 +18,10 @@ export interface ToolEvent {
 }
 
 type StreamEvent =
-  { type: 'delta'; value: string } | { type: 'tool'; name: string; result: unknown } | { type: 'done' };
+  | { type: 'delta'; value: string }
+  | { type: 'tool'; name: string; result: unknown }
+  | { type: 'source'; value: string }
+  | { type: 'done' };
 
 interface ChatOptions {
   onDone?: () => void;
@@ -95,6 +100,9 @@ export function useAIChat(options: ChatOptions = {}) {
                 };
                 return arr;
               });
+            } else if (evt.type === 'source') {
+              const scripted = evt.value === 'builtin';
+              setMessages((prev) => [...prev.slice(0, -1), { ...prev[prev.length - 1], scripted }]);
             } else if (evt.type === 'done') {
               setStreaming(false);
               options.onDone?.();

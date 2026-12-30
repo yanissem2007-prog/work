@@ -26,7 +26,7 @@ export interface EventCardData {
 
 const TYPE_TONE: Record<string, string> = {
   workshop: 'var(--accent)',
-  hackathon: 'var(--stamp)',
+  hackathon: 'var(--blue)',
   conference: 'var(--accent)',
   meetup: 'var(--success)',
   webinar: 'var(--warning)'

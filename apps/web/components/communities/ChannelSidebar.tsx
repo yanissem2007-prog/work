@@ -7,6 +7,7 @@ import type { Channel, Community, ChannelType } from '@work/types';
 import { Badge } from '@/components/ui/Badge';
 import { can } from '@/lib/communityPermissions';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 
 const ICONS: Record<ChannelType, LucideIcon> = {
   text: Hash,
@@ -20,10 +21,13 @@ interface Props {
   activeChannelId?: string;
   onSelect: (ch: Channel) => void;
   onCreateChannel: () => void;
-  onSettings: () => void;
+  onInfo: () => void;
+  /** Phones only: shown instead of the conversation. */
+  open: boolean;
 }
 
-export function ChannelSidebar({ community, activeChannelId, onSelect, onCreateChannel, onSettings }: Props) {
+export function ChannelSidebar({ community, activeChannelId, onSelect, onCreateChannel, onInfo, open: shown }: Props) {
+  const t = useTranslations('communities');
   const [open, setOpen] = useState<Record<ChannelType, boolean>>({
     announcement: true,
     text: true,
@@ -35,11 +39,16 @@ export function ChannelSidebar({ community, activeChannelId, onSelect, onCreateC
   const canManage = can(role, 'channel.manage');
 
   return (
-    <aside className="w-60 shrink-0 border-r border-border bg-bg-elev/30 flex flex-col">
+    <aside
+      className={cn(
+        'w-full shrink-0 flex-col border-e border-border bg-bg-elev md:flex md:w-60',
+        shown ? 'flex' : 'hidden'
+      )}
+    >
       <header className="relative h-16 border-b border-border flex items-center px-4">
         <p className="font-display text-base truncate flex-1">{community.name}</p>
-        <button onClick={onSettings} className="text-muted hover:text-fg p-1 rounded">
-          <Settings size={14} />
+        <button onClick={onInfo} aria-label={t('info.open')} className="text-muted hover:text-fg p-2 -me-2 rounded">
+          <Settings size={16} />
         </button>
       </header>
 
@@ -51,26 +60,25 @@ export function ChannelSidebar({ community, activeChannelId, onSelect, onCreateC
           const isOpen = open[type];
           return (
             <div key={type}>
-              <button
-                onClick={() => setOpen((s) => ({ ...s, [type]: !s[type] }))}
-                className="w-full flex items-center justify-between px-2 py-1 text-2xs uppercase tracking-caps text-muted hover:text-fg"
-              >
-                <span className="flex items-center gap-1">
-                  {isOpen ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
-                  {type}
-                </span>
+              <div className="flex items-center justify-between px-2 text-sm text-muted">
+                <button
+                  onClick={() => setOpen((s) => ({ ...s, [type]: !s[type] }))}
+                  aria-expanded={isOpen}
+                  className="flex flex-1 items-center gap-1 py-1 text-start hover:text-fg"
+                >
+                  {isOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} className="rtl:rotate-180" />}
+                  {t(`channelModal.types.${type}.label`)}
+                </button>
                 {canManage && type === 'text' && (
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onCreateChannel();
-                    }}
-                    className="cursor-pointer hover:text-accent"
+                  <button
+                    onClick={onCreateChannel}
+                    aria-label={t('channelModal.title')}
+                    className="p-1 hover:text-accent"
                   >
-                    <Plus size={12} />
-                  </span>
+                    <Plus size={14} />
+                  </button>
                 )}
-              </button>
+              </div>
               {isOpen &&
                 channels.map((ch) => {
                   const active = ch._id === activeChannelId;
@@ -102,7 +110,7 @@ export function ChannelSidebar({ community, activeChannelId, onSelect, onCreateC
       {role && (
         <footer className="p-2 border-t border-border">
           <Badge variant="soft" className="text-2xs">
-            Your role: {role}
+            {t(`roleNames.${role}`)}
           </Badge>
         </footer>
       )}

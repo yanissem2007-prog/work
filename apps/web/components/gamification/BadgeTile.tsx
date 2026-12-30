@@ -31,7 +31,7 @@ const ICONS: Record<string, LucideIcon> = {
 const TONE = {
   common: 'var(--accent)',
   rare: 'var(--accent)',
-  epic: 'var(--stamp)',
+  epic: 'var(--blue)',
   legendary: 'var(--warning)'
 } as const;
 

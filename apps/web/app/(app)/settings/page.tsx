@@ -25,7 +25,8 @@ import {
   Globe,
   Dribbble,
   ArrowUpRight,
-  Briefcase
+  Briefcase,
+  GraduationCap
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
@@ -37,11 +38,14 @@ import { Input, Textarea } from '@/components/ui/Input';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { cn } from '@/lib/utils';
 import { apiErrorMessage } from '@/lib/errors';
+import { uploadImage } from '@/lib/upload';
+import { CareerTab } from '@/components/settings/CareerTab';
 
-type TabId = 'profile' | 'connections' | 'account' | 'security' | 'appearance' | 'notifications';
+type TabId = 'profile' | 'career' | 'connections' | 'account' | 'security' | 'appearance' | 'notifications';
 
 const TABS: { id: TabId; icon: typeof UserIcon }[] = [
   { id: 'profile', icon: UserIcon },
+  { id: 'career', icon: GraduationCap },
   { id: 'connections', icon: Link2 },
   { id: 'account', icon: Briefcase },
   { id: 'security', icon: Shield },
@@ -52,6 +56,10 @@ const TABS: { id: TabId; icon: typeof UserIcon }[] = [
 export default function SettingsPage() {
   const t = useTranslations('settings');
   const [tab, setTab] = useState<TabId>('profile');
+  useEffect(() => {
+    const asked = TABS.find((item) => item.id === new URLSearchParams(window.location.search).get('tab'));
+    if (asked) setTab(asked.id);
+  }, []);
 
   return (
     <div className="mx-auto w-full max-w-4xl">
@@ -89,6 +97,7 @@ export default function SettingsPage() {
         {/* Panel */}
         <div className="min-w-0">
           {tab === 'profile' && <ProfileTab />}
+          {tab === 'career' && <CareerTab />}
           {tab === 'connections' && <ConnectionsTab />}
           {tab === 'account' && <AccountTab />}
           {tab === 'security' && <SecurityTab />}
@@ -121,21 +130,6 @@ function Panel({
       {footer && <div className="mt-6 flex justify-end gap-2">{footer}</div>}
     </div>
   );
-}
-
-async function uploadImage(file: File): Promise<string> {
-  const fd = new FormData();
-  fd.append('file', file);
-  const res = await fetch('/api/upload', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${useAuthStore.getState().accessToken ?? ''}` },
-    body: fd
-  });
-  if (!res.ok) {
-    const j = await res.json().catch(() => ({}));
-    throw new Error(j.error ?? '');
-  }
-  return (await res.json()).url as string;
 }
 
 /* ─────────────── Profile ─────────────── */
@@ -266,7 +260,7 @@ function ProfileTab() {
             // eslint-disable-next-line @next/next/no-img-element -- cover is a user-provided URL from an arbitrary host
             <img src={profile.cover} alt="" width={1200} height={128} className="w-full h-full object-cover" />
           )}
-          <span className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 group-hover:opacity-100 transition text-white text-xs">
+          <span className="absolute inset-0 grid place-items-center bg-black/30 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition text-white text-sm">
             {uploading === 'cover' ? (
               <Loader2 size={18} className="animate-spin" />
             ) : (
@@ -419,7 +413,7 @@ function ConnectionsTab() {
       qc.invalidateQueries({ queryKey: ['profile', handle] });
       toast.success(t('connections.saved'));
     } catch {
-      toast.error(t('couldNotSave'));
+      toast.error(t('connections.invalid'));
     } finally {
       setSaving(false);
     }

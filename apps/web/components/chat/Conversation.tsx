@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Info, Phone, Video, Users2 } from 'lucide-react';
+import { ArrowLeft, Users2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useSocket } from '@/providers/SocketProvider';
 import { useChatStore } from '@/stores/chatStore';
@@ -115,10 +115,10 @@ export function Conversation({ room, onBack }: Props) {
     : [];
 
   return (
-    <section className="flex-1 flex flex-col h-full">
+    <section className="flex-1 min-w-0 flex flex-col h-full">
       {/* Header */}
       <header className="flex items-center gap-3 px-3 sm:px-4 h-16 border-b border-border">
-        <button onClick={onBack} className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-surface" aria-label={t('back')}>
+        <button onClick={onBack} className="lg:hidden p-2 -ms-2 rounded-lg hover:bg-surface" aria-label={t('back')}>
           <ArrowLeft size={18} />
         </button>
         <div className="relative">
@@ -140,15 +140,6 @@ export function Conversation({ room, onBack }: Props) {
               : t('members', { count: room.members.length })}
           </p>
         </div>
-        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label={t('call')}>
-          <Phone size={16} />
-        </button>
-        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label={t('video')}>
-          <Video size={16} />
-        </button>
-        <button className="size-10 rounded-full hover:bg-surface text-muted" aria-label={t('info')}>
-          <Info size={16} />
-        </button>
       </header>
 
       {/* Messages */}
@@ -178,6 +169,9 @@ export function Conversation({ room, onBack }: Props) {
             <MessageBubble
               key={m._id}
               id={String(m._id)}
+              path={`/chat/messages/${m._id}`}
+              queryKey={['messages', room.id]}
+              canDelete={String(m.senderId) === me?.id}
               content={m.content}
               attachments={m.attachments}
               reactions={m.reactions}

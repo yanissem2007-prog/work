@@ -6,11 +6,11 @@ test('landing page renders the hero and Algerian identity', async ({ page }) => 
   // The hero heading is present.
   await expect(page.locator('h1').first()).toBeVisible();
 
-  // The "Registre" direction: real Algerian employers, not US placeholders.
+  // Openings come from the database.
   await expect(page.getByText('Yassir').first()).toBeVisible();
 
-  // And none of the old US placeholders leaked back in.
-  await expect(page.getByText('Stripe')).toHaveCount(0);
+  // Every link of the page leads somewhere.
+  await expect(page.locator('a[href="#"]')).toHaveCount(0);
 });
 
 test('the primary call to action leads to registration', async ({ page }) => {

@@ -189,8 +189,9 @@ export function AIPanel({ open, onOpenChange }: Props) {
                               )}
                             </div>
                           )}
-                          {m.tools?.map((t, ti) => (
-                            <ToolResult key={ti} name={t.name} result={t.result} />
+                          {m.scripted && <p className="mt-1.5 text-sm text-muted">{t('scripted')}</p>}
+                          {m.tools?.map((tool, ti) => (
+                            <ToolResult key={ti} name={tool.name} result={tool.result} />
                           ))}
                         </div>
                       </motion.div>

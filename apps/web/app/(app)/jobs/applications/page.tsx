@@ -1,11 +1,16 @@
 'use client';
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Briefcase, MapPin, Globe2, ExternalLink, CheckCircle2 } from 'lucide-react';
 import type { Application, ApplicationStatus } from '@work/types';
 import { api } from '@/lib/api';
+import { apiErrorMessage } from '@/lib/errors';
+import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
@@ -24,15 +29,22 @@ const STATUS_COLOR: Record<ApplicationStatus, string> = {
 
 export default function ApplicationsPage() {
   const t = useTranslations('jobs');
+  const tc = useTranslations('common');
+  const locale = useLocale();
+  const qc = useQueryClient();
+  const [leaving, setLeaving] = useState<Application | null>(null);
   const { data: apps = [], isLoading } = useQuery<Application[]>({
     queryKey: ['my-applications'],
     queryFn: async () => (await api.get('/jobs/applications')).data.data
   });
 
-  const byStatus: Record<string, Application[]> = {};
-  apps.forEach((a) => {
-    if (!byStatus[a.status]) byStatus[a.status] = [];
-    byStatus[a.status].push(a);
+  const withdraw = useMutation({
+    mutationFn: (id: string) => api.post(`/jobs/applications/${id}/withdraw`),
+    onSuccess: () => {
+      setLeaving(null);
+      void qc.invalidateQueries({ queryKey: ['my-applications'] });
+    },
+    onError: (e) => toast.error(apiErrorMessage(e, tc('actionFailed')))
   });
 
   return (
@@ -111,12 +123,7 @@ export default function ApplicationsPage() {
                       <div
                         className={cn('flex-1 h-1 rounded-full transition-colors', reached ? 'bg-accent' : 'bg-border')}
                       />
-                      <span
-                        className={cn(
-                          'text-[10px] uppercase tracking-caps shrink-0',
-                          reached ? 'text-fg' : 'text-muted'
-                        )}
-                      >
+                      <span className={cn('hidden text-xs shrink-0 sm:inline', reached ? 'text-fg' : 'text-muted')}>
                         {t(`applicationStatus.${stage}`)}
                       </span>
                     </div>
@@ -124,9 +131,45 @@ export default function ApplicationsPage() {
                 })}
               </div>
             )}
+            <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+              <details className="min-w-0 flex-1 text-sm">
+                <summary className="cursor-pointer text-accent">{t('history')}</summary>
+                <ol className="mt-2 space-y-1.5">
+                  {a.timeline.map((step) => (
+                    <li key={step.at}>
+                      {t(`applicationStatus.${step.status}`)}{' '}
+                      <span className="text-muted">{new Date(step.at).toLocaleDateString(locale)}</span>
+                      {step.note && <p className="text-muted">{step.note}</p>}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+              {!['rejected', 'withdrawn'].includes(a.status) && (
+                <Button size="sm" variant="ghost" className="text-danger" onClick={() => setLeaving(a)}>
+                  {t('withdraw')}
+                </Button>
+              )}
+            </div>
           </motion.div>
         ))}
       </div>
+
+      <Modal
+        open={!!leaving}
+        onOpenChange={() => setLeaving(null)}
+        title={t('withdrawTitle')}
+        description={t('withdrawHint')}
+        size="sm"
+      >
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={() => setLeaving(null)}>
+            {tc('cancel')}
+          </Button>
+          <Button variant="danger" loading={withdraw.isPending} onClick={() => leaving && withdraw.mutate(leaving._id)}>
+            {t('withdraw')}
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

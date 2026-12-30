@@ -13,13 +13,18 @@ import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
 import { CreateCommunityModal } from '@/components/communities/CreateCommunityModal';
-import type { Community } from '@work/types';
+import { toast } from 'sonner';
+import type { Community, CommunityCategory } from '@work/types';
+import { COMMUNITY_CATEGORIES } from '@/lib/communityCategories';
+import { apiErrorMessage } from '@/lib/errors';
+import { cn } from '@/lib/utils';
 
 export default function CommunitiesPage() {
   const t = useTranslations('communities');
   const router = useRouter();
   const qc = useQueryClient();
   const [q, setQ] = useState('');
+  const [category, setCategory] = useState<CommunityCategory>();
   const [open, setOpen] = useState(false);
 
   const mine = useQuery<Community[]>({
@@ -28,14 +33,18 @@ export default function CommunitiesPage() {
   });
 
   const discover = useQuery<Community[]>({
-    queryKey: ['communities', 'discover', q],
-    queryFn: async () => (await api.get('/communities', { params: { q } })).data.data
+    queryKey: ['communities', 'discover', q, category],
+    queryFn: async () => (await api.get('/communities', { params: { q, category } })).data.data
   });
 
   async function join(slug: string) {
-    await api.post(`/communities/${slug}/join`);
-    qc.invalidateQueries({ queryKey: ['communities'] });
-    router.push(`/communities/${slug}`);
+    try {
+      await api.post(`/communities/${slug}/join`);
+      void qc.invalidateQueries({ queryKey: ['communities'] });
+      router.push(`/communities/${slug}`);
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('joinFailed')));
+    }
   }
 
   return (
@@ -75,6 +84,23 @@ export default function CommunitiesPage() {
             />
           </div>
         </div>
+        <div className="mb-5 flex flex-wrap gap-2">
+          {COMMUNITY_CATEGORIES.map((c) => (
+            <button
+              key={c}
+              aria-pressed={category === c}
+              onClick={() => setCategory(category === c ? undefined : c)}
+              className={cn(
+                'rounded-full border px-3 py-1.5 text-sm transition-colors',
+                category === c ? 'border-accent bg-accent/10 text-accent' : 'border-border hover:border-border-strong'
+              )}
+            >
+              {t(`categories.${c}`)}
+            </button>
+          ))}
+        </div>
+        {discover.isError && <p className="py-10 text-center text-muted">{t('loadFailed')}</p>}
+        {discover.data?.length === 0 && <p className="py-10 text-center text-muted">{t('noneFound')}</p>}
         {discover.isLoading && (
           <div className="grid place-items-center py-10">
             <Spinner />
@@ -82,7 +108,12 @@ export default function CommunitiesPage() {
         )}
         <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {discover.data?.map((c) => (
-            <CommunityCard key={c._id} c={c} cta={t('join')} onJoin={() => join(c.slug)} />
+            <CommunityCard
+              key={c._id}
+              c={c}
+              cta={t(c.joined ? 'open' : 'join')}
+              onJoin={c.joined ? undefined : () => join(c.slug)}
+            />
           ))}
         </motion.div>
       </section>
@@ -100,13 +131,16 @@ function CommunityCard({ c, cta, onJoin }: { c: Community; cta: string; onJoin?:
   const t = useTranslations('communities');
   return (
     <Card variant="panel" interactive className="!p-0 overflow-hidden">
-      <div className="h-20 relative" style={{ background: c.accent ? c.accent : undefined }}>
+      <div
+        className="h-20 relative"
+        style={{ background: c.accent ?? 'linear-gradient(120deg, var(--accent), var(--blue))' }}
+      >
         {c.banner ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={c.banner} alt="" className="w-full h-full object-cover" />
         ) : null}
       </div>
-      <div className="p-4 -mt-8">
+      <div className="relative p-4 -mt-10">
         <div className="size-14 rounded-2xl bg-bg-elev ring-4 ring-bg-elev grid place-items-center text-xl font-display tracking-tighter mb-3">
           {c.icon ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -124,6 +158,7 @@ function CommunityCard({ c, cta, onJoin }: { c: Community; cta: string; onJoin?:
           )}
         </CardTitle>
         <CardDescription className="line-clamp-2 mt-1">{c.description ?? t('defaultDescription')}</CardDescription>
+        {c.category && <p className="mt-2 text-sm text-muted">{t(`categories.${c.category}`)}</p>}
         <div className="mt-3 flex items-center justify-between">
           <Badge variant="soft" dot dotColor="var(--accent)">
             <Users2 size={11} /> {c.membersCount.toLocaleString()}

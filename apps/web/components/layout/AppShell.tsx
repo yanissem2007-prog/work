@@ -12,7 +12,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh flex">
       <Sidebar />
-      <main className="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-6 py-6 pb-28 lg:pb-10">
+      <main className="flex-1 mx-auto w-full max-w-[1120px] min-w-0 px-4 sm:px-8 py-6 pb-28 lg:pb-10">
         <Topbar />
         {children}
       </main>

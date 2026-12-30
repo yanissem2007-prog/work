@@ -127,7 +127,7 @@ export default function TrendingPage() {
         </div>
 
         <div className="mt-6 grid grid-cols-3 gap-3">
-          <Stat icon={Heart} label={t('stat.engagements')} value={totals.posts} tone="var(--stamp)" />
+          <Stat icon={Heart} label={t('stat.engagements')} value={totals.posts} tone="var(--blue)" />
           <Stat icon={Briefcase} label={t('stat.newApplications')} value={totals.jobs} tone="var(--accent)" />
           <Stat icon={Users2} label={t('stat.newJoins')} value={totals.communities} tone="var(--success)" />
         </div>
@@ -272,7 +272,7 @@ function PostsList({ items }: { items: Overview['posts'] }) {
                 <span>· {formatRelative(p.createdAt)}</span>
               </div>
               <div className="mt-1.5">
-                <TrendingBar value={p.score} max={maxScore} tone="var(--stamp)" />
+                <TrendingBar value={p.score} max={maxScore} tone="var(--blue)" />
               </div>
             </div>
           </motion.li>

@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { FileText, Upload, Loader2 } from 'lucide-react';
@@ -9,9 +9,16 @@ import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
-import type { Job } from '@work/types';
+import type { Cv, Job } from '@work/types';
+import { useQuery } from '@tanstack/react-query';
+import { Select } from '@/components/ui/Select';
+import { uploadFile } from '@/lib/upload';
+import { letterKey } from '@/lib/letterDraft';
 import { useSalaryFormatter } from './JobCard';
 import { apiErrorMessage } from '@/lib/errors';
+
+const MAX_CV_BYTES = 10 * 1024 * 1024;
+const MAX_LETTER = 4000;
 
 interface Props {
   job: Job;
@@ -27,39 +34,48 @@ export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [cvUrl, setCvUrl] = useState('');
   const [cvName, setCvName] = useState('');
+  const [workCv, setWorkCv] = useState('');
+  const { data: cvs = [] } = useQuery<Cv[]>({
+    queryKey: ['cvs'],
+    enabled: open,
+    queryFn: async () => (await api.get('/cv')).data.data
+  });
+  // Prefilled when the letter was written in the AI studio.
   const [coverLetter, setCoverLetter] = useState('');
+  useEffect(() => {
+    const draft = open && sessionStorage.getItem(letterKey(job._id));
+    if (draft) setCoverLetter(draft.slice(0, MAX_LETTER));
+  }, [open, job._id]);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function upload(file: File) {
+    if (file.size > MAX_CV_BYTES) return toast.error(t('applyForm.tooBig'));
     setUploading(true);
     try {
-      const { data: sig } = await api.post('/media/sign', { folder: 'cvs' });
-      const s = sig.data;
-      const form = new FormData();
-      form.append('file', file);
-      form.append('api_key', s.apiKey);
-      form.append('timestamp', String(s.timestamp));
-      form.append('signature', s.signature);
-      form.append('folder', s.folder);
-      const r = await fetch(s.uploadUrl, { method: 'POST', body: form });
-      const j = await r.json();
-      if (j.secure_url) {
-        setCvUrl(j.secure_url);
-        setCvName(file.name);
-      }
-    } catch {
-      toast.error(t('applyForm.uploadFailed'));
+      setCvUrl(await uploadFile(file, 'cvs'));
+      setCvName(file.name);
+      setWorkCv('');
+    } catch (e) {
+      toast.error(apiErrorMessage(e, t('applyForm.uploadFailed')));
     } finally {
       setUploading(false);
     }
   }
 
+  /** A CV made on WORK is sent as its public link. */
+  async function publishedCvUrl() {
+    const { data } = await api.post(`/cv/${workCv}/publish`);
+    return `${window.location.origin}/cv/${data.data.publicSlug}`;
+  }
+
   async function submit() {
     setSubmitting(true);
     try {
-      await api.post(`/jobs/${job._id}/apply`, { cvUrl: cvUrl || undefined, coverLetter: coverLetter || undefined });
+      const cv = workCv ? await publishedCvUrl() : cvUrl;
+      await api.post(`/jobs/${job._id}/apply`, { cvUrl: cv || undefined, coverLetter: coverLetter || undefined });
       toast.success(t('applyForm.sent'));
+      sessionStorage.removeItem(letterKey(job._id));
       onApplied();
       onOpenChange(false);
     } catch (e) {
@@ -101,6 +117,27 @@ export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
 
         <section>
           <p className="text-eyebrow mb-2">{t('applyForm.cv')}</p>
+          {cvs.length > 0 && (
+            <div className="mb-3">
+              <Select
+                aria-label={t('applyForm.workCv')}
+                value={workCv}
+                onChange={(e) => {
+                  setWorkCv(e.target.value);
+                  setCvUrl('');
+                  setCvName('');
+                }}
+              >
+                <option value="">{t('applyForm.workCv')}</option>
+                {cvs.map((cv) => (
+                  <option key={cv._id} value={cv._id}>
+                    {cv.title}
+                  </option>
+                ))}
+              </Select>
+              {workCv && <p className="mt-1.5 text-sm text-muted">{t('applyForm.workCvHint')}</p>}
+            </div>
+          )}
           <input
             ref={fileRef}
             type="file"
@@ -110,7 +147,7 @@ export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
           />
           <button
             onClick={() => fileRef.current?.click()}
-            className="w-full panel rounded-2xl p-4 flex items-center gap-3 text-left hover:bg-surface-2 transition"
+            className="w-full panel rounded-2xl p-4 flex items-center gap-3 text-start hover:bg-surface-2 transition"
           >
             <div className="size-10 rounded-xl bg-accent grid place-items-center shrink-0">
               {uploading ? (
@@ -131,6 +168,8 @@ export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
           <p className="text-eyebrow mb-2">{t('applyForm.coverLetter')}</p>
           <Textarea
             value={coverLetter}
+            maxLength={MAX_LETTER}
+            aria-label={t('applyForm.coverLetter')}
             onChange={(e) => setCoverLetter(e.target.value)}
             placeholder={
               job.company?.name
@@ -139,7 +178,9 @@ export function ApplyDrawer({ job, open, onOpenChange, onApplied }: Props) {
             }
             className="min-h-40"
           />
-          <p className="mt-1 text-2xs text-muted text-right">{coverLetter.length} / 4000</p>
+          <p className="mt-1 text-2xs text-muted text-right">
+            {coverLetter.length} / {MAX_LETTER}
+          </p>
         </section>
 
         <Button variant="accent" size="lg" loading={submitting} onClick={submit} className="w-full">

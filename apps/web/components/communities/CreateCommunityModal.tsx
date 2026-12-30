@@ -8,8 +8,10 @@ import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { apiErrorMessage } from '@/lib/errors';
+import type { CommunityCategory } from '@work/types';
+import { CategorySelect } from './CategorySelect';
 
-const ACCENTS = ['var(--accent)', 'var(--stamp)', 'var(--accent)', 'var(--success)', 'var(--warning)', 'var(--danger)'];
+const ACCENTS = ['var(--accent)', 'var(--blue)', 'var(--success)', 'var(--warning)', 'var(--danger)'];
 
 export function CreateCommunityModal({
   open,
@@ -26,6 +28,7 @@ export function CreateCommunityModal({
   const [description, setDescription] = useState('');
   const [accent, setAccent] = useState(ACCENTS[0]);
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
+  const [category, setCategory] = useState<CommunityCategory>('computer-science');
   const [busy, setBusy] = useState(false);
 
   function autoSlug(v: string) {
@@ -37,7 +40,7 @@ export function CreateCommunityModal({
     if (!name.trim() || !slug.trim()) return;
     setBusy(true);
     try {
-      const r = await api.post('/communities', { name, slug, description, accent, visibility });
+      const r = await api.post('/communities', { name, slug, description, accent, visibility, category });
       onCreated(r.data.data.slug);
       reset();
       onOpenChange(false);
@@ -86,10 +89,12 @@ export function CreateCommunityModal({
             label={t('slugLabel')}
             value={slug}
             onChange={(e) => setSlug(slugify(e.target.value))}
-            leading={<span className="text-muted text-xs">/c/</span>}
+            leading={<span className="text-muted text-xs">/communities/</span>}
             placeholder="frontend-cult"
           />
         </div>
+
+        <CategorySelect value={category} onChange={setCategory} />
 
         <Textarea
           placeholder={t('descriptionPlaceholder')}

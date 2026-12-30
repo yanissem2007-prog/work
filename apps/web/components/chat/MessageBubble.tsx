@@ -2,8 +2,10 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import { Smile, FileText, Download, MoreHorizontal } from 'lucide-react';
+import { Smile, FileText, Download, Trash2 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { cn, formatRelative } from '@/lib/utils';
 
@@ -17,6 +19,11 @@ interface Attachment {
 
 interface MessageProps {
   id: string;
+  /** API path of this message: direct messages and channels live in different places. */
+  path: string;
+  canDelete: boolean;
+  /** Query to refresh after a change, for when the live connection is down. */
+  queryKey: readonly string[];
   content?: string;
   attachments?: Attachment[];
   reactions?: { emoji: string; userId: string }[];
@@ -34,11 +41,26 @@ const QUICK = ['❤️', '🔥', '👍', '🎉', '😂', '💡'];
 
 export function MessageBubble(m: MessageProps) {
   const t = useTranslations('chat.message');
+  const qc = useQueryClient();
   const [showPicker, setShowPicker] = useState(false);
 
   async function react(emoji: string) {
     setShowPicker(false);
-    await api.post(`/chat/messages/${m.id}/react`, { emoji });
+    try {
+      await api.post(`${m.path}/react`, { emoji });
+      void qc.invalidateQueries({ queryKey: m.queryKey });
+    } catch {
+      toast.error(t('failed'));
+    }
+  }
+
+  async function remove() {
+    try {
+      await api.delete(m.path);
+      void qc.invalidateQueries({ queryKey: m.queryKey });
+    } catch {
+      toast.error(t('failed'));
+    }
   }
 
   const grouped = (m.reactions ?? []).reduce<Record<string, number>>((acc, r) => {
@@ -103,6 +125,22 @@ export function MessageBubble(m: MessageProps) {
         <div className={cn('flex items-center gap-1.5 mt-0.5 text-2xs text-muted', m.mine && 'justify-end')}>
           <span>{formatRelative(m.createdAt)}</span>
           {m.edited && <span>· {t('edited')}</span>}
+          <button
+            onClick={() => setShowPicker((v) => !v)}
+            className="rounded p-1 hover:bg-surface-2 hover:text-fg"
+            aria-label={t('react')}
+          >
+            <Smile size={14} />
+          </button>
+          {m.canDelete && (
+            <button
+              onClick={remove}
+              className="rounded p-1 hover:bg-surface-2 hover:text-danger"
+              aria-label={t('delete')}
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
         </div>
 
         {Object.keys(grouped).length > 0 && (
@@ -119,32 +157,13 @@ export function MessageBubble(m: MessageProps) {
           </div>
         )}
 
-        {/* Hover actions */}
-        <div
-          className={cn(
-            'absolute top-0 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity',
-            m.mine ? '-left-16' : '-right-16'
-          )}
-        >
-          <button
-            onClick={() => setShowPicker((v) => !v)}
-            className="size-7 rounded-full panel grid place-items-center hover:scale-110 transition"
-            aria-label={t('react')}
-          >
-            <Smile size={13} />
-          </button>
-          <button className="size-7 rounded-full panel grid place-items-center" aria-label={t('more')}>
-            <MoreHorizontal size={13} />
-          </button>
-        </div>
-
         {showPicker && (
           <motion.div
             initial={{ opacity: 0, y: 4, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             className={cn(
-              'absolute z-10 -top-10 panel rounded-pill px-1.5 py-1 flex gap-0.5',
-              m.mine ? 'right-0' : 'left-0'
+              'absolute z-10 bottom-8 panel rounded-pill px-1.5 py-1 flex gap-0.5',
+              m.mine ? 'end-0' : 'start-0'
             )}
           >
             {QUICK.map((e) => (

@@ -1,25 +1,39 @@
 'use client';
-import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { Check, X } from 'lucide-react';
 import type { JobType, ExperienceLevel } from '@work/types';
 import { cn } from '@/lib/utils';
+import { WilayaSelect } from './WilayaSelect';
 
 export interface Filters {
   q?: string;
   type: JobType[];
   experience: ExperienceLevel[];
   remote: boolean;
+  hybrid: boolean;
+  /** Wilaya code, or empty for the whole country. */
+  wilaya: string;
   region: string[];
   skills: string[];
   salaryMin?: number;
 }
+
+export const NO_FILTERS: Filters = {
+  type: [],
+  experience: [],
+  remote: false,
+  hybrid: false,
+  wilaya: '',
+  region: [],
+  skills: []
+};
 
 interface Props {
   filters: Filters;
   facets?: {
     total: number;
     remote: number;
+    hybrid: number;
     byType: { _id: string; count: number }[];
     byLevel: { _id: string; count: number }[];
     byRegion: { _id: string; count: number }[];
@@ -55,7 +69,7 @@ export function JobFilters({ filters, facets, onChange }: Props) {
     onChange({ ...filters, [key]: arr });
   }
   function clear() {
-    onChange({ type: [], experience: [], remote: false, region: [], skills: [] });
+    onChange({ ...NO_FILTERS, q: filters.q });
   }
 
   const activeCount =
@@ -64,38 +78,45 @@ export function JobFilters({ filters, facets, onChange }: Props) {
     filters.region.length +
     filters.skills.length +
     (filters.remote ? 1 : 0) +
+    (filters.hybrid ? 1 : 0) +
+    (filters.wilaya ? 1 : 0) +
     (filters.salaryMin ? 1 : 0);
 
   return (
-    <aside className="space-y-6 lg:sticky lg:top-4">
+    <aside className="space-y-6 lg:sticky lg:top-24">
       <header className="flex items-center justify-between">
         <p className="text-eyebrow">{t('filters')}</p>
         {activeCount > 0 && (
-          <button onClick={clear} className="text-2xs text-muted hover:text-fg flex items-center gap-1">
+          <button onClick={clear} className="text-sm text-muted hover:text-fg flex items-center gap-1">
             <X size={11} /> {t('clearFilters', { count: activeCount })}
           </button>
         )}
       </header>
 
-      {/* Remote toggle */}
-      <label className="flex items-center justify-between cursor-pointer">
-        <span className="text-sm font-medium">{t('remoteOnly')}</span>
-        <button
-          role="switch"
-          aria-checked={filters.remote}
-          onClick={() => onChange({ ...filters, remote: !filters.remote })}
-          className={cn(
-            'relative w-10 h-5 rounded-full transition-colors',
-            filters.remote ? 'bg-accent' : 'bg-surface-2'
-          )}
-        >
-          <motion.span
-            animate={{ x: filters.remote ? 22 : 2 }}
-            transition={{ type: 'spring', stiffness: 600, damping: 30 }}
-            className="absolute top-0.5 left-0 size-4 rounded-full bg-bg shadow"
-          />
-        </button>
-      </label>
+      <WilayaSelect
+        label={t('wilaya')}
+        emptyLabel={t('anyWilaya')}
+        value={filters.wilaya}
+        // Remote roles have no wilaya, so the two filters would cancel out.
+        onChange={(wilaya) => onChange({ ...filters, wilaya, remote: wilaya ? false : filters.remote })}
+      />
+
+      <Section title={t('workplace')}>
+        <Chip
+          label={t('remote')}
+          count={facets?.remote}
+          checked={filters.remote}
+          onClick={() =>
+            onChange({ ...filters, remote: !filters.remote, wilaya: filters.remote ? filters.wilaya : '' })
+          }
+        />
+        <Chip
+          label={t('hybrid')}
+          count={facets?.hybrid}
+          checked={filters.hybrid}
+          onClick={() => onChange({ ...filters, hybrid: !filters.hybrid })}
+        />
+      </Section>
 
       <Section title={t('jobType')}>
         {JOB_TYPES.map((type) => (
@@ -137,6 +158,7 @@ export function JobFilters({ filters, facets, onChange }: Props) {
         <div className="px-1">
           <input
             type="range"
+            aria-label={t('salaryMin')}
             min={0}
             max={400000}
             step={10000}
@@ -144,7 +166,7 @@ export function JobFilters({ filters, facets, onChange }: Props) {
             onChange={(e) => onChange({ ...filters, salaryMin: Number(e.target.value) || undefined })}
             className="w-full accent-[var(--accent)]"
           />
-          <p className="mt-1 text-2xs text-muted tabular-nums">
+          <p className="mt-1 text-sm text-muted tabular-nums">
             {filters.salaryMin ? `${(filters.salaryMin / 1000).toFixed(0)}k+ DA` : t('salaryAny')}
           </p>
         </div>
@@ -162,7 +184,7 @@ export function JobFilters({ filters, facets, onChange }: Props) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-medium mb-2">{title}</p>
+      <p className="text-sm font-medium mb-2">{title}</p>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
@@ -181,9 +203,11 @@ function Chip({
 }) {
   return (
     <button
+      type="button"
+      aria-pressed={checked}
       onClick={onClick}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-pill px-2.5 py-1 text-xs border transition',
+        'inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-sm border transition',
         checked
           ? 'bg-accent/10 border-accent text-accent'
           : 'bg-surface border-border text-fg-soft hover:border-border-strong'

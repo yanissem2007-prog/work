@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { isAxiosError } from 'axios';
+import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { GripVertical, EyeOff, Eye, Trash2, Plus, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -8,6 +9,8 @@ import type { CvSection } from '@work/types';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Select } from '@/components/ui/Select';
+import { PhotoField } from './PhotoField';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
@@ -24,6 +27,10 @@ type CvItemFields = {
   title?: string;
   url?: string;
   label?: string;
+  name?: string;
+  level?: string;
+  issuer?: string;
+  year?: string;
 };
 
 type PersonalItem = {
@@ -33,7 +40,10 @@ type PersonalItem = {
   phone?: string;
   location?: string;
   website?: string;
+  photo?: string;
 };
+
+const LANGUAGE_LEVELS = ['basic', 'intermediate', 'fluent', 'native'] as const;
 
 type SkillItem = string | { name?: string };
 
@@ -49,6 +59,9 @@ interface Props {
 export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props) {
   const t = useTranslations('cv.sectionEditor');
   const ts = useTranslations('cv.sectionTypes');
+  const tst = useTranslations('studio');
+  const tp = useTranslations('profile');
+  const locale = useLocale();
   const [open, setOpen] = useState(true);
   const [aiBusy, setAiBusy] = useState(false);
 
@@ -71,7 +84,7 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
   ) {
     setAiBusy(true);
     try {
-      const { data } = await api.post('/cv/ai/suggest', { kind, context: payload });
+      const { data } = await api.post('/cv/ai/suggest', { kind, context: payload ?? {}, language: locale });
       const value = data.data.suggestion as string;
       if (kind === 'summary') onChange({ ...section, content: value });
       else if (kind === 'skills-suggest') {
@@ -81,8 +94,8 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
           .filter(Boolean);
         onChange({ ...section, items: skills.map((name) => ({ name })) });
       } else if (target) patchItem(target.itemIndex, { [target.field]: value });
-    } catch {
-      toast.error(t('aiFailed'));
+    } catch (e) {
+      toast.error(isAxiosError(e) && e.response?.status === 503 ? tst('unavailable') : t('aiFailed'));
     } finally {
       setAiBusy(false);
     }
@@ -148,7 +161,12 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
                 placeholder={t('summaryPlaceholder')}
                 className="min-h-24"
               />
-              <Button size="xs" variant="panel" loading={aiBusy} onClick={() => aiSuggest('summary')}>
+              <Button
+                size="xs"
+                variant="panel"
+                loading={aiBusy}
+                onClick={() => aiSuggest('summary', { current: section.content ?? '' })}
+              >
                 <Sparkles size={11} /> {t('aiRewrite')}
               </Button>
             </>
@@ -213,7 +231,7 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
                       onClick={() =>
                         aiSuggest(
                           'experience-bullet',
-                          { role: it.role, company: it.company },
+                          { role: it.role, company: it.company, notes: it.description },
                           { itemIndex: i, field: 'description' }
                         )
                       }
@@ -290,7 +308,7 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
             <SkillEditor
               items={(section.items as SkillItem[] | undefined) ?? []}
               onChange={(items) => onChange({ ...section, items: items as CvSection['items'] })}
-              onAi={() => aiSuggest('skills-suggest')}
+              onAi={() => aiSuggest('skills-suggest', { current: section.items })}
               aiBusy={aiBusy}
             />
           )}
@@ -330,6 +348,69 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
             </>
           )}
 
+          {section.type === 'languages' && (
+            <>
+              {itemFields(section).map((it, i) => (
+                <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+                  <Input
+                    size="sm"
+                    placeholder={t('language')}
+                    value={it.name ?? ''}
+                    onChange={(e) => patchItem(i, { name: e.target.value })}
+                  />
+                  <Select
+                    className="h-9"
+                    aria-label={t('languageLevel')}
+                    value={it.level ?? 'intermediate'}
+                    onChange={(e) => patchItem(i, { level: e.target.value })}
+                  >
+                    {LANGUAGE_LEVELS.map((l) => (
+                      <option key={l} value={l}>
+                        {tp(`levels.${l}`)}
+                      </option>
+                    ))}
+                  </Select>
+                  <RemoveButton label={t('remove')} onClick={() => removeItem(i)} />
+                </div>
+              ))}
+              <Button size="sm" variant="panel" onClick={() => addItem({ name: '', level: 'intermediate' })}>
+                <Plus size={12} /> {t('addLanguage')}
+              </Button>
+            </>
+          )}
+
+          {section.type === 'certifications' && (
+            <>
+              {itemFields(section).map((it, i) => (
+                <div key={i} className="grid grid-cols-[1fr_1fr_5rem_auto] items-center gap-2">
+                  <Input
+                    size="sm"
+                    placeholder={t('certification')}
+                    value={it.name ?? ''}
+                    onChange={(e) => patchItem(i, { name: e.target.value })}
+                  />
+                  <Input
+                    size="sm"
+                    placeholder={t('issuer')}
+                    value={it.issuer ?? ''}
+                    onChange={(e) => patchItem(i, { issuer: e.target.value })}
+                  />
+                  <Input
+                    size="sm"
+                    inputMode="numeric"
+                    placeholder={t('year')}
+                    value={it.year ?? ''}
+                    onChange={(e) => patchItem(i, { year: e.target.value })}
+                  />
+                  <RemoveButton label={t('remove')} onClick={() => removeItem(i)} />
+                </div>
+              ))}
+              <Button size="sm" variant="panel" onClick={() => addItem({ name: '', issuer: '', year: '' })}>
+                <Plus size={12} /> {t('addCertification')}
+              </Button>
+            </>
+          )}
+
           {section.type === 'links' && (
             <>
               {itemFields(section).map((it, i) => (
@@ -348,13 +429,7 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
                     value={it.url ?? ''}
                     onChange={(e) => patchItem(i, { url: e.target.value })}
                   />
-                  <button
-                    className="text-muted hover:text-danger"
-                    onClick={() => removeItem(i)}
-                    aria-label={t('remove')}
-                  >
-                    <Trash2 size={13} />
-                  </button>
+                  <RemoveButton label={t('remove')} onClick={() => removeItem(i)} />
                 </div>
               ))}
               <Button size="sm" variant="panel" onClick={() => addItem({ label: '', url: '' })}>
@@ -368,10 +443,19 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
   );
 }
 
+function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button className="p-1.5 text-muted hover:text-danger" onClick={onClick} aria-label={label}>
+      <Trash2 size={14} />
+    </button>
+  );
+}
+
 function PersonalFields({ items, onChange }: { items: PersonalItem; onChange: (p: Record<string, unknown>) => void }) {
   const t = useTranslations('cv.sectionEditor');
   return (
     <div className="grid sm:grid-cols-2 gap-2">
+      <PhotoField value={items.photo} onChange={(photo) => onChange({ photo })} />
       <Input
         variant="panel"
         size="sm"

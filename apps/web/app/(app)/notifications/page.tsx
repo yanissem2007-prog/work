@@ -90,7 +90,7 @@ export default function NotificationsPage() {
           <Button variant="panel" size="sm" onClick={() => archiveAll.mutate()} loading={archiveAll.isPending}>
             <Archive size={13} /> {t('archiveAll')}
           </Button>
-          <Link href="/settings/notifications">
+          <Link href="/settings?tab=notifications">
             <Button variant="ghost" size="sm">
               <SettingsIcon size={13} /> {t('settings')}
             </Button>

@@ -36,7 +36,9 @@ describe('useInfiniteFeed', () => {
 
     await waitFor(() => expect(result.current.data?.pages).toHaveLength(2));
     expect(result.current.hasNextPage).toBe(false);
-    expect(get).toHaveBeenLastCalledWith('/posts/feed', { params: { scope: 'following', cursor: 'c1' } });
+    expect(get).toHaveBeenLastCalledWith('/posts/feed', {
+      params: { scope: 'following', topic: undefined, cursor: 'c1' }
+    });
   });
 });
 

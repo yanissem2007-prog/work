@@ -15,6 +15,7 @@ import {
   UserPlus,
   Target,
   Trophy,
+  Flag,
   Flame,
   Map,
   Compass,
@@ -22,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { Logo } from '@/components/brand/Logo';
 import { cn } from '@/lib/utils';
 import { useOnboardingStore } from '@/stores/onboardingStore';
 import { api } from '@/lib/api';
@@ -73,7 +75,9 @@ const SECTIONS: NavSection[] = [
 const itemClass = (active: boolean) =>
   cn(
     'flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors border',
-    active ? 'bg-surface-2 border-border text-fg' : 'border-transparent text-muted hover:text-fg hover:bg-surface'
+    active
+      ? 'border-transparent bg-accent/10 text-accent'
+      : 'border-transparent text-muted hover:text-fg hover:bg-surface'
   );
 
 export function Sidebar() {
@@ -81,6 +85,7 @@ export function Sidebar() {
   const path = usePathname();
   const replay = useOnboardingStore((s) => s.reset);
   const authed = useAuthStore((s) => !!s.accessToken);
+  const isModerator = useAuthStore((s) => s.user?.role === 'moderator' || s.user?.role === 'admin');
 
   const me = useQuery<{
     profile: { totalXp: number; streak: { current: number } };
@@ -94,11 +99,10 @@ export function Sidebar() {
   const isActive = (href: string) => path === href || path?.startsWith(href + '/');
 
   return (
-    <aside className="hidden lg:flex flex-col w-64 shrink-0 border-r border-border bg-bg sticky top-0 h-screen">
+    <aside className="no-print hidden lg:flex flex-col w-64 shrink-0 border-e border-border bg-bg-elev sticky top-0 h-screen">
       <div className="p-5 pb-3">
-        <Link href="/" className="flex items-center gap-2 mb-5 px-2 font-display text-lg tracking-tight">
-          <span className="inline-block size-6 rounded-sm bg-accent" aria-hidden />
-          WORK
+        <Link href="/home" aria-label="WORK" className="mb-5 block px-2">
+          <Logo />
         </Link>
 
         {me.data && (
@@ -119,7 +123,7 @@ export function Sidebar() {
             <div className="mt-1.5 h-1 bg-surface-2 rounded-sm overflow-hidden">
               <div className="h-full bg-accent" style={{ width: `${Math.round(me.data.level.progress * 100)}%` }} />
             </div>
-            <p className="mt-1 text-[10px] text-muted tabular-nums">{me.data.profile.totalXp.toLocaleString()} XP</p>
+            <p className="mt-1 text-xs text-muted tabular-nums">{me.data.profile.totalXp.toLocaleString()} XP</p>
           </Link>
         )}
       </div>
@@ -135,9 +139,7 @@ export function Sidebar() {
         {SECTIONS.map((section, si) => (
           <div key={si} className="flex flex-col gap-0.5">
             {section.labelKey && (
-              <p className="px-3 pt-1 pb-1 text-[10px] font-mono uppercase tracking-caps text-muted-2 select-none">
-                {t(section.labelKey)}
-              </p>
+              <p className="px-3 pt-1 pb-1 text-xs text-muted-2 select-none">{t(section.labelKey)}</p>
             )}
             {section.items.map(({ href, key, icon: Icon }) => {
               const active = isActive(href);
@@ -153,7 +155,12 @@ export function Sidebar() {
       </nav>
 
       <div className="p-5 pt-3 border-t border-border flex flex-col gap-0.5">
-        <button onClick={replay} className={cn(itemClass(false), 'text-left')}>
+        {isModerator && (
+          <Link href="/moderation" className={itemClass(isActive('/moderation'))}>
+            <Flag size={17} /> {t('moderation')}
+          </Link>
+        )}
+        <button onClick={replay} className={cn(itemClass(false), 'text-start')}>
           <PlayCircle size={17} /> {t('replayTour')}
         </button>
         <Link href="/settings" className={itemClass(isActive('/settings'))}>

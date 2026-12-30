@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -22,7 +23,7 @@ export default function PostPermalinkPage() {
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <header className="sticky top-14 z-20 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 mb-4 panel border-b border-border flex items-center gap-3">
+      <header className="mb-4 flex items-center gap-3">
         <button
           onClick={() => router.back()}
           aria-label={t('back')}
@@ -47,7 +48,7 @@ export default function PostPermalinkPage() {
           <p className="font-display text-xl tracking-tight">{t('notFound')}</p>
           <p className="mt-1 text-sm text-muted">{t('notFoundHint')}</p>
           <Button variant="accent" className="mt-5" asChild>
-            <a href="/home">{t('backHome')}</a>
+            <Link href="/home">{t('backHome')}</Link>
           </Button>
         </div>
       )}

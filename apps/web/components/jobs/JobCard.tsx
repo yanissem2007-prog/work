@@ -1,11 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { Bookmark, MapPin, Globe2, Building2, Sparkles, CheckCircle2 } from 'lucide-react';
 import type { Job } from '@work/types';
-import { api } from '@/lib/api';
+import { useSaveJob } from '@/hooks/useSaveJob';
 import { Badge } from '@/components/ui/Badge';
 import { cn, formatRelative } from '@/lib/utils';
 import { REGIONS } from './JobFilters';
@@ -13,29 +11,16 @@ import { REGIONS } from './JobFilters';
 interface Props {
   job: Job;
   saved?: boolean;
-  onClick?: () => void;
   matchScore?: number;
 }
 
-export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
+export function JobCard({ job, saved: initSaved, matchScore }: Props) {
   const t = useTranslations('jobs');
   const formatSalary = useSalaryFormatter();
-  const [saved, setSaved] = useState(!!initSaved);
-  async function toggleSave(e: React.MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    setSaved((v) => !v);
-    await api.post(`/jobs/${job._id}/save`);
-  }
+  const { saved, toggle } = useSaveJob(job._id, initSaved ?? job.saved);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      onClick={onClick}
-      className="group relative panel rounded-2xl p-5 hover:bg-bg-elev/60 transition cursor-pointer"
-    >
+    <article className="panel relative rounded-2xl p-5 transition-colors hover:border-accent/40">
       <div className="flex items-start gap-4">
         <div className="size-12 rounded-xl bg-bg-elev border border-border grid place-items-center overflow-hidden shrink-0">
           {job.company?.logo ? (
@@ -48,7 +33,10 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <Link href={`/jobs/${job._id}`} className="block font-medium hover:underline">
+              <Link
+                href={`/jobs/${job._id}`}
+                className="block text-lg font-medium leading-snug after:absolute after:inset-0 after:rounded-2xl hover:underline"
+              >
                 {job.title}
               </Link>
               <p className="text-sm text-muted flex items-center gap-1.5 truncate">
@@ -57,9 +45,10 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
               </p>
             </div>
             <button
-              onClick={toggleSave}
+              onClick={toggle}
+              aria-pressed={saved}
               className={cn(
-                'shrink-0 size-9 rounded-full grid place-items-center transition',
+                'relative z-10 shrink-0 size-9 rounded-full grid place-items-center transition',
                 saved ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-surface hover:text-fg'
               )}
               aria-label={saved ? t('saved') : t('save')}
@@ -68,11 +57,15 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
             </button>
           </div>
 
-          <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
             <span className="flex items-center gap-1">
               {job.remote ? (
                 <>
                   <Globe2 size={12} /> {t('remote')}
+                </>
+              ) : job.hybrid ? (
+                <>
+                  <MapPin size={12} /> {[job.location, t('hybrid')].filter(Boolean).join(', ')}
                 </>
               ) : (
                 <>
@@ -80,8 +73,8 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
                 </>
               )}
             </span>
-            {job.region && <span>· {regionLabel(job.region, t)}</span>}
-            <span>· {formatRelative(job.createdAt)}</span>
+            {job.region && <span>{regionLabel(job.region, t)}</span>}
+            <span>{formatRelative(job.createdAt)}</span>
           </div>
 
           {(job.salaryMin || job.salaryMax) && (
@@ -109,7 +102,7 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </article>
   );
 }
 

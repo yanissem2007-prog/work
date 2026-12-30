@@ -25,7 +25,8 @@
     "sectionNetwork": "Red",
     "sectionYou": "Tú",
     "level": "Nivel {level}",
-    "replayTour": "Repetir el recorrido"
+    "replayTour": "Repetir el recorrido",
+    "moderation": "Denuncias"
   },
   "common": {
     "save": "Guardar",
@@ -46,7 +47,8 @@
     "share": "Compartir",
     "more": "Más",
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "actionFailed": "No funcionó. Inténtalo de nuevo."
   },
   "auth": {
     "signIn": "Iniciar sesión",
@@ -333,11 +335,24 @@
       "repost": "Republicar",
       "removeBookmark": "Quitar marcador",
       "bookmark": "Guardar en marcadores",
-      "share": "Compartir"
+      "share": "Compartir",
+      "copyLink": "Copiar enlace",
+      "report": "Denunciar",
+      "deleted": "Publicación eliminada",
+      "deleteTitle": "¿Eliminar esta publicación?",
+      "deleteHint": "Desaparecerá para todos.",
+      "reasons": {
+        "following": "Porque sigues a esta persona",
+        "skills": "Relacionado con tus habilidades",
+        "discussed": "Se está comentando",
+        "recent": "Publicación reciente"
+      }
     },
     "comments": {
-      "placeholder": "Responder…",
-      "send": "Enviar respuesta"
+      "placeholder": "Escribe un comentario…",
+      "send": "Enviar respuesta",
+      "reply": "Responder",
+      "replyTo": "Responder a {name}…"
     },
     "permalink": {
       "back": "Volver",
@@ -345,7 +360,21 @@
       "notFound": "Publicación no encontrada",
       "notFoundHint": "Puede que se haya eliminado o que ahora sea privada.",
       "backHome": "Volver al inicio"
-    }
+    },
+    "latest": "Recientes",
+    "topic": "Tema",
+    "noTopic": "Sin tema",
+    "topics": {
+      "career": "Carrera",
+      "technology": "Tecnología",
+      "education": "Educación",
+      "entrepreneurship": "Emprendimiento"
+    },
+    "tagsTitle": "Etiquetas del mes",
+    "postCount": "{count, plural, one {# publicación} other {# publicaciones}}",
+    "emptyTitle": "Nada por aquí todavía",
+    "emptyHint": "Escribe la primera publicación.",
+    "emptyFollowing": "Sigue a algunas personas para ver sus publicaciones."
   },
   "jobs": {
     "title": "Empleos",
@@ -434,7 +463,10 @@
       "submit": "Enviar candidatura",
       "sent": "¡Candidatura enviada!",
       "failed": "No se pudo enviar la candidatura",
-      "uploadFailed": "Error al subir el archivo"
+      "uploadFailed": "Error al subir el archivo",
+      "workCv": "Usar un CV creado en WORK",
+      "workCvHint": "Tendrá un enlace que el reclutador podrá abrir.",
+      "tooBig": "El archivo supera 10 MB."
     },
     "form": {
       "subtitle": "Llega a profesionales cualificados de toda Argelia.",
@@ -452,7 +484,18 @@
       "publish": "Publicar empleo",
       "missingFields": "Indica la empresa, el título y al menos una breve descripción",
       "posted": "Empleo publicado",
-      "postFailed": "No se pudo publicar"
+      "postFailed": "No se pudo publicar",
+      "description": "Descripción",
+      "onePerLine": "Uno por línea",
+      "noWilaya": "Sin especificar",
+      "noRegion": "Sin especificar",
+      "salaryMin": "Salario mínimo, DZD al mes",
+      "salaryMax": "Salario máximo, DZD al mes",
+      "salaryOrder": "El máximo es menor que el mínimo",
+      "deadline": "Último día para solicitar",
+      "removeSkill": "Quitar {skill}",
+      "save": "Guardar cambios",
+      "saved": "Oferta actualizada"
     },
     "manageTitle": "Tus empleos",
     "manageSubtitle": "Gestiona tus ofertas y revisa las candidaturas.",
@@ -470,7 +513,30 @@
     "applicationsSubtitle": "Sigue cada puesto al que te has postulado.",
     "applicationsEmpty": "Aún no tienes candidaturas.",
     "jobFallback": "Empleo",
-    "appliedAgo": "Postulado {time}"
+    "appliedAgo": "Postulado {time}",
+    "hybrid": "Híbrido",
+    "wilaya": "Wilaya",
+    "anyWilaya": "Toda Argelia",
+    "workplace": "Modalidad",
+    "onsite": "Presencial",
+    "loadFailed": "No se pudieron cargar los empleos.",
+    "retry": "Reintentar",
+    "deadline": "Solicita antes del {date}",
+    "closed": "Candidaturas cerradas",
+    "responsibilities": "Responsabilidades",
+    "similar": "Empleos similares",
+    "report": "Denunciar esta oferta",
+    "draftLetter": "Redactar una carta con IA",
+    "editJob": "Editar oferta",
+    "closeJob": "Cerrar",
+    "reopenJob": "Reabrir",
+    "applicationStage": "Etapa",
+    "readLetter": "Leer la carta",
+    "openCv": "Abrir el CV",
+    "history": "Historial",
+    "withdraw": "Retirar",
+    "withdrawTitle": "¿Retirar esta candidatura?",
+    "withdrawHint": "El reclutador lo verá y no podrás volver a solicitar este empleo."
   },
   "communities": {
     "title": "Comunidades",
@@ -539,7 +605,8 @@
       "removeAttachment": "Quitar adjunto",
       "attach": "Adjuntar archivos",
       "placeholder": "Escribe en #{name}",
-      "send": "Enviar"
+      "send": "Enviar",
+      "allChannels": "Todos los canales"
     },
     "memberList": {
       "header": "Miembros · {count}",
@@ -555,7 +622,45 @@
       "demote": "Degradar a miembro",
       "mute": "Silenciar 1 hora",
       "kick": "Expulsar",
-      "ban": "Vetar"
+      "ban": "Vetar",
+      "failed": "La acción falló"
+    },
+    "category": "Categoría",
+    "categories": {
+      "computer-science": "Informática",
+      "business": "Negocios",
+      "marketing": "Marketing",
+      "engineering": "Ingeniería",
+      "languages": "Idiomas",
+      "entrepreneurship": "Emprendimiento",
+      "universities": "Universidades",
+      "freelancing": "Freelance",
+      "design": "Diseño"
+    },
+    "joinFailed": "No se pudo unir",
+    "loadFailed": "No se pudieron cargar las comunidades",
+    "noneFound": "Aún no hay comunidades. Crea la primera.",
+    "inviteOnly": "Solo con invitación",
+    "roleNames": {
+      "owner": "Propietario",
+      "admin": "Admin",
+      "moderator": "Moderador",
+      "member": "Miembro"
+    },
+    "info": {
+      "open": "Información y ajustes",
+      "about": "Descripción",
+      "rules": "Reglas",
+      "addRule": "Añadir regla",
+      "removeRule": "Quitar regla",
+      "ruleTitle": "Regla",
+      "ruleBody": "Detalles (opcional)",
+      "save": "Guardar",
+      "saved": "Comunidad actualizada",
+      "failed": "La acción falló",
+      "copyInvite": "Copiar enlace de invitación",
+      "inviteCopied": "Enlace copiado",
+      "leave": "Salir de la comunidad"
     }
   },
   "ai": {
@@ -621,7 +726,8 @@
       "practiceQuestion": "Pregunta de práctica",
       "profileSnapshot": "Resumen de tu perfil",
       "latestCv": "Último CV · {title}"
-    }
+    },
+    "scripted": "Respuesta preparada: el modelo de IA no está conectado."
   },
   "settings": {
     "title": "Ajustes",
@@ -638,7 +744,8 @@
       "account": "Cuenta",
       "security": "Seguridad",
       "appearance": "Apariencia",
-      "notifications": "Notificaciones"
+      "notifications": "Notificaciones",
+      "career": "Trayectoria"
     },
     "profile": {
       "desc": "Así es como apareces en WORK.",
@@ -666,7 +773,8 @@
       "desc": "Enlaces que se muestran en tu perfil público.",
       "save": "Guardar enlaces",
       "saved": "Enlaces guardados",
-      "website": "Sitio web"
+      "website": "Sitio web",
+      "invalid": "Cada enlace debe empezar por https://"
     },
     "account": {
       "desc": "Los datos de tu cuenta.",
@@ -730,6 +838,38 @@
         "level_up": "Subidas de nivel",
         "system": "Novedades del producto"
       }
+    },
+    "career": {
+      "add": "Añadir",
+      "remove": "Quitar",
+      "visibility": "Quién puede ver mi perfil",
+      "visibilityPublic": "Todo el mundo",
+      "visibilityMembers": "Solo miembros con sesión",
+      "lists": {
+        "experience": "Experiencia",
+        "education": "Formación",
+        "portfolio": "Proyectos",
+        "languages": "Idiomas",
+        "certifications": "Certificaciones"
+      },
+      "fields": {
+        "role": "Puesto",
+        "company": "Empresa",
+        "start": "Inicio",
+        "end": "Fin",
+        "endHint": "Déjalo vacío si continúa",
+        "location": "Lugar",
+        "description": "Descripción",
+        "school": "Centro",
+        "degree": "Título",
+        "field": "Especialidad",
+        "title": "Título",
+        "url": "Enlace",
+        "name": "Nombre",
+        "level": "Nivel",
+        "issuer": "Emitido por",
+        "year": "Año"
+      }
     }
   },
   "notifications": {
@@ -770,141 +910,6 @@
       "title": "Perdido en el <em>espacio</em>.",
       "body": "Esta página no existe… todavía.",
       "cta": "Llévame al inicio"
-    }
-  },
-  "landing": {
-    "nav": {
-      "platform": "Plataforma",
-      "algeria": "Argelia",
-      "jobs": "Empleos",
-      "signIn": "Iniciar sesión",
-      "join": "Únete gratis"
-    },
-    "hero": {
-      "eyebrow": "El sistema operativo de tu carrera",
-      "subtitle": "Reclutamiento, una red profesional, un ecosistema estudiantil y un mentor de carrera con IA — en un solo espacio. Creado en Argel, para Argelia.",
-      "ctaPrimary": "Empezar gratis",
-      "ctaSecondary": "Ver empleos",
-      "searchPlaceholder": "Buscar…",
-      "card": {
-        "name": "Sara Bouali",
-        "role": "Diseñadora de producto · 2h",
-        "post": "Lanzamos el nuevo onboarding — activación +38 %. Buscamos 2 ingenieros en Argel. 🚀",
-        "jobTitle": "Desarrollador Full-Stack",
-        "location": "Argel · Híbrido"
-      },
-      "title": "Donde <em>las carreras</em> toman forma."
-    },
-    "capabilities": {
-      "label": "La plataforma",
-      "titleLine1": "Un solo espacio.",
-      "titleAccent": "Todo",
-      "titleLine2": "lo que tu carrera necesita.",
-      "items": {
-        "jobs": {
-          "t": "Empleos que te encuentran",
-          "d": "La IA ordena las vacantes de toda Argelia según tus habilidades, salario y ambiciones. Postula en un clic, con seguimiento completo."
-        },
-        "feed": {
-          "t": "Un feed con sustancia",
-          "d": "Publica, sigue, comenta, comparte. Contenido profesional real, sin ruido."
-        },
-        "communities": {
-          "t": "Comunidades reinventadas",
-          "d": "Espacios por sector y por universidad — canales, roles, eventos y chat en tiempo real."
-        },
-        "ai": {
-          "t": "Tu mentor de carrera con IA",
-          "d": "Coach, creador de CV, hojas de ruta y ideas de proyectos. Siempre disponible, siempre a tu medida."
-        }
-      }
-    },
-    "algeria": {
-      "label": "Creado en Argelia",
-      "titlePre": "Una red para el talento",
-      "titleAccent": "argelino",
-      "titlePost": ".",
-      "body": "De Argel a Tamanrasset — estudiantes, freelancers, ingenieros y emprendedores en una sola plataforma. Oportunidades locales, estándares globales.",
-      "stats": {
-        "wilayas": "wilayas cubiertas",
-        "regions": "regiones: Centro, Este, Oeste, Sur",
-        "languages": "idiomas, incluida escritura de derecha a izquierda"
-      }
-    },
-    "jobs": {
-      "label": "Tendencia esta semana",
-      "titlePre": "Vacantes ordenadas",
-      "titleAccent": "para ti",
-      "all": "Todos los empleos",
-      "salaryUnit": "DA/mes",
-      "remote": "Remoto",
-      "items": {
-        "fullstack": {
-          "title": "Desarrollador Full-Stack",
-          "loc": "Argel · Híbrido"
-        },
-        "data": {
-          "title": "Ingeniero de datos",
-          "loc": "Argel"
-        },
-        "design": {
-          "title": "Diseñador de producto",
-          "loc": "Remoto · Argelia"
-        },
-        "devops": {
-          "title": "Ingeniero DevOps",
-          "loc": "Hassi Messaoud"
-        },
-        "mobile": {
-          "title": "Desarrollador móvil",
-          "loc": "Orán"
-        }
-      },
-      "wilayaLabel": "Wilaya"
-    },
-    "metrics": {
-      "wilayas": "wilayas cubiertas",
-      "languages": "idiomas de interfaz, árabe incluido",
-      "price": "para candidatos, siempre",
-      "mentor": "agente de carrera"
-    },
-    "closing": {
-      "label": "Empezar",
-      "titlePre": "El trabajo de",
-      "titleAccent": "tu vida",
-      "titlePost": "empieza aquí.",
-      "ctaPrimary": "Crear mi cuenta",
-      "ctaSecondary": "Iniciar sesión"
-    },
-    "footer": {
-      "tagline": "El sistema operativo de carrera para la próxima generación. Creado en Argel.",
-      "product": "Producto",
-      "company": "Empresa",
-      "resources": "Recursos",
-      "legal": "Legal",
-      "links": {
-        "jobs": "Empleos",
-        "feed": "Feed",
-        "communities": "Comunidades",
-        "ai": "Estudio IA",
-        "cv": "Creador de CV",
-        "about": "Sobre nosotros",
-        "careers": "Empleo",
-        "press": "Prensa",
-        "brand": "Marca",
-        "help": "Ayuda",
-        "blog": "Blog",
-        "api": "API",
-        "status": "Estado",
-        "privacy": "Privacidad",
-        "terms": "Términos",
-        "security": "Seguridad"
-      },
-      "rights": "Todos los derechos reservados.",
-      "crafted": "Hecho en Argel 🇩🇿"
-    },
-    "companies": {
-      "label": "Contratan en WORK"
     }
   },
   "agent": {
@@ -1079,7 +1084,9 @@
       "file": "Archivo",
       "edited": "editado",
       "react": "Reaccionar",
-      "more": "Más"
+      "more": "Más",
+      "delete": "Eliminar mensaje",
+      "failed": "La acción falló"
     },
     "empty": {
       "title": "Tus mensajes",
@@ -1403,7 +1410,15 @@
       "cv": "Aún no se ha subido ningún CV."
     },
     "present": "Actualidad",
-    "visit": "Visitar"
+    "visit": "Visitar",
+    "languages": "Idiomas",
+    "certifications": "Certificaciones",
+    "levels": {
+      "basic": "Básico",
+      "intermediate": "Intermedio",
+      "fluent": "Fluido",
+      "native": "Nativo"
+    }
   },
   "cv": {
     "dashboard": {
@@ -1415,7 +1430,8 @@
       "edited": "Editado: {time}",
       "duplicate": "Duplicar",
       "open": "Abrir",
-      "confirmDelete": "¿Eliminar este CV?"
+      "confirmDelete": "¿Eliminar este CV?",
+      "untitled": "Mi CV"
     },
     "public": {
       "notFound": "CV no encontrado.",
@@ -1436,10 +1452,14 @@
         "minimal": "Minimalista",
         "editorial": "Editorial",
         "brutalist": "Brutalista",
-        "mono": "Mono"
+        "mono": "Mono",
+        "ats": "ATS"
       },
       "accent": "Color de acento",
-      "addSection": "Añadir sección"
+      "addSection": "Añadir sección",
+      "edit": "Editar",
+      "preview": "Vista previa",
+      "shareFailed": "No se pudo copiar el enlace"
     },
     "sectionTypes": {
       "personal": "Datos personales",
@@ -1488,7 +1508,17 @@
       "location": "Ubicación",
       "website": "Sitio web",
       "skillPlaceholder": "Escribe una habilidad y pulsa Intro",
-      "aiSkills": "Sugerir habilidades con IA"
+      "aiSkills": "Sugerir habilidades con IA",
+      "language": "Idioma",
+      "languageLevel": "Nivel",
+      "addLanguage": "Añadir idioma",
+      "certification": "Certificación",
+      "issuer": "Emitida por",
+      "year": "Año",
+      "addCertification": "Añadir certificación",
+      "addPhoto": "Añadir foto",
+      "changePhoto": "Cambiar foto",
+      "photoFailed": "No se pudo subir la foto"
     }
   },
   "map": {
@@ -1591,7 +1621,8 @@
       "tagPlaceholder": "Escribe una etiqueta y pulsa Intro",
       "publish": "Publicar evento",
       "requiredFields": "El título, el inicio y el fin son obligatorios",
-      "pickCommunity": "Elige una comunidad organizadora"
+      "pickCommunity": "Elige una comunidad organizadora",
+      "save": "Guardar cambios"
     },
     "detail": {
       "rsvpSaved": "Asistencia guardada",
@@ -1942,6 +1973,422 @@
     },
     "cvTemplate": {
       "yourName": "Tu nombre"
+    }
+  },
+  "site": {
+    "mainNav": "Menú principal",
+    "menu": "Menú",
+    "signIn": "Iniciar sesión",
+    "getStarted": "Empezar",
+    "openApp": "Abrir WORK",
+    "tagline": "Hecho en Argelia. Listo para el mundo.",
+    "madeIn": "Proyecto estudiantil hecho en Argelia",
+    "columns": {
+      "product": "Producto",
+      "audience": "Para ti",
+      "company": "WORK",
+      "legal": "Legal"
+    },
+    "links": {
+      "jobs": "Empleos",
+      "network": "Red",
+      "communities": "Comunidades",
+      "ai": "Estudio IA",
+      "cv": "Creador de CV",
+      "about": "Acerca de",
+      "students": "Estudiantes",
+      "recruiters": "Reclutadores",
+      "companies": "Empresas",
+      "universities": "Universidades",
+      "help": "Ayuda",
+      "source": "Código fuente",
+      "privacy": "Privacidad",
+      "terms": "Condiciones",
+      "security": "Seguridad"
+    }
+  },
+  "landing": {
+    "example": "Ejemplo con personas y contenido inventados.",
+    "hero": {
+      "title": "Tu próxima oportunidad empieza aquí.",
+      "subtitle": "Descubre oportunidades, conecta con gente ambiciosa, construye tu identidad profesional y deja que la IA guíe tu carrera. Todo para avanzar, en un solo lugar.",
+      "ctaPrimary": "Empieza tu camino",
+      "ctaSecondary": "Explorar oportunidades",
+      "milestones": {
+        "studies": "Estudios",
+        "internship": "Prácticas",
+        "firstJob": "Primer empleo",
+        "next": "Lo siguiente"
+      },
+      "preview": {
+        "jobLabel": "Empleo sugerido",
+        "jobTitle": "Desarrollador frontend junior",
+        "city": "Argel",
+        "salary": "{min} a {max} DA al mes",
+        "why": {
+          "skills": "2 de 3 habilidades",
+          "city": "En tu wilaya",
+          "level": "Abierto a principiantes"
+        },
+        "aiLabel": "Estudio IA",
+        "aiText": "Tu CV menciona React, pero ningún resultado. Añade qué cambió tu último proyecto.",
+        "communityName": "Frontend Argelia",
+        "communityText": "«¿Cómo preparasteis vuestra primera entrevista técnica?»",
+        "replies": "{n} respuestas",
+        "note": "Ejemplo de la interfaz. Esta empresa no existe."
+      }
+    },
+    "audience": {
+      "label": "Pensado para",
+      "items": {
+        "students": "Estudiantes",
+        "graduates": "Graduados",
+        "recruiters": "Reclutadores",
+        "companies": "Empresas",
+        "universities": "Universidades",
+        "freelancers": "Freelancers"
+      }
+    },
+    "jobs": {
+      "title": "Empleos, wilaya por wilaya",
+      "body": "Busca por puesto, empresa, wilaya, contrato o nivel. Los salarios están en dinares y sigues cada candidatura hasta la respuesta.",
+      "latest": "Últimas ofertas",
+      "all": "Ver todos",
+      "empty": "Aún no hay ofertas publicadas.",
+      "error": "No se pudieron cargar las ofertas. Inténtalo en un minuto."
+    },
+    "network": {
+      "title": "Un muro que te dice por qué",
+      "body": "Comparte tu trabajo, pide consejo y sigue a gente de tu sector. Cada publicación sugerida dice por qué aparece.",
+      "points": {
+        "a": "Temas: carrera, tecnología, educación, negocios",
+        "b": "Comentarios, respuestas, reposts y guardados",
+        "c": "Las denuncias llegan a un moderador"
+      },
+      "cta": "Ver la red",
+      "visual": {
+        "forYou": "Para ti",
+        "following": "Siguiendo",
+        "career": "Carrera",
+        "reason": "Aparece porque conoces Figma",
+        "role": "Diseñadora de producto en Orán",
+        "post": "Rehice mi portafolio con tres proyectos en lugar de doce. ¿Cuál abriríais primero?",
+        "reply": "El segundo: explicas el problema antes que las pantallas."
+      }
+    },
+    "communities": {
+      "title": "Encuentra a quienes hacen lo mismo que tú",
+      "body": "Únete a una comunidad o abre la tuya para tu clase, tu oficio o tu ciudad.",
+      "points": {
+        "a": "Conversaciones en tiempo real",
+        "b": "Reglas y moderadores en cada comunidad",
+        "c": "Unirse y crear es gratis"
+      },
+      "cta": "Ver comunidades",
+      "rooms": {
+        "discussions": {
+          "t": "Conversaciones",
+          "d": "Pregunta, responde y comparte archivos"
+        },
+        "news": {
+          "t": "Anuncios",
+          "d": "Solo escriben los moderadores"
+        },
+        "resources": {
+          "t": "Recursos",
+          "d": "Cursos, plantillas y enlaces útiles"
+        },
+        "events": {
+          "t": "Eventos",
+          "d": "Talleres, encuentros y hackatones"
+        }
+      },
+      "topicsLabel": "Temas de las comunidades",
+      "topics": {
+        "computerScience": "Informática",
+        "business": "Negocios",
+        "marketing": "Marketing",
+        "engineering": "Ingeniería",
+        "languages": "Idiomas",
+        "entrepreneurship": "Emprendimiento",
+        "universities": "Universidades",
+        "freelancing": "Trabajo freelance",
+        "design": "Diseño"
+      }
+    },
+    "ai": {
+      "title": "Prepárate como con un coach",
+      "body": "El Estudio IA lee lo que le das y responde sobre tu caso. No inventa experiencia y avisa cuando no está disponible.",
+      "points": {
+        "a": "Revisión del CV con una lista de mejoras",
+        "b": "Carta de presentación para un empleo concreto",
+        "c": "Práctica de entrevista con comentarios"
+      },
+      "cta": "Abrir el Estudio IA",
+      "visual": {
+        "question": "El jueves tengo mi primera entrevista, para unas prácticas.",
+        "answer": "Bien. Tres cosas antes del jueves:",
+        "steps": {
+          "a": "Cuenta tu proyecto en un minuto, en voz alta.",
+          "b": "Prepara una dificultad y cómo la resolviste.",
+          "c": "Escribe dos preguntas para el equipo."
+        }
+      }
+    },
+    "cv": {
+      "title": "Un CV que dice lo que hiciste",
+      "body": "Rellena cada sección y mira cómo cambia la página. Guarda una versión por empleo.",
+      "points": {
+        "a": "Varias plantillas, una sencilla para programas de selección",
+        "b": "Ayuda para redactar que respeta tus datos",
+        "c": "Exportación a PDF y enlace para compartir"
+      },
+      "cta": "Crear mi CV",
+      "visual": {
+        "role": "Estudiante de informática",
+        "experience": "Experiencia",
+        "job": "Prácticas, Atelier Numidia",
+        "before": "Trabajé en la web",
+        "after": "Rehíce la página de reservas que usa recepción",
+        "languages": "Idiomas",
+        "languageList": "Árabe, tamazight, francés, inglés"
+      }
+    },
+    "closing": {
+      "title": "Tu futuro merece una plataforma mejor.",
+      "subtitle": "Únete a WORK gratis.",
+      "cta": "Crear mi cuenta"
+    }
+  },
+  "pages": {
+    "updated": "Actualizado en diciembre de 2026",
+    "about": {
+      "title": "Una plataforma de carrera pensada para Argelia",
+      "intro": "WORK reúne empleos, red profesional, comunidades, creador de CV y ayuda de IA en una sola cuenta.",
+      "sections": [
+        {
+          "t": "Por qué WORK",
+          "d": "Buscar el primer empleo en Argelia suele significar muchos sitios, pocos salarios y ninguna respuesta. WORK muestra la wilaya, el salario en dinares si se indica y el estado de cada candidatura."
+        },
+        {
+          "t": "Quién lo hace",
+          "d": "WORK es un proyecto estudiantil. No es una empresa registrada y hoy no tiene socios oficiales."
+        },
+        {
+          "t": "Lo que ves aquí",
+          "d": "El sitio puede contener cuentas y ofertas de demostración. Confirma con la empresa antes de contar con una oferta."
+        }
+      ]
+    },
+    "help": {
+      "title": "Ayuda",
+      "intro": "Respuestas breves a las preguntas más comunes.",
+      "sections": [
+        {
+          "t": "¿Cómo me postulo a un empleo?",
+          "d": "Abre la oferta y elige postularte. Puedes añadir un CV y una carta. Sigue la respuesta en Mis candidaturas, donde también puedes retirarte."
+        },
+        {
+          "t": "¿Cómo publico una oferta?",
+          "d": "Crea una cuenta de reclutador o empresa y elige publicar en la página Empleos."
+        },
+        {
+          "t": "Olvidé mi contraseña",
+          "d": "Usa la opción de contraseña olvidada al iniciar sesión. Recibirás un enlace por correo."
+        },
+        {
+          "t": "La IA no responde",
+          "d": "Depende de un servicio externo que puede estar saturado o apagado. No pierdes lo escrito: inténtalo más tarde."
+        },
+        {
+          "t": "¿Cómo informo de un problema?",
+          "d": "En una publicación u oferta, abre el menú y elige denunciar. Para un error, abre una incidencia en GitHub, sin datos personales."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacidad",
+      "intro": "Qué guarda WORK sobre ti, por qué y quién puede verlo.",
+      "sections": [
+        {
+          "t": "Qué guardamos",
+          "d": "Tu cuenta (nombre, correo, rol), tu perfil, tus CV, candidaturas, publicaciones y mensajes. La contraseña solo se guarda cifrada con hash."
+        },
+        {
+          "t": "Quién lo ve",
+          "d": "Tu perfil es público salvo que lo limites a miembros. Una candidatura la ven tú y el reclutador. Los mensajes los ven los participantes. No tienen cifrado de extremo a extremo."
+        },
+        {
+          "t": "Servicios que usamos",
+          "d": "El sitio funciona en Vercel y Render, con base de datos en MongoDB Atlas, fuera de Argelia. Al usar el Estudio IA, el texto se envía a un proveedor de IA. No pegues nada que no compartirías."
+        },
+        {
+          "t": "Cookies",
+          "d": "WORK usa cookies para mantener tu sesión y recordar tu idioma. No hay cookies publicitarias."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Condiciones de uso",
+      "intro": "Las reglas para usar WORK, en palabras sencillas.",
+      "sections": [
+        {
+          "t": "Tu cuenta",
+          "d": "Da información verdadera, guarda tu contraseña y no uses la identidad de otra persona."
+        },
+        {
+          "t": "Lo que publicas",
+          "d": "Sigue siendo tuyo y autorizas a WORK a mostrarlo. Un moderador puede retirar acoso, spam, estafas e información falsa."
+        },
+        {
+          "t": "Empleos",
+          "d": "Los reclutadores deben publicar ofertas reales y nunca pedir dinero. WORK no es el empleador y no garantiza la contratación."
+        },
+        {
+          "t": "Respuestas de la IA",
+          "d": "Pueden ser erróneas. Revísalas antes de enviar o publicar."
+        },
+        {
+          "t": "El servicio",
+          "d": "WORK es un proyecto estudiantil gratuito, tal cual. Puede cambiar, interrumpirse o cerrar."
+        }
+      ]
+    },
+    "security": {
+      "title": "Seguridad",
+      "intro": "Cómo se protegen las cuentas y los datos.",
+      "sections": [
+        {
+          "t": "Inicio de sesión",
+          "d": "Las contraseñas usan hash. Las sesiones usan tokens breves, renovados con una cookie que los scripts no pueden leer. Se frenan los intentos repetidos."
+        },
+        {
+          "t": "Permisos",
+          "d": "Cada petición se comprueba en el servidor: un reclutador solo ve candidaturas a sus ofertas y solo los moderadores ven denuncias."
+        },
+        {
+          "t": "Informar de un fallo",
+          "d": "El código es público. Si encuentras un fallo, abre una incidencia en GitHub pidiendo un contacto privado, sin describirlo."
+        }
+      ]
+    }
+  },
+  "moderation": {
+    "title": "Denuncias",
+    "subtitle": "Lee cada denuncia y conserva o retira el contenido.",
+    "empty": "No hay denuncias pendientes.",
+    "gone": "Este contenido ya no existe.",
+    "dismiss": "Conservar",
+    "remove": "Retirar",
+    "reportTitle": "Denunciar",
+    "reportHint": "Lo revisará un moderador. El autor no ve quién denuncia.",
+    "reason": "Motivo",
+    "details": "Detalles (opcional)",
+    "send": "Enviar",
+    "sent": "Gracias, denuncia enviada.",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Acoso u odio",
+      "false-information": "Información falsa",
+      "scam": "Estafa o petición de dinero",
+      "other": "Otra cosa"
+    },
+    "kinds": {
+      "post": "Publicación",
+      "comment": "Comentario",
+      "user": "Cuenta",
+      "job": "Empleo"
+    }
+  },
+  "studio": {
+    "unavailable": "La IA no está conectada ahora. Tu texto se queda aquí; inténtalo más tarde.",
+    "tooMany": "Demasiadas solicitudes. Espera un minuto.",
+    "failed": "La IA no dio una respuesta útil. Inténtalo de nuevo.",
+    "disclaimer": "Escrito por un modelo de IA que puede equivocarse. Revísalo antes de usarlo.",
+    "nav": {
+      "label": "Estudio de IA",
+      "chat": "Orientador",
+      "cv": "Análisis de CV",
+      "letter": "Carta",
+      "interview": "Entrevista",
+      "roadmap": "Plan de estudio"
+    },
+    "cv": {
+      "title": "Que lean tu CV antes que un reclutador",
+      "intro": "Una nota en seis criterios y qué cambiar primero. La nota ATS es una estimación, no una garantía.",
+      "upload": "Elegir un PDF",
+      "pickCv": "O uno de mis CV de WORK",
+      "text": "Texto del CV",
+      "privacy": "El PDF se lee en tu dispositivo. Solo se envía este texto: quita lo que no quieras compartir.",
+      "role": "Puesto deseado (opcional)",
+      "rolePlaceholder": "Contable júnior",
+      "submit": "Analizar mi CV",
+      "tooBig": "El archivo supera 10 MB.",
+      "noText": "No hay texto en el archivo. Si es un escaneo, pega el texto.",
+      "unreadable": "No se pudo leer el archivo.",
+      "criteria": {
+        "structure": "Estructura",
+        "experience": "Experiencia",
+        "skills": "Habilidades",
+        "language": "Lenguaje",
+        "readability": "Legibilidad",
+        "ats": "Filtro automático (ATS)"
+      },
+      "actions": "Cambia primero",
+      "strengths": "Lo que funciona",
+      "missing": "Lo que falta"
+    },
+    "letter": {
+      "title": "Una carta para este empleo, desde tu perfil",
+      "intro": "La IA solo usa la oferta y tu perfil. Complétalo para una carta mejor.",
+      "job": "Buscar el empleo",
+      "noJob": "Ninguna oferta coincide.",
+      "changeJob": "Cambiar empleo",
+      "jobMissing": "Esta oferta ya no existe.",
+      "tone": "Tono",
+      "tones": {
+        "formal": "Formal",
+        "warm": "Cercano",
+        "direct": "Directo"
+      },
+      "notes": "Algo que mencionar (opcional)",
+      "notesHint": "Un proyecto, tu disponibilidad, por qué esta empresa.",
+      "submit": "Escribir la carta",
+      "rewrite": "Escribir otra versión",
+      "result": "Tu carta, edítala libremente",
+      "use": "Usarla para solicitar",
+      "copy": "Copiar",
+      "copied": "Carta copiada",
+      "copyFailed": "No se pudo copiar. Selecciona el texto."
+    },
+    "interview": {
+      "title": "Practica antes de la entrevista real",
+      "intro": "Cinco preguntas para tu puesto. Responde por escrito y recibe comentarios.",
+      "role": "Puesto",
+      "rolePlaceholder": "Desarrollador web",
+      "kind": "Preguntas",
+      "kinds": {
+        "mixed": "Mixtas",
+        "behavioral": "Comportamiento y trayectoria",
+        "technical": "Técnicas"
+      },
+      "level": "Nivel",
+      "levels": {
+        "intern": "Prácticas",
+        "entry": "Primer empleo",
+        "mid": "Con experiencia",
+        "senior": "Sénior"
+      },
+      "start": "Empezar",
+      "progress": "Pregunta {n} de {total}",
+      "answer": "Tu respuesta",
+      "submit": "Recibir comentarios",
+      "score": "Esta respuesta",
+      "example": "Ver una respuesta mejor",
+      "next": "Siguiente pregunta",
+      "finish": "Ver el resultado",
+      "done": "Media: {score}/100",
+      "restart": "Practicar otro puesto"
     }
   }
 }

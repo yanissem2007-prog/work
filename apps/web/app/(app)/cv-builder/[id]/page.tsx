@@ -13,16 +13,19 @@ import { Spinner } from '@/components/ui/Spinner';
 import { SectionEditor } from '@/components/cv/SectionEditor';
 import { TEMPLATES_MAP } from '@/components/cv/templates';
 import { cn } from '@/lib/utils';
+import { CvThumbnail } from '@/components/cv/CvThumbnail';
 
-const TEMPLATES: CvTemplate[] = ['minimal', 'editorial', 'brutalist', 'mono'];
+const TEMPLATES: CvTemplate[] = ['minimal', 'editorial', 'brutalist', 'mono', 'ats'];
 
-const ACCENTS = ['var(--accent)', 'var(--stamp)', 'var(--accent)', 'var(--success)', 'var(--warning)', 'var(--muted)'];
+/** Fixed values: a printed CV must not change with the site's theme. */
+const ACCENTS = ['#5b3df5', '#1f5eff', '#0f766e', '#b45309', '#be123c', '#111827'];
 
 const ADDABLE: CvSectionType[] = ['certifications', 'languages', 'projects', 'links'];
 
 export default function CvEditorPage() {
   const t = useTranslations('cv.editor');
   const ts = useTranslations('cv.sectionTypes');
+  const tpub = useTranslations('cv.public');
   const { id } = useParams();
   const router = useRouter();
 
@@ -38,6 +41,7 @@ export default function CvEditorPage() {
 
   // Autosave (debounced)
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [pane, setPane] = useState<'edit' | 'preview'>('edit');
   const dirtyRef = useRef(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -111,13 +115,18 @@ export default function CvEditorPage() {
   }
 
   async function share() {
-    const r = await api.post(`/cv/${id}/publish`);
-    const url = `${window.location.origin}/cv/${r.data.data.publicSlug}`;
-    await navigator.clipboard.writeText(url);
-    toast.success(t('linkCopied'));
+    try {
+      const r = await api.post(`/cv/${id}/publish`);
+      const url = `${window.location.origin}/cv/${r.data.data.publicSlug}`;
+      await navigator.clipboard.writeText(url);
+      toast.success(t('linkCopied'));
+    } catch {
+      toast.error(t('shareFailed'));
+    }
   }
 
-  if (isLoading || !cv)
+  if (!initial && !isLoading) return <p className="py-20 text-center text-muted">{tpub('notFound')}</p>;
+  if (!cv)
     return (
       <div className="grid place-items-center py-20">
         <Spinner />
@@ -128,9 +137,9 @@ export default function CvEditorPage() {
   const addable = ADDABLE.filter((type) => !cv.sections.some((s) => s.type === type));
 
   return (
-    <div className="-mx-4 sm:-mx-6 -my-6 h-[100dvh] flex flex-col">
+    <div className="app-canvas flex flex-col">
       {/* Toolbar */}
-      <header className="h-14 px-4 border-b border-border flex items-center gap-3 backdrop-blur-md bg-bg/70 sticky top-0 z-20">
+      <header className="no-print h-14 px-4 border-b border-border flex items-center gap-3 bg-bg-elev">
         <button
           onClick={() => router.push('/cv-builder')}
           className="p-1.5 rounded-lg hover:bg-surface text-muted"
@@ -144,7 +153,7 @@ export default function CvEditorPage() {
           aria-label={t('titleLabel')}
           className="bg-transparent text-sm font-medium outline-none min-w-0 flex-1"
         />
-        <div className="flex items-center gap-2 text-2xs text-muted">
+        <div className="hidden items-center gap-2 text-sm text-muted sm:flex">
           {saveState === 'saving' && (
             <>
               <Loader2 size={11} className="animate-spin" /> {t('saving')}
@@ -170,26 +179,49 @@ export default function CvEditorPage() {
         </Button>
       </header>
 
-      <div className="flex-1 grid lg:grid-cols-[420px_1fr] overflow-hidden">
+      <div className="no-print grid grid-cols-2 border-b border-border lg:hidden">
+        {(['edit', 'preview'] as const).map((p) => (
+          <button
+            key={p}
+            aria-pressed={pane === p}
+            onClick={() => setPane(p)}
+            className={cn('py-2.5 text-sm', pane === p ? 'border-b-2 border-accent font-medium' : 'text-muted')}
+          >
+            {t(p)}
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-0 flex-1 grid lg:grid-cols-[420px_minmax(0,1fr)] overflow-hidden">
         {/* Left — editor */}
-        <aside className="overflow-y-auto border-r border-border p-4 space-y-4 no-print">
+        <aside
+          className={cn(
+            'overflow-y-auto border-e border-border p-4 space-y-4 no-print lg:block',
+            pane === 'preview' && 'hidden'
+          )}
+        >
           {/* Template / accent */}
           <section className="panel rounded-2xl p-4">
             <p className="text-eyebrow mb-3">{t('template')}</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-3">
               {TEMPLATES.map((tpl) => {
                 const active = cv.template === tpl;
                 return (
                   <button
                     key={tpl}
                     onClick={() => update('template', tpl)}
-                    className={cn(
-                      'relative h-20 rounded-xl border overflow-hidden text-xs font-medium transition',
-                      active ? 'border-accent' : 'border-border hover:border-border-strong'
-                    )}
+                    aria-pressed={active}
+                    className="text-center text-sm"
                   >
-                    <span className="absolute bottom-2 left-2 z-10">{t(`templates.${tpl}`)}</span>
-                    {active && <Check size={12} className="absolute top-2 right-2 text-accent z-10" />}
+                    <span
+                      className={cn(
+                        'block overflow-hidden rounded-lg border-2',
+                        active ? 'border-accent' : 'border-border hover:border-border-strong'
+                      )}
+                    >
+                      <CvThumbnail cv={{ ...cv, template: tpl }} />
+                    </span>
+                    <span className="mt-1 block">{t(`templates.${tpl}`)}</span>
                   </button>
                 );
               })}
@@ -251,11 +283,16 @@ export default function CvEditorPage() {
         </aside>
 
         {/* Right — live preview */}
-        <main className="overflow-y-auto bg-neutral-200/40 dark:bg-neutral-900/50 p-6 grid place-items-start justify-center print:bg-white print:p-0">
+        <div
+          className={cn(
+            'overflow-y-auto bg-surface-2 p-3 sm:p-6 lg:block print:block print:bg-white print:p-0',
+            pane === 'edit' && 'hidden'
+          )}
+        >
           <motion.div
             layout
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="cv-page bg-white text-black shadow-xl"
+            className="cv-page mx-auto bg-white text-black shadow-xl"
             style={{
               width: '210mm',
               minHeight: '297mm',
@@ -274,13 +311,25 @@ export default function CvEditorPage() {
               </motion.div>
             </AnimatePresence>
           </motion.div>
-        </main>
+        </div>
       </div>
 
       <style jsx global>{`
         @media print {
-          .no-print {
+          .app-canvas,
+          .app-canvas > div {
+            display: block !important;
+            height: auto !important;
+            margin: 0 !important;
+            overflow: visible !important;
+          }
+          .no-print,
+          .app-canvas > .no-print {
             display: none !important;
+          }
+          main {
+            max-width: none !important;
+            padding: 0 !important;
           }
           html,
           body {

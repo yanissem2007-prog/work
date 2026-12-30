@@ -33,10 +33,10 @@ const TYPES: { id: Type; icon: LucideIcon; tone: string }[] = [
   { id: 'jobs', icon: Briefcase, tone: 'var(--accent)' },
   { id: 'users', icon: UserIcon, tone: 'var(--accent)' },
   { id: 'companies', icon: Building2, tone: 'var(--success)' },
-  { id: 'communities', icon: Users, tone: 'var(--stamp)' },
+  { id: 'communities', icon: Users, tone: 'var(--blue)' },
   { id: 'posts', icon: MessageSquare, tone: 'var(--warning)' },
   { id: 'events', icon: Calendar, tone: 'var(--warning)' },
-  { id: 'gigs', icon: ShoppingBag, tone: 'var(--stamp)' }
+  { id: 'gigs', icon: ShoppingBag, tone: 'var(--blue)' }
 ];
 
 interface Hit {

@@ -48,7 +48,7 @@ const ICON: Record<string, LucideIcon> = {
 };
 
 const CATEGORY_TONE: Record<string, string> = {
-  social: 'var(--stamp)',
+  social: 'var(--blue)',
   messages: 'var(--accent)',
   jobs: 'var(--accent)',
   events: 'var(--warning)',

@@ -58,7 +58,7 @@ export default function AIPage() {
   }
 
   return (
-    <div className="-mx-4 sm:-mx-6 -my-6 h-[100dvh] flex flex-col">
+    <div className="app-canvas !mt-0 !h-[calc(100dvh-13rem)] lg:!h-[calc(100dvh-8.5rem)] flex flex-col">
       <header className="h-16 px-4 sm:px-6 border-b border-border flex items-center gap-3 backdrop-blur-md bg-bg/70">
         <div className="size-9 rounded-xl bg-accent grid place-items-center">
           <Sparkles size={16} className="text-accent-fg" />
@@ -150,8 +150,9 @@ export default function AIPage() {
                         )}
                       </div>
                     )}
-                    {m.tools?.map((t, ti) => (
-                      <ToolResult key={ti} name={t.name} result={t.result} />
+                    {m.scripted && <p className="mt-1.5 text-sm text-muted">{t('scripted')}</p>}
+                    {m.tools?.map((tool, ti) => (
+                      <ToolResult key={ti} name={tool.name} result={tool.result} />
                     ))}
                   </div>
                 </motion.div>
