@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { rateLimit } from 'express-rate-limit';
+import { clientKey } from '../../middleware/rateLimit';
 import bcrypt from 'bcryptjs';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
@@ -10,7 +11,12 @@ import { authService } from '../auth/auth.service';
 import { otpService, OTP_CONFIG } from './otp.service';
 import { refreshCookieOpts } from '../../config/cookies';
 
-const tight = rateLimit({ windowMs: 60_000, max: 8 });
+const tight = rateLimit({
+  keyGenerator: clientKey,
+  validate: { trustProxy: false, xForwardedForHeader: false },
+  windowMs: 60_000,
+  max: 8
+});
 
 export const otpRouter = Router();
 

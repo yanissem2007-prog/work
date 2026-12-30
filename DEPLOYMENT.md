@@ -114,7 +114,7 @@ Le backend doit autoriser le domaine du frontend, sinon le navigateur bloque tou
    CORS_ORIGIN = https://work-xxxx.vercel.app
    ```
    (le domaine Vercel exact de l'étape 4 ; sans `/` final). Plusieurs domaines = séparés par virgule.
-3. (Optionnel OAuth) `OAUTH_CALLBACK_BASE = https://work-api.onrender.com/api/v1/auth/oauth`.
+3. (Optionnel OAuth) `OAUTH_CALLBACK_BASE = https://<votre-site>.vercel.app/api/v1/auth/oauth`.
 4. **Save** → Render redéploie tout seul.
 
 ---

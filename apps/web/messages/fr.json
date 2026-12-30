@@ -25,7 +25,8 @@
     "sectionNetwork": "Réseau",
     "sectionYou": "Vous",
     "level": "Niveau {level}",
-    "replayTour": "Revoir la visite"
+    "replayTour": "Revoir la visite",
+    "plate": "Ma plaque"
   },
   "common": {
     "save": "Enregistrer",
@@ -113,7 +114,8 @@
       "createMyAccount": "Créer mon compte",
       "doneTitle": "C’est fait.",
       "doneSubtitle": "Nous avons envoyé un lien de vérification à <strong>{email}</strong>.",
-      "genericError": "Une erreur est survenue"
+      "genericError": "Une erreur est survenue",
+      "getPlate": "Retirer ma plaque"
     },
     "validation": {
       "tooShort": "Trop court",
@@ -469,7 +471,33 @@
     "applicationsSubtitle": "Suivez chaque poste auquel vous avez postulé.",
     "applicationsEmpty": "Aucune candidature pour le moment.",
     "jobFallback": "Offre",
-    "appliedAgo": "Candidature {time}"
+    "appliedAgo": "Candidature {time}",
+    "distance": "à {km} km de chez vous",
+    "loadFailed": "Les offres n'ont pas pu être chargées",
+    "retry": "Réessayer",
+    "showAll": "Voir toutes les offres",
+    "map": {
+      "toggle": "Carte",
+      "label": "Filtrer par wilaya",
+      "hint": "Touchez une wilaya pour voir ses offres. En jaune, celles qui recrutent.",
+      "around": "Autour de {wilaya} :",
+      "only": "La wilaya seule",
+      "km": "{km} km",
+      "all": "Toute l'Algérie",
+      "widen": "Chercher à 200 km",
+      "median": "Salaire médian par mois"
+    },
+    "sort": {
+      "recent": "Plus récentes",
+      "salary": "Mieux payées"
+    },
+    "watch": {
+      "off": "Me prévenir",
+      "on": "Alerte active",
+      "added": "Vous serez prévenu des prochaines offres à {wilaya}.",
+      "removed": "Alerte arrêtée pour {wilaya}.",
+      "failed": "L'alerte n'a pas pu être modifiée."
+    }
   },
   "communities": {
     "title": "Communautés",
@@ -775,28 +803,16 @@
       "jobs": "Offres",
       "score": "Votre score",
       "tools": "Outils",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "join": "Créer un compte",
+      "plate": "Votre plaque"
     },
     "hero": {
-      "title": "Choisissez votre wilaya. Voyez qui recrute.",
-      "subtitle": "Les offres près de chez vous, un CV propre et un plan pour décrocher le poste. Gratuit pour les candidats.",
-      "cta": "Créer mon compte",
-      "board": "Choisir une wilaya"
-    },
-    "results": {
-      "local": "{count, plural, =1 {1 poste à {wilaya}} other {# postes à {wilaya}}}, plus le télétravail",
-      "none": "Rien à {wilaya} pour le moment. Reste le télétravail.",
-      "remote": "Télétravail",
-      "unit": "DA par mois",
-      "sample": "Exemples d'offres. Les offres ouvertes sont dans l'application.",
-      "all": "Voir toutes les offres",
-      "items": {
-        "fullstack": "Développeur Full-Stack",
-        "data": "Ingénieur Data",
-        "design": "Designer Produit",
-        "devops": "Ingénieur DevOps",
-        "mobile": "Développeur Mobile"
-      }
+      "title": "<line>Choisissez votre wilaya.</line><line>Voyez qui recrute.</line>",
+      "board": "Choisir une wilaya",
+      "jobs": "{count, plural, =0 {aucune offre} =1 {1 offre} other {# offres}}",
+      "total": "{count, plural, =1 {1 offre ouverte} other {# offres ouvertes}} en Algérie",
+      "subtitle": "Les offres près de chez vous, un CV propre et un plan pour décrocher le poste. Gratuit pour les candidats."
     },
     "score": {
       "title": "Prêt à postuler ?",
@@ -832,12 +848,22 @@
         }
       }
     },
-    "closing": {
-      "title": "Votre prochain poste a déjà une plaque.",
-      "cta": "Créer mon compte gratuit"
-    },
     "footer": {
       "tagline": "WORK, la plateforme carrière pour l'Algérie. Disponible en français, arabe, anglais, espagnol et allemand."
+    },
+    "board": {
+      "median": "Salaire médian : {amount} DA par mois",
+      "empty": "Pas d'offre à {wilaya} aujourd'hui.",
+      "nearest": "Au plus près :",
+      "km": "{km} km",
+      "all": "Les offres à {wilaya}",
+      "watch": "Me prévenir pour {wilaya}",
+      "demo": "Site de démonstration : ces offres sont des exemples."
+    },
+    "plate": {
+      "title": "Votre plaque vous attend",
+      "body": "À l'inscription, vous recevez votre numéro : un rang, l'année, et votre wilaya ({wilaya}). Il est unique, il s'affiche sur votre profil et il se partage.",
+      "cta": "Obtenir ma plaque"
     }
   },
   "agent": {
@@ -1060,7 +1086,8 @@
     "user": "Utilisateur",
     "ai": "IA",
     "getPro": "Passer à Pro",
-    "waking": "Le serveur se réveille. Le premier chargement peut prendre une minute."
+    "waking": "Le serveur se réveille. Le premier chargement peut prendre une minute.",
+    "signIn": "Se connecter"
   },
   "companies": {
     "writeReview": "Rédiger un avis",
@@ -1830,7 +1857,8 @@
       "openMessages": "Ouvrir les messages"
     },
     "oauthButtons": {
-      "continueWith": "Continuer avec {provider}"
+      "continueWith": "Continuer avec {provider}",
+      "or": "ou"
     },
     "levelBar": {
       "level": "Niv. {level}",
@@ -1862,6 +1890,27 @@
     },
     "cvTemplate": {
       "yourName": "Votre nom"
+    }
+  },
+  "plate": {
+    "mine": "Votre plaque",
+    "claimTitle": "Retirez votre plaque",
+    "claimBody": "Comme sur une voiture : un numéro d'ordre, l'année, puis la wilaya. Elle apparaît sur votre profil et vous pouvez la partager.",
+    "claim": "Retirer ma plaque pour {wilaya}",
+    "permanent": "Une plaque ne change plus une fois délivrée.",
+    "choose": "Choisir la wilaya de la plaque",
+    "download": "Télécharger l'image",
+    "share": "Copier le lien",
+    "copied": "Lien copié.",
+    "copyFailed": "Le lien n'a pas pu être copié.",
+    "drawFailed": "L'image n'a pas pu être créée.",
+    "failed": "La plaque n'a pas pu être délivrée.",
+    "seeProfile": "Voir le profil",
+    "getMine": "Obtenir la mienne",
+    "legend": {
+      "serial": "Votre rang à {wilaya} cette année-là",
+      "series": "1 pour une voiture particulière, puis l'année {year}",
+      "wilaya": "{wilaya}"
     }
   }
 }

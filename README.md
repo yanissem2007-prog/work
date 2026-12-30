@@ -138,24 +138,42 @@ Score global = somme pondérée, arrondie, bornée à [0, 100]. Paliers : fondat
 
 `apps/api/src/modules/match/match.service.ts`.
 
-| Critère      | Poids | Calcul                                                                    |
-| ------------ | ----- | ------------------------------------------------------------------------- |
-| Compétences  | 45 %  | 70 % × (compétences couvertes / demandées) + 30 % × min(couvertes, 6) / 6 |
-| Expérience   | 18 %  | 100 − 18 × écart de niveau (stagiaire → principal)                        |
-| Localisation | 12 %  | Télétravail 100 ; même ville 90 ; autre ville 55 ; inconnue 70            |
-| Fraîcheur    | 10 %  | 100 jusqu'à 14 jours, puis décroissance linéaire jusqu'à 90 jours         |
-| Intérêts     | 15 %  | 25 points par compétence déjà présente dans les candidatures passées      |
+| Critère      | Poids | Calcul                                                                                                     |
+| ------------ | ----- | ---------------------------------------------------------------------------------------------------------- |
+| Compétences  | 45 %  | 70 % × (compétences couvertes / demandées) + 30 % × min(couvertes, 6) / 6                                  |
+| Expérience   | 18 %  | 100 − 18 × écart de niveau (stagiaire → principal)                                                         |
+| Localisation | 12 %  | Télétravail 100 ; sinon 100 − km / 6, plancher à 20, selon la distance entre chefs-lieux ; lieu inconnu 70 |
+| Fraîcheur    | 10 %  | 100 jusqu'à 14 jours, puis décroissance linéaire jusqu'à 90 jours                                          |
+| Intérêts     | 15 %  | 25 points par compétence déjà présente dans les candidatures passées                                       |
 
 Le résultat contient le détail par critère, les compétences couvertes/manquantes et des raisons lisibles. Si une clé de modèle de langage est configurée, les meilleurs résultats sont réordonnés par similarité vectorielle et reçoivent une explication rédigée ; sinon le classement déterministe ci-dessus est utilisé tel quel.
 
 ---
+
+### Wilayas : une seule source de vérité
+
+`packages/types/wilayas.js` contient les 58 wilayas (code, noms français et arabe, coordonnées du chef-lieu) et les fonctions associées ; l'API et le site utilisent le même fichier.
+
+- **Localisation comprise** : « Hassi Messaoud » devient la wilaya 30, en français, en arabe, avec ou sans accents. Le champ `wilaya` d'une offre est recalculé à chaque enregistrement.
+- **Carte** : `GET /wilayas` donne par wilaya le nombre d'offres ouvertes et le salaire médian. Côté site, chaque wilaya est une tuile de même taille (`components/map/tiles.ts`), sinon le Nord serait illisible à côté du Sahara.
+- **Rayon** : `GET /jobs?wilaya=31&radius=100` cherche dans toutes les wilayas à moins de 100 km.
+- **Alertes** : `PUT /wilayas/31/watch`. À la publication, `announcedAt` est posé de façon atomique : une offre modifiée ou rouverte ne notifie jamais deux fois.
+
+### Plaque de membre
+
+`apps/api/src/modules/plates`. Format réel des plaques algériennes : rang sur 5 chiffres, catégorie et année, wilaya (`00042 126 31`). Le rang vient d'un compteur atomique par wilaya et par année, un index unique garantit l'absence de doublon, et deux demandes simultanées du même membre reçoivent la même plaque.
+
+### Recherche et pagination des offres
+
+`apps/api/src/modules/jobs/jobs.query.ts`. Chaque mot tapé doit commencer un mot de l'offre (titre, compétences, lieu) ou du nom de l'entreprise, sans tenir compte des accents : « dev oran » trouve « Développeur Mobile » à Oran. Le curseur combine la valeur de tri et l'identifiant, donc aucune offre n'est sautée ni répétée, même à salaire égal ou absent.
 
 ## Sécurité
 
 - **Authentification** : JWT d'accès (15 min) + jeton de rafraîchissement (7 j) en cookie `httpOnly`, rotation au rafraîchissement ; mots de passe hachés avec bcrypt (coût 12). OTP par e-mail optionnel à la connexion.
 - **Autorisation** : RBAC par rôle (`requireRole`) et par propriété de la ressource ; matrice de permissions des communautés (`lib/communityPermissions.ts` côté web, vérifiée côté API).
 - **Validation** : schémas Zod sur toutes les entrées ; listes blanches sur les `PATCH` pour empêcher l'assignation de masse (propriétaire, badge vérifié, compteurs) ; identifiants malformés → 400.
-- **Protection** : Helmet, CORS restreint à l'origine du front, limitation de débit sur `/api`, uploads signés côté serveur (dossier validé).
+- **Session première partie** : le navigateur appelle l'API sur le domaine du site (`/api/v1`, relayé par `next.config.mjs`). Le cookie n'est donc pas tiers : Safari le conserve, et `SameSite=Lax` empêche les autres sites de l'envoyer. Les onglets renouvellent la session à tour de rôle, et une panne réseau ne déconnecte personne.
+- **Protection** : Helmet, CORS restreint à l'origine du site, uploads signés côté serveur (dossier validé). Limitation de débit par compte à la connexion, par personne ensuite, par adresse pour les visiteurs.
 - **Secrets** : uniquement en variables d'environnement (`.env` ignoré par git, modèle dans `.env.example`), validés au démarrage.
 
 ---

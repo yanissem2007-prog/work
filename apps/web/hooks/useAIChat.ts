@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { API_URL } from '@/lib/apiUrl';
 import { useAuthStore } from '@/stores/authStore';
 
 export interface AIMessage {
@@ -41,7 +42,7 @@ export function useAIChat(options: ChatOptions = {}) {
       abortRef.current = ctrl;
 
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/ai/chat`, {
+        const res = await fetch(`${API_URL}/ai/chat`, {
           method: 'POST',
           signal: ctrl.signal,
           credentials: 'include',

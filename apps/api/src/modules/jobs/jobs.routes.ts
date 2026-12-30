@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import mongoose, { type SortOrder } from 'mongoose';
+import mongoose from 'mongoose';
 import {
   JobModel,
   ApplicationModel,
@@ -11,7 +11,9 @@ import {
   normSkills
 } from './jobs.model';
 import { CompanyModel } from './company.model';
-import { authRequired } from '../../middleware/auth';
+import { JobQuery, jobFacets, listJobs, visibleJobs, withCompany } from './jobs.query';
+import { wilayaService } from '../wilayas/wilayas.service';
+import { authOptional, authRequired } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
@@ -26,61 +28,20 @@ const {
 } = mongoose;
 export const jobRouter = Router();
 
-/* ─── Filters helper ─── */
-function buildFilter(q: Record<string, unknown>) {
-  const f: Record<string, unknown> = { status: 'open' };
-  if (q.q) f.$text = { $search: String(q.q) };
-  if (q.type) f.type = { $in: String(q.type).split(',') };
-  if (q.experience) f.experienceLevel = { $in: String(q.experience).split(',') };
-  if (q.remote === 'true') f.remote = true;
-  if (q.region) f.region = { $in: String(q.region).split(',') };
-  if (q.skills) f.skillsNorm = { $in: normSkills(String(q.skills).split(',')) };
-  if (q.company) {
-    if (!ObjectId.isValid(String(q.company))) throw new HttpError(400, 'VALIDATION', 'Invalid company');
-    f.companyId = new ObjectId(String(q.company));
-  }
-  if (q.salaryMin) f.salaryMin = { $gte: Number(q.salaryMin) };
-  return f;
-}
-
-/* ─── List (with cursor + filters) ─── */
+/* ─── List: filters, search, stable cursor (see jobs.query.ts) ─── */
 jobRouter.get(
   '/',
+  authOptional,
   asyncHandler(async (req, res) => {
-    const filter = buildFilter(req.query);
-    if (req.query.cursor) filter.createdAt = { $lt: new Date(String(req.query.cursor)) };
-    const limit = Math.min(40, Number(req.query.limit ?? 20));
-    const sort: Record<string, SortOrder> = req.query.sort === 'salary' ? { salaryMin: -1 } : { createdAt: -1 };
-    const jobs = await JobModel.find(filter)
-      .sort(sort)
-      .limit(limit + 1)
-      .lean();
-    const hasMore = jobs.length > limit;
-    const items = hasMore ? jobs.slice(0, limit) : jobs;
-
-    const companies = await CompanyModel.find({ _id: { $in: items.map((j) => j.companyId) } })
-      .select('name slug logo verified location')
-      .lean();
-    const byId = new Map(companies.map((c) => [String(c._id), c]));
-    const enriched = items.map((j) => ({ ...j, company: byId.get(String(j.companyId)) }));
-    return ok(res, enriched, { cursor: hasMore ? items[items.length - 1].createdAt?.toISOString() : undefined });
+    const { items, cursor } = await listJobs(JobQuery.parse(req.query), req.user?.sub);
+    return ok(res, items, { cursor });
   })
 );
 
 /* ─── Facets (counts for filter UI) ─── */
 jobRouter.get(
   '/facets',
-  asyncHandler(async (req, res) => {
-    const filter = buildFilter({ ...req.query, type: undefined, experience: undefined });
-    const [byType, byLevel, byRegion, totalRemote, total] = await Promise.all([
-      JobModel.aggregate([{ $match: filter }, { $group: { _id: '$type', count: { $sum: 1 } } }]),
-      JobModel.aggregate([{ $match: filter }, { $group: { _id: '$experienceLevel', count: { $sum: 1 } } }]),
-      JobModel.aggregate([{ $match: filter }, { $group: { _id: '$region', count: { $sum: 1 } } }]),
-      JobModel.countDocuments({ ...filter, remote: true }),
-      JobModel.countDocuments(filter)
-    ]);
-    return ok(res, { total, remote: totalRemote, byType, byLevel, byRegion });
-  })
+  asyncHandler(async (req, res) => ok(res, await jobFacets(JobQuery.parse(req.query))))
 );
 
 /* ─── Saved + applied (must be before /:id) ─── */
@@ -89,8 +50,13 @@ jobRouter.get(
   authRequired,
   asyncHandler(async (req, res) => {
     const saves = await SavedJobModel.find({ userId: req.user!.sub }).sort({ createdAt: -1 }).lean();
-    const jobs = await JobModel.find({ _id: { $in: saves.map((s) => s.jobId) } }).lean();
-    return ok(res, jobs);
+    const jobs = await withCompany(await JobModel.find({ _id: { $in: saves.map((s) => s.jobId) } }).lean());
+    const byId = new Map(jobs.map((j) => [String(j._id), j]));
+    // Most recently saved first, skipping jobs that no longer exist.
+    return ok(
+      res,
+      saves.flatMap((s) => byId.get(String(s.jobId)) ?? []).map((j) => ({ ...j, saved: true }))
+    );
   })
 );
 
@@ -99,7 +65,7 @@ jobRouter.get(
   authRequired,
   asyncHandler(async (req, res) => {
     const apps = await ApplicationModel.find({ userId: req.user!.sub }).sort({ createdAt: -1 }).lean();
-    const jobs = await JobModel.find({ _id: { $in: apps.map((a) => a.jobId) } }).lean();
+    const jobs = await withCompany(await JobModel.find({ _id: { $in: apps.map((a) => a.jobId) } }).lean());
     const byJob = new Map(jobs.map((j) => [String(j._id), j]));
     return ok(
       res,
@@ -113,18 +79,10 @@ jobRouter.get(
   authRequired,
   asyncHandler(async (req, res) => {
     const user = await UserModel.findById(req.user!.sub).select('skills').lean();
-    const skills = user?.skills ?? [];
-    const filter: Record<string, unknown> = { status: 'open' };
-    if (skills.length) filter.skills = { $in: skills };
+    const skills = normSkills(user?.skills);
+    const filter = skills.length ? { ...visibleJobs(), skillsNorm: { $in: skills } } : visibleJobs();
     const jobs = await JobModel.find(filter).sort({ createdAt: -1 }).limit(12).lean();
-    const companies = await CompanyModel.find({ _id: { $in: jobs.map((j) => j.companyId) } })
-      .select('name slug logo verified')
-      .lean();
-    const byId = new Map(companies.map((c) => [String(c._id), c]));
-    return ok(
-      res,
-      jobs.map((j) => ({ ...j, company: byId.get(String(j.companyId)) }))
-    );
+    return ok(res, await withCompany(jobs));
   })
 );
 
@@ -186,6 +144,7 @@ jobRouter.post(
     }
     const job = await JobModel.create({ ...data, recruiterId: req.user!.sub });
     await CompanyModel.updateOne({ _id: company._id }, { $inc: { jobsCount: 1 } });
+    void wilayaService.announce(job._id);
     getIO()?.emit('job:new', { id: String(job._id), companyId: String(company._id), title: job.title });
     return created(res, job);
   })
@@ -203,12 +162,12 @@ jobRouter.patch(
   authRequired,
   requirePermission('job.manage'),
   asyncHandler(async (req, res) => {
-    const job = await JobModel.findOneAndUpdate(
-      { _id: req.params.id, recruiterId: req.user!.sub },
-      { $set: UpdateDto.parse(req.body) },
-      { new: true, runValidators: true }
-    );
+    const changes = UpdateDto.parse(req.body);
+    const job = await JobModel.findOne({ _id: req.params.id, recruiterId: req.user!.sub });
     if (!job) throw new HttpError(404, 'NOT_FOUND', 'Job');
+    // save(), not findOneAndUpdate(): the hook recomputes the derived fields.
+    await job.set(changes).save();
+    void wilayaService.announce(job._id);
     return ok(res, job);
   })
 );

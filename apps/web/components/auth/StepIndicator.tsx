@@ -25,7 +25,7 @@ export function StepIndicator({ steps, current }: { steps: string[]; current: nu
               </motion.div>
             </div>
             {i < steps.length - 1 && (
-              <div className="w-8 h-px bg-border overflow-hidden">
+              <div className="w-4 h-px bg-border sm:w-8 overflow-hidden">
                 <motion.div
                   initial={false}
                   animate={{ scaleX: done ? 1 : 0 }}

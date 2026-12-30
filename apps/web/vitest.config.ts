@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // Plain CommonJS shared with the API; Node loads it as is.
+    server: { deps: { external: [/packages[\\/]types[\\/]wilayas\.js/] } },
     setupFiles: ['./vitest.setup.ts'],
     include: ['{app,components,lib,hooks,stores}/**/*.test.{ts,tsx}'],
     // Unit coverage targets logic (lib, hooks, stores, pure helpers). Rendered

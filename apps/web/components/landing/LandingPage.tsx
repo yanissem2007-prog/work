@@ -1,21 +1,27 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import type { Job } from '@work/types';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { Logo } from '@/components/brand/Plate';
+import { BigPlate, currentSeries } from '@/components/plate/BigPlate';
 import { useAuthStore } from '@/stores/authStore';
-import { WilayaBoard } from './WilayaBoard';
+import type { MarketOverview } from '@/lib/market';
+import { wilayaName } from '@/lib/wilayas';
+import { Hero } from './Hero';
 import { ScoreDemo } from './ScoreDemo';
-import { TOOLS } from './landing.data';
+import { DEFAULT_WILAYA, TOOLS } from './landing.data';
 
-const WRAP = 'mx-auto max-w-[1240px] px-5 sm:px-8';
+const WRAP = 'mx-auto max-w-[1720px] px-4 sm:px-8';
+const SECTION_TITLE = 'font-display text-[length:clamp(3rem,7.5vw,8.5rem)] leading-[0.88] rtl:leading-[1.12]';
 
-export function LandingPage() {
+export function LandingPage({ overview, jobs }: { overview: MarketOverview | null; jobs: Job[] | null }) {
   const router = useRouter();
   const token = useAuthStore((s) => s.accessToken);
+  const [wilaya, setWilaya] = useState(DEFAULT_WILAYA);
   useEffect(() => {
     if (token) router.replace('/home');
   }, [token, router]);
@@ -24,10 +30,10 @@ export function LandingPage() {
     <div className="min-h-dvh bg-bg text-fg">
       <Nav />
       <main>
-        <WilayaBoard />
+        <Hero overview={overview} jobs={jobs} wilaya={wilaya} onWilaya={setWilaya} />
         <ScoreDemo />
         <Tools />
-        <Closing />
+        <YourPlate wilaya={wilaya} />
       </main>
       <Footer />
     </div>
@@ -38,12 +44,15 @@ function Nav() {
   const t = useTranslations('landing.nav');
   return (
     <header className="bg-plate text-plate-ink">
-      <nav className={`${WRAP} flex h-20 items-center gap-6`}>
+      <nav className={`${WRAP} flex h-20 items-center gap-7`}>
         <Link href="/" aria-label="WORK">
           <Logo tone="ink" />
         </Link>
-        <div className="hidden items-center gap-6 font-medium md:flex">
-          {(['jobs', 'score', 'tools'] as const).map((id) => (
+        <div className="hidden items-center gap-7 text-lg font-medium md:flex">
+          <Link href="/jobs" className="decoration-2 underline-offset-4 hover:underline">
+            {t('jobs')}
+          </Link>
+          {(['score', 'tools', 'plate'] as const).map((id) => (
             <a key={id} href={`#${id}`} className="decoration-2 underline-offset-4 hover:underline">
               {t(id)}
             </a>
@@ -51,9 +60,15 @@ function Nav() {
         </div>
         <Link
           href="/login"
-          className="ms-auto rounded-md border-2 border-plate-ink px-4 py-2 font-semibold transition-colors hover:bg-plate-ink hover:text-plate"
+          className="ms-auto rounded-md px-3 py-2 text-lg font-semibold decoration-2 underline-offset-4 hover:underline"
         >
           {t('signIn')}
+        </Link>
+        <Link
+          href="/register"
+          className="hidden rounded-md bg-plate-ink px-5 py-2.5 text-lg font-semibold text-white transition-opacity hover:opacity-85 sm:block"
+        >
+          {t('join')}
         </Link>
       </nav>
     </header>
@@ -64,19 +79,20 @@ function Tools() {
   const t = useTranslations('landing.tools');
   return (
     <section id="tools" className="bg-bg-elev">
-      <div className={`${WRAP} py-16 sm:py-24`}>
-        <h2 className="max-w-[18ch] font-display text-[length:clamp(2.4rem,1.6rem+3vw,4.25rem)] leading-[0.95]">
-          {t('title')}
-        </h2>
-        <dl className="mt-10 border-t-2 border-fg">
+      <div className={`${WRAP} py-20 sm:py-28`}>
+        <h2 className={`${SECTION_TITLE} max-w-[14ch]`}>{t('title')}</h2>
+        <dl className="mt-12 border-t-[3px] border-fg">
           {TOOLS.map((x) => (
-            <div key={x.id} className="grid gap-x-10 gap-y-2 border-b border-border py-7 md:grid-cols-[1fr_1.4fr]">
-              <dt className="font-display text-3xl">
-                <Link href={x.href} className="decoration-2 underline-offset-4 hover:underline">
+            <div key={x.id} className="border-b border-border-strong">
+              <Link
+                href={x.href}
+                className="grid gap-x-12 gap-y-3 py-8 transition-colors hover:bg-plate hover:text-plate-ink sm:px-4 lg:grid-cols-[1.2fr_1fr] lg:items-center"
+              >
+                <dt className="font-display text-[length:clamp(2.2rem,4.2vw,4.6rem)] leading-[0.95]">
                   {t(`items.${x.id}.t`)}
-                </Link>
-              </dt>
-              <dd className="max-w-[60ch] text-lg text-fg-soft">{t(`items.${x.id}.d`)}</dd>
+                </dt>
+                <dd className="max-w-[52ch] text-lg sm:text-xl">{t(`items.${x.id}.d`)}</dd>
+              </Link>
             </div>
           ))}
         </dl>
@@ -85,20 +101,26 @@ function Tools() {
   );
 }
 
-function Closing() {
-  const t = useTranslations('landing.closing');
+/** The closing offer, wearing the wilaya picked on the map. */
+function YourPlate({ wilaya }: { wilaya: string }) {
+  const t = useTranslations('landing.plate');
+  const locale = useLocale();
   return (
-    <section className="bg-plate-ink text-white">
-      <div className={`${WRAP} flex flex-col gap-10 py-20 sm:py-28 lg:flex-row lg:items-end lg:justify-between`}>
-        <h2 className="max-w-[13ch] font-display text-[length:clamp(3rem,2rem+5vw,6.5rem)] leading-[0.9]">
-          {t('title')}
-        </h2>
-        <Link
-          href="/register"
-          className="shrink-0 self-start rounded-md bg-plate px-7 py-4 text-xl font-semibold text-plate-ink transition-opacity hover:opacity-90 lg:self-auto"
-        >
-          {t('cta')}
-        </Link>
+    <section id="plate" className="bg-plate-ink text-white">
+      <div className={`${WRAP} py-20 sm:py-28`}>
+        <h2 className={`${SECTION_TITLE} max-w-[16ch]`}>{t('title')}</h2>
+        <BigPlate plate={{ series: currentSeries(), wilaya }} className="mt-10 sm:mt-14" />
+        <div className="mt-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <p className="max-w-[58ch] text-xl text-white/85">
+            {t('body', { wilaya: `${wilaya} ${wilayaName(wilaya, locale)}` })}
+          </p>
+          <Link
+            href={`/register?wilaya=${wilaya}`}
+            className="shrink-0 self-start rounded-md bg-plate px-8 py-5 text-2xl font-semibold text-plate-ink transition-opacity hover:opacity-90"
+          >
+            {t('cta')}
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -109,9 +131,9 @@ function Footer() {
   return (
     <footer className="bg-plate-ink text-white/75">
       <div className={`${WRAP} flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-white/20 py-8`}>
-        <p className="me-auto max-w-[44ch] text-sm">{t('tagline')}</p>
+        <p className="me-auto max-w-[60ch] text-sm">{t('tagline')}</p>
         <div className="flex items-center gap-3 text-fg">
-          <LanguageSwitcher />
+          <LanguageSwitcher variant="inline" />
           <ThemeToggle />
         </div>
       </div>

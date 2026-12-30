@@ -18,6 +18,7 @@ import {
   Flame,
   Map,
   Compass,
+  RectangleHorizontal,
   type LucideIcon
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -66,6 +67,7 @@ const SECTIONS: NavSection[] = [
     items: [
       { href: '/bookmarks', key: 'bookmarks', icon: Bookmark },
       { href: '/stats', key: 'stats', icon: Trophy },
+      { href: '/plate', key: 'plate', icon: RectangleHorizontal },
       { href: '/profile', key: 'profile', icon: User }
     ]
   }

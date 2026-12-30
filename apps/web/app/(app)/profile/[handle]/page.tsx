@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
@@ -25,6 +26,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { PostCard } from '@/components/feed/PostCard';
+import { BigPlate } from '@/components/plate/BigPlate';
+import { formatPlate } from '@/lib/wilayas';
 import { useAuthStore } from '@/stores/authStore';
 import { cn, formatRelative } from '@/lib/utils';
 
@@ -86,11 +89,22 @@ export default function ProfilePage() {
     <div className="space-y-4">
       {/* Cover + identity */}
       <Card variant="surface" size="sm" className="overflow-hidden !p-0">
-        <div className="relative h-32 bg-plate sm:h-40">
+        <div
+          className={cn(
+            'relative bg-plate',
+            profile.cover || !user.plate ? 'h-32 sm:h-48' : 'p-3 pb-16 sm:p-6 sm:pb-20'
+          )}
+        >
           {profile.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.cover} alt="" className="w-full h-full object-cover" />
-          ) : null}
+          ) : (
+            user.plate && (
+              <Link href={`/plates/${formatPlate(user.plate).replace(/ /g, '-')}`}>
+                <BigPlate plate={user.plate} tone="white" />
+              </Link>
+            )
+          )}
         </div>
         <div className="relative px-5 sm:px-6 pb-5">
           <div className="-mt-12 sm:-mt-14 flex items-end justify-between">
@@ -132,7 +146,7 @@ export default function ProfilePage() {
           </div>
 
           <div className="mt-3">
-            <h1 className="font-display text-3xl tracking-tighter flex items-center gap-1.5">
+            <h1 className="font-display text-[length:clamp(2.6rem,5vw,4.5rem)] tracking-tighter flex items-center gap-1.5">
               {user.name}
               {user.emailVerified && <CheckCircle2 size={16} className="text-accent" />}
             </h1>

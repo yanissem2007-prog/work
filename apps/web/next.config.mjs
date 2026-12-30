@@ -9,7 +9,7 @@ const originOf = (url, fallback) => {
     return fallback;
   }
 };
-const apiOrigin = originOf(process.env.NEXT_PUBLIC_API_URL, 'http://localhost:4000/api/v1');
+const API_UPSTREAM = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1').replace(/\/$/, '');
 const socketOrigin = originOf(process.env.NEXT_PUBLIC_SOCKET_URL, 'http://localhost:4000');
 const wsOrigin = socketOrigin.replace(/^http/, 'ws');
 
@@ -18,9 +18,9 @@ const CSP = [
   // Next + framer/three need inline/eval; nonce-based hardening is a later step.
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  `img-src 'self' data: blob: https: ${apiOrigin}`,
+  "img-src 'self' data: blob: https:",
   "font-src 'self' https://fonts.gstatic.com data:",
-  `connect-src 'self' ${apiOrigin} ${socketOrigin} ${wsOrigin} https: wss:`,
+  `connect-src 'self' ${socketOrigin} ${wsOrigin} https: wss:`,
   "media-src 'self' https: blob:",
   "worker-src 'self' blob:",
   "frame-src 'none'",
@@ -52,6 +52,14 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion', '@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu']
+  },
+  /**
+   * Browsers call the API on this site's own domain and the server forwards
+   * it. The session cookie is therefore first-party: Safari, and any browser
+   * that blocks third-party cookies, keeps people signed in.
+   */
+  async rewrites() {
+    return [{ source: '/api/v1/:path*', destination: `${API_UPSTREAM}/:path*` }];
   },
   async headers() {
     return [

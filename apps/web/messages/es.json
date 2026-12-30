@@ -25,7 +25,8 @@
     "sectionNetwork": "Red",
     "sectionYou": "Tú",
     "level": "Nivel {level}",
-    "replayTour": "Repetir el recorrido"
+    "replayTour": "Repetir el recorrido",
+    "plate": "Mi matrícula"
   },
   "common": {
     "save": "Guardar",
@@ -113,7 +114,8 @@
       "createMyAccount": "Crear mi cuenta",
       "doneTitle": "Ya estás dentro.",
       "doneSubtitle": "Hemos enviado un enlace de verificación a <strong>{email}</strong>.",
-      "genericError": "Algo salió mal"
+      "genericError": "Algo salió mal",
+      "getPlate": "Recoger mi matrícula"
     },
     "validation": {
       "tooShort": "Demasiado corto",
@@ -469,7 +471,33 @@
     "applicationsSubtitle": "Sigue cada puesto al que te has postulado.",
     "applicationsEmpty": "Aún no tienes candidaturas.",
     "jobFallback": "Empleo",
-    "appliedAgo": "Postulado {time}"
+    "appliedAgo": "Postulado {time}",
+    "distance": "a {km} km de casa",
+    "loadFailed": "No se pudieron cargar los empleos",
+    "retry": "Reintentar",
+    "showAll": "Ver todos los empleos",
+    "map": {
+      "toggle": "Mapa",
+      "label": "Filtrar por wilaya",
+      "hint": "Toca una wilaya para ver sus empleos. Las amarillas están contratando.",
+      "around": "Alrededor de {wilaya}:",
+      "only": "Solo esta wilaya",
+      "km": "{km} km",
+      "all": "Toda Argelia",
+      "widen": "Buscar a 200 km",
+      "median": "Salario mensual mediano"
+    },
+    "sort": {
+      "recent": "Más recientes",
+      "salary": "Mejor pagados"
+    },
+    "watch": {
+      "off": "Avísame",
+      "on": "Aviso activo",
+      "added": "Te avisaremos de nuevos empleos en {wilaya}.",
+      "removed": "Avisos detenidos para {wilaya}.",
+      "failed": "No se pudo cambiar el aviso."
+    }
   },
   "communities": {
     "title": "Comunidades",
@@ -775,28 +803,16 @@
       "jobs": "Empleos",
       "score": "Tu puntuación",
       "tools": "Herramientas",
-      "signIn": "Entrar"
+      "signIn": "Entrar",
+      "join": "Crear una cuenta",
+      "plate": "Tu matrícula"
     },
     "hero": {
-      "title": "Elige tu wilaya. Mira quién contrata.",
-      "subtitle": "Empleos cerca de ti, un CV limpio y un plan para conseguir el puesto. Gratis para candidatos.",
-      "cta": "Crear mi cuenta",
-      "board": "Elegir una wilaya"
-    },
-    "results": {
-      "local": "{count, plural, =1 {1 puesto en {wilaya}} other {# puestos en {wilaya}}}, más el teletrabajo",
-      "none": "Nada en {wilaya} por ahora. Queda el teletrabajo.",
-      "remote": "Teletrabajo",
-      "unit": "DA al mes",
-      "sample": "Empleos de ejemplo. Las ofertas abiertas están en la aplicación.",
-      "all": "Ver todos los empleos",
-      "items": {
-        "fullstack": "Desarrollador Full-Stack",
-        "data": "Ingeniero de Datos",
-        "design": "Diseñador de Producto",
-        "devops": "Ingeniero DevOps",
-        "mobile": "Desarrollador Móvil"
-      }
+      "title": "<line>Elige tu wilaya.</line><line>Mira quién contrata.</line>",
+      "board": "Elegir una wilaya",
+      "jobs": "{count, plural, =0 {sin empleos} =1 {1 empleo} other {# empleos}}",
+      "total": "{count, plural, =1 {1 empleo abierto} other {# empleos abiertos}} en Argelia",
+      "subtitle": "Empleos cerca de ti, un CV limpio y un plan para conseguir el puesto. Gratis para candidatos."
     },
     "score": {
       "title": "¿Listo para postularte?",
@@ -832,12 +848,22 @@
         }
       }
     },
-    "closing": {
-      "title": "Tu próximo empleo ya tiene matrícula.",
-      "cta": "Crear mi cuenta gratis"
-    },
     "footer": {
       "tagline": "WORK, la plataforma de carrera para Argelia. Disponible en español, francés, árabe, inglés y alemán."
+    },
+    "board": {
+      "median": "Salario mediano: {amount} DA al mes",
+      "empty": "Hoy no hay nada en {wilaya}.",
+      "nearest": "Lo más cercano:",
+      "km": "{km} km",
+      "all": "Empleos en {wilaya}",
+      "watch": "Avísame de {wilaya}",
+      "demo": "Sitio de demostración: estos empleos son ejemplos."
+    },
+    "plate": {
+      "title": "Tu matrícula te espera",
+      "body": "Al registrarte recibes tu número: un orden, el año y tu wilaya ({wilaya}). Es único, aparece en tu perfil y puedes compartirlo.",
+      "cta": "Conseguir mi matrícula"
     }
   },
   "agent": {
@@ -1060,7 +1086,8 @@
     "user": "Usuario",
     "ai": "IA",
     "getPro": "Hazte Pro",
-    "waking": "El servidor se está despertando. La primera carga puede tardar un minuto."
+    "waking": "El servidor se está despertando. La primera carga puede tardar un minuto.",
+    "signIn": "Entrar"
   },
   "companies": {
     "writeReview": "Escribir una reseña",
@@ -1830,7 +1857,8 @@
       "openMessages": "Abrir mensajes"
     },
     "oauthButtons": {
-      "continueWith": "Continuar con {provider}"
+      "continueWith": "Continuar con {provider}",
+      "or": "o"
     },
     "levelBar": {
       "level": "Nv. {level}",
@@ -1862,6 +1890,27 @@
     },
     "cvTemplate": {
       "yourName": "Tu nombre"
+    }
+  },
+  "plate": {
+    "mine": "Tu matrícula",
+    "claimTitle": "Recoge tu matrícula",
+    "claimBody": "Como en un coche: un número de orden, el año y la wilaya. Aparece en tu perfil y puedes compartirla.",
+    "claim": "Recoger mi matrícula de {wilaya}",
+    "permanent": "Una vez emitida, la matrícula no cambia.",
+    "choose": "Elegir la wilaya de la matrícula",
+    "download": "Descargar la imagen",
+    "share": "Copiar el enlace",
+    "copied": "Enlace copiado.",
+    "copyFailed": "No se pudo copiar el enlace.",
+    "drawFailed": "No se pudo crear la imagen.",
+    "failed": "No se pudo emitir la matrícula.",
+    "seeProfile": "Ver el perfil",
+    "getMine": "Conseguir la mía",
+    "legend": {
+      "serial": "Tu puesto entre los miembros de {wilaya} ese año",
+      "series": "1 para un coche particular, luego el año {year}",
+      "wilaya": "{wilaya}"
     }
   }
 }

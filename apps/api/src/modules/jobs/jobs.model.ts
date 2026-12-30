@@ -1,4 +1,5 @@
 import { Schema, model, type InferSchemaType } from 'mongoose';
+import { fold, getWilaya, wilayaFromLocation } from '@work/types/wilayas';
 
 export const JOB_TYPES = ['full-time', 'part-time', 'internship', 'contract'] as const;
 export const EXPERIENCE_LEVELS = ['intern', 'entry', 'mid', 'senior', 'staff', 'principal'] as const;
@@ -14,6 +15,12 @@ const JobSchema = new Schema(
     experienceLevel: { type: String, enum: EXPERIENCE_LEVELS, default: 'mid', index: true },
     remote: { type: Boolean, default: false, index: true },
     location: String,
+    // Derived by the save hook: wilaya code read from `location`, and the folded
+    // text that search runs on.
+    wilaya: { type: String, default: null },
+    searchText: { type: String, select: false },
+    // Set once, when people watching the wilaya were notified.
+    announcedAt: Date,
     region: String, // e.g. "Centre", "Est", "Ouest", "Sud"
     salaryMin: { type: Number, index: true },
     salaryMax: Number,
@@ -35,18 +42,29 @@ const JobSchema = new Schema(
 JobSchema.index({ title: 'text', description: 'text', skills: 'text' });
 JobSchema.index({ createdAt: -1 });
 JobSchema.index({ status: 1, createdAt: -1 });
+JobSchema.index({ status: 1, wilaya: 1, createdAt: -1 });
 
 /** Canonical form for skill matching: trimmed, lowercased, de-duplicated. */
 export const normSkills = (skills: readonly string[] | null | undefined): string[] => [
   ...new Set((skills ?? []).map((s) => s.trim().toLowerCase()).filter(Boolean))
 ];
 
+type JobText = { title?: string | null; location?: string | null; remote?: boolean | null; skills?: string[] | null };
+
+/** Everything computed from what the recruiter typed. */
+function derive(job: JobText) {
+  const wilaya = job.remote ? null : wilayaFromLocation(job.location);
+  const place = wilaya ? getWilaya(wilaya) : undefined;
+  const words = [job.title, ...(job.skills ?? []), job.location, place?.fr, place?.ar];
+  return { wilaya, skillsNorm: normSkills(job.skills), searchText: fold(words.filter(Boolean).join(' ')) };
+}
+
 JobSchema.pre('save', function () {
-  if (this.isModified('skills')) this.set('skillsNorm', normSkills(this.skills));
+  if (['title', 'skills', 'location', 'remote'].some((path) => this.isModified(path))) this.set(derive(this));
 });
 
-JobSchema.pre('insertMany', function (next, docs: Array<{ skills?: string[]; skillsNorm?: string[] }>) {
-  for (const doc of docs) doc.skillsNorm = normSkills(doc.skills);
+JobSchema.pre('insertMany', function (next, docs: Array<JobText & ReturnType<typeof derive>>) {
+  for (const doc of docs) Object.assign(doc, derive(doc));
   next();
 });
 

@@ -25,7 +25,8 @@
     "sectionNetwork": "Netzwerk",
     "sectionYou": "Du",
     "level": "Level {level}",
-    "replayTour": "Tour wiederholen"
+    "replayTour": "Tour wiederholen",
+    "plate": "Mein Kennzeichen"
   },
   "common": {
     "save": "Speichern",
@@ -113,7 +114,8 @@
       "createMyAccount": "Mein Konto erstellen",
       "doneTitle": "Du bist dabei.",
       "doneSubtitle": "Wir haben einen Bestätigungslink an <strong>{email}</strong> gesendet.",
-      "genericError": "Etwas ist schiefgelaufen"
+      "genericError": "Etwas ist schiefgelaufen",
+      "getPlate": "Mein Kennzeichen abholen"
     },
     "validation": {
       "tooShort": "Zu kurz",
@@ -469,7 +471,33 @@
     "applicationsSubtitle": "Behalte jede Bewerbung im Blick.",
     "applicationsEmpty": "Noch keine Bewerbungen.",
     "jobFallback": "Stelle",
-    "appliedAgo": "Beworben {time}"
+    "appliedAgo": "Beworben {time}",
+    "distance": "{km} km von zu Hause",
+    "loadFailed": "Die Jobs konnten nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "showAll": "Alle Jobs ansehen",
+    "map": {
+      "toggle": "Karte",
+      "label": "Nach Wilaya filtern",
+      "hint": "Tippe auf eine Wilaya, um ihre Jobs zu sehen. Gelbe stellen ein.",
+      "around": "Rund um {wilaya}:",
+      "only": "Nur diese Wilaya",
+      "km": "{km} km",
+      "all": "Ganz Algerien",
+      "widen": "Im Umkreis von 200 km suchen",
+      "median": "Mittleres Monatsgehalt"
+    },
+    "sort": {
+      "recent": "Neueste",
+      "salary": "Bestbezahlt"
+    },
+    "watch": {
+      "off": "Benachrichtigen",
+      "on": "Hinweis aktiv",
+      "added": "Du erfährst von neuen Jobs in {wilaya}.",
+      "removed": "Hinweise für {wilaya} beendet.",
+      "failed": "Der Hinweis konnte nicht geändert werden."
+    }
   },
   "communities": {
     "title": "Communities",
@@ -775,28 +803,16 @@
       "jobs": "Jobs",
       "score": "Dein Score",
       "tools": "Werkzeuge",
-      "signIn": "Anmelden"
+      "signIn": "Anmelden",
+      "join": "Konto erstellen",
+      "plate": "Dein Kennzeichen"
     },
     "hero": {
-      "title": "Wähle deine Wilaya. Sieh, wer einstellt.",
-      "subtitle": "Jobs in deiner Nähe, ein sauberer Lebenslauf und ein Plan bis zur Zusage. Kostenlos für Bewerber.",
-      "cta": "Konto erstellen",
-      "board": "Wilaya auswählen"
-    },
-    "results": {
-      "local": "{count, plural, =1 {1 Stelle in {wilaya}} other {# Stellen in {wilaya}}}, dazu Homeoffice",
-      "none": "Gerade nichts in {wilaya}. Homeoffice geht immer.",
-      "remote": "Homeoffice",
-      "unit": "DA im Monat",
-      "sample": "Beispielstellen. Offene Stellen findest du in der App.",
-      "all": "Alle Jobs ansehen",
-      "items": {
-        "fullstack": "Full-Stack-Entwickler",
-        "data": "Data Engineer",
-        "design": "Produktdesigner",
-        "devops": "DevOps-Ingenieur",
-        "mobile": "Mobile-Entwickler"
-      }
+      "title": "<line>Wähle deine Wilaya.</line><line>Sieh, wer einstellt.</line>",
+      "board": "Wilaya auswählen",
+      "jobs": "{count, plural, =0 {keine Jobs} =1 {1 Job} other {# Jobs}}",
+      "total": "{count, plural, =1 {1 offene Stelle} other {# offene Stellen}} in Algerien",
+      "subtitle": "Jobs in deiner Nähe, ein sauberer Lebenslauf und ein Plan bis zur Zusage. Kostenlos für Bewerber."
     },
     "score": {
       "title": "Bereit für die Bewerbung?",
@@ -832,12 +848,22 @@
         }
       }
     },
-    "closing": {
-      "title": "Dein nächster Job hat schon ein Kennzeichen.",
-      "cta": "Kostenloses Konto erstellen"
-    },
     "footer": {
       "tagline": "WORK, die Karriereplattform für Algerien. Verfügbar auf Deutsch, Französisch, Arabisch, Englisch und Spanisch."
+    },
+    "board": {
+      "median": "Mittleres Gehalt: {amount} DA im Monat",
+      "empty": "Heute nichts in {wilaya}.",
+      "nearest": "Am nächsten:",
+      "km": "{km} km",
+      "all": "Jobs in {wilaya}",
+      "watch": "Hinweis für {wilaya}",
+      "demo": "Demoseite: Diese Stellen sind Beispiele."
+    },
+    "plate": {
+      "title": "Dein Kennzeichen wartet",
+      "body": "Bei der Anmeldung bekommst du deine Nummer: Rang, Jahr und deine Wilaya ({wilaya}). Sie ist einmalig, steht in deinem Profil und lässt sich teilen.",
+      "cta": "Mein Kennzeichen holen"
     }
   },
   "agent": {
@@ -1060,7 +1086,8 @@
     "user": "Benutzer",
     "ai": "KI",
     "getPro": "Pro holen",
-    "waking": "Der Server wacht auf. Das erste Laden kann eine Minute dauern."
+    "waking": "Der Server wacht auf. Das erste Laden kann eine Minute dauern.",
+    "signIn": "Anmelden"
   },
   "companies": {
     "writeReview": "Bewertung schreiben",
@@ -1830,7 +1857,8 @@
       "openMessages": "Nachrichten öffnen"
     },
     "oauthButtons": {
-      "continueWith": "Weiter mit {provider}"
+      "continueWith": "Weiter mit {provider}",
+      "or": "oder"
     },
     "levelBar": {
       "level": "Lvl {level}",
@@ -1862,6 +1890,27 @@
     },
     "cvTemplate": {
       "yourName": "Dein Name"
+    }
+  },
+  "plate": {
+    "mine": "Dein Kennzeichen",
+    "claimTitle": "Hol dein Kennzeichen ab",
+    "claimBody": "Wie am Auto: laufende Nummer, Jahr, dann die Wilaya. Es steht in deinem Profil und du kannst es teilen.",
+    "claim": "Kennzeichen für {wilaya} abholen",
+    "permanent": "Einmal vergeben, ändert sich ein Kennzeichen nicht mehr.",
+    "choose": "Wilaya des Kennzeichens wählen",
+    "download": "Bild herunterladen",
+    "share": "Link kopieren",
+    "copied": "Link kopiert.",
+    "copyFailed": "Der Link konnte nicht kopiert werden.",
+    "drawFailed": "Das Bild konnte nicht erstellt werden.",
+    "failed": "Das Kennzeichen konnte nicht vergeben werden.",
+    "seeProfile": "Profil ansehen",
+    "getMine": "Meins holen",
+    "legend": {
+      "serial": "Dein Rang unter den Mitgliedern aus {wilaya} in jenem Jahr",
+      "series": "1 für einen Privatwagen, dann das Jahr {year}",
+      "wilaya": "{wilaya}"
     }
   }
 }

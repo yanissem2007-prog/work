@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import axios, { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios';
-import { api } from './api';
+import axios, { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
+import { api, renewSession } from './api';
 import { useAuthStore } from '@/stores/authStore';
 
 /** Fake transport: answers 401 until the request carries `Bearer fresh`. */
@@ -43,11 +43,25 @@ describe('api client', () => {
     expect(useAuthStore.getState().accessToken).toBe('fresh');
   });
 
-  it('logs out and rejects when the refresh fails', async () => {
+  it('signs out when the server refuses to renew the session', async () => {
     useAuthStore.getState().setAccessToken('stale');
-    vi.spyOn(axios, 'post').mockRejectedValue(new Error('expired'));
-
+    const refused = { status: 401 } as AxiosResponse;
+    vi.spyOn(axios, 'post').mockRejectedValue(new AxiosError('401', undefined, undefined, null, refused));
     await expect(api.get('/jobs')).rejects.toBeInstanceOf(AxiosError);
     expect(useAuthStore.getState().accessToken).toBeNull();
+  });
+
+  it('keeps the session when the server is asleep or the network drops', async () => {
+    useAuthStore.getState().setAccessToken('stale');
+    vi.spyOn(axios, 'post').mockRejectedValue(new AxiosError('Network Error'));
+    await expect(api.get('/jobs')).rejects.toBeInstanceOf(AxiosError);
+    expect(useAuthStore.getState().accessToken).toBe('stale');
+  });
+
+  it('reuses the token another tab has just obtained', async () => {
+    useAuthStore.getState().setAccessToken('fresh');
+    const post = vi.spyOn(axios, 'post');
+    expect(await renewSession('stale')).toBe('fresh');
+    expect(post).not.toHaveBeenCalled();
   });
 });

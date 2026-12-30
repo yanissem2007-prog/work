@@ -1,10 +1,12 @@
 import type { Job } from '../jobs/jobs.model';
 import { JobModel, EXPERIENCE_LEVELS } from '../jobs/jobs.model';
+import { visibleJobs } from '../jobs/jobs.query';
 import { CompanyModel } from '../jobs/company.model';
 import { UserModel } from '../auth/auth.model';
 import { ProfileModel } from '../users/profile.model';
 import { ApplicationModel } from '../jobs/jobs.model';
 import { openai, MODEL, isAIEnabled } from '../ai/services/openai';
+import { distanceKm, wilayaFromLocation } from '@work/types/wilayas';
 import { logger } from '../../config/logger';
 import { vectorRerank } from './vector';
 
@@ -24,6 +26,20 @@ export interface MatchResult {
   missingSkills: string[];
   matchedSkills: string[];
   aiExplanation?: string;
+  /** Straight-line distance from home; null for remote roles or an unknown place. */
+  distanceKm: number | null;
+}
+
+/** Score when either place is unknown: neither rewarded nor punished. */
+const UNKNOWN_DISTANCE = 70;
+
+/** 100 at home, 90 at 60 km, 50 at 300 km, never below 20: people do move for a job. */
+const distanceScore = (km: number): number => Math.max(20, Math.round(100 - km / 6));
+
+function distanceFromHome(ctx: ScoreContext, jobLocation?: string | null): number | null {
+  const home = ctx.wilaya ?? wilayaFromLocation(ctx.location);
+  const work = wilayaFromLocation(jobLocation);
+  return home && work ? distanceKm(home, work) : null;
 }
 
 const WEIGHTS = { skills: 0.45, experience: 0.18, location: 0.12, recency: 0.1, interests: 0.15 };
@@ -40,13 +56,15 @@ interface ScoreContext {
   desiredLevel?: string;
   prefersRemote: boolean;
   location?: string;
+  /** Where the user lives: their location, else their plate. */
+  wilaya?: string | null;
   interestSkills: Set<string>; // weak signal — from past applications + communities
 }
 
 export const matchService = {
   async buildContextForUser(userId: string): Promise<ScoreContext> {
     const [user, profile, apps] = await Promise.all([
-      UserModel.findById(userId).select('skills location').lean(),
+      UserModel.findById(userId).select('skills location plate').lean(),
       ProfileModel.findOne({ userId }).select('experience openToWork').lean(),
       ApplicationModel.find({ userId }).limit(40).populate<{ jobId: { skills?: string[] } | null }>('jobId').lean()
     ]);
@@ -65,6 +83,7 @@ export const matchService = {
       desiredLevel: desired,
       prefersRemote: false, // could read from settings later
       location: user?.location ?? undefined,
+      wilaya: wilayaFromLocation(user?.location) ?? user?.plate?.wilaya,
       interestSkills: interest
     };
   },
@@ -89,14 +108,8 @@ export const matchService = {
     const distance = Math.abs(userLvl - jobLvl);
     const experience = Math.max(0, 100 - distance * 18);
 
-    // Location: remote = 100; otherwise crude city contains.
-    const location = job.remote
-      ? 100
-      : ctx.location && job.location?.toLowerCase().includes(ctx.location.toLowerCase())
-        ? 90
-        : ctx.location && job.location
-          ? 55
-          : 70;
+    const km = job.remote ? null : distanceFromHome(ctx, job.location);
+    const location = job.remote ? 100 : km === null ? UNKNOWN_DISTANCE : distanceScore(km);
 
     // Recency: posted within last 14 days = 100, falls off over 90 days.
     const ageDays = (Date.now() - new Date(job.createdAt).getTime()) / 86_400_000;
@@ -122,7 +135,15 @@ export const matchService = {
     if (recency >= 90) reasons.push('Posted recently');
     if (interestOverlap > 0) reasons.push('Aligns with roles you’ve applied to before');
 
-    return { jobId: String(job._id ?? job.id), match, breakdown, reasons, missingSkills, matchedSkills };
+    return {
+      jobId: String(job._id ?? job.id),
+      match,
+      breakdown,
+      reasons,
+      missingSkills,
+      matchedSkills,
+      distanceKm: km
+    };
   },
 
   async explainTopWithAI(userId: string, results: MatchResult[]): Promise<MatchResult[]> {
@@ -166,7 +187,7 @@ export const matchService = {
     const ctx = await this.buildContextForUser(userId);
 
     // Candidate pool: open jobs, prefer matching skills, fall back to recent.
-    const filter: Record<string, unknown> = { status: 'open' };
+    const filter: Record<string, unknown> = visibleJobs();
     if (ctx.skills.size > 0) {
       // ctx.skills is lowercased; job skills keep their casing, so match on skillsNorm.
       filter.skillsNorm = { $in: [...ctx.skills] };

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { rateLimit } from 'express-rate-limit';
+import { clientKey } from '../../middleware/rateLimit';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
@@ -9,7 +10,12 @@ import { ProjectIdeaModel, PROJECT_KINDS, PROJECT_STATUSES } from './projects.mo
 import { generateIdeas, toneOf } from './projects.service';
 import { fetchRepoMetadata } from './github.service';
 
-const tight = rateLimit({ windowMs: 60_000, max: 10 });
+const tight = rateLimit({
+  keyGenerator: clientKey,
+  validate: { trustProxy: false, xForwardedForHeader: false },
+  windowMs: 60_000,
+  max: 10
+});
 export const projectsRouter = Router();
 
 const SuggestDto = z.object({

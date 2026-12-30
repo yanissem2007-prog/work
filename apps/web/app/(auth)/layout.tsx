@@ -11,17 +11,19 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <Link href="/" aria-label="WORK" className="self-start">
           <Logo tone="ink" />
         </Link>
-        <p className="max-w-[10ch] font-display text-[length:clamp(3.5rem,6.5vw,6.5rem)] leading-[0.9]">{t('title')}</p>
+        <p className="max-w-[10ch] font-display text-[length:clamp(3.5rem,6.5vw,6.5rem)] leading-[0.9]">
+          {t.rich('title', { line: (chunks) => <span className="block">{chunks}</span> })}
+        </p>
         <p className="max-w-[40ch] text-lg">{t('subtitle')}</p>
       </aside>
-      <div className="flex flex-col bg-bg-elev">
+      <div className="flex min-w-0 flex-col bg-bg-elev">
         <header className="flex items-center justify-between p-6 lg:justify-end">
           <Link href="/" aria-label="WORK" className="lg:hidden">
             <Logo />
           </Link>
           <ThemeToggle />
         </header>
-        <main className="grid flex-1 place-items-center px-5 pb-16 sm:px-8">{children}</main>
+        <main className="grid flex-1 grid-cols-[minmax(0,1fr)] place-items-center px-5 pb-16 sm:px-8">{children}</main>
       </div>
     </div>
   );

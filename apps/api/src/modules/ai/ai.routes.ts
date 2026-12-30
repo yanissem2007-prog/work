@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { clientKey } from '../../middleware/rateLimit';
 import { z } from 'zod';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -12,11 +13,12 @@ import { runTool } from './tools';
 // free Groq quota, so one user must not be able to hammer them. Keyed by user
 // id (authRequired runs first, so req.user is always set), bypassed under test.
 const aiLimit = rateLimit({
+  keyGenerator: clientKey,
+  validate: { trustProxy: false, xForwardedForHeader: false },
   windowMs: 5 * 60_000,
   max: 30,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => req.user!.sub,
   skip: () => env.NODE_ENV === 'test',
   message: {
     success: false,

@@ -29,6 +29,11 @@ export function authRequired(req: Request, _res: Response, next: NextFunction) {
   }
 }
 
+/** Reads the token when there is one; public routes use it to personalise the answer. */
+export function authOptional(req: Request, _res: Response, next: NextFunction) {
+  authRequired(req, _res, () => next());
+}
+
 export const requireRole =
   (...roles: string[]) =>
   (req: Request, _res: Response, next: NextFunction) => {

@@ -7,6 +7,8 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     // Integration tests boot their own in-memory MongoDB; forks keep them isolated.
     pool: 'forks',
+    // Plain CommonJS shared with the web app; Node loads it as is.
+    server: { deps: { external: [/packages[\\/]types[\\/]wilayas\.js/] } },
     // Integration tests hash real passwords (bcrypt cost 12) and boot MongoDB.
     testTimeout: 30_000,
     // Tests never reach real providers, even when a local .env holds keys

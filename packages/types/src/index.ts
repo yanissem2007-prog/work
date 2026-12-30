@@ -35,6 +35,8 @@ export interface Cv {
   updatedAt: string;
 }
 
+import type { MemberPlate } from '../wilayas';
+
 export interface User {
   id: string;
   handle: string;
@@ -49,6 +51,7 @@ export interface User {
   companyName?: string;
   universityName?: string;
   yearOfStudy?: number;
+  plate?: MemberPlate | null;
   emailVerified: boolean;
   status: 'active' | 'pending' | 'suspended';
   createdAt: string;
@@ -87,6 +90,10 @@ export interface Job {
   remote: boolean;
   location?: string;
   region?: string;
+  /** Code read from the location; null for remote roles. */
+  wilaya?: string | null;
+  /** Present when the reader is signed in. */
+  saved?: boolean;
   salaryMin?: number;
   salaryMax?: number;
   currency?: string;

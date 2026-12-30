@@ -17,17 +17,17 @@ export function ScoreDemo() {
 
   return (
     <section id="score">
-      <div className="mx-auto grid max-w-[1240px] gap-10 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-2 lg:gap-20">
+      <div className="mx-auto grid max-w-[1720px] gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
         <div>
-          <h2 className="max-w-[14ch] font-display text-[length:clamp(2.4rem,1.6rem+3vw,4.25rem)] leading-[0.95]">
+          <h2 className="max-w-[10ch] font-display text-[length:clamp(3rem,7.5vw,8.5rem)] leading-[0.88] rtl:leading-[1.12]">
             {t('title')}
           </h2>
-          <p className="mt-5 max-w-[46ch] text-lg text-fg-soft">{t('body')}</p>
+          <p className="mt-6 max-w-[46ch] text-xl text-fg-soft">{t('body')}</p>
           <div className="mt-8 flex items-center gap-4" aria-live="polite">
-            <Plate size="xl" className="min-w-44">
+            <Plate size="xl" className="h-40 min-w-64 border-[6px] text-[8.5rem] sm:h-52 sm:min-w-80 sm:text-[11.5rem]">
               {scoreFor(done)}
             </Plate>
-            <span className="text-xl text-muted">/ 100</span>
+            <span className="text-3xl text-muted">/ 100</span>
           </div>
         </div>
 
@@ -39,7 +39,7 @@ export function ScoreDemo() {
               return (
                 <label
                   key={s.id}
-                  className="flex cursor-pointer items-center gap-4 border-b border-border py-3.5 has-[:focus-visible]:outline has-[:focus-visible]:outline-2"
+                  className="flex cursor-pointer items-center gap-4 border-b border-border py-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-2"
                 >
                   <input type="checkbox" checked={on} onChange={() => toggle(s.id)} className="sr-only" />
                   <span
@@ -51,7 +51,7 @@ export function ScoreDemo() {
                   >
                     {on && <Check size={18} strokeWidth={3} />}
                   </span>
-                  <span className="text-lg">{t(`steps.${s.id}`)}</span>
+                  <span className="text-xl">{t(`steps.${s.id}`)}</span>
                   <span className="ms-auto text-muted tabular-nums">+{format.number(s.points)}</span>
                 </label>
               );

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import mongoose from 'mongoose';
-import { authRequired } from '../../middleware/auth';
+import { authOptional, authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
 import { HttpError } from '../../middleware/error';
@@ -92,6 +92,7 @@ eventRouter.get(
 
 eventRouter.get(
   '/:idOrSlug',
+  authOptional,
   asyncHandler(async (req, res) => {
     const filter = ObjectId.isValid(req.params.idOrSlug)
       ? { _id: new ObjectId(req.params.idOrSlug) }

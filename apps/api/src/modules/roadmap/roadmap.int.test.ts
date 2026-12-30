@@ -232,14 +232,14 @@ describe('roadmap API', () => {
   it('throttles generation at 6 requests a minute', async () => {
     const { token } = await h.user('rm9');
     const statuses: number[] = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       const r = await request(h.app)
         .post('/api/v1/roadmap/generate')
         .set(h.auth(token))
         .send({ goal: 'UX designer path' });
       statuses.push(r.status);
     }
-    expect(statuses).toContain(201);
+    expect(statuses.slice(0, 6)).toEqual(Array(6).fill(201));
     expect(statuses.at(-1)).toBe(429);
   });
 });

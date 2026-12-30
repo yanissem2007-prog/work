@@ -113,12 +113,12 @@ describe('cookies', () => {
     });
   });
 
-  it('switches to SameSite=None + Secure in production for the cross-site web app', async () => {
+  it('is Secure in production, and never sent by other sites', async () => {
     vi.resetModules();
     process.env.NODE_ENV = 'production';
     try {
       const prod = await import('./cookies');
-      expect(prod.refreshCookieOpts).toMatchObject({ secure: true, sameSite: 'none', httpOnly: true });
+      expect(prod.refreshCookieOpts).toMatchObject({ secure: true, sameSite: 'lax', httpOnly: true });
       const prodLogger = await import('./logger');
       expect(prodLogger.logger.level).toBe('info');
     } finally {

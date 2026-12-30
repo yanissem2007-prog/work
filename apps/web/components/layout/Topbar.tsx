@@ -52,10 +52,21 @@ export function Topbar() {
 
       <div className="ml-auto flex items-center gap-1">
         <ThemeToggle />
-        <NotificationsDropdown />
-        <Link href="/profile" aria-label={t('yourProfile')} className="ml-0.5 inline-flex">
-          <Avatar src={user?.avatar} name={user?.name ?? t('you')} size="sm" ring />
-        </Link>
+        {user ? (
+          <>
+            <NotificationsDropdown />
+            <Link href="/profile" aria-label={t('yourProfile')} className="ms-0.5 inline-flex">
+              <Avatar src={user.avatar} name={user.name} size="sm" ring />
+            </Link>
+          </>
+        ) : (
+          <Link
+            href={`/login?next=${encodeURIComponent(path ?? '/home')}`}
+            className="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-accent-fg hover:opacity-90"
+          >
+            {t('signIn')}
+          </Link>
+        )}
       </div>
     </header>
   );

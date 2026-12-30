@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
+import { API_URL } from '@/lib/apiUrl';
 import { useServerStore } from '@/stores/serverStore';
 
 /** Wakes the API as soon as anyone opens the site, and explains the wait if a request is stuck on it. */
@@ -9,8 +10,7 @@ export function ServerWaking() {
   const waking = useServerStore((s) => s.waking);
 
   useEffect(() => {
-    const base = process.env.NEXT_PUBLIC_API_URL;
-    if (base) fetch(new URL('/health', base)).catch(() => undefined);
+    fetch(`${API_URL}/health`).catch(() => undefined);
   }, []);
 
   if (!waking) return null;

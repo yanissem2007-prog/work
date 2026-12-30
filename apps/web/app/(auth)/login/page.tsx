@@ -14,12 +14,15 @@ import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
 import { apiErrorMessage } from '@/lib/errors';
 
+/** Only paths on this site: a link must not be able to send people elsewhere after sign-in. */
+const safeNext = (next: string | null) => (next && /^\/(?![/\\])/.test(next) ? next : '/home');
+
 export default function LoginPage() {
   const t = useTranslations('auth');
   const te = useTranslations('errors');
   const router = useRouter();
   const search = useSearchParams();
-  const next = search.get('next') ?? '/home';
+  const next = safeNext(search.get('next'));
   const setUser = useAuthStore((s) => s.setUser);
   const setToken = useAuthStore((s) => s.setAccessToken);
 
@@ -99,12 +102,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <div className="mt-6 flex items-center gap-3 text-2xs text-muted">
-          <span className="flex-1 h-px bg-border" /> {t('or')} <span className="flex-1 h-px bg-border" />
-        </div>
-        <div className="mt-4">
-          <OAuthButtons />
-        </div>
+        <OAuthButtons />
 
         <p className="mt-7 text-center text-xs text-muted">
           {t('noAccount')}{' '}

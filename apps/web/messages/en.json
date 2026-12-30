@@ -25,7 +25,8 @@
     "sectionNetwork": "Network",
     "sectionYou": "You",
     "level": "Level {level}",
-    "replayTour": "Replay tour"
+    "replayTour": "Replay tour",
+    "plate": "My plate"
   },
   "common": {
     "save": "Save",
@@ -113,7 +114,8 @@
       "createMyAccount": "Create my account",
       "doneTitle": "You're in.",
       "doneSubtitle": "We sent a verification link to <strong>{email}</strong>.",
-      "genericError": "Something went wrong"
+      "genericError": "Something went wrong",
+      "getPlate": "Collect my plate"
     },
     "validation": {
       "tooShort": "Too short",
@@ -469,7 +471,33 @@
     "applicationsSubtitle": "Track every role you applied to.",
     "applicationsEmpty": "No applications yet.",
     "jobFallback": "Job",
-    "appliedAgo": "Applied {time}"
+    "appliedAgo": "Applied {time}",
+    "distance": "{km} km from home",
+    "loadFailed": "The jobs could not be loaded",
+    "retry": "Try again",
+    "showAll": "See all jobs",
+    "map": {
+      "toggle": "Map",
+      "label": "Filter by wilaya",
+      "hint": "Tap a wilaya to see its jobs. Yellow ones are hiring.",
+      "around": "Around {wilaya}:",
+      "only": "This wilaya only",
+      "km": "{km} km",
+      "all": "All of Algeria",
+      "widen": "Search within 200 km",
+      "median": "Median monthly salary"
+    },
+    "sort": {
+      "recent": "Newest",
+      "salary": "Best paid"
+    },
+    "watch": {
+      "off": "Alert me",
+      "on": "Alert on",
+      "added": "You will hear about new jobs in {wilaya}.",
+      "removed": "Alerts stopped for {wilaya}.",
+      "failed": "The alert could not be changed."
+    }
   },
   "communities": {
     "title": "Communities",
@@ -775,28 +803,16 @@
       "jobs": "Jobs",
       "score": "Your score",
       "tools": "Tools",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "join": "Create an account",
+      "plate": "Your plate"
     },
     "hero": {
-      "title": "Pick your wilaya. See who's hiring.",
-      "subtitle": "Jobs near you, a clean CV and a plan to land the role. Free for candidates.",
-      "cta": "Create my account",
-      "board": "Choose a wilaya"
-    },
-    "results": {
-      "local": "{count, plural, =1 {1 role in {wilaya}} other {# roles in {wilaya}}}, plus remote",
-      "none": "Nothing in {wilaya} right now. Remote is open.",
-      "remote": "Remote",
-      "unit": "DA per month",
-      "sample": "Example jobs. Open roles are in the app.",
-      "all": "See all jobs",
-      "items": {
-        "fullstack": "Full-Stack Developer",
-        "data": "Data Engineer",
-        "design": "Product Designer",
-        "devops": "DevOps Engineer",
-        "mobile": "Mobile Developer"
-      }
+      "title": "<line>Pick your wilaya.</line><line>See who's hiring.</line>",
+      "board": "Choose a wilaya",
+      "jobs": "{count, plural, =0 {no jobs} =1 {1 job} other {# jobs}}",
+      "total": "{count, plural, =1 {1 open job} other {# open jobs}} in Algeria",
+      "subtitle": "Jobs near you, a clean CV and a plan to land the role. Free for candidates."
     },
     "score": {
       "title": "Are you ready to apply?",
@@ -832,12 +848,22 @@
         }
       }
     },
-    "closing": {
-      "title": "Your next job already has a plate.",
-      "cta": "Create my free account"
-    },
     "footer": {
       "tagline": "WORK, the career platform for Algeria. Available in English, French, Arabic, Spanish and German."
+    },
+    "board": {
+      "median": "Median salary: {amount} DA a month",
+      "empty": "Nothing in {wilaya} today.",
+      "nearest": "Closest openings:",
+      "km": "{km} km",
+      "all": "Jobs in {wilaya}",
+      "watch": "Alert me for {wilaya}",
+      "demo": "Demo site: these jobs are examples."
+    },
+    "plate": {
+      "title": "Your plate is waiting",
+      "body": "When you join you get your number: a rank, the year and your wilaya ({wilaya}). It is unique, it shows on your profile and you can share it.",
+      "cta": "Get my plate"
     }
   },
   "agent": {
@@ -1060,7 +1086,8 @@
     "user": "User",
     "ai": "AI",
     "getPro": "Get Pro",
-    "waking": "The server is waking up. The first load can take a minute."
+    "waking": "The server is waking up. The first load can take a minute.",
+    "signIn": "Sign in"
   },
   "companies": {
     "writeReview": "Write a review",
@@ -1830,7 +1857,8 @@
       "openMessages": "Open Messages"
     },
     "oauthButtons": {
-      "continueWith": "Continue with {provider}"
+      "continueWith": "Continue with {provider}",
+      "or": "or"
     },
     "levelBar": {
       "level": "Lvl {level}",
@@ -1862,6 +1890,27 @@
     },
     "cvTemplate": {
       "yourName": "Your Name"
+    }
+  },
+  "plate": {
+    "mine": "Your plate",
+    "claimTitle": "Collect your plate",
+    "claimBody": "Just like on a car: a serial number, the year, then the wilaya. It shows on your profile and you can share it.",
+    "claim": "Collect my plate for {wilaya}",
+    "permanent": "Once issued, a plate never changes.",
+    "choose": "Choose the wilaya of the plate",
+    "download": "Download the image",
+    "share": "Copy the link",
+    "copied": "Link copied.",
+    "copyFailed": "The link could not be copied.",
+    "drawFailed": "The image could not be created.",
+    "failed": "The plate could not be issued.",
+    "seeProfile": "See the profile",
+    "getMine": "Get mine",
+    "legend": {
+      "serial": "Your rank among the members from {wilaya} that year",
+      "series": "1 for a private car, then the year {year}",
+      "wilaya": "{wilaya}"
     }
   }
 }

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { rateLimit } from 'express-rate-limit';
+import { clientKey } from '../../middleware/rateLimit';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
@@ -8,7 +9,12 @@ import { HttpError } from '../../middleware/error';
 import { RoadmapModel } from './roadmap.model';
 import { generateRoadmap, progressOf } from './roadmap.service';
 
-const tight = rateLimit({ windowMs: 60_000, max: 6 });
+const tight = rateLimit({
+  keyGenerator: clientKey,
+  validate: { trustProxy: false, xForwardedForHeader: false },
+  windowMs: 60_000,
+  max: 6
+});
 export const roadmapRouter = Router();
 
 const GenDto = z.object({

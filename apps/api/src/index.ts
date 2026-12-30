@@ -6,6 +6,7 @@ import { connectRedis, disconnectRedis } from './config/redis';
 import { attachSockets } from './sockets';
 import { logger } from './config/logger';
 import { env } from './config/env';
+import { migrateJobs } from './config/migrate';
 import { startJobs, stopJobs } from './config/jobs';
 import { initSentry } from './config/sentry';
 
@@ -24,6 +25,7 @@ async function main() {
 
   await startJobs();
   await ensureIndexes();
+  await migrateJobs().catch((e) => logger.error(e, 'job migration failed'));
 
   const shutdown = async () => {
     logger.info('shutting down');

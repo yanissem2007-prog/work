@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -24,6 +24,8 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Input, FloatingInput } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
+import { BigPlate, currentSeries } from '@/components/plate/BigPlate';
+import { isWilayaCode } from '@/lib/wilayas';
 import { OAuthButtons } from '@/components/auth/OAuthButtons';
 import { StepIndicator } from '@/components/auth/StepIndicator';
 import { api } from '@/lib/api';
@@ -82,6 +84,12 @@ export default function RegisterPage() {
 
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
+  // Chosen on the public page, carried here by the link.
+  const [wilaya, setWilaya] = useState('16');
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get('wilaya');
+    if (asked && isWilayaCode(asked)) setWilaya(asked);
+  }, []);
   const [role, setRole] = useState<Role>('student');
   const [form, setForm] = useState({
     name: '',
@@ -147,8 +155,8 @@ export default function RegisterPage() {
 
   return (
     <div className="w-full max-w-lg">
-      <div className="panel rounded-3xl p-7 sm:p-9">
-        <div className="flex items-center justify-between mb-7">
+      <div className="w-full">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
           <Badge variant="panel" dot dotColor="var(--accent)">
             {t('register.stepOf', { current: step + 1, total: STEPS.length })}
           </Badge>
@@ -258,12 +266,7 @@ export default function RegisterPage() {
                     {tc('continue')} <ArrowRight size={16} />
                   </Button>
                 </div>
-                <div className="mt-6 flex items-center gap-3 text-2xs text-muted">
-                  <span className="flex-1 h-px bg-border" /> {t('or')} <span className="flex-1 h-px bg-border" />
-                </div>
-                <div className="mt-4">
-                  <OAuthButtons />
-                </div>
+                <OAuthButtons />
               </>
             )}
 
@@ -326,14 +329,7 @@ export default function RegisterPage() {
 
             {step === 3 && (
               <div className="text-center py-4">
-                <motion.div
-                  initial={{ scale: 0, rotate: -90 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                  className="mx-auto size-20 rounded-2xl bg-accent grid place-items-center"
-                >
-                  <Check size={32} className="text-accent-fg" />
-                </motion.div>
+                <BigPlate plate={{ series: currentSeries(), wilaya }} />
                 <h1 className="mt-6 font-display text-3xl tracking-tighter">{t('register.doneTitle')}</h1>
                 <p className="mt-2 text-muted">
                   {t.rich('register.doneSubtitle', {
@@ -346,9 +342,9 @@ export default function RegisterPage() {
                   size="lg"
 
                   className="mt-6 w-full"
-                  onClick={() => router.push('/home')}
+                  onClick={() => router.push(`/plate?wilaya=${wilaya}`)}
                 >
-                  {t('enterApp')} <ArrowRight size={16} />
+                  {t('register.getPlate')} <ArrowRight size={16} />
                 </Button>
               </div>
             )}

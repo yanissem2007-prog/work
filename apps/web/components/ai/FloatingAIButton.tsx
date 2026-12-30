@@ -26,7 +26,7 @@ export function FloatingAIButton() {
 
   if (!user) return null;
   // Home and the assistant page have their own entry point, and it would cover the message box.
-  const redundant = path === '/home' || path === '/ai' || path === '/messages';
+  const redundant = path === '/home' || path === '/ai' || path === '/messages' || path === '/plate';
 
   return (
     <>

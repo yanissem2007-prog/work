@@ -31,6 +31,15 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
       error: { code: 'VALIDATION', message: `Invalid ${err.path}` }
     });
   }
+  // Two identical requests racing past an "already exists" check: the unique
+  // index is what decides, and losing to it is a conflict, not a crash.
+  if (err instanceof mongoose.mongo.MongoServerError && err.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      data: null,
+      error: { code: 'CONFLICT', message: 'Already exists' }
+    });
+  }
   if (err instanceof HttpError) {
     return res.status(err.status).json({
       success: false,

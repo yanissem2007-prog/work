@@ -9,27 +9,33 @@ import { api } from '@/lib/api';
 import { Badge } from '@/components/ui/Badge';
 import { Plate } from '@/components/brand/Plate';
 import { cn, formatRelative } from '@/lib/utils';
-import { wilayaFromLocation, wilayaName } from '@/lib/wilayas';
+import { distanceKm, wilayaFromLocation, wilayaName } from '@/lib/wilayas';
+import { useHomeWilaya } from '@/hooks/useHomeWilaya';
 import { REGIONS } from './JobFilters';
 
 interface Props {
   job: Job;
   saved?: boolean;
-  onClick?: () => void;
   matchScore?: number;
 }
 
-export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
+export function JobCard({ job, saved: initSaved, matchScore }: Props) {
   const t = useTranslations('jobs');
   const locale = useLocale();
   const formatSalary = useSalaryFormatter();
   const wilaya = job.remote ? null : wilayaFromLocation(job.location);
+  const home = useHomeWilaya();
+  const km = home && wilaya ? distanceKm(home, wilaya) : null;
   const [saved, setSaved] = useState(!!initSaved);
   async function toggleSave(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
     setSaved((v) => !v);
-    await api.post(`/jobs/${job._id}/save`);
+    try {
+      setSaved((await api.post(`/jobs/${job._id}/save`)).data.data.saved);
+    } catch {
+      setSaved((v) => !v);
+    }
   }
 
   return (
@@ -37,8 +43,7 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      onClick={onClick}
-      className="group relative panel rounded-lg p-5 hover:border-border-strong transition-colors cursor-pointer"
+      className="group relative panel rounded-lg p-5 hover:border-border-strong transition-colors"
     >
       <div className="flex items-start gap-4">
         <Plate title={wilaya ? wilayaName(wilaya, locale) : undefined} className="mt-0.5">
@@ -47,7 +52,10 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <Link href={`/jobs/${job._id}`} className="block font-display text-2xl hover:underline">
+              <Link
+                href={`/jobs/${job._id}`}
+                className="block font-display text-2xl after:absolute after:inset-0 hover:underline sm:text-3xl"
+              >
                 {job.title}
               </Link>
               <p className="text-sm text-muted flex items-center gap-1.5 truncate">
@@ -58,7 +66,7 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
             <button
               onClick={toggleSave}
               className={cn(
-                'shrink-0 size-9 rounded-full grid place-items-center transition',
+                'relative z-10 shrink-0 size-10 rounded-full grid place-items-center transition',
                 saved ? 'bg-accent/10 text-accent' : 'text-muted hover:bg-surface hover:text-fg'
               )}
               aria-label={saved ? t('saved') : t('save')}
@@ -80,6 +88,7 @@ export function JobCard({ job, saved: initSaved, onClick, matchScore }: Props) {
               )}
             </span>
             {job.region && <span>· {regionLabel(job.region, t)}</span>}
+            {!!km && <span>· {t('distance', { km })}</span>}
             <span>· {formatRelative(job.createdAt)}</span>
           </div>
 

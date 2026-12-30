@@ -15,7 +15,7 @@ userRouter.use('/', socialRouter);
 
 /** What anyone may see of a user. A whitelist, so new fields stay private by default. */
 const PUBLIC_FIELDS =
-  'handle name avatar headline bio location skills role companyName universityName emailVerified createdAt';
+  'handle name avatar headline bio location skills role companyName universityName emailVerified createdAt plate';
 
 userRouter.get(
   '/search',

@@ -133,7 +133,7 @@ describe('GET /api/v1/match/job/:id', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.matchedSkills).toEqual(['go']);
     expect(res.body.data.missingSkills).toEqual(['kafka']);
-    expect(res.body.data.breakdown.location).toBe(90);
+    expect(res.body.data.breakdown.location).toBe(100);
 
     const unknown = await request(h.app).get(`/api/v1/match/job/${new mongoose.Types.ObjectId()}`).set(h.auth(u.token));
     expect(unknown.status).toBe(200);
@@ -193,13 +193,15 @@ describe('matchService', () => {
       ...extra
     }) as any;
 
-  it('scores location: remote 100, same city 90, other city 55, unknown 70', async () => {
+  it('scores location by distance from home: remote 100, same wilaya 100, then less with each kilometre', async () => {
     const { matchService } = await import('./match.service');
     expect(matchService.score(ctx(), job({ remote: true })).breakdown.location).toBe(100);
-    expect(matchService.score(ctx({ location: 'Oran' }), job({ location: 'Oran, Algérie' })).breakdown.location).toBe(
-      90
-    );
-    expect(matchService.score(ctx({ location: 'Oran' }), job({ location: 'Constantine' })).breakdown.location).toBe(55);
+    const fromOran = (location: string) => matchService.score(ctx({ location: 'Oran' }), job({ location }));
+    expect(fromOran('Oran, Algérie')).toMatchObject({ distanceKm: 0, breakdown: { location: 100 } });
+    expect(fromOran('Mostaganem').breakdown.location).toBeGreaterThan(85);
+    expect(fromOran('Alger')).toMatchObject({ distanceKm: 351, breakdown: { location: 42 } });
+    expect(fromOran('Tamanrasset').breakdown.location).toBe(20);
+    expect(matchService.score(ctx({ wilaya: '31' }), job({ location: 'Oran' })).breakdown.location).toBe(100);
     expect(matchService.score(ctx(), job({ location: 'Constantine' })).breakdown.location).toBe(70);
   });
 

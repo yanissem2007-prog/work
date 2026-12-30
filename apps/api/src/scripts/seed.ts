@@ -9,6 +9,9 @@
  */
 import bcrypt from 'bcryptjs';
 import { logger } from '../config/logger';
+import { wilayaFromLocation, wilayaName } from '@work/types/wilayas';
+import { plateService } from '../modules/plates/plates.service';
+import { DEMO_COMPANIES, DEMO_JOBS } from './seed.jobs';
 
 import { UserModel } from '../modules/auth/auth.model';
 import { PostModel } from '../modules/posts/posts.model';
@@ -235,6 +238,10 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
       { new: true, upsert: true }
     );
     users[p.handle] = u;
+    // Headlines end with a town ("Développeur mobile · Sétif").
+    const wilaya = wilayaFromLocation(p.headline) ?? '16';
+    await UserModel.updateOne({ _id: u._id, location: null }, { $set: { location: wilayaName(wilaya) } });
+    await plateService.claim(String(u._id), wilaya);
   }
   logger.info(`users: ${Object.keys(users).length}`);
 
@@ -254,7 +261,7 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
 
   // Companies (owned by recruiter yanis)
   const companies: Record<string, InstanceType<typeof CompanyModel>> = {};
-  for (const c of COMPANIES) {
+  for (const c of [...COMPANIES, ...DEMO_COMPANIES]) {
     const co = await CompanyModel.findOneAndUpdate(
       { slug: c.slug },
       { $set: { ...c, ownerId: users.yanis._id, verified: true } },
@@ -266,7 +273,7 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
 
   // Jobs
   let jobCount = 0;
-  for (const j of JOBS) {
+  for (const j of [...JOBS, ...DEMO_JOBS]) {
     const co = companies[j.company];
     const exists = await JobModel.findOne({ title: j.title, companyId: co._id });
     if (exists) continue;
@@ -276,7 +283,10 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
       recruiterId: users.yanis._id,
       description: `Nous recherchons un(e) ${j.title}. Vous livrerez des fonctionnalités de bout en bout au sein d'une équipe à taille humaine, avec de vraies responsabilités. Bonne maîtrise attendue de : ${j.skills.join(', ')}.`,
       status: 'open',
-      currency: 'DZD'
+      currency: 'DZD',
+      // Spread over three weeks, and never announced as news.
+      createdAt: new Date(Date.now() - jobCount * 17 * 3600_000),
+      announcedAt: new Date()
     });
     jobCount++;
   }

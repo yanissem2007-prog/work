@@ -22,6 +22,19 @@ const UserSchema = new Schema(
     universityName: String, // university / student
     yearOfStudy: Number, // student
 
+    // Personal plate, issued once (see modules/plates).
+    plate: {
+      type: new Schema(
+        {
+          serial: { type: Number, required: true },
+          series: { type: String, required: true },
+          wilaya: { type: String, required: true }
+        },
+        { _id: false }
+      ),
+      default: null
+    },
+
     oauth: {
       google: { id: String, email: String },
       github: { id: String, username: String }
@@ -46,6 +59,10 @@ const UserSchema = new Schema(
   }
 );
 
+UserSchema.index(
+  { 'plate.wilaya': 1, 'plate.series': 1, 'plate.serial': 1 },
+  { unique: true, partialFilterExpression: { 'plate.serial': { $exists: true } } }
+);
 UserSchema.index({ name: 'text', headline: 'text', skills: 'text', bio: 'text' });
 
 export type UserDoc = InferSchemaType<typeof UserSchema> & { _id: string };

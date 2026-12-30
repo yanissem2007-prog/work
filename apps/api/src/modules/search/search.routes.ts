@@ -1,13 +1,20 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { rateLimit } from 'express-rate-limit';
+import { clientKey } from '../../middleware/rateLimit';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok } from '../../utils/response';
 import { SEARCH_TYPES, autocomplete, extractIntent, universalSearch } from './search.service';
 
 export const searchRouter = Router();
 
-const limiter = rateLimit({ windowMs: 60_000, max: 120, standardHeaders: true });
+const limiter = rateLimit({
+  keyGenerator: clientKey,
+  validate: { trustProxy: false, xForwardedForHeader: false },
+  windowMs: 60_000,
+  max: 120,
+  standardHeaders: true
+});
 
 searchRouter.get(
   '/',
