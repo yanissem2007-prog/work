@@ -1,11 +1,14 @@
+import { randomBytes } from 'crypto';
 import { Router } from 'express';
 import { Types } from 'mongoose';
 import { z } from 'zod';
+import { webUrl } from '../../utils/webUrl';
 import {
   CommunityModel,
   MembershipModel,
   ChannelMessageModel,
   CHANNEL_TYPES,
+  COMMUNITY_CATEGORIES,
   COMMUNITY_ROLES,
   type CommunityRole
 } from './communities.model';
@@ -39,6 +42,13 @@ function assertOutranks(me: { role: CommunityRole }, target: { role: CommunityRo
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+const CategoryDto = z.enum(COMMUNITY_CATEGORIES);
+/** A plain CSS colour or design token, never a url(). */
+const Accent = z
+  .string()
+  .max(60)
+  .regex(/^[#\w\s(),.%-]+$/);
+
 /* ─── Discover / list ─── */
 communityRouter.get(
   '/',
@@ -47,8 +57,19 @@ communityRouter.get(
     const q = String(req.query.q ?? '').trim();
     const filter: Record<string, unknown> = { visibility: 'public' };
     if (q) filter.$text = { $search: q };
+    const category = CategoryDto.safeParse(req.query.category);
+    if (category.success) filter.category = category.data;
     const list = await CommunityModel.find(filter).sort({ membersCount: -1, createdAt: -1 }).limit(40).lean();
-    return ok(res, list);
+    const joined = await MembershipModel.distinct('communityId', {
+      userId: req.user!.sub,
+      communityId: { $in: list.map((c) => c._id) },
+      bannedAt: null
+    });
+    const mine = new Set(joined.map(String));
+    return ok(
+      res,
+      list.map((c) => ({ ...c, joined: mine.has(String(c._id)) }))
+    );
   })
 );
 
@@ -82,9 +103,10 @@ const CreateDto = z.object({
     .regex(/^[a-z0-9-]+$/),
   name: z.string().min(2).max(60),
   description: z.string().max(600).optional(),
-  icon: z.string().url().optional(),
-  banner: z.string().url().optional(),
-  accent: z.string().optional(),
+  icon: webUrl.optional(),
+  banner: webUrl.optional(),
+  accent: Accent.optional(),
+  category: CategoryDto.optional(),
   tags: z.array(z.string()).max(10).optional(),
   visibility: z.enum(['public', 'private']).optional()
 });
@@ -128,11 +150,15 @@ communityRouter.get(
 const PatchDto = z.object({
   name: z.string().min(2).max(60).optional(),
   description: z.string().max(600).optional(),
-  icon: z.string().url().optional(),
-  banner: z.string().url().optional(),
-  accent: z.string().optional(),
+  icon: webUrl.optional(),
+  banner: webUrl.optional(),
+  accent: Accent.optional(),
+  category: CategoryDto.optional(),
   visibility: z.enum(['public', 'private']).optional(),
-  rules: z.array(z.object({ title: z.string(), body: z.string() })).optional()
+  rules: z
+    .array(z.object({ title: z.string().trim().min(1).max(120), body: z.string().trim().max(600) }))
+    .max(15)
+    .optional()
 });
 
 communityRouter.patch(
@@ -149,14 +175,34 @@ communityRouter.patch(
   })
 );
 
+/* ─── Invite link ─── */
+communityRouter.post(
+  '/:slug/invite',
+  authRequired,
+  asyncHandler(async (req, res) => {
+    const c = await CommunityModel.findOne({ slug: req.params.slug }).select('+inviteCode');
+    if (!c) throw new HttpError(404, 'NOT_FOUND', 'Community');
+    const me = await requireMember(String(c._id), req.user!.sub);
+    if (!can(me.role, 'member.invite')) throw new HttpError(403, 'FORBIDDEN', 'Cannot invite');
+    if (!c.inviteCode) {
+      c.inviteCode = randomBytes(12).toString('hex');
+      await c.save();
+    }
+    return ok(res, { code: c.inviteCode });
+  })
+);
+
 /* ─── Join / leave ─── */
+const JoinDto = z.object({ code: z.string().max(60).optional() });
 communityRouter.post(
   '/:slug/join',
   authRequired,
   asyncHandler(async (req, res) => {
-    const c = await CommunityModel.findOne({ slug: req.params.slug });
+    const { code } = JoinDto.parse(req.body ?? {});
+    const c = await CommunityModel.findOne({ slug: req.params.slug }).select('+inviteCode');
     if (!c) throw new HttpError(404, 'NOT_FOUND', 'Community');
-    if (c.visibility === 'private') throw new HttpError(403, 'PRIVATE', 'Invite-only community');
+    const invited = !!code && code === c.inviteCode;
+    if (c.visibility === 'private' && !invited) throw new HttpError(403, 'PRIVATE', 'Invite-only community');
 
     const existing = await MembershipModel.findOne({ communityId: c._id, userId: req.user!.sub });
     if (existing) {
@@ -191,6 +237,7 @@ communityRouter.get(
   asyncHandler(async (req, res) => {
     const c = await CommunityModel.findOne({ slug: req.params.slug }).lean();
     if (!c) throw new HttpError(404, 'NOT_FOUND', 'Community');
+    if (c.visibility === 'private') await requireMember(String(c._id), req.user!.sub);
     const ms = await MembershipModel.find({ communityId: c._id, bannedAt: null }).lean();
     const users = await UserModel.find({ _id: { $in: ms.map((m) => m.userId) } })
       .select('handle name avatar headline')
@@ -256,12 +303,14 @@ communityRouter.post(
     const me = await requireMember(String(c._id), req.user!.sub);
     if (!can(me.role, 'member.ban')) throw new HttpError(403, 'FORBIDDEN', 'Cannot ban');
     const { reason } = BanDto.parse(req.body);
-    assertOutranks(me, await MembershipModel.findOne({ communityId: c._id, userId: req.params.userId }).lean(), 'ban');
+    const current = await MembershipModel.findOne({ communityId: c._id, userId: req.params.userId }).lean();
+    assertOutranks(me, current, 'ban');
     const target = await MembershipModel.findOneAndUpdate(
       { communityId: c._id, userId: req.params.userId },
       { $set: { bannedAt: new Date(), bannedReason: reason } },
       { new: true, upsert: true }
     );
+    if (current && !current.bannedAt) await CommunityModel.updateOne({ _id: c._id }, { $inc: { membersCount: -1 } });
     return ok(res, target);
   })
 );
@@ -413,7 +462,7 @@ const MsgDto = z
     attachments: z
       .array(
         z.object({
-          url: z.string().url(),
+          url: webUrl,
           type: z.enum(['image', 'video', 'file']),
           name: z.string().optional(),
           size: z.number().optional(),

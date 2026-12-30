@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { webUrl } from '../../utils/webUrl';
 import { rateLimit } from 'express-rate-limit';
 import { clientKey } from '../../middleware/rateLimit';
 import { authRequired } from '../../middleware/auth';
@@ -52,8 +53,8 @@ projectsRouter.get(
 
 const PatchDto = z.object({
   status: z.enum(PROJECT_STATUSES).optional(),
-  repoUrl: z.string().url().optional(),
-  demoUrl: z.string().url().optional()
+  repoUrl: webUrl.optional(),
+  demoUrl: webUrl.optional()
 });
 
 projectsRouter.patch(

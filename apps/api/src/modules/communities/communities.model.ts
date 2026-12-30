@@ -3,6 +3,18 @@ import { Schema, model } from 'mongoose';
 export const CHANNEL_TYPES = ['text', 'announcement', 'resource', 'event'] as const;
 export type ChannelType = (typeof CHANNEL_TYPES)[number];
 
+export const COMMUNITY_CATEGORIES = [
+  'computer-science',
+  'business',
+  'marketing',
+  'engineering',
+  'languages',
+  'entrepreneurship',
+  'universities',
+  'freelancing',
+  'design'
+] as const;
+
 export const COMMUNITY_ROLES = ['owner', 'admin', 'moderator', 'member'] as const;
 export type CommunityRole = (typeof COMMUNITY_ROLES)[number];
 
@@ -32,6 +44,9 @@ const CommunitySchema = new Schema(
     membersCount: { type: Number, default: 1 },
     channels: [ChannelSubSchema],
     visibility: { type: String, enum: ['public', 'private'], default: 'public' },
+    category: { type: String, enum: COMMUNITY_CATEGORIES, index: true },
+    /** Lets someone into a private community. Only read by the invite and join routes. */
+    inviteCode: { type: String, select: false },
     tags: [String]
   },
   { timestamps: true }

@@ -24,6 +24,7 @@ export const JobQuery = z.object({
   type: csv(JOB_TYPES),
   experience: csv(EXPERIENCE_LEVELS),
   remote: z.enum(['true', 'false']).optional(),
+  hybrid: z.enum(['true', 'false']).optional(),
   region: csv<string>(),
   skills: csv<string>(),
   company: z
@@ -76,7 +77,11 @@ export async function buildJobFilter(query: JobQueryInput, omit?: keyof JobQuery
   if (on('q') && query.q) and.push(...(await textClauses(query.q)));
   if (on('type')) and.push({ type: { $in: query.type } });
   if (on('experience')) and.push({ experienceLevel: { $in: query.experience } });
-  if (on('remote') && query.remote === 'true') and.push({ remote: true });
+  // Both ticked means "either": no job is remote and hybrid at once.
+  const workplaces = (['remote', 'hybrid'] as const).filter((w) => query[w] === 'true');
+  if (workplaces.length) {
+    and.push({ $or: workplaces.map((w) => ({ [w]: true })) });
+  }
   if (on('region')) and.push({ region: { $in: query.region } });
   if (on('skills')) and.push({ skillsNorm: { $in: normSkills(query.skills) } });
   if (on('company')) and.push({ companyId: new ObjectId(query.company) });
@@ -131,6 +136,29 @@ export async function withCompany<T extends { companyId: unknown }>(jobs: T[]) {
   return jobs.map((j) => ({ ...j, company: byId.get(String(j.companyId)) }));
 }
 
+/** Open jobs closest to this one: shared skills first, then the same level or wilaya. */
+export async function similarJobs(job: {
+  _id: unknown;
+  skillsNorm?: string[];
+  wilaya?: string | null;
+  experienceLevel?: string;
+}) {
+  const skills = job.skillsNorm ?? [];
+  const near: Clause[] = [{ skillsNorm: { $in: skills } }];
+  if (job.wilaya) near.push({ wilaya: job.wilaya });
+  const pool = await JobModel.find({ $and: [visibleJobs(), { _id: { $ne: job._id } }, { $or: near }] })
+    .select('+skillsNorm -searchText')
+    .sort({ createdAt: -1 })
+    .limit(60)
+    .lean();
+  const closeness = (j: (typeof pool)[number]) =>
+    3 * (j.skillsNorm ?? []).filter((s) => skills.includes(s)).length +
+    (j.wilaya && j.wilaya === job.wilaya ? 2 : 0) +
+    (j.experienceLevel === job.experienceLevel ? 1 : 0);
+  const best = pool.sort((a, b) => closeness(b) - closeness(a)).slice(0, 4);
+  return withCompany(best.map(({ skillsNorm: _skillsNorm, ...j }) => j));
+}
+
 export async function listJobs(query: JobQueryInput, viewerId?: string) {
   const filter = await buildJobFilter(query);
   const page = query.cursor ? { $and: [filter, afterCursor(query.sort, query.cursor)] } : filter;
@@ -172,12 +200,14 @@ const countBy = async (query: JobQueryInput, param: keyof JobQueryInput, field: 
 /** Counts for the filter panel. Each facet ignores its own filter, so the other choices stay visible. */
 export async function jobFacets(query: JobQueryInput) {
   const filter = await buildJobFilter(query);
-  const [byType, byLevel, byRegion, remote, total] = await Promise.all([
+  const open = await buildJobFilter({ ...query, remote: undefined, hybrid: undefined });
+  const [byType, byLevel, byRegion, remote, hybrid, total] = await Promise.all([
     countBy(query, 'type', 'type'),
     countBy(query, 'experience', 'experienceLevel'),
     countBy(query, 'region', 'region'),
-    JobModel.countDocuments({ $and: [await buildJobFilter(query, 'remote'), { remote: true }] }),
+    JobModel.countDocuments({ $and: [open, { remote: true }] }),
+    JobModel.countDocuments({ $and: [open, { hybrid: true }] }),
     JobModel.countDocuments(filter)
   ]);
-  return { total, remote, byType, byLevel, byRegion };
+  return { total, remote, hybrid, byType, byLevel, byRegion };
 }

@@ -1,9 +1,13 @@
 import type { ChatCompletionTool } from 'openai/resources/chat/completions';
-import { JobModel } from '../../jobs/jobs.model';
-import { CompanyModel } from '../../jobs/company.model';
+import { JobQuery, listJobs } from '../../jobs/jobs.query';
 import { CvModel } from '../../cv/cv.model';
 import { UserModel } from '../../auth/auth.model';
 
+/**
+ * What the model may call: only tools that read WORK's own data. Rewriting,
+ * advice and practice questions are the model's job; the templates further down
+ * serve the built-in assistant, which answers when no model is available.
+ */
 export const tools: ChatCompletionTool[] = [
   {
     type: 'function',
@@ -16,54 +20,9 @@ export const tools: ChatCompletionTool[] = [
         properties: {
           query: { type: 'string', description: 'Free-text search (titles, skills, companies)' },
           remote: { type: 'boolean' },
-          minSalary: { type: 'number', description: 'Minimum salary in USD' },
+          minSalary: { type: 'number', description: 'Minimum monthly salary in Algerian dinars' },
           skills: { type: 'array', items: { type: 'string' } },
           limit: { type: 'number', default: 5, maximum: 10 }
-        }
-      }
-    }
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'improveCvBullets',
-      description: 'Rewrite a draft experience bullet into 2–3 measurable, action-led bullets.',
-      parameters: {
-        type: 'object',
-        required: ['draft'],
-        properties: {
-          draft: { type: 'string', description: 'The current bullet or paragraph to improve' },
-          role: { type: 'string', description: 'Role context' }
-        }
-      }
-    }
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'suggestSkills',
-      description: 'Suggest 5–10 skills the user should add to their profile based on a target role or industry.',
-      parameters: {
-        type: 'object',
-        required: ['targetRole'],
-        properties: {
-          targetRole: { type: 'string' }
-        }
-      }
-    }
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'interviewQuestion',
-      description:
-        'Generate one realistic interview question for the user to practice. Returns the question and an outline of what a strong answer covers.',
-      parameters: {
-        type: 'object',
-        required: ['role'],
-        properties: {
-          role: { type: 'string' },
-          kind: { type: 'string', enum: ['behavioral', 'system-design', 'technical', 'product'], default: 'behavioral' }
         }
       }
     }
@@ -98,30 +57,22 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
 }
 
 async function recommendJobs(args: Record<string, unknown>, ctx: { userId: string }) {
-  const filter: Record<string, unknown> = { status: 'open' };
-  if (args.query) filter.$text = { $search: String(args.query) };
-  if (args.remote === true) filter.remote = true;
-  if (args.minSalary) filter.salaryMin = { $gte: Number(args.minSalary) };
-
-  let skills: string[] = Array.isArray(args.skills) ? args.skills : [];
-  if (!skills.length) {
-    const user = await UserModel.findById(ctx.userId).select('skills').lean();
-    skills = (user?.skills as string[]) ?? [];
-  }
-  if (skills.length) filter.skills = { $in: skills };
-
-  const limit = Math.min(10, Number(args.limit ?? 5));
-  const jobs = await JobModel.find(filter).sort({ createdAt: -1 }).limit(limit).lean();
-  const companies = await CompanyModel.find({ _id: { $in: jobs.map((j) => j.companyId) } })
-    .select('name slug logo')
-    .lean();
-  const byId = new Map(companies.map((c) => [String(c._id), c]));
+  const limit = Math.min(10, Number(args.limit) || 5);
+  const user = await UserModel.findById(ctx.userId).select('skills').lean();
+  const wanted = Array.isArray(args.skills) && args.skills.length ? args.skills.map(String) : (user?.skills ?? []);
+  const base = JobQuery.parse({
+    q: args.query ? String(args.query).slice(0, 120) : undefined,
+    remote: args.remote === true ? 'true' : undefined,
+    salaryMin: Number(args.minSalary) > 0 ? Math.round(Number(args.minSalary)) : undefined,
+    limit
+  });
+  const { items: jobs } = await listJobs(wanted.length ? { ...base, skills: wanted } : base);
 
   return jobs.map((j) => ({
     id: String(j._id),
     title: j.title,
-    company: byId.get(String(j.companyId))?.name,
-    companySlug: byId.get(String(j.companyId))?.slug,
+    company: j.company?.name,
+    companySlug: j.company?.slug,
     location: j.location ?? (j.remote ? 'Remote' : null),
     salaryMin: j.salaryMin,
     salaryMax: j.salaryMax,

@@ -31,6 +31,8 @@ export interface ChatInput {
  * Does not write `done` / end the response — the caller owns that.
  */
 async function runLocalAssistant(input: ChatInput, write: (o: unknown) => void): Promise<void> {
+  // The reader is told that this is the scripted assistant, not a model.
+  write({ type: 'source', value: 'builtin' });
   const plan = await planLocalReply(input.messages, input.userId, input.locale ?? 'en');
   await streamText(write, plan.intro);
   if (plan.tool) {
@@ -53,6 +55,7 @@ async function runLocalAssistant(input: ChatInput, write: (o: unknown) => void):
  * Event types written to the response:
  *  - data: {"type":"delta","value":"...text..."}
  *  - data: {"type":"tool","name":"...","args":{...},"result":{...}}
+ *  - data: {"type":"source","value":"builtin"}  when no model is answering
  *  - data: {"type":"done"}
  */
 export async function streamChat(input: ChatInput, res: Response): Promise<void> {

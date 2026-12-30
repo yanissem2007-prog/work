@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { rateLimit } from 'express-rate-limit';
 import { clientKey } from '../../middleware/rateLimit';
+import { LanguageDto } from '../ai/services/generate';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
@@ -20,7 +21,8 @@ export const roadmapRouter = Router();
 const GenDto = z.object({
   goal: z.string().min(6).max(200),
   level: z.enum(['beginner', 'intermediate', 'advanced']).default('beginner'),
-  hoursPerWeek: z.number().int().min(2).max(60).optional()
+  hoursPerWeek: z.number().int().min(2).max(60).optional(),
+  language: LanguageDto
 });
 
 roadmapRouter.post(

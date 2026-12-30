@@ -23,6 +23,7 @@ import { projectsRouter } from './modules/projects/projects.routes';
 import { digestRouter } from './modules/digest/digest.routes';
 import { wilayaRouter } from './modules/wilayas/wilayas.routes';
 import { plateRouter } from './modules/plates/plates.routes';
+import { reportRouter } from './modules/reports/reports.routes';
 import { agentRouter } from './modules/agent/agent.routes';
 
 export const router = Router();
@@ -49,5 +50,6 @@ router.use('/coach', coachRouter);
 router.use('/projects', projectsRouter);
 router.use('/digest', digestRouter);
 router.use('/agent', agentRouter);
+router.use('/reports', reportRouter);
 router.use('/wilayas', wilayaRouter);
 router.use('/plates', plateRouter);

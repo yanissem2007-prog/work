@@ -59,9 +59,14 @@ describe('PATCH /api/v1/users/me/profile', () => {
         openToWork: true,
         experience: [{ company: 'Yassir', role: 'Backend Engineer', start: '2022-01-01', current: true }],
         education: [{ school: 'USTHB', degree: 'Master', field: 'Informatique' }],
-        socials: { github: 'amine-dz' }
+        socials: { github: 'https://github.com/amine-dz', website: '' }
       });
     expect(res.status).toBe(200);
+    const unsafe = await request(h.app)
+      .patch('/api/v1/users/me/profile')
+      .set(h.auth(u.token))
+      .send({ socials: { website: 'javascript:alert(1)' } });
+    expect(unsafe.status).toBe(400);
     expect(res.body.data.experience[0].company).toBe('Yassir');
     expect(res.body.data.openToWork).toBe(true);
 
@@ -70,7 +75,7 @@ describe('PATCH /api/v1/users/me/profile', () => {
     expect(again.body.data.pronouns).toBe('he/him');
 
     const pub = await request(h.app).get('/api/v1/users/amine_pr1');
-    expect(pub.body.data.profile.socials.github).toBe('amine-dz');
+    expect(pub.body.data.profile.socials.github).toBe('https://github.com/amine-dz');
   });
 
   it('rejects a portfolio item with a bad url', async () => {
@@ -184,5 +189,19 @@ describe('GET /api/v1/users/suggestions', () => {
     expect(res.body.data).toEqual([
       { id: fresh.id, handle: 'amine_s3', name: 'Lina Mansouri', avatar: null, headline: null, role: 'student' }
     ]);
+  });
+});
+
+describe('profile visibility and links', () => {
+  it('hides a members-only profile from visitors', async () => {
+    const u = await h.user('prive');
+    const patch = (body: object) => request(h.app).patch('/api/v1/users/me/profile').set(h.auth(u.token)).send(body);
+    expect((await patch({ visibility: 'members', languages: [{ name: 'Tamazight', level: 'native' }] })).status).toBe(
+      200
+    );
+    expect((await request(h.app).get(`/api/v1/users/${u.handle}`)).status).toBe(401);
+    const seen = await request(h.app).get(`/api/v1/users/${u.handle}`).set(h.auth(u.token));
+    expect(seen.body.data.profile.languages).toEqual([{ name: 'Tamazight', level: 'native' }]);
+    expect((await patch({ portfolio: [{ title: 'x', url: 'javascript:alert(1)' }] })).status).toBe(400);
   });
 });

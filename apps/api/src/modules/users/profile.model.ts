@@ -1,5 +1,7 @@
 import { Schema, model } from 'mongoose';
 
+export const LANGUAGE_LEVELS = ['basic', 'intermediate', 'fluent', 'native'] as const;
+
 const ExperienceSchema = new Schema(
   {
     company: String,
@@ -43,6 +45,10 @@ const ProfileSchema = new Schema(
     experience: [ExperienceSchema],
     education: [EducationSchema],
     portfolio: [PortfolioItemSchema],
+    languages: [{ _id: false, name: String, level: { type: String, enum: LANGUAGE_LEVELS } }],
+    certifications: [{ _id: false, name: String, issuer: String, year: Number, url: String }],
+    /** Who may open the profile: anyone, or signed-in members only. */
+    visibility: { type: String, enum: ['public', 'members'], default: 'public' },
     cvId: { type: Schema.Types.ObjectId, ref: 'Cv' },
     socials: {
       twitter: String,

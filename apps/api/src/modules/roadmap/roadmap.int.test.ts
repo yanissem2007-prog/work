@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 
 vi.hoisted(() => {
@@ -44,52 +44,39 @@ const aiRoadmap = {
   careerPaths: ['SRE', 'Platform engineer']
 };
 
+beforeEach(() => {
+  llm.enabled = true;
+  llm.create.mockResolvedValue(reply(JSON.stringify(aiRoadmap)));
+});
 afterEach(() => {
-  llm.enabled = false;
   llm.create.mockReset();
 });
 
-const stepCount = (rm: { phases: Array<{ steps: unknown[] }> }) => rm.phases.reduce((n, p) => n + p.steps.length, 0);
+describe('generateRoadmap', () => {
+  const nobody = '65f000000000000000000000';
 
-describe('generateRoadmap offline fallback', () => {
-  const userId = '65f000000000000000000000';
-
-  it('builds the full-stack track with ids on every phase and step', async () => {
-    const rm = await generateRoadmap({ userId, goal: 'Full Stack developer', level: 'beginner' });
-    expect(rm.title).toBe('Become a Full Stack developer');
-    expect(rm.phases).toHaveLength(5);
-    expect(stepCount(rm)).toBe(15);
-    const ids = rm.phases.flatMap((p) => [p.id, ...p.steps.map((s) => s.id)]);
-    expect(ids.every(Boolean)).toBe(true);
-    expect(new Set(ids).size).toBe(ids.length);
+  it('says the AI is missing instead of returning a ready-made roadmap', async () => {
+    llm.enabled = false;
+    await expect(
+      generateRoadmap({ userId: nobody, goal: 'Data scientist', level: 'beginner', language: 'en' })
+    ).rejects.toMatchObject({ status: 503 });
     expect(llm.create).not.toHaveBeenCalled();
   });
 
-  it('switches to the data/ML branch', async () => {
-    const rm = await generateRoadmap({ userId, goal: 'Data scientist at Sonatrach', level: 'intermediate' });
-    expect(rm.title).toBe('Become a Data / ML Engineer');
-    expect(rm.phases[0].skills).toContain('Pandas');
-    expect(rm.careerPaths).toContain('ML Engineer');
-  });
-
-  it('switches to the design branch', async () => {
-    const rm = await generateRoadmap({ userId, goal: 'Product design lead', level: 'advanced' });
-    expect(rm.title).toBe('Become a Senior Product Designer');
-    expect(rm.phases[1].title).toBe('Systems & motion');
-  });
-});
-
-describe('generateRoadmap with the model', () => {
   it('passes user context, keeps provided ids and fills missing ones', async () => {
-    llm.enabled = true;
     const { id } = await h.user('rmai');
     await UserModel.updateOne(
       { _id: id },
       { $set: { skills: ['Bash', 'Python'], headline: 'Sysadmin à Algérie Télécom' } }
     );
-    llm.create.mockResolvedValue(reply(JSON.stringify(aiRoadmap)));
 
-    const rm = await generateRoadmap({ userId: id, goal: 'Cloud engineer', level: 'intermediate', hoursPerWeek: 15 });
+    const rm = await generateRoadmap({
+      userId: id,
+      goal: 'Cloud engineer',
+      level: 'intermediate',
+      hoursPerWeek: 15,
+      language: 'fr'
+    });
     const prompt = llm.create.mock.calls[0][0].messages[1].content as string;
     expect(prompt).toContain('Current skills: Bash, Python');
     expect(prompt).toContain('Hours/week available: 15');
@@ -103,28 +90,17 @@ describe('generateRoadmap with the model', () => {
   });
 
   it('defaults hours per week and tolerates a user without skills', async () => {
-    llm.enabled = true;
-    llm.create.mockResolvedValue(reply(JSON.stringify(aiRoadmap)));
-    await generateRoadmap({ userId: '65f000000000000000000000', goal: 'Cloud engineer', level: 'beginner' });
+    await generateRoadmap({ userId: nobody, goal: 'Cloud engineer', level: 'beginner', language: 'en' });
     const prompt = llm.create.mock.calls[0][0].messages[1].content as string;
     expect(prompt).toContain('Hours/week available: 10');
     expect(prompt).toContain('Current skills: —');
   });
 
-  it('falls back to the offline track on invalid JSON or a failed call', async () => {
-    llm.enabled = true;
-    llm.create.mockResolvedValueOnce(reply('{"title": "only a title"}'));
-    expect(
-      (await generateRoadmap({ userId: '65f000000000000000000000', goal: 'fullstack dev', level: 'beginner' })).phases
-    ).toHaveLength(5);
-    llm.create.mockRejectedValueOnce(new Error('timeout'));
-    expect(
-      (await generateRoadmap({ userId: '65f000000000000000000000', goal: 'AI engineer', level: 'beginner' })).title
-    ).toBe('Become a Data / ML Engineer');
-    llm.create.mockResolvedValueOnce(reply(undefined));
-    expect(
-      (await generateRoadmap({ userId: '65f000000000000000000000', goal: 'Mobile dev', level: 'beginner' })).phases
-    ).toHaveLength(5);
+  it('fails cleanly on invalid JSON', async () => {
+    llm.create.mockResolvedValue(reply('{"title": "only a title"}'));
+    await expect(
+      generateRoadmap({ userId: nobody, goal: 'fullstack dev', level: 'beginner', language: 'en' })
+    ).rejects.toMatchObject({ status: 502 });
   });
 });
 
@@ -140,11 +116,9 @@ describe('progressOf', () => {
   });
 });
 
-// The generate endpoint keeps a 6/min per-IP limiter, also under test; this block
-// stays inside that budget and its last test asserts the limiter.
 describe('roadmap API', () => {
   async function seeded(userId: string) {
-    const rm = await generateRoadmap({ userId, goal: 'Full stack developer', level: 'beginner' });
+    const rm = await generateRoadmap({ userId, goal: 'Full stack developer', level: 'beginner', language: 'en' });
     return RoadmapModel.create({
       userId,
       goal: 'Full stack developer',
@@ -161,7 +135,7 @@ describe('roadmap API', () => {
       .set(h.auth(token))
       .send({ goal: 'Full stack developer in Algiers' });
     expect(res.status).toBe(201);
-    expect(res.body.data).toMatchObject({ userId: id, level: 'beginner', progress: { stepsTotal: 15, stepsDone: 0 } });
+    expect(res.body.data).toMatchObject({ userId: id, level: 'beginner', progress: { stepsTotal: 6, stepsDone: 0 } });
     expect(await RoadmapModel.countDocuments({ userId: id })).toBe(1);
   });
 
@@ -184,10 +158,10 @@ describe('roadmap API', () => {
     const list = await request(h.app).get('/api/v1/roadmap').set(h.auth(me.token));
     expect(list.body.data).toHaveLength(1);
     expect(list.body.data[0].phases).toBeUndefined();
-    expect(list.body.data[0].progress).toEqual({ stepsTotal: 15, stepsDone: 0 });
+    expect(list.body.data[0].progress).toEqual({ stepsTotal: 6, stepsDone: 0 });
 
     const one = await request(h.app).get(`/api/v1/roadmap/${mine.id}`).set(h.auth(me.token));
-    expect(one.body.data.phases).toHaveLength(5);
+    expect(one.body.data.phases).toHaveLength(3);
     expect((await request(h.app).get(`/api/v1/roadmap/${mine.id}`).set(h.auth(other.token))).status).toBe(404);
   });
 
@@ -199,14 +173,14 @@ describe('roadmap API', () => {
 
     const done = await request(h.app).patch(url(p.steps[0].id)).set(h.auth(token)).send({ done: true });
     expect(done.status).toBe(200);
-    expect(done.body.data.progress).toEqual({ stepsTotal: 15, stepsDone: 1 });
+    expect(done.body.data.progress).toEqual({ stepsTotal: 6, stepsDone: 1 });
     expect(done.body.data.step).toMatchObject({ done: true, doneAt: expect.any(String) });
 
     await request(h.app).patch(url(p.steps[1].id)).set(h.auth(token)).send({ done: true });
     const undo = await request(h.app).patch(url(p.steps[0].id)).set(h.auth(token)).send({ done: false });
     expect(undo.body.data.progress.stepsDone).toBe(1);
     expect(undo.body.data.step.doneAt).toBeUndefined();
-    expect((await RoadmapModel.findById(rm.id).lean())?.progress).toEqual({ stepsTotal: 15, stepsDone: 1 });
+    expect((await RoadmapModel.findById(rm.id).lean())?.progress).toEqual({ stepsTotal: 6, stepsDone: 1 });
 
     expect((await request(h.app).patch(url('missing')).set(h.auth(token)).send({ done: true })).status).toBe(404);
     const badPhase = `/api/v1/roadmap/${rm.id}/phases/nope/steps/${p.steps[0].id}`;

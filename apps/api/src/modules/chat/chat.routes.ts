@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
+import { webUrl } from '../../utils/webUrl';
 import { RoomModel, MessageModel, type Room } from './chat.model';
 import { UserModel } from '../auth/auth.model';
 import { authRequired } from '../../middleware/auth';
@@ -78,7 +79,7 @@ chatRouter.post(
 const GroupDto = z.object({
   name: z.string().min(2).max(60),
   memberIds: MemberIdsDto.min(1).max(40),
-  avatar: z.string().url().optional()
+  avatar: webUrl.optional()
 });
 
 chatRouter.post(
@@ -192,7 +193,7 @@ const SendDto = z
     attachments: z
       .array(
         z.object({
-          url: z.string().url(),
+          url: webUrl,
           type: z.enum(['image', 'video', 'file']),
           name: z.string().optional(),
           size: z.number().optional(),

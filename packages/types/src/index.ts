@@ -1,6 +1,6 @@
 export type Role = 'student' | 'recruiter' | 'company' | 'university' | 'admin' | 'moderator';
 
-export type CvTemplate = 'minimal' | 'editorial' | 'brutalist' | 'mono';
+export type CvTemplate = 'minimal' | 'editorial' | 'brutalist' | 'mono' | 'ats';
 export type CvSectionType =
   | 'personal'
   | 'summary'
@@ -88,6 +88,7 @@ export interface Job {
   type: JobType;
   experienceLevel: ExperienceLevel;
   remote: boolean;
+  hybrid?: boolean;
   location?: string;
   region?: string;
   /** Code read from the location; null for remote roles. */
@@ -98,7 +99,9 @@ export interface Job {
   salaryMax?: number;
   currency?: string;
   skills: string[];
+  responsibilities?: string[];
   benefits?: string[];
+  expiresAt?: string | null;
   applyUrl?: string;
   status: 'open' | 'closed' | 'draft';
   applicantsCount?: number;
@@ -121,12 +124,17 @@ export interface Application {
   applicant?: Pick<User, 'handle' | 'name' | 'avatar' | 'headline' | 'location' | 'skills'>;
 }
 
+export type PostTopic = 'career' | 'technology' | 'education' | 'entrepreneurship';
+
 export interface Post {
   id: string;
   author: Pick<User, 'id' | 'handle' | 'name' | 'avatar' | 'headline' | 'role'>;
   content: string;
   media?: { url: string; type: 'image' | 'video'; width?: number; height?: number }[];
   tags?: string[];
+  topic?: PostTopic;
+  /** Why "For you" shows this post. */
+  reason?: 'following' | 'skills' | 'discussed' | 'recent';
   visibility: 'public' | 'connections' | 'community';
   stats: { likes: number; comments: number; reposts: number; bookmarks: number; views: number };
   repostOf?: Post;
@@ -166,6 +174,9 @@ export interface Profile {
     end?: string;
     description?: string;
   }>;
+  languages?: Array<{ name: string; level: 'basic' | 'intermediate' | 'fluent' | 'native' }>;
+  certifications?: Array<{ name: string; issuer?: string; year?: number; url?: string }>;
+  visibility?: 'public' | 'members';
   portfolio?: Array<{ title: string; url?: string; image?: string; description?: string }>;
   socials?: { twitter?: string; github?: string; linkedin?: string; website?: string; dribbble?: string };
   openToWork?: boolean;
@@ -190,6 +201,17 @@ export interface ChatRoom {
   unread?: number;
 }
 
+export type CommunityCategory =
+  | 'computer-science'
+  | 'business'
+  | 'marketing'
+  | 'engineering'
+  | 'languages'
+  | 'entrepreneurship'
+  | 'universities'
+  | 'freelancing'
+  | 'design';
+
 export interface Community {
   _id: string;
   slug: string;
@@ -203,6 +225,9 @@ export interface Community {
   membersCount: number;
   visibility: 'public' | 'private';
   channels: Channel[];
+  category?: CommunityCategory;
+  /** Only in the public list: whether the reader is already a member. */
+  joined?: boolean;
   tags?: string[];
   viewer?: { role?: CommunityRole; banned: boolean; mutedUntil?: string };
 }

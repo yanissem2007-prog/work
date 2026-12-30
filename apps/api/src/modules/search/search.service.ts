@@ -203,7 +203,7 @@ async function searchPosts(q: string, re: RegExp): Promise<SearchHit[]> {
     id: String(p._id),
     title: (p.content ?? '').slice(0, 120),
     subtitle: `${p.stats?.likes ?? 0} likes · ${p.stats?.comments ?? 0} comments`,
-    href: `/feed#post-${p._id}`,
+    href: `/p/${p._id}`,
     score: LIMIT_PER_TYPE - i
   }));
 }

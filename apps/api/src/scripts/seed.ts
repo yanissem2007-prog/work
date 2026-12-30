@@ -194,18 +194,21 @@ const COMMUNITIES = [
     slug: 'frontend-dz',
     name: 'Frontend DZ',
     description: 'React, CSS et interfaces — la communauté frontend algérienne.',
+    category: 'computer-science',
     tags: ['React', 'CSS']
   },
   {
     slug: 'algeria-tech',
     name: 'Algeria Tech',
     description: 'Développeurs et fondateurs qui construisent en Algérie.',
+    category: 'entrepreneurship',
     tags: ['Startup']
   },
   {
     slug: 'design-dz',
     name: 'Design DZ',
     description: 'Design produit, systèmes et artisanat.',
+    category: 'design',
     tags: ['Figma', 'Design']
   }
 ];
@@ -304,14 +307,6 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
       content: POSTS[i],
       visibility: 'public',
       tags: ['career', 'tech'],
-      stats: {
-        likes: Math.floor(Math.random() * 1200),
-        comments: Math.floor(Math.random() * 140),
-        reposts: Math.floor(Math.random() * 80),
-        bookmarks: Math.floor(Math.random() * 60),
-        views: Math.floor(Math.random() * 9000)
-      },
-      trendingScore: Math.floor(Math.random() * 100),
       createdAt: new Date(Date.now() - i * 3 * 3600_000)
     });
     postCount++;

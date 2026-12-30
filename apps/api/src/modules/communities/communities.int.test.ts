@@ -17,8 +17,8 @@ async function createCommunity(token: string, slug = 'frontend-dz', extra: Recor
   return res.body.data as { _id: string; slug: string; channels: Channel[] };
 }
 
-async function join(token: string, slug = 'frontend-dz') {
-  return request(h.app).post(`${base}/${slug}/join`).set(h.auth(token));
+async function join(token: string, slug = 'frontend-dz', code?: string) {
+  return request(h.app).post(`${base}/${slug}/join`).set(h.auth(token)).send({ code });
 }
 
 async function setRole(ownerToken: string, userId: string, role: string, slug = 'frontend-dz') {
@@ -149,6 +149,45 @@ describe('join / leave', () => {
     const rejoin = await join(member.token);
     expect(rejoin.status).toBe(403);
     expect(rejoin.body.error.code).toBe('BANNED');
+  });
+});
+
+describe('invites, categories and counts', () => {
+  it('lets people into a private community only with its invite link', async () => {
+    const { owner, member } = await setup();
+    await createCommunity(owner.token, 'secret-club', { visibility: 'private' });
+    const invite = () => request(h.app).post(`${base}/secret-club/invite`);
+    expect((await invite().set(h.auth(member.token))).status).toBe(403);
+    const { code } = (await invite().set(h.auth(owner.token))).body.data;
+    expect((await invite().set(h.auth(owner.token))).body.data.code).toBe(code);
+
+    const members = () => request(h.app).get(`${base}/secret-club/members`).set(h.auth(member.token));
+    expect((await members()).status).toBe(403);
+    expect((await join(member.token, 'secret-club', 'wrong')).status).toBe(403);
+    expect((await join(member.token, 'secret-club', code)).status).toBe(201);
+    expect((await members()).body.data).toHaveLength(2);
+
+    const detail = await request(h.app).get(`${base}/secret-club`).set(h.auth(member.token));
+    expect(detail.body.data.inviteCode).toBeUndefined();
+  });
+
+  it('filters by category and says which communities the reader joined', async () => {
+    const { owner, member } = await setup();
+    await createCommunity(owner.token, 'design-dz', { category: 'design' });
+    const list = (query: object) => request(h.app).get(base).query(query).set(h.auth(member.token));
+    expect((await list({ category: 'design' })).body.data.map((c: any) => c.slug)).toEqual(['design-dz']);
+    const joined = Object.fromEntries((await list({})).body.data.map((c: any) => [c.slug, c.joined]));
+    expect(joined).toEqual({ 'frontend-dz': true, 'design-dz': false });
+  });
+
+  it('counts a banned member out once', async () => {
+    const { owner, member } = await setup();
+    const ban = () =>
+      request(h.app).post(`${base}/frontend-dz/members/${member.id}/ban`).set(h.auth(owner.token)).send({});
+    await ban();
+    await ban();
+    const detail = await request(h.app).get(`${base}/frontend-dz`).set(h.auth(owner.token));
+    expect(detail.body.data.membersCount).toBe(1);
   });
 });
 

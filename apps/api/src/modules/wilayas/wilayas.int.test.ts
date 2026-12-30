@@ -88,7 +88,8 @@ describe('job search', () => {
 
   it('hides jobs past their closing date', async () => {
     const r = await recruiter();
-    await r.post({ title: 'Trop tard', expiresAt: '2020-01-01' });
+    await r.post({ title: 'Trop tard' });
+    await JobModel.updateOne({ title: 'Trop tard' }, { $set: { expiresAt: new Date('2020-01-01') } });
     await r.post({ title: 'Encore ouvert', expiresAt: '2999-01-01' });
     expect(await titles('')).toEqual(['Encore ouvert']);
   });

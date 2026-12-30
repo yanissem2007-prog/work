@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 
 vi.hoisted(() => {
@@ -35,8 +35,11 @@ const aiPlan = {
   insights: ['Algiers startups hire on portfolios.']
 };
 
+beforeEach(() => {
+  llm.enabled = true;
+  llm.create.mockResolvedValue(reply(JSON.stringify(aiPlan)));
+});
 afterEach(() => {
-  llm.enabled = false;
   llm.create.mockReset();
 });
 
@@ -44,31 +47,32 @@ const start = (token: string, body: Record<string, unknown>) =>
   request(h.app).post('/api/v1/coach/sessions').set(h.auth(token)).send(body);
 
 describe('plan generation', () => {
-  it('uses the offline seven-step plan when no AI key is configured', async () => {
-    const plan = await generatePlan({
-      userId: 'x',
-      focus: 'career',
-      goal: 'Join Djezzy as a data analyst',
-      horizonWeeks: 12
-    });
-    expect(plan.plan).toHaveLength(7);
-    expect(plan.summary).toContain('"Join Djezzy as a data analyst"');
+  it('says the AI is missing instead of inventing a plan', async () => {
+    llm.enabled = false;
+    await expect(
+      generatePlan({
+        userId: '65f000000000000000000000',
+        focus: 'career',
+        goal: 'Join Djezzy as a data analyst',
+        horizonWeeks: 12,
+        language: 'fr'
+      })
+    ).rejects.toMatchObject({ status: 503 });
     expect(llm.create).not.toHaveBeenCalled();
   });
 
   it('feeds the user profile to the model and validates its JSON', async () => {
-    llm.enabled = true;
     const { id } = await h.user('coach1');
     await UserModel.updateOne({ _id: id }, { $set: { headline: 'Étudiante USTHB', skills: ['Python', 'SQL'] } });
-    llm.create.mockResolvedValue(reply(JSON.stringify(aiPlan)));
-
     const plan = await generatePlan({
       userId: id,
       focus: 'interview',
       goal: 'Pass the Yassir interview loop',
-      horizonWeeks: 8
+      horizonWeeks: 8,
+      language: 'fr'
     });
     expect(plan).toEqual(aiPlan);
+    expect(llm.create.mock.calls[0][0].messages[0].content).toContain('French');
     const prompt = llm.create.mock.calls[0][0].messages[1].content as string;
     expect(prompt).toContain('Interview prep');
     expect(prompt).toContain('Skills: Python, SQL');
@@ -76,28 +80,18 @@ describe('plan generation', () => {
     expect(prompt).toContain('HORIZON: 8 weeks');
   });
 
-  it('falls back to the offline plan when the model returns an invalid shape', async () => {
-    llm.enabled = true;
+  it('fails cleanly when the model keeps answering badly', async () => {
     llm.create.mockResolvedValue(reply(JSON.stringify({ summary: 'too short', plan: [], insights: [] })));
-    const plan = await generatePlan({
-      userId: '65f000000000000000000000',
-      focus: 'tech',
-      goal: 'Pick a stack',
-      horizonWeeks: 4
-    });
-    expect(plan.plan).toHaveLength(7);
-  });
-
-  it('falls back to the offline plan when the model call fails', async () => {
-    llm.enabled = true;
-    llm.create.mockRejectedValue(new Error('ECONNRESET'));
-    const plan = await generatePlan({
-      userId: '65f000000000000000000000',
-      focus: 'learning',
-      goal: 'Learn Go',
-      horizonWeeks: 4
-    });
-    expect(plan.insights).toHaveLength(3);
+    await expect(
+      generatePlan({
+        userId: '65f000000000000000000000',
+        focus: 'tech',
+        goal: 'Pick a stack',
+        horizonWeeks: 4,
+        language: 'en'
+      })
+    ).rejects.toMatchObject({ status: 502 });
+    expect(llm.create).toHaveBeenCalledTimes(2);
   });
 
   it('assigns unique ids and due dates week by week', () => {
@@ -112,40 +106,16 @@ describe('plan generation', () => {
 });
 
 describe('check-in insight', () => {
-  const goal = 'Land a frontend role in Oran';
-
-  it('targets the blocker first when offline', async () => {
+  it('returns the model answer about what the person wrote', async () => {
+    llm.create.mockResolvedValue(reply(JSON.stringify({ insight: '  Send two applications today.  ' })));
     const msg = await generateCheckInInsight({
-      goal,
+      goal: 'Land a frontend role in Oran',
       focus: 'career',
-      recent: { mood: 'stuck', block: 'CV rejected' }
+      recent: { mood: 'okay', win: 'Finished portfolio' },
+      language: 'en'
     });
-    expect(msg).toContain('"CV rejected"');
-  });
-
-  it('celebrates a great week and nudges otherwise', async () => {
-    expect(await generateCheckInInsight({ goal, focus: 'career', recent: { mood: 'great' } })).toMatch(/momentum/);
-    expect(await generateCheckInInsight({ goal, focus: 'career', recent: { mood: 'okay' } })).toMatch(/under an hour/);
-  });
-
-  it('returns the trimmed model answer when AI is on', async () => {
-    llm.enabled = true;
-    llm.create.mockResolvedValue(reply('  Send two applications to Ooredoo today. You are close!  '));
-    const msg = await generateCheckInInsight({
-      goal,
-      focus: 'career',
-      recent: { mood: 'okay', win: 'Finished portfolio' }
-    });
-    expect(msg).toBe('Send two applications to Ooredoo today. You are close!');
+    expect(msg).toBe('Send two applications today.');
     expect(llm.create.mock.calls[0][0].messages[1].content).toContain('Win this week: Finished portfolio');
-  });
-
-  it('uses the default insight when the model returns nothing or fails', async () => {
-    llm.enabled = true;
-    llm.create.mockResolvedValueOnce(reply(undefined));
-    expect(await generateCheckInInsight({ goal, focus: 'career', recent: {} })).toMatch(/under an hour/);
-    llm.create.mockRejectedValueOnce(new Error('429'));
-    expect(await generateCheckInInsight({ goal, focus: 'career', recent: { block: 'time' } })).toContain('"time"');
   });
 });
 
@@ -155,11 +125,18 @@ describe('coach sessions API', () => {
     const res = await start(token, { focus: 'career', goal: 'Become a PM at Sonelgaz Digital' });
     expect(res.status).toBe(201);
     expect(res.body.data).toMatchObject({ userId: id, focus: 'career', horizonWeeks: 12, status: 'active' });
-    expect(res.body.data.plan).toHaveLength(7);
+    expect(res.body.data.plan).toHaveLength(3);
     expect(res.body.data.plan[0]).toEqual(
       expect.objectContaining({ id: expect.any(String), due: expect.any(String), done: false })
     );
-    expect(res.body.data.insights).toHaveLength(3);
+    expect(res.body.data.insights).toEqual(aiPlan.insights);
+  });
+
+  it('answers 503 and stores nothing without an AI key', async () => {
+    llm.enabled = false;
+    const { token, id } = await h.user('sess0');
+    expect((await start(token, { focus: 'career', goal: 'Become a PM at Sonelgaz' })).status).toBe(503);
+    expect(await CoachSessionModel.countDocuments({ userId: id })).toBe(0);
   });
 
   it('validates the focus, goal length and horizon', async () => {
@@ -213,12 +190,15 @@ describe('coach sessions API', () => {
     const s = await start(token, { focus: 'interview', goal: 'Pass the Ooredoo interview' });
     const url = `/api/v1/coach/sessions/${s.body.data._id}/check-in`;
 
+    llm.create.mockResolvedValue(reply(JSON.stringify({ insight: 'Draw one system design today.' })));
     const first = await request(h.app).post(url).set(h.auth(token)).send({ mood: 'stuck', block: 'system design' });
     expect(first.status).toBe(201);
-    expect(first.body.data).toEqual({ insight: expect.stringContaining('system design'), count: 1 });
+    expect(first.body.data).toEqual({ insight: 'Draw one system design today.', count: 1 });
 
+    // The note survives an AI outage.
+    llm.enabled = false;
     const second = await request(h.app).post(url).set(h.auth(token)).send({ mood: 'great', win: 'Mock passed' });
-    expect(second.body.data.count).toBe(2);
+    expect(second.body.data).toEqual({ count: 2 });
 
     expect((await request(h.app).post(url).set(h.auth(token)).send({ mood: 'angry' })).status).toBe(400);
     const missing = '/api/v1/coach/sessions/65f000000000000000000000/check-in';

@@ -143,7 +143,10 @@ socialRouter.get(
     const friends = await UserModel.find({ _id: { $in: otherIds } })
       .select('handle name avatar headline')
       .lean();
-    return ok(res, friends);
+    return ok(
+      res,
+      friends.map((f) => ({ ...f, id: String(f._id) }))
+    );
   })
 );
 

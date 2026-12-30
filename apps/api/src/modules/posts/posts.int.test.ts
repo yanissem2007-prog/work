@@ -89,16 +89,17 @@ describe('feeds', () => {
   it('paginates the home feed with a cursor and hides non-public posts', async () => {
     const amine = await h.user('a');
     for (const c of ['un', 'deux', 'trois']) await post(amine.token, c);
+    const reader = await h.user('r');
     await post(amine.token, 'privé', { visibility: 'connections' });
 
-    const p1 = await request(h.app).get(`${base}/feed?limit=2`).set(h.auth(amine.token));
+    const p1 = await request(h.app).get(`${base}/feed?limit=2`).set(h.auth(reader.token));
     expect(p1.status).toBe(200);
     expect(p1.body.data.map((p: { content: string }) => p.content)).toEqual(['trois', 'deux']);
     expect(p1.body.meta.cursor).toBeTruthy();
 
     const p2 = await request(h.app)
       .get(`${base}/feed?limit=2&cursor=${encodeURIComponent(p1.body.meta.cursor)}`)
-      .set(h.auth(amine.token));
+      .set(h.auth(reader.token));
     expect(p2.body.data.map((p: { content: string }) => p.content)).toEqual(['un']);
     expect(p2.body.meta.cursor).toBeUndefined();
   });

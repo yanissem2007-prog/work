@@ -1,11 +1,16 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import crypto from 'crypto';
-import { CvModel, TEMPLATES, SECTION_TYPES } from './cv.model';
+import { CvModel, TEMPLATES, SECTION_TYPES, type SectionType } from './cv.model';
+import { UserModel } from '../auth/auth.model';
+import { ProfileModel } from '../users/profile.model';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
 import { HttpError } from '../../middleware/error';
+import { limitPerMinute } from '../../middleware/rateLimit';
+import { LanguageDto } from '../ai/services/generate';
+import { CV_HELP, cvHelp } from '../ai/studio.service';
 import { awardXp } from '../gamification/xp.service';
 
 export const cvRouter = Router();
@@ -19,52 +24,91 @@ const SectionDto = z.object({
   content: z.string().optional()
 });
 
+/** A plain CSS colour: no url(), which would make every reader's browser call it. */
+const Accent = z
+  .string()
+  .max(60)
+  .regex(/^[#\w\s(),.%-]+$/);
+const TitlesDto = z.record(z.enum(SECTION_TYPES), z.string().trim().min(1).max(60)).optional();
+
 const CreateDto = z.object({
   title: z.string().min(1).max(120).optional(),
   template: z.enum(TEMPLATES).optional(),
-  accent: z.string().optional()
+  accent: Accent.optional(),
+  /** Section headings in the member's language. */
+  titles: TitlesDto
 });
 
 const UpdateDto = z.object({
   title: z.string().min(1).max(120).optional(),
   template: z.enum(TEMPLATES).optional(),
-  accent: z.string().optional(),
+  accent: Accent.optional(),
   sections: z.array(SectionDto).optional()
 });
 
-function defaultSections(name?: string) {
+type Titles = z.infer<typeof TitlesDto>;
+
+/** First draft of a CV, filled with what the member already wrote in their profile. */
+async function firstSections(userId: string, titles: Titles) {
+  const [user, profile] = await Promise.all([
+    UserModel.findById(userId).select('name email headline bio location skills').lean(),
+    ProfileModel.findOne({ userId }).lean()
+  ]);
+  const month = (d?: Date | null) => d?.toISOString().slice(0, 7) ?? '';
+  const section = (type: SectionType, body: { items?: object[]; content?: string }) => ({
+    id: crypto.randomUUID(),
+    type,
+    title: titles?.[type] ?? type[0].toUpperCase() + type.slice(1),
+    visible: true,
+    items: [],
+    ...body
+  });
+  const experience = (profile?.experience ?? []).map((e) => ({
+    company: e.company ?? '',
+    role: e.role ?? '',
+    start: month(e.start),
+    end: month(e.end),
+    current: !!e.current,
+    location: e.location ?? '',
+    description: e.description ?? ''
+  }));
+  const education = (profile?.education ?? []).map((e) => ({
+    school: e.school ?? '',
+    degree: e.degree ?? '',
+    field: e.field ?? '',
+    start: month(e.start),
+    end: month(e.end)
+  }));
+  const emptyJob = { company: '', role: '', start: '', end: '', current: false, location: '', description: '' };
+  const emptySchool = { school: '', degree: '', field: '', start: '', end: '' };
+  const { name, headline, email, location, bio } = user ?? {};
+
   return [
-    {
-      id: crypto.randomUUID(),
-      type: 'personal',
-      title: 'Personal',
-      visible: true,
-      items: [{ name: name ?? '', headline: '', email: '', phone: '', location: '', website: '' }]
-    },
-    {
-      id: crypto.randomUUID(),
-      type: 'summary',
-      title: 'Summary',
-      visible: true,
-      content: 'Write a punchy two-sentence summary…'
-    },
-    {
-      id: crypto.randomUUID(),
-      type: 'experience',
-      title: 'Experience',
-      visible: true,
-      items: [{ company: '', role: '', start: '', end: '', current: false, location: '', description: '' }]
-    },
-    {
-      id: crypto.randomUUID(),
-      type: 'education',
-      title: 'Education',
-      visible: true,
-      items: [{ school: '', degree: '', field: '', start: '', end: '' }]
-    },
-    { id: crypto.randomUUID(), type: 'skills', title: 'Skills', visible: true, items: [] },
-    { id: crypto.randomUUID(), type: 'projects', title: 'Projects', visible: true, items: [] },
-    { id: crypto.randomUUID(), type: 'links', title: 'Links', visible: true, items: [] }
+    section('personal', {
+      items: [
+        {
+          name: name ?? '',
+          headline: headline ?? '',
+          email: email ?? '',
+          phone: '',
+          location: location ?? '',
+          website: ''
+        }
+      ]
+    }),
+    section('summary', { content: bio ?? '' }),
+    section('experience', { items: experience.length ? experience : [emptyJob] }),
+    section('education', { items: education.length ? education : [emptySchool] }),
+    section('skills', { items: (user?.skills ?? []).map((skill) => ({ name: skill })) }),
+    section('projects', {
+      items: (profile?.portfolio ?? []).map((p) => ({
+        title: p.title ?? '',
+        url: p.url ?? '',
+        description: p.description ?? ''
+      }))
+    }),
+    section('languages', { items: (profile?.languages ?? []).map((l) => ({ name: l.name, level: l.level })) }),
+    section('links', { items: [] })
   ];
 }
 
@@ -97,7 +141,7 @@ cvRouter.post(
       title: data.title ?? 'Untitled CV',
       template: data.template ?? 'minimal',
       accent: data.accent,
-      sections: defaultSections()
+      sections: await firstSections(req.user!.sub, data.titles)
     });
     void awardXp(req.user!.sub, 'cv.create');
     return created(res, cv);
@@ -149,63 +193,49 @@ cvRouter.post(
   '/:id/publish',
   authRequired,
   asyncHandler(async (req, res) => {
-    const slug = crypto.randomBytes(6).toString('hex');
+    const cv = await CvModel.findOne({ _id: req.params.id, userId: req.user!.sub });
+    if (!cv) throw new HttpError(404, 'NOT_FOUND', 'CV');
+    // Keep the first link: recruiters may already have it.
+    cv.publicSlug ??= crypto.randomBytes(6).toString('hex');
+    await cv.save();
+    return ok(res, { publicSlug: cv.publicSlug });
+  })
+);
+
+cvRouter.delete(
+  '/:id/publish',
+  authRequired,
+  asyncHandler(async (req, res) => {
     const cv = await CvModel.findOneAndUpdate(
       { _id: req.params.id, userId: req.user!.sub },
-      { $set: { publicSlug: slug } },
-      { new: true }
-    ).lean();
+      { $unset: { publicSlug: 1 } }
+    );
     if (!cv) throw new HttpError(404, 'NOT_FOUND', 'CV');
-    return ok(res, { publicSlug: slug });
+    return ok(res, { ok: true });
   })
 );
 
 cvRouter.get(
   '/public/:slug',
   asyncHandler(async (req, res) => {
-    const cv = await CvModel.findOne({ publicSlug: req.params.slug }).lean();
+    const cv = await CvModel.findOne({ publicSlug: req.params.slug }).select('title template accent sections').lean();
     if (!cv) throw new HttpError(404, 'NOT_FOUND', 'CV');
     return ok(res, cv);
   })
 );
 
 const AiDto = z.object({
-  kind: z.enum(['summary', 'experience-bullet', 'skills-suggest', 'rewrite']),
-  context: z.record(z.unknown()).optional()
+  kind: z.enum(CV_HELP),
+  context: z.record(z.unknown()).default({}),
+  language: LanguageDto
 });
 
 cvRouter.post(
   '/ai/suggest',
   authRequired,
+  limitPerMinute(10),
   asyncHandler(async (req, res) => {
-    const { kind, context } = AiDto.parse(req.body);
-    const result = ((): string => {
-      switch (kind) {
-        case 'summary': {
-          const name = (context?.name as string) || 'Professional';
-          const role = (context?.headline as string) || 'engineer';
-          return (
-            `${name} — a ${role} who turns ambiguous problems into shipped products. ` +
-            `Five years building consumer-grade experiences with measurable revenue and retention impact.`
-          );
-        }
-        case 'experience-bullet': {
-          const role = (context?.role as string) || 'engineer';
-          return [
-            `Led a 4-person ${role} team that shipped the redesigned checkout (+38% conversion, +$2.4M ARR).`,
-            `Cut p95 latency 62% by re-architecting the data layer; saved 8 engineering days per quarter.`,
-            `Mentored 6 juniors; 4 promoted within 18 months.`
-          ].join('\n');
-        }
-        case 'skills-suggest':
-          return ['TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL', 'AWS', 'Design Systems'].join(', ');
-        case 'rewrite':
-          return (
-            ((context?.text as string) ?? '').trim().replace(/^\w/, (c) => c.toUpperCase()) +
-            ' — rewritten with stronger verbs and measurable outcomes.'
-          );
-      }
-    })();
-    return ok(res, { suggestion: result });
+    const { kind, context, language } = AiDto.parse(req.body);
+    return ok(res, { suggestion: await cvHelp(kind, context, language) });
   })
 );

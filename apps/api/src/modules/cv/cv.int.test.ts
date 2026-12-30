@@ -30,6 +30,7 @@ describe('CV CRUD', () => {
       'education',
       'skills',
       'projects',
+      'languages',
       'links'
     ]);
     const plain = await newCv(sara.token);
@@ -128,22 +129,11 @@ describe('POST /api/v1/cv/ai/suggest', () => {
   const suggest = (token: string, body: object) =>
     request(h.app).post('/api/v1/cv/ai/suggest').set(h.auth(token)).send(body);
 
-  it('returns a suggestion for each kind', async () => {
+  it('says the AI is unavailable rather than returning sample text', async () => {
     const u = await h.user('ai1');
-    const summary = await suggest(u.token, { kind: 'summary', context: { name: 'Amine', headline: 'data engineer' } });
-    expect(summary.body.data.suggestion).toMatch(/^Amine — a data engineer/);
-    const fallback = await suggest(u.token, { kind: 'summary' });
-    expect(fallback.body.data.suggestion).toMatch(/^Professional — a engineer/);
-
-    const bullets = await suggest(u.token, { kind: 'experience-bullet', context: { role: 'mobile' } });
-    expect(bullets.body.data.suggestion.split('\n')).toHaveLength(3);
-    expect((await suggest(u.token, { kind: 'experience-bullet' })).body.data.suggestion).toContain('engineer team');
-
-    expect((await suggest(u.token, { kind: 'skills-suggest' })).body.data.suggestion).toContain('TypeScript');
-
-    const rewrite = await suggest(u.token, { kind: 'rewrite', context: { text: '  managed the oran team' } });
-    expect(rewrite.body.data.suggestion).toMatch(/^Managed the oran team — rewritten/);
-    expect((await suggest(u.token, { kind: 'rewrite' })).status).toBe(200);
+    const res = await suggest(u.token, { kind: 'summary', context: { name: 'Amine' } });
+    expect(res.status).toBe(503);
+    expect(res.body.error.code).toBe('AI_UNAVAILABLE');
   });
 
   it('rejects an unknown kind', async () => {

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { webUrl } from '../../utils/webUrl';
 import { CompanyModel, CompanyFollowModel, COMPANY_SIZES } from './company.model';
 import { JobModel } from './jobs.model';
 import { authRequired } from '../../middleware/auth';
@@ -21,9 +22,9 @@ const CreateDto = z.object({
     .regex(/^[a-z0-9-]+$/),
   name: z.string().min(2).max(80),
   description: z.string().max(2000).optional(),
-  logo: z.string().url().optional(),
-  banner: z.string().url().optional(),
-  website: z.string().url().optional(),
+  logo: webUrl.optional(),
+  banner: webUrl.optional(),
+  website: webUrl.optional(),
   industry: z.string().optional(),
   size: z.enum(COMPANY_SIZES).optional(),
   location: z.string().optional(),

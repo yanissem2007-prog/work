@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { webUrl } from '../../utils/webUrl';
 import mongoose, { type SortOrder } from 'mongoose';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -98,8 +99,8 @@ const CreateGigDto = z.object({
   description: z.string().min(40).max(8000),
   tags: z.array(z.string()).max(10).optional(),
   skills: z.array(z.string()).max(15).optional(),
-  cover: z.string().url().optional(),
-  gallery: z.array(z.string().url()).max(8).optional(),
+  cover: webUrl.optional(),
+  gallery: z.array(webUrl).max(8).optional(),
   packages: z.array(PackageDto).min(1).max(3)
 });
 
@@ -263,7 +264,7 @@ freelanceRouter.post(
     if (!['in_progress', 'delivered'].includes(order.status)) {
       throw new HttpError(400, 'NOT_ACTIVE', 'Only active orders can be delivered');
     }
-    const deliverable = z.object({ url: z.string().url(), name: z.string().optional() }).parse(req.body);
+    const deliverable = z.object({ url: webUrl, name: z.string().optional() }).parse(req.body);
     order.deliverables.push({ ...deliverable, deliveredAt: new Date() });
     order.status = 'delivered';
     await order.save();

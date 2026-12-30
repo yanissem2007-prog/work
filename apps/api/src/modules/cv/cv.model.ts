@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose';
 
-export const TEMPLATES = ['minimal', 'editorial', 'brutalist', 'mono'] as const;
+export const TEMPLATES = ['minimal', 'editorial', 'brutalist', 'mono', 'ats'] as const;
 export type Template = (typeof TEMPLATES)[number];
 
 export const SECTION_TYPES = [
@@ -33,7 +33,7 @@ const CvSchema = new Schema(
     userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     title: { type: String, default: 'Untitled CV' },
     template: { type: String, enum: TEMPLATES, default: 'minimal' },
-    accent: { type: String, default: 'oklch(62% 0.22 264)' },
+    accent: { type: String, default: '#5b3df5' },
     sections: { type: [SectionSchema], default: [] },
     publicSlug: { type: String, unique: true, sparse: true },
     pdfUrl: String,

@@ -1,5 +1,8 @@
 import { Schema, model, type InferSchemaType, type Types } from 'mongoose';
 
+export const POST_TOPICS = ['career', 'technology', 'education', 'entrepreneurship'] as const;
+export type PostTopic = (typeof POST_TOPICS)[number];
+
 const PostSchema = new Schema(
   {
     authorId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -13,6 +16,7 @@ const PostSchema = new Schema(
     },
     media: [{ url: String, type: { type: String, enum: ['image', 'video'] }, width: Number, height: Number }],
     tags: [String],
+    topic: { type: String, enum: POST_TOPICS },
     mentions: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     visibility: { type: String, enum: ['public', 'connections', 'community'], default: 'public', index: true },
     communityId: { type: Schema.Types.ObjectId, ref: 'Community' },
@@ -38,6 +42,7 @@ const PostSchema = new Schema(
 
 PostSchema.index({ createdAt: -1 });
 PostSchema.index({ authorId: 1, createdAt: -1 });
+PostSchema.index({ topic: 1, createdAt: -1 });
 PostSchema.index({ content: 'text', tags: 'text' });
 
 export type Post = InferSchemaType<typeof PostSchema> & { _id: Types.ObjectId };

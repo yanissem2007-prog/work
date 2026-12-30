@@ -1,9 +1,11 @@
 import { Router } from 'express';
+import { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
+import { webUrl } from '../../utils/webUrl';
 import { UserModel } from '../auth/auth.model';
-import { ProfileModel } from './profile.model';
+import { LANGUAGE_LEVELS, ProfileModel } from './profile.model';
 import { FollowModel } from '../posts/interactions.model';
-import { authRequired } from '../../middleware/auth';
+import { authOptional, authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok } from '../../utils/response';
 import { HttpError } from '../../middleware/error';
@@ -34,10 +36,20 @@ userRouter.get(
 
 userRouter.get(
   '/:handle',
+  authOptional,
   asyncHandler(async (req, res) => {
-    const user = await UserModel.findOne({ handle: req.params.handle }).select(PUBLIC_FIELDS).lean();
+    // Notifications link by id: handles can change.
+    const key = req.params.handle;
+    const user = await UserModel.findOne(
+      isValidObjectId(key) ? { $or: [{ handle: key }, { _id: key }] } : { handle: key }
+    )
+      .select(PUBLIC_FIELDS)
+      .lean();
     if (!user) throw new HttpError(404, 'NOT_FOUND', 'User');
     const profile = await ProfileModel.findOne({ userId: user._id }).lean();
+    if (profile?.visibility === 'members' && !req.user) {
+      throw new HttpError(401, 'MEMBERS_ONLY', 'Sign in to see this profile');
+    }
     const [followers, following] = await Promise.all([
       FollowModel.countDocuments({ followingId: user._id }),
       FollowModel.countDocuments({ followerId: user._id })
@@ -66,6 +78,9 @@ userRouter.patch(
     return ok(res, updated);
   })
 );
+
+/** An empty box removes the link. */
+const socialUrl = webUrl.or(z.literal('')).optional();
 
 const UpdateProfileDto = z.object({
   cover: z.string().max(500).optional(), // absolute URL or relative /uploads path
@@ -99,21 +114,37 @@ const UpdateProfileDto = z.object({
     .array(
       z.object({
         title: z.string(),
-        url: z.string().url().optional(),
-        image: z.string().url().optional(),
+        url: webUrl.optional(),
+        image: webUrl.optional(),
         description: z.string().optional()
       })
     )
     .optional(),
   socials: z
     .object({
-      twitter: z.string().optional(),
-      github: z.string().optional(),
-      linkedin: z.string().optional(),
-      website: z.string().optional(),
-      dribbble: z.string().optional()
+      twitter: socialUrl,
+      github: socialUrl,
+      linkedin: socialUrl,
+      website: socialUrl,
+      dribbble: socialUrl
     })
     .optional(),
+  languages: z
+    .array(z.object({ name: z.string().trim().min(1).max(40), level: z.enum(LANGUAGE_LEVELS) }))
+    .max(12)
+    .optional(),
+  certifications: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(120),
+        issuer: z.string().trim().max(120).optional(),
+        year: z.number().int().min(1950).max(2100).optional(),
+        url: webUrl.optional()
+      })
+    )
+    .max(20)
+    .optional(),
+  visibility: z.enum(['public', 'members']).optional(),
   openToWork: z.boolean().optional(),
   hiring: z.boolean().optional()
 });

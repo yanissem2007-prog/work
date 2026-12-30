@@ -14,6 +14,8 @@ const JobSchema = new Schema(
     type: { type: String, enum: JOB_TYPES, default: 'full-time', index: true },
     experienceLevel: { type: String, enum: EXPERIENCE_LEVELS, default: 'mid', index: true },
     remote: { type: Boolean, default: false, index: true },
+    /** Some days on site. A job is on site, hybrid or remote, never two of them. */
+    hybrid: { type: Boolean, default: false },
     location: String,
     // Derived by the save hook: wilaya code read from `location`, and the folded
     // text that search runs on.
@@ -29,6 +31,7 @@ const JobSchema = new Schema(
     // Lowercased copy of `skills`, kept in sync by the hooks below. Matching
     // queries this one; `skills` keeps the recruiter's casing for display.
     skillsNorm: { type: [String], index: true, select: false },
+    responsibilities: [String],
     benefits: [String],
     applyUrl: String,
     status: { type: String, enum: ['open', 'closed', 'draft'], default: 'open', index: true },

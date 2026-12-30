@@ -8,6 +8,7 @@ import { ok } from '../../utils/response';
 import { env } from '../../config/env';
 import { streamChat } from './services/ai.service';
 import { runTool } from './tools';
+import { studioRouter } from './studio.routes';
 
 // Per-user throttle on the AI endpoints. The model calls cost money / burn the
 // free Groq quota, so one user must not be able to hammer them. Keyed by user
@@ -40,6 +41,9 @@ const ChatDto = z.object({
 });
 
 export const aiRouter = Router();
+
+// ─── AI Studio: CV review, cover letter, interview practice ───
+aiRouter.use('/studio', authRequired, aiLimit, studioRouter);
 
 /**
  * Streaming chat over Server-Sent Events.

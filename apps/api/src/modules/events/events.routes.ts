@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { webUrl } from '../../utils/webUrl';
 import mongoose from 'mongoose';
 import { authOptional, authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -111,14 +112,14 @@ const CreateDto = z.object({
   title: z.string().min(4).max(140),
   type: z.enum(EVENT_TYPES),
   description: z.string().max(12000).optional(),
-  banner: z.string().url().optional(),
+  banner: webUrl.optional(),
   accent: z.string().optional(),
   hostType: z.enum(HOST_TYPES),
   hostSlug: z.string().optional(), // community slug (or 'me' for user-hosted)
   online: z.boolean().default(true),
   location: z.string().optional(),
   timezone: z.string().optional(),
-  meetingUrl: z.string().url().optional(),
+  meetingUrl: webUrl.optional(),
   startsAt: z.string(),
   endsAt: z.string(),
   capacity: z.number().int().min(0).max(1_000_000).default(0),
@@ -131,7 +132,7 @@ const CreateDto = z.object({
         userId: z.string().optional(),
         name: z.string(),
         title: z.string().optional(),
-        avatar: z.string().url().optional()
+        avatar: webUrl.optional()
       })
     )
     .max(20)
@@ -148,7 +149,7 @@ const CreateDto = z.object({
     .max(10)
     .optional(),
   sponsors: z
-    .array(z.object({ name: z.string(), logo: z.string().url().optional(), url: z.string().url().optional() }))
+    .array(z.object({ name: z.string(), logo: webUrl.optional(), url: webUrl.optional() }))
     .max(15)
     .optional(),
   rules: z.array(z.string()).max(15).optional()

@@ -1,6 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { authRequired } from '../../middleware/auth';
+import { limitPerMinute } from '../../middleware/rateLimit';
+import { LanguageDto } from '../ai/services/generate';
+import { logger } from '../../config/logger';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
 import { HttpError } from '../../middleware/error';
@@ -9,15 +12,20 @@ import { generatePlan, generateCheckInInsight, addIds } from './coach.service';
 
 export const coachRouter = Router();
 
+/** Both writing routes call the model. */
+const aiLimit = limitPerMinute(6);
+
 const StartDto = z.object({
   focus: z.enum(COACH_FOCUS),
   goal: z.string().min(6).max(280),
-  horizonWeeks: z.number().int().min(2).max(52).default(12)
+  horizonWeeks: z.number().int().min(2).max(52).default(12),
+  language: LanguageDto
 });
 
 coachRouter.post(
   '/sessions',
   authRequired,
+  aiLimit,
   asyncHandler(async (req, res) => {
     const data = StartDto.parse(req.body);
     const plan = await generatePlan({ userId: req.user!.sub, ...data });
@@ -74,17 +82,25 @@ const CheckInDto = z.object({
   mood: z.enum(['stuck', 'okay', 'great']),
   win: z.string().max(280).optional(),
   block: z.string().max(280).optional(),
-  next: z.string().max(280).optional()
+  next: z.string().max(280).optional(),
+  language: LanguageDto
 });
 
 coachRouter.post(
   '/sessions/:id/check-in',
   authRequired,
+  aiLimit,
   asyncHandler(async (req, res) => {
-    const data = CheckInDto.parse(req.body);
+    const { language, ...data } = CheckInDto.parse(req.body);
     const s = await CoachSessionModel.findOne({ _id: req.params.id, userId: req.user!.sub });
     if (!s) throw new HttpError(404, 'NOT_FOUND', 'Session');
-    const insight = await generateCheckInInsight({ goal: s.goal, focus: s.focus, recent: data });
+    // The check-in is the user's own note: keep it even when the AI cannot comment on it.
+    const insight = await generateCheckInInsight({ goal: s.goal, focus: s.focus, recent: data, language }).catch(
+      (e: unknown) => {
+        logger.warn(e, 'check-in saved without an insight');
+        return undefined;
+      }
+    );
     s.checkIns.push({ at: new Date(), ...data, insight });
     await s.save();
     return created(res, { insight, count: s.checkIns.length });
