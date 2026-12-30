@@ -99,7 +99,7 @@ export default function NewEventPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <header>
-        <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
+        <div className="inline-flex items-center gap-1.5 text-2xs px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Calendar size={11} /> {t('hostCta')}
         </div>
         <h1 className="mt-3 font-display text-4xl tracking-tightest">{t('create.title')}</h1>

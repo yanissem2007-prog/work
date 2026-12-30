@@ -1,94 +1,57 @@
-/**
- * Locale-independent landing data.
- *
- * Company names, salary bands, match scores and links are identical in every
- * language, so they live here instead of being copy-pasted into five message
- * files. Everything the reader sees translated (job titles, city labels, copy)
- * lives in `messages/<locale>.json`, keyed by the `id` fields below.
- *
- * Salary bands are monthly gross in Algerian dinar and reflect the local
- * market — deliberately not US pay scales.
- */
-
-export const CAPABILITIES = [
-  { id: 'jobs', href: '/jobs' },
-  { id: 'feed', href: '/feed' },
-  { id: 'communities', href: '/communities' },
-  { id: 'ai', href: '/ai' }
-] as const;
-
-export type CapabilityId = (typeof CAPABILITIES)[number]['id'];
+import type { WilayaCode } from '@/lib/wilayas';
 
 /**
- * Official wilaya numbers. Every Algerian reads these fluently — they are on
- * licence plates, ID cards and postal addresses — so they carry real meaning
- * here instead of the decorative 01/02/03 counters they replace.
+ * Locale-independent landing data. Everything readers see translated lives in
+ * `messages/<locale>.json`, keyed by the `id` fields below.
+ *
+ * The jobs are examples and are labelled as such on the page. Salaries are
+ * monthly gross in dinars.
  */
-export const WILAYAS: Record<string, string> = {
-  '05': 'Batna',
-  '06': 'Béjaïa',
-  '08': 'Béchar',
-  '09': 'Blida',
-  '11': 'Tamanrasset',
-  '13': 'Tlemcen',
-  '16': 'Alger',
-  '19': 'Sétif',
-  '23': 'Annaba',
-  '25': 'Constantine',
-  '30': 'Ouargla',
-  '31': 'Oran'
-};
-
-export interface JobRow {
-  id: string;
+export interface SampleJob {
+  id: 'fullstack' | 'data' | 'design' | 'devops' | 'mobile';
   company: string;
-  /** Official wilaya code — `null` for fully remote roles. */
-  wilaya: string | null;
-  /** Monthly gross range in DZD. The unit itself is translated. */
+  /** null for remote roles, which show up in every wilaya. */
+  wilaya: WilayaCode | null;
   salary: string;
-  match: number;
-  remote: boolean;
 }
 
-export const JOBS: JobRow[] = [
-  { id: 'fullstack', company: 'Yassir', wilaya: '16', salary: '130 000 – 190 000', match: 96, remote: false },
-  { id: 'data', company: 'Djezzy', wilaya: '16', salary: '120 000 – 170 000', match: 94, remote: false },
-  { id: 'design', company: 'Temtem One', wilaya: null, salary: '90 000 – 140 000', match: 92, remote: true },
-  { id: 'devops', company: 'Sonatrach', wilaya: '30', salary: '180 000 – 260 000', match: 89, remote: false },
-  { id: 'mobile', company: 'Ooredoo Algérie', wilaya: '31', salary: '110 000 – 160 000', match: 87, remote: false }
+export const SAMPLE_JOBS: SampleJob[] = [
+  { id: 'fullstack', company: 'Yassir', wilaya: '16', salary: '130 000 – 190 000' },
+  { id: 'data', company: 'Djezzy', wilaya: '16', salary: '120 000 – 170 000' },
+  { id: 'devops', company: 'Sonatrach', wilaya: '30', salary: '180 000 – 260 000' },
+  { id: 'mobile', company: 'Ooredoo Algérie', wilaya: '31', salary: '110 000 – 160 000' },
+  { id: 'design', company: 'Temtem One', wilaya: null, salary: '90 000 – 140 000' }
 ];
 
-/** The job card floating in the hero mock-up. */
-export const HERO_JOB = { company: 'Yassir', wilaya: '16', salary: '130 000 – 190 000', match: 96 };
+export const DEFAULT_WILAYA: WilayaCode = '16';
 
-/** Employers listed on the landing page — real companies hiring in Algeria. */
-export const COMPANIES = [
-  'Yassir',
-  'Djezzy',
-  'Sonatrach',
-  'Ooredoo Algérie',
-  'Cevital',
-  'Condor Electronics',
-  'Algérie Télécom',
-  'Mobilis',
-  'Ouedkniss',
-  'Chargily',
-  'Air Algérie',
-  'Sonelgaz',
-  'Biopharm',
-  'Temtem One'
-];
+/** Roles based in the wilaya first, then the remote ones. */
+export function jobsIn(code: WilayaCode): SampleJob[] {
+  return [...SAMPLE_JOBS.filter((j) => j.wilaya === code), ...SAMPLE_JOBS.filter((j) => j.wilaya === null)];
+}
 
-/** Product facts only — no usage figures the demo cannot back up. */
-export const METRICS = [
-  { id: 'wilayas', v: '58' },
-  { id: 'languages', v: '5' },
-  { id: 'price', v: '0 DA' },
-  { id: 'mentor', v: '24/7' }
-];
+/**
+ * Points each step adds to the readiness score. Same weights as the API
+ * (apps/api/src/modules/agent/readiness.ts): profile 25, proof 25, market 30,
+ * momentum 20. The market step stands for a best match of 90%.
+ */
+export const SCORE_STEPS = [
+  { id: 'profile', points: 25 },
+  { id: 'cv', points: 17.5 },
+  { id: 'roadmap', points: 7.5 },
+  { id: 'match', points: 27 },
+  { id: 'apply', points: 12 },
+  { id: 'interview', points: 5 }
+] as const;
 
-export const ALGERIA_STATS = [
-  { id: 'wilayas', v: '58' },
-  { id: 'regions', v: '4' },
-  { id: 'languages', v: '5' }
-];
+export type ScoreStepId = (typeof SCORE_STEPS)[number]['id'];
+
+export const scoreFor = (done: ReadonlySet<ScoreStepId>): number =>
+  Math.round(SCORE_STEPS.reduce((sum, s) => sum + (done.has(s.id) ? s.points : 0), 0));
+
+export const TOOLS = [
+  { id: 'jobs', href: '/jobs' },
+  { id: 'cv', href: '/cv-builder' },
+  { id: 'coach', href: '/coach' },
+  { id: 'communities', href: '/communities' }
+] as const;

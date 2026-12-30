@@ -365,7 +365,7 @@ export default function EventDetailPage() {
               ].map((x) => (
                 <div key={x.id} className="rounded-lg bg-surface p-2">
                   <p className="font-display tracking-tighter tabular-nums">{x.value}</p>
-                  <p className="text-[10px] uppercase tracking-caps text-muted">{x.label}</p>
+                  <p className="text-[10px] text-muted">{x.label}</p>
                 </div>
               ))}
             </div>

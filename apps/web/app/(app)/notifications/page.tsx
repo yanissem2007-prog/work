@@ -76,7 +76,7 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
+          <div className="inline-flex items-center gap-1.5 text-2xs px-3 py-1 rounded-pill bg-accent/10 text-accent">
             <Bell size={11} /> {t('title')}
           </div>
           <h1 className="mt-3 font-display text-4xl tracking-tightest">

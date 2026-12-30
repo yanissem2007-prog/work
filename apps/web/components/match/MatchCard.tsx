@@ -4,7 +4,8 @@ import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { Building2, MapPin, Globe2, Sparkles, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
-import { MatchRing } from './MatchRing';
+import { Plate } from '@/components/brand/Plate';
+import { wilayaFromLocation } from '@/lib/wilayas';
 import { useSalaryFormatter } from '@/components/jobs/JobCard';
 
 interface Job {
@@ -35,6 +36,7 @@ export function MatchCard({ item, index = 0 }: { item: MatchItem; index?: number
   const t = useTranslations('matches');
   const tJobs = useTranslations('jobs');
   const formatSalary = useSalaryFormatter();
+  const wilaya = item.job.remote ? null : wilayaFromLocation(item.job.location);
   return (
     <motion.div
       initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
@@ -45,17 +47,10 @@ export function MatchCard({ item, index = 0 }: { item: MatchItem; index?: number
     >
       <div className="panel rounded-2xl p-5">
         <div className="flex items-start gap-4">
-          <div className="size-12 rounded-xl bg-bg-elev border border-border grid place-items-center overflow-hidden shrink-0">
-            {item.job.company?.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={item.job.company.logo} alt="" className="size-full object-cover" />
-            ) : (
-              <Building2 size={20} className="text-muted" />
-            )}
-          </div>
+          <Plate>{wilaya ?? (item.job.remote ? <Globe2 size={20} /> : <Building2 size={20} />)}</Plate>
 
           <div className="flex-1 min-w-0">
-            <Link href={`/jobs/${item.jobId}`} className="font-medium leading-tight hover:underline block">
+            <Link href={`/jobs/${item.jobId}`} className="block font-display text-2xl hover:underline">
               {item.job.title}
             </Link>
             <p className="text-xs text-muted truncate">{item.job.company?.name}</p>
@@ -78,7 +73,9 @@ export function MatchCard({ item, index = 0 }: { item: MatchItem; index?: number
             </div>
           </div>
 
-          <MatchRing value={item.match} size={84} />
+          <Plate size="lg" tone="ink">
+            {item.match}%
+          </Plate>
         </div>
 
         {item.aiExplanation && (
@@ -91,7 +88,6 @@ export function MatchCard({ item, index = 0 }: { item: MatchItem; index?: number
         <div className="mt-4 grid grid-cols-5 gap-2">
           {(['skills', 'experience', 'location', 'recency', 'interests'] as const).map((k) => {
             const v = item.breakdown[k];
-            const tone = v >= 75 ? 'var(--success)' : v >= 55 ? 'var(--accent)' : 'var(--warning)';
             return (
               <div key={k}>
                 <div className="h-1 bg-surface-2 rounded overflow-hidden">
@@ -102,12 +98,11 @@ export function MatchCard({ item, index = 0 }: { item: MatchItem; index?: number
                     transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
                     className="h-full"
                     style={{
-                      background: 'var(--accent)',
-                      boxShadow: `0 0 6px ${tone}`
+                      background: 'var(--accent)'
                     }}
                   />
                 </div>
-                <p className="mt-1 text-[10px] uppercase tracking-caps text-muted capitalize">{t(`breakdown.${k}`)}</p>
+                <p className="mt-1 text-xs text-muted">{t(`breakdown.${k}`)}</p>
               </div>
             );
           })}
@@ -116,7 +111,7 @@ export function MatchCard({ item, index = 0 }: { item: MatchItem; index?: number
         {/* Skills overlap */}
         <div className="mt-4 grid sm:grid-cols-2 gap-3">
           <div>
-            <p className="text-2xs uppercase tracking-caps text-success mb-1.5">{t('matchedSkills')}</p>
+            <p className="text-2xs text-success mb-1.5">{t('matchedSkills')}</p>
             <div className="flex flex-wrap gap-1">
               {item.matchedSkills.length === 0 ? (
                 <span className="text-2xs text-muted">{t('noOverlap')}</span>
@@ -130,7 +125,7 @@ export function MatchCard({ item, index = 0 }: { item: MatchItem; index?: number
             </div>
           </div>
           <div>
-            <p className="text-2xs uppercase tracking-caps text-warning mb-1.5">{t('gap')}</p>
+            <p className="text-2xs text-warning mb-1.5">{t('gap')}</p>
             <div className="flex flex-wrap gap-1">
               {item.missingSkills.length === 0 ? (
                 <span className="text-2xs text-muted">{t('complete')}</span>

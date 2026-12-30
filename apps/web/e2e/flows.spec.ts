@@ -65,3 +65,15 @@ test('protected pages send visitors to sign in', async ({ page }) => {
   await page.goto('/home');
   await expect(page).toHaveURL(/\/login/);
 });
+
+test('a candidate opens a conversation from a profile', async ({ page }) => {
+  await login(page, ACCOUNTS.candidate);
+  await page.goto('/profile/sara');
+  await page.getByRole('button', { name: 'Message', exact: true }).click();
+  await expect(page).toHaveURL(/\/messages\?room=/);
+  await expect(page.getByText('Sara Bouali').first()).toBeVisible();
+
+  await page.goto('/profile/demo');
+  await expect(page.getByRole('button', { name: /edit profile/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Message', exact: true })).toHaveCount(0);
+});

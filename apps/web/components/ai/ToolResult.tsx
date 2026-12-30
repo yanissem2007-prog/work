@@ -61,7 +61,7 @@ export function ToolResult({ name, result }: Props) {
 
 function Header({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   return (
-    <p className="text-2xs uppercase tracking-caps text-muted mb-2 flex items-center gap-1.5">
+    <p className="text-2xs text-muted mb-2 flex items-center gap-1.5">
       <Icon size={11} /> {label}
     </p>
   );

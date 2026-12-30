@@ -71,11 +71,11 @@ export default function StatsPage() {
   return (
     <div className="space-y-8">
       <header>
-        <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
+        <div className="inline-flex items-center gap-1.5 text-2xs px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Trophy size={11} /> {t('eyebrow')}
         </div>
         <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest">
-          {t.rich('title', { accent: (chunks) => <span className="text-accent italic">{chunks}</span> })}
+          {t.rich('title', { accent: (chunks) => <span>{chunks}</span> })}
         </h1>
       </header>
 

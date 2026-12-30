@@ -71,7 +71,7 @@ export function MemberList({ community }: { community: Community }) {
           const Icon = ROLE_ICON[role];
           return (
             <div key={role}>
-              <p className="px-2 py-1 text-2xs uppercase tracking-caps text-muted flex items-center gap-1">
+              <p className="px-2 py-1 text-2xs text-muted flex items-center gap-1">
                 <Icon size={11} className={ROLE_COLOR[role]} /> {t(`roles.${role}`, { count: list.length })}
               </p>
               {list.map((m) => {

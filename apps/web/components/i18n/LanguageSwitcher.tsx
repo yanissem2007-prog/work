@@ -70,7 +70,7 @@ export function LanguageSwitcher({ variant = 'icon', className }: Props) {
               className="min-w-[220px] panel rounded-2xl border border-border shadow-xl overflow-hidden z-[120]"
             >
               <div className="px-3 pt-3 pb-1.5">
-                <p className="text-2xs uppercase tracking-caps text-muted flex items-center gap-1.5">
+                <p className="text-2xs text-muted flex items-center gap-1.5">
                   <Globe size={11} className="text-accent" /> {t('language')}
                 </p>
               </div>
@@ -100,7 +100,7 @@ export function LanguageSwitcher({ variant = 'icon', className }: Props) {
                             <Check size={12} />
                           </motion.span>
                         )}
-                        <span className="text-2xs text-muted uppercase tracking-caps">{l}</span>
+                        <span className="text-2xs text-muted">{l}</span>
                       </motion.li>
                     </Dropdown.Item>
                   );

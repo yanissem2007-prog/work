@@ -99,7 +99,7 @@ export function CreateCommunityModal({
         />
 
         <div>
-          <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('accent')}</p>
+          <p className="text-2xs text-muted mb-2">{t('accent')}</p>
           <div className="flex gap-2">
             {ACCENTS.map((a) => (
               <button
@@ -117,7 +117,7 @@ export function CreateCommunityModal({
         </div>
 
         <div>
-          <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('visibility')}</p>
+          <p className="text-2xs text-muted mb-2">{t('visibility')}</p>
           <div className="grid grid-cols-2 gap-2">
             {(['public', 'private'] as const).map((v) => (
               <button

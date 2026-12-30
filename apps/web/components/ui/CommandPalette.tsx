@@ -64,10 +64,7 @@ export function CommandPalette() {
                 <Command.Empty className="px-3 py-6 text-center text-sm text-muted">
                   {t('ui.commandPalette.empty')}
                 </Command.Empty>
-                <Command.Group
-                  heading={t('ui.commandPalette.navigation')}
-                  className="text-2xs uppercase tracking-caps text-muted px-2 py-1"
-                >
+                <Command.Group heading={t('ui.commandPalette.navigation')} className="text-2xs text-muted px-2 py-1">
                   {COMMANDS.map(({ labelKey, href, icon: Icon }) => (
                     <Command.Item
                       key={href}

@@ -43,7 +43,9 @@ git push origin main
 
 ---
 
-## 2. Upstash (Redis)
+## 2. Upstash (Redis), facultatif
+
+> L'API fonctionne sans Redis : laissez `REDIS_URL` vide et tout passe par MongoDB. Redis ne devient utile qu'avec plusieurs instances de l'API. Upstash supprime les bases gratuites inactives ; dans ce cas l'API bascule d'elle-même sur MongoDB.
 
 1. Va sur **https://console.upstash.com** → crée un compte (sans carte).
 2. **Create Database** → type **Redis** → région proche → _Free_.

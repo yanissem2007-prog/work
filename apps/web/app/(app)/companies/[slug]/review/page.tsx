@@ -76,7 +76,7 @@ export default function WriteReviewPage() {
       </Button>
 
       <header>
-        <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
+        <div className="inline-flex items-center gap-1.5 text-2xs px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Sparkles size={11} /> {t('form.eyebrow')}
         </div>
         <h1 className="mt-3 font-display text-4xl tracking-tightest">{t('form.title')}</h1>

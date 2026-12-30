@@ -57,7 +57,7 @@ export function CreateChannelModal({
     <Modal open={open} onOpenChange={onOpenChange} title={t('title')} size="md">
       <div className="space-y-4">
         <div>
-          <p className="text-2xs uppercase tracking-caps text-muted mb-2">{t('type')}</p>
+          <p className="text-2xs text-muted mb-2">{t('type')}</p>
           <div className="grid grid-cols-2 gap-2">
             {TYPES.map((ct) => {
               const active = type === ct.id;

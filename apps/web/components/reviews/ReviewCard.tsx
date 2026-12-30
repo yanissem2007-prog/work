@@ -111,7 +111,7 @@ export function ReviewCard({ review, slug }: { review: Review; slug: string }) {
             >
               {v}
             </p>
-            <p className="text-[10px] uppercase tracking-caps text-muted truncate">{t(`dimsShort.${k}`)}</p>
+            <p className="text-[10px] text-muted truncate">{t(`dimsShort.${k}`)}</p>
           </div>
         ))}
       </div>
@@ -143,7 +143,7 @@ function employmentLabel(status: string, t: (key: string) => string) {
 function Section({ title, tone, text, className }: { title: string; tone: string; text: string; className?: string }) {
   return (
     <div className={cn('rounded-xl border border-border bg-surface p-3', className)}>
-      <p className="text-2xs uppercase tracking-caps font-medium mb-1" style={{ color: tone }}>
+      <p className="text-2xs font-medium mb-1" style={{ color: tone }}>
         {title}
       </p>
       <p className="text-sm text-fg-soft whitespace-pre-wrap leading-relaxed">{text}</p>

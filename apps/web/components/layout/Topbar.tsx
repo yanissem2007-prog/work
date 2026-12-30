@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { Logo } from '@/components/brand/Plate';
 import { Avatar } from '@/components/ui/Avatar';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { NotificationsDropdown } from './NotificationsDropdown';
@@ -32,15 +33,15 @@ export function Topbar() {
   if (isImmersive(path)) return null;
 
   return (
-    <header className="sticky top-0 z-30 -mt-6 -mx-4 sm:-mx-6 mb-4 h-14 px-4 sm:px-6 flex items-center gap-2 panel border-b border-border">
+    <header className="sticky top-0 z-30 -mt-6 -mx-4 sm:-mx-6 mb-4 h-14 px-4 sm:px-6 flex items-center gap-2 bg-bg border-b border-border">
       <Link href="/home" aria-label={t('homeLink')} className="lg:hidden mr-1 inline-flex items-center">
-        <span className="inline-block size-7 rounded-lg bg-accent" />
+        <Logo />
       </Link>
 
       <button
         onClick={openSearch}
         aria-label={t('openSearch')}
-        className="group flex-1 max-w-md inline-flex items-center gap-2 h-9 px-3 rounded-pill border border-border bg-surface/60 text-muted text-left hover:text-fg hover:border-border-strong transition-colors"
+        className="group min-w-0 flex-1 max-w-md inline-flex items-center gap-2 h-9 px-3 rounded-pill border border-border bg-surface/60 text-muted text-left hover:text-fg hover:border-border-strong transition-colors"
       >
         <Search size={15} className="shrink-0" />
         <span className="text-sm truncate">{t('searchPlaceholder')}</span>

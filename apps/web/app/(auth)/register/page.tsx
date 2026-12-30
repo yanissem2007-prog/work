@@ -258,7 +258,7 @@ export default function RegisterPage() {
                     {tc('continue')} <ArrowRight size={16} />
                   </Button>
                 </div>
-                <div className="mt-6 flex items-center gap-3 text-2xs uppercase tracking-caps text-muted">
+                <div className="mt-6 flex items-center gap-3 text-2xs text-muted">
                   <span className="flex-1 h-px bg-border" /> {t('or')} <span className="flex-1 h-px bg-border" />
                 </div>
                 <div className="mt-4">

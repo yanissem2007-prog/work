@@ -42,8 +42,7 @@ export function BreakdownBars({ breakdown }: Props) {
                 transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
                 className="h-full origin-left"
                 style={{
-                  background: 'var(--accent)',
-                  boxShadow: `0 0 6px ${tone}`
+                  background: 'var(--accent)'
                 }}
               />
             </div>

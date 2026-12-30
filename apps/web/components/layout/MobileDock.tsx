@@ -27,7 +27,7 @@ export function MobileDock() {
               key={href}
               href={href}
               aria-label={t(labelKey)}
-              className="relative -mt-7 size-14 rounded-2xl bg-accent grid place-items-center text-accent-fg"
+              className="relative -mt-7 size-14 rounded-2xl bg-plate grid place-items-center text-plate-ink border-2 border-plate-ink"
             >
               <Icon size={22} />
             </Link>

@@ -4,10 +4,9 @@ import { motion } from 'framer-motion';
 interface Props {
   value: number;
   max: number;
-  tone?: string;
 }
 
-export function TrendingBar({ value, max, tone = 'var(--accent)' }: Props) {
+export function TrendingBar({ value, max }: Props) {
   const pct = max > 0 ? (value / max) * 100 : 0;
   return (
     <div className="h-1 rounded-full bg-surface-2 overflow-hidden">
@@ -15,11 +14,7 @@ export function TrendingBar({ value, max, tone = 'var(--accent)' }: Props) {
         initial={{ scaleX: 0 }}
         animate={{ scaleX: pct / 100 }}
         transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-        className="h-full origin-left"
-        style={{
-          background: 'var(--accent)',
-          boxShadow: `0 0 8px ${tone}`
-        }}
+        className="h-full origin-left bg-accent"
       />
     </div>
   );

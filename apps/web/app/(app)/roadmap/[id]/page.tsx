@@ -206,9 +206,7 @@ function Timeline({
                 {pi + 1}
               </div>
               <div>
-                <p className="text-2xs uppercase tracking-caps text-muted">
-                  {t('phaseLabel', { number: pi + 1, weeks: phase.weeks })}
-                </p>
+                <p className="text-2xs text-muted">{t('phaseLabel', { number: pi + 1, weeks: phase.weeks })}</p>
                 <h2 className="font-display text-2xl tracking-tighter leading-tight">{phase.title}</h2>
                 {phase.summary && <p className="text-sm text-muted mt-1 max-w-2xl">{phase.summary}</p>}
                 {phase.skills.length > 0 && (

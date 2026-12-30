@@ -1,3 +1,6 @@
+/** Theme colours are plain CSS variables, so alpha utilities (bg-accent/10) mix them. */
+const color = (name) => `color-mix(in srgb, var(--${name}) calc(<alpha-value> * 100%), transparent)`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
@@ -13,33 +16,35 @@ module.exports = {
       '3xl': '1920px'
     },
     extend: {
-      colors: {
-        bg: 'var(--bg)',
-        'bg-elev': 'var(--bg-elev)',
-        fg: 'var(--fg)',
-        'fg-soft': 'var(--fg-soft)',
-        muted: 'var(--muted)',
-        'muted-2': 'var(--muted-2)',
-        surface: 'var(--surface)',
-        'surface-2': 'var(--surface-2)',
-        border: 'var(--border)',
-        'border-strong': 'var(--border-strong)',
-        accent: 'var(--accent)',
-        'accent-hover': 'var(--accent-hover)',
-        'accent-fg': 'var(--accent-fg)',
-        violet: 'var(--violet)',
-        cyan: 'var(--cyan)',
-        magenta: 'var(--magenta)',
-        lime: 'var(--lime)',
-        success: 'var(--success)',
-        warning: 'var(--warning)',
-        danger: 'var(--danger)',
-        info: 'var(--info)'
-      },
+      colors: Object.fromEntries(
+        [
+          'bg',
+          'bg-elev',
+          'fg',
+          'fg-soft',
+          'muted',
+          'muted-2',
+          'surface',
+          'surface-2',
+          'border',
+          'border-strong',
+          'accent',
+          'accent-hover',
+          'accent-fg',
+          'plate',
+          'plate-ink',
+          'success',
+          'warning',
+          'danger',
+          'info'
+        ].map((name) => [name, color(name)])
+      ),
       fontFamily: {
         sans: ['var(--font-sans)'],
         display: ['var(--font-display)'],
-        mono: ['var(--font-mono)']
+        mono: ['var(--font-mono)'],
+        // Always the Latin sign face: codes and scores keep plate shapes in Arabic too.
+        sign: ['var(--font-sign)']
       },
       fontSize: {
         '2xs': 'var(--text-2xs)',
@@ -55,10 +60,11 @@ module.exports = {
         display: 'var(--text-display)'
       },
       letterSpacing: {
-        tightest: '-0.045em',
-        tighter: '-0.03em',
-        snug: '-0.015em',
-        caps: '0.16em'
+        tightest: '0',
+        tighter: '0',
+        tight: '0',
+        snug: '0',
+        caps: '0'
       },
       borderRadius: {
         sm: 'var(--radius-sm)',

@@ -32,6 +32,9 @@ export default function CommunitiesPage() {
     queryFn: async () => (await api.get('/communities', { params: { q } })).data.data
   });
 
+  const joined = new Set(mine.data?.map((c) => c._id));
+  const others = discover.data?.filter((c) => !joined.has(c._id)) ?? [];
+
   async function join(slug: string) {
     await api.post(`/communities/${slug}/join`);
     qc.invalidateQueries({ queryKey: ['communities'] });
@@ -81,7 +84,7 @@ export default function CommunitiesPage() {
           </div>
         )}
         <motion.div layout className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {discover.data?.map((c) => (
+          {others.map((c) => (
             <CommunityCard key={c._id} c={c} cta={t('join')} onJoin={() => join(c.slug)} />
           ))}
         </motion.div>
@@ -100,13 +103,13 @@ function CommunityCard({ c, cta, onJoin }: { c: Community; cta: string; onJoin?:
   const t = useTranslations('communities');
   return (
     <Card variant="panel" interactive className="!p-0 overflow-hidden">
-      <div className="h-20 relative" style={{ background: c.accent ? c.accent : undefined }}>
+      <div className="h-20 relative bg-plate" style={{ background: c.accent }}>
         {c.banner ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={c.banner} alt="" className="w-full h-full object-cover" />
         ) : null}
       </div>
-      <div className="p-4 -mt-8">
+      <div className="relative p-4 -mt-8">
         <div className="size-14 rounded-2xl bg-bg-elev ring-4 ring-bg-elev grid place-items-center text-xl font-display tracking-tighter mb-3">
           {c.icon ? (
             // eslint-disable-next-line @next/next/no-img-element

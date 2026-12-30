@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import {
@@ -49,7 +49,7 @@ export default function ProfilePage() {
 
   const { data: follow } = useQuery<{ following: boolean }>({
     queryKey: ['is-following', user?.id],
-    enabled: !!user?.id && user?.id !== me?.id,
+    enabled: !!user?.id && user?.handle !== me?.handle,
     queryFn: async () => (await api.get(`/users/${user!.id}/is-following`)).data.data
   });
 
@@ -57,6 +57,12 @@ export default function ProfilePage() {
     queryKey: ['posts', handle],
     enabled: tab === 'posts',
     queryFn: async () => (await api.get(`/posts/user/${handle}`)).data.data
+  });
+
+  const router = useRouter();
+  const messageMut = useMutation({
+    mutationFn: async () => (await api.post(`/chat/rooms/dm/${user!.id}`)).data.data as { id?: string; _id?: string },
+    onSuccess: (room) => router.push(`/messages?room=${room.id ?? room._id}`)
   });
 
   const followMut = useMutation({
@@ -73,31 +79,30 @@ export default function ProfilePage() {
   if (isLoading) return <ProfileSkeleton />;
   if (!user) return <p className="text-muted">{t('notFound')}</p>;
 
-  const isMe = me?.id === user.id;
+  const isMe = me?.handle === user.handle;
   const profile = user.profile ?? {};
 
   return (
     <div className="space-y-4">
       {/* Cover + identity */}
       <Card variant="surface" size="sm" className="overflow-hidden !p-0">
-        <div className="relative h-44 sm:h-56">
+        <div className="relative h-32 bg-plate sm:h-40">
           {profile.cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.cover} alt="" className="w-full h-full object-cover" />
           ) : null}
-          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-bg-elev to-transparent" />
         </div>
         <div className="relative px-5 sm:px-6 pb-5">
           <div className="-mt-12 sm:-mt-14 flex items-end justify-between">
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
-              <div className="rounded-full ring-4 ring-bg">
+              <div className="rounded-full ring-4 ring-bg-elev">
                 <Avatar src={user.avatar} name={user.name} size="xl" />
               </div>
             </motion.div>
             <div className="flex gap-2 mt-2">
               {!isMe && (
                 <>
-                  <Button size="sm" variant="panel">
+                  <Button size="sm" variant="panel" loading={messageMut.isPending} onClick={() => messageMut.mutate()}>
                     <MessageSquare size={14} /> {tc('message')}
                   </Button>
                   <Button
@@ -119,7 +124,7 @@ export default function ProfilePage() {
                 </>
               )}
               {isMe && (
-                <Button size="sm" variant="panel">
+                <Button size="sm" variant="panel" onClick={() => router.push('/settings')}>
                   {t('editProfile')}
                 </Button>
               )}
@@ -127,7 +132,7 @@ export default function ProfilePage() {
           </div>
 
           <div className="mt-3">
-            <h1 className="font-display text-2xl tracking-tighter flex items-center gap-1.5">
+            <h1 className="font-display text-3xl tracking-tighter flex items-center gap-1.5">
               {user.name}
               {user.emailVerified && <CheckCircle2 size={16} className="text-accent" />}
             </h1>

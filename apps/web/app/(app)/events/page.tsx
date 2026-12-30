@@ -52,11 +52,11 @@ export default function EventsPage() {
         animate={{ opacity: 1, y: 0 }}
         className="relative rounded-3xl panel overflow-hidden p-8 sm:p-12"
       >
-        <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
+        <div className="inline-flex items-center gap-1.5 text-2xs px-3 py-1 rounded-pill bg-accent/10 text-accent">
           <Calendar size={11} /> {t('list.eyebrow')}
         </div>
         <h1 className="mt-4 font-display text-4xl md:text-5xl tracking-tightest max-w-2xl">
-          {t.rich('list.title', { accent: (chunks) => <span className="text-accent italic">{chunks}</span> })}
+          {t.rich('list.title', { accent: (chunks) => <span>{chunks}</span> })}
         </h1>
         <p className="mt-3 text-muted max-w-xl">{t('list.subtitle')}</p>
         <div className="mt-6 flex flex-wrap gap-2">

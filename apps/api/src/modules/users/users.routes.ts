@@ -13,6 +13,10 @@ export const userRouter = Router();
 
 userRouter.use('/', socialRouter);
 
+/** What anyone may see of a user. A whitelist, so new fields stay private by default. */
+const PUBLIC_FIELDS =
+  'handle name avatar headline bio location skills role companyName universityName emailVerified createdAt';
+
 userRouter.get(
   '/search',
   authRequired,
@@ -31,14 +35,14 @@ userRouter.get(
 userRouter.get(
   '/:handle',
   asyncHandler(async (req, res) => {
-    const user = await UserModel.findOne({ handle: req.params.handle }).select('-passwordHash -oauth').lean();
+    const user = await UserModel.findOne({ handle: req.params.handle }).select(PUBLIC_FIELDS).lean();
     if (!user) throw new HttpError(404, 'NOT_FOUND', 'User');
     const profile = await ProfileModel.findOne({ userId: user._id }).lean();
     const [followers, following] = await Promise.all([
       FollowModel.countDocuments({ followingId: user._id }),
       FollowModel.countDocuments({ followerId: user._id })
     ]);
-    return ok(res, { ...user, profile, counts: { followers, following } });
+    return ok(res, { ...user, id: String(user._id), profile, counts: { followers, following } });
   })
 );
 

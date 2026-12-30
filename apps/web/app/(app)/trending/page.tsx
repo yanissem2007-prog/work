@@ -115,11 +115,11 @@ export default function TrendingPage() {
       >
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
+            <div className="inline-flex items-center gap-1.5 text-2xs px-3 py-1 rounded-pill bg-accent/10 text-accent">
               <Flame size={11} /> {t('eyebrow')}
             </div>
             <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest">
-              {t.rich('title', { accent: (chunks) => <span className="text-accent italic">{chunks}</span> })}
+              {t.rich('title', { accent: (chunks) => <span>{chunks}</span> })}
             </h1>
             <p className="mt-2 text-sm text-muted">{t('subtitle')}</p>
           </div>
@@ -192,7 +192,7 @@ function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: str
         <Icon size={14} />
       </div>
       <div className="min-w-0">
-        <p className="text-2xs uppercase tracking-caps text-muted truncate">{label}</p>
+        <p className="text-2xs text-muted truncate">{label}</p>
         <p className="font-display text-2xl tracking-tighter tabular-nums" style={{ color: tone }}>
           {value.toLocaleString()}
         </p>
@@ -272,7 +272,7 @@ function PostsList({ items }: { items: Overview['posts'] }) {
                 <span>· {formatRelative(p.createdAt)}</span>
               </div>
               <div className="mt-1.5">
-                <TrendingBar value={p.score} max={maxScore} tone="var(--stamp)" />
+                <TrendingBar value={p.score} max={maxScore} />
               </div>
             </div>
           </motion.li>
@@ -314,7 +314,7 @@ function JobsList({ items }: { items: Overview['jobs'] }) {
                 <p className="text-sm font-medium line-clamp-1">{j.title}</p>
                 <p className="text-2xs text-muted truncate">{j.company?.name}</p>
                 <div className="mt-1.5">
-                  <TrendingBar value={j.applicantsLastDay} max={max} tone="var(--accent)" />
+                  <TrendingBar value={j.applicantsLastDay} max={max} />
                 </div>
               </div>
               <Badge variant="soft" dot dotColor="var(--accent)">
@@ -344,7 +344,7 @@ function SkillsList({ items }: { items: Overview['skills'] }) {
           <Rank n={i + 1} />
           <div>
             <p className="text-sm font-medium capitalize">{s.skill}</p>
-            <TrendingBar value={s.score} max={max} tone="var(--warning)" />
+            <TrendingBar value={s.score} max={max} />
           </div>
           <span className="text-2xs text-muted tabular-nums text-right">
             {t('mentions', { jobs: s.jobMentions, posts: s.postMentions })}
@@ -371,7 +371,7 @@ function TechList({ items }: { items: Overview['technologies'] }) {
           <Rank n={i + 1} />
           <div>
             <p className="text-sm font-medium">{item.tech}</p>
-            <TrendingBar value={item.score} max={max} tone="var(--accent)" />
+            <TrendingBar value={item.score} max={max} />
           </div>
           <span className="text-2xs text-muted tabular-nums text-right">
             {t('mentions', { jobs: item.jobs, posts: item.posts })}
@@ -417,7 +417,7 @@ function CommunitiesList({ items }: { items: Overview['communities'] }) {
               </Badge>
             </div>
             <div className="mt-2">
-              <TrendingBar value={c.score} max={max} tone="var(--success)" />
+              <TrendingBar value={c.score} max={max} />
             </div>
           </Link>
         </motion.li>

@@ -300,7 +300,7 @@
     "following": "Following",
     "newPosts": "{count, plural, =1 {1 new post} other {# new posts}}",
     "caughtUp": "{count, plural, =1 {You're all caught up · 1 post} other {You're all caught up · # posts}}",
-    "trendingSubtitle": "What people are talking about",
+    "trendingSubtitle": "Most requested in open jobs",
     "suggested": "Suggested for you",
     "composer": {
       "posted": "Posted to your network",
@@ -343,7 +343,8 @@
       "notFound": "Post not found",
       "notFoundHint": "It may have been deleted or made private.",
       "backHome": "Back to home"
-    }
+    },
+    "skillJobs": "{count, plural, =1 {1 job} other {# jobs}}"
   },
   "jobs": {
     "title": "Jobs",
@@ -765,144 +766,78 @@
       "home": "Home"
     },
     "notFound": {
-      "title": "Lost in <em>space</em>.",
-      "body": "That page doesn't exist — yet.",
+      "title": "This page does not exist.",
       "cta": "Take me home"
     }
   },
   "landing": {
     "nav": {
-      "platform": "Platform",
-      "algeria": "Algeria",
       "jobs": "Jobs",
-      "signIn": "Sign in",
-      "join": "Join free"
+      "score": "Your score",
+      "tools": "Tools",
+      "signIn": "Sign in"
     },
     "hero": {
-      "eyebrow": "The career operating system",
-      "subtitle": "Hiring, a professional network, a student ecosystem and an AI career mentor — in a single workspace. Built in Algiers, for Algeria.",
-      "ctaPrimary": "Start free",
-      "ctaSecondary": "Explore jobs",
-      "searchPlaceholder": "Search…",
-      "card": {
-        "name": "Sara Bouali",
-        "role": "Product Designer · 2h",
-        "post": "We shipped our new onboarding — activation up 38%. We're hiring 2 engineers in Algiers. 🚀",
-        "jobTitle": "Full-Stack Developer",
-        "location": "Algiers · Hybrid"
-      },
-      "title": "Where <em>careers</em> take shape."
+      "title": "Pick your wilaya. See who's hiring.",
+      "subtitle": "Jobs near you, a clean CV and a plan to land the role. Free for candidates.",
+      "cta": "Create my account",
+      "board": "Choose a wilaya"
     },
-    "capabilities": {
-      "label": "The platform",
-      "titleLine1": "One workspace.",
-      "titleAccent": "Everything",
-      "titleLine2": "your career needs.",
+    "results": {
+      "local": "{count, plural, =1 {1 role in {wilaya}} other {# roles in {wilaya}}}, plus remote",
+      "none": "Nothing in {wilaya} right now. Remote is open.",
+      "remote": "Remote",
+      "unit": "DA per month",
+      "sample": "Example jobs. Open roles are in the app.",
+      "all": "See all jobs",
+      "items": {
+        "fullstack": "Full-Stack Developer",
+        "data": "Data Engineer",
+        "design": "Product Designer",
+        "devops": "DevOps Engineer",
+        "mobile": "Mobile Developer"
+      }
+    },
+    "score": {
+      "title": "Are you ready to apply?",
+      "body": "WORK scores you out of 100 and tells you what to do next. The maths is public: tick what you already have and watch your score.",
+      "legend": "What I already have",
+      "steps": {
+        "profile": "A complete profile, verified email",
+        "cv": "An up-to-date CV",
+        "roadmap": "My training plan finished",
+        "match": "A job that fits me at 90%",
+        "apply": "5 live applications",
+        "interview": "An interview booked"
+      }
+    },
+    "tools": {
+      "title": "From the CV to your first day",
       "items": {
         "jobs": {
-          "t": "Jobs that find you",
-          "d": "AI ranks live openings across Algeria by your skills, salary and ambitions. Apply in one click, tracked end to end."
+          "t": "Jobs sorted for you",
+          "d": "Every job gets a percentage based on your skills, level and city. You see what you are missing before you apply."
         },
-        "feed": {
-          "t": "A feed that matters",
-          "d": "Post, follow, comment, repost. Professional substance, without the noise."
+        "cv": {
+          "t": "A CV with its own link",
+          "d": "Fill in the sections, pick a template, share the link or print it. Keep several, one per kind of role."
+        },
+        "coach": {
+          "t": "A week-by-week plan",
+          "d": "Set a goal and a date. The coach splits the way there into steps and adjusts when you fall behind."
         },
         "communities": {
-          "t": "Communities, reimagined",
-          "d": "Spaces by field and by university — channels, roles, events, real-time chat."
-        },
-        "ai": {
-          "t": "Your AI career mentor",
-          "d": "Coach, CV builder, learning roadmaps, project ideas. Always on, always tailored."
+          "t": "People in your field",
+          "d": "Rooms by field and by university, to ask a question or hear about a role before everyone else."
         }
       }
-    },
-    "algeria": {
-      "label": "Built in Algeria",
-      "titlePre": "A network for",
-      "titleAccent": "Algerian",
-      "titlePost": "talent.",
-      "body": "From Algiers to Tamanrasset — students, freelancers, engineers and founders on one platform. Local opportunities, global standards.",
-      "stats": {
-        "wilayas": "wilayas covered",
-        "regions": "regions: Centre, East, West, South",
-        "languages": "languages, right-to-left included"
-      }
-    },
-    "jobs": {
-      "label": "Trending this week",
-      "titlePre": "Roles ranked",
-      "titleAccent": "for you",
-      "all": "All jobs",
-      "salaryUnit": "DA/month",
-      "remote": "Remote",
-      "items": {
-        "fullstack": {
-          "title": "Full-Stack Developer",
-          "loc": "Algiers · Hybrid"
-        },
-        "data": {
-          "title": "Data Engineer",
-          "loc": "Algiers"
-        },
-        "design": {
-          "title": "Product Designer",
-          "loc": "Remote · Algeria"
-        },
-        "devops": {
-          "title": "DevOps Engineer",
-          "loc": "Hassi Messaoud"
-        },
-        "mobile": {
-          "title": "Mobile Developer",
-          "loc": "Oran"
-        }
-      },
-      "wilayaLabel": "Wilaya"
-    },
-    "metrics": {
-      "wilayas": "wilayas covered",
-      "languages": "interface languages, Arabic included",
-      "price": "for candidates, always",
-      "mentor": "career agent"
     },
     "closing": {
-      "label": "Get started",
-      "titlePre": "The work of",
-      "titleAccent": "your life",
-      "titlePost": "starts here.",
-      "ctaPrimary": "Create your account",
-      "ctaSecondary": "Sign in"
+      "title": "Your next job already has a plate.",
+      "cta": "Create my free account"
     },
     "footer": {
-      "tagline": "The career operating system for the next generation. Built in Algiers.",
-      "product": "Product",
-      "company": "Company",
-      "resources": "Resources",
-      "legal": "Legal",
-      "links": {
-        "jobs": "Jobs",
-        "feed": "Feed",
-        "communities": "Communities",
-        "ai": "AI Studio",
-        "cv": "CV Builder",
-        "about": "About",
-        "careers": "Careers",
-        "press": "Press",
-        "brand": "Brand",
-        "help": "Help",
-        "blog": "Blog",
-        "api": "API",
-        "status": "Status",
-        "privacy": "Privacy",
-        "terms": "Terms",
-        "security": "Security"
-      },
-      "rights": "All rights reserved.",
-      "crafted": "Crafted in Algiers 🇩🇿"
-    },
-    "companies": {
-      "label": "Hiring on WORK"
+      "tagline": "WORK, the career platform for Algeria. Available in English, French, Arabic, Spanish and German."
     }
   },
   "agent": {
@@ -1124,7 +1059,8 @@
     "you": "You",
     "user": "User",
     "ai": "AI",
-    "getPro": "Get Pro"
+    "getPro": "Get Pro",
+    "waking": "The server is waking up. The first load can take a minute."
   },
   "companies": {
     "writeReview": "Write a review",
@@ -1487,20 +1423,6 @@
       "website": "Website",
       "skillPlaceholder": "Type a skill, press Enter",
       "aiSkills": "AI suggest skills"
-    }
-  },
-  "map": {
-    "ariaLabel": "Algerian cities on WORK",
-    "cities": {
-      "alger": "Alger",
-      "oran": "Oran",
-      "constantine": "Constantine",
-      "annaba": "Annaba",
-      "tlemcen": "Tlemcen",
-      "setif": "Sétif",
-      "bechar": "Béchar",
-      "ouargla": "Ouargla",
-      "tamanrasset": "Tamanrasset"
     }
   },
   "badges": {

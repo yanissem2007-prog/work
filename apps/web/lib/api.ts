@@ -1,5 +1,13 @@
 import axios from 'axios';
 import { useAuthStore } from '@/stores/authStore';
+import { useServerStore } from '@/stores/serverStore';
+
+declare module 'axios' {
+  interface InternalAxiosRequestConfig {
+    /** Tells the server store this request is over. */
+    settled?: () => void;
+  }
+}
 
 export const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -9,13 +17,18 @@ export const api = axios.create({
 api.interceptors.request.use((cfg) => {
   const token = useAuthStore.getState().accessToken;
   if (token) cfg.headers.Authorization = `Bearer ${token}`;
+  cfg.settled = useServerStore.getState().track();
   return cfg;
 });
 
 let refreshing: Promise<string | null> | null = null;
 api.interceptors.response.use(
-  (r) => r,
+  (r) => {
+    r.config.settled?.();
+    return r;
+  },
   async (err) => {
+    err.config?.settled?.();
     const original = err.config;
     if (err.response?.status === 401 && !original._retry) {
       original._retry = true;

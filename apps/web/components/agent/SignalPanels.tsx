@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl border border-border bg-bg-elev p-5">
-      <h3 className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted">{title}</h3>
+      <h3 className="font-display text-xl">{title}</h3>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -23,7 +23,7 @@ function Stat({ value, label, tone }: { value: number | string; label: string; t
       >
         {value}
       </p>
-      <p className="mt-1.5 text-2xs uppercase tracking-[0.14em] text-muted">{label}</p>
+      <p className="mt-1.5 text-2xs text-muted">{label}</p>
     </div>
   );
 }

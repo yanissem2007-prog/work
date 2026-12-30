@@ -498,7 +498,7 @@ function AccountTab() {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl border border-border px-3.5 py-2.5">
-      <span className="text-xs uppercase tracking-caps text-muted">{label}</span>
+      <span className="text-xs text-muted">{label}</span>
       <span className="text-sm font-medium capitalize truncate">{value}</span>
     </div>
   );
@@ -701,9 +701,7 @@ function NotificationsTab() {
       </Row>
       {NOTIF_GROUPS.map((g) => (
         <div key={g.id}>
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-caps text-muted-2">
-            {t(`notifications.groups.${g.id}`)}
-          </p>
+          <p className="mb-2 font-mono text-[10px] text-muted-2">{t(`notifications.groups.${g.id}`)}</p>
           <div className="divide-y divide-border rounded-xl border border-border">
             {g.types.map((typeId) => (
               <div key={typeId} className="flex items-center justify-between gap-4 px-3.5 py-2.5">

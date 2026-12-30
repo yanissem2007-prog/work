@@ -6,7 +6,7 @@ import { Sparkles, Rss, RotateCcw } from 'lucide-react';
 import type { AgentBrief } from '@work/types';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
-import { PulseRing } from '@/components/agent/PulseRing';
+import { ScorePlate } from '@/components/agent/ScorePlate';
 import { DimensionRail } from '@/components/agent/DimensionRail';
 import { MissionRow, NextMove } from '@/components/agent/MissionCard';
 import { HiringPanel, MarketPanel, PipelinePanel } from '@/components/agent/SignalPanels';
@@ -65,17 +65,13 @@ export default function HomePage() {
       {/* ── Brief header ── */}
       <header className="flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted">
-            <span className="h-px w-6 bg-accent" aria-hidden />
-            {t('eyebrow')}
-          </p>
-          <h1 className="mt-3 font-display text-[length:clamp(1.75rem,1.15rem+1.6vw,2.5rem)] font-medium leading-[1.1] tracking-tight">
+          <h1 className="max-w-[18ch] font-display text-[length:clamp(2.4rem,1.6rem+2.6vw,4rem)] leading-[0.98]">
             {firstName && <span className="text-muted">{t('greeting', { name: firstName })} </span>}
             {isRecruiter ? t('hiringHeadline') : data.readiness && t(`headline.${data.readiness.tier}`)}
           </h1>
         </div>
         {data.readiness && (
-          <PulseRing
+          <ScorePlate
             score={data.readiness.score}
             label={t('readiness')}
             tierLabel={t(`tiers.${data.readiness.tier}`)}
@@ -98,7 +94,7 @@ export default function HomePage() {
           )}
           {queue.length > 0 && (
             <section>
-              <h2 className="mb-1 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted">{t('queue')}</h2>
+              <h2 className="mb-1 font-display text-2xl">{t('queue')}</h2>
               <div>
                 {queue.map((m) => (
                   <MissionRow key={m.id} mission={m} />
@@ -114,7 +110,7 @@ export default function HomePage() {
           {askText && (
             <Link
               href={`/ai?ask=${encodeURIComponent(askText)}`}
-              className="flex items-center gap-3 rounded-2xl bg-accent p-5 text-accent-fg transition-opacity hover:opacity-95"
+              className="flex items-center gap-3 rounded-lg bg-accent p-5 text-accent-fg transition-opacity hover:opacity-90"
             >
               <Sparkles size={18} />
               <span className="text-sm font-medium">{t('ask')}</span>
@@ -124,7 +120,7 @@ export default function HomePage() {
             href="/feed"
             className="flex items-center gap-2 px-1 text-xs text-muted transition-colors hover:text-fg"
           >
-            <Rss size={13} /> {t('network')} →
+            <Rss size={13} /> {t('network')}
           </Link>
         </aside>
       </div>
@@ -140,7 +136,7 @@ function BriefSkeleton() {
           <div className="h-3 w-32 rounded bg-surface" />
           <div className="h-9 w-72 rounded bg-surface" />
         </div>
-        <div className="size-36 rounded-full bg-surface sm:size-40" />
+        <div className="h-24 w-36 rounded-xl bg-surface" />
       </div>
       <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (

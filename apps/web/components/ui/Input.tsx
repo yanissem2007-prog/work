@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 const inputBase = cva(
   [
     'peer w-full bg-transparent text-fg placeholder:text-muted/70',
-    'outline-none transition-all duration-normal ease-out-expo',
+    '!outline-none',
     'disabled:opacity-50 disabled:cursor-not-allowed'
   ],
   {
@@ -24,16 +24,16 @@ const inputBase = cva(
 const wrapVariants = cva(
   [
     'group relative flex items-center gap-2 px-3.5',
-    'border bg-surface rounded-xl',
+    'border rounded-lg',
     'transition-all duration-normal ease-out-expo',
-    'focus-within:border-accent focus-within:',
+    'focus-within:border-fg focus-within:ring-1 focus-within:ring-fg',
     'has-[:disabled]:opacity-60'
   ],
   {
     variants: {
       variant: {
-        surface: 'border-border bg-surface',
-        panel: 'panel border-transparent',
+        surface: 'border-border-strong bg-bg-elev',
+        panel: 'border-border-strong bg-bg-elev',
         outline: 'bg-transparent border-border-strong'
       },
       invalid: {
@@ -125,7 +125,7 @@ export const FloatingInput = forwardRef<HTMLInputElement, InputProps>(
           className={cn(
             'peer h-14 w-full rounded-xl bg-surface border border-border px-4 pt-5 pb-1.5',
             'text-sm text-fg outline-none transition-all duration-normal',
-            'focus:border-accent focus:',
+            'focus:border-accent',
             error && 'border-danger',
             className
           )}
@@ -136,8 +136,8 @@ export const FloatingInput = forwardRef<HTMLInputElement, InputProps>(
           className={cn(
             'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted text-sm',
             'transition-all duration-normal ease-out-expo',
-            'peer-focus:top-3 peer-focus:translate-y-0 peer-focus:text-2xs peer-focus:text-accent peer-focus:tracking-caps peer-focus:uppercase',
-            'peer-[:not(:placeholder-shown)]:top-3 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-2xs peer-[:not(:placeholder-shown)]:tracking-caps peer-[:not(:placeholder-shown)]:uppercase'
+            'peer-focus:top-3 peer-focus:translate-y-0 peer-focus:text-2xs peer-focus:text-accent',
+            'peer-[:not(:placeholder-shown)]:top-3 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-2xs'
           )}
         >
           {label}
@@ -171,10 +171,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           id={taId}
           aria-invalid={!!error}
           className={cn(
-            'w-full min-h-24 rounded-xl bg-surface border px-4 py-3',
+            'w-full min-h-24 rounded-lg bg-bg-elev border px-4 py-3',
             'text-sm text-fg outline-none transition-all duration-normal resize-y',
-            'focus:border-accent focus:',
-            error ? 'border-danger' : 'border-border',
+            'focus:border-accent',
+            error ? 'border-danger' : 'border-border-strong',
             className
           )}
           {...p}

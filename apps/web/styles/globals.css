@@ -11,15 +11,23 @@ body {
   min-height: 100dvh;
 }
 
-/* Awwwards-grade focus ring — visible only on keyboard nav */
+/* The sign face is condensed and heavy by design; it has no light cut. */
+@layer components {
+  .font-display {
+    font-weight: 700;
+    line-height: 1.05;
+  }
+}
+
+/* Focus ring, visible on keyboard navigation only */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ring);
   outline-offset: 3px;
   border-radius: 6px;
   transition: outline-offset 150ms ease-out;
 }
 
-/* Premium scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -81,8 +89,7 @@ video {
 /* Print: hide chrome cleanly */
 @media print {
   .no-print,
-  .cursor-follower,
-  [data-cursor='hide'] {
+  .no-print * {
     display: none !important;
   }
 }

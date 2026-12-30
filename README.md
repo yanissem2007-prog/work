@@ -76,7 +76,9 @@ flowchart LR
 `*.model.ts` (schéma Mongoose), `*.service.ts` (logique métier), `*.routes.ts` (HTTP + validation), `*.test.ts` / `*.int.test.ts` (tests).
 Toutes les réponses suivent la même enveloppe : `{ success, data, error, meta }` (`src/utils/response.ts`).
 
-**Temps réel.** Socket.io authentifié par JWT ; salons `user:{id}` (notifications) et `room:{id}` (conversations) ; l'adaptateur Redis permet plusieurs instances de l'API.
+**Temps réel.** Socket.io authentifié par JWT ; salons `user:{id}` (notifications) et `room:{id}` (conversations) ; l'adaptateur Redis, quand il est disponible, permet plusieurs instances de l'API.
+
+**Redis est facultatif.** Sessions, compteurs OTP et jetons à usage unique passent par une petite interface clé-valeur (`src/config/redis.ts`). Au démarrage, l'API utilise Redis s'il répond ; sinon elle bascule sur MongoDB (`src/config/mongoStore.ts`, index TTL) et exécute les tâches de fond avec des minuteurs internes. `/health` indique le stockage actif.
 
 **Internationalisation.** Tous les textes de l'interface sont dans `apps/web/messages/{fr,ar,en,es,de}.json` (même jeu de clés dans les 5 fichiers). La langue vient du cookie `work-locale` ou de l'en-tête `Accept-Language` ; l'arabe passe la page en `dir="rtl"` avec la police IBM Plex Sans Arabic.
 
@@ -175,7 +177,7 @@ Le résultat contient le détail par critère, les compétences couvertes/manqua
 
 ## Installation locale
 
-Prérequis : Node.js ≥ 20, Docker (pour MongoDB et Redis).
+Prérequis : Node.js ≥ 20, Docker (pour MongoDB ; Redis est facultatif).
 
 ```bash
 cp .env.example .env
@@ -212,23 +214,23 @@ npm run dev
 
 Pas à pas complet dans **[DEPLOYMENT.md](DEPLOYMENT.md)**. En résumé :
 
-| Composant        | Service                          |
-| ---------------- | -------------------------------- |
-| Web (`apps/web`) | Vercel                           |
-| API (`apps/api`) | Render (Blueprint `render.yaml`) |
-| Base de données  | MongoDB Atlas                    |
-| Redis            | Upstash                          |
-| Médias           | Cloudinary (uploads signés)      |
+| Composant          | Service                          |
+| ------------------ | -------------------------------- |
+| Web (`apps/web`)   | Vercel                           |
+| API (`apps/api`)   | Render (Blueprint `render.yaml`) |
+| Base de données    | MongoDB Atlas                    |
+| Redis (facultatif) | Upstash                          |
+| Médias             | Cloudinary (uploads signés)      |
 
 ---
 
 ## Choix techniques
 
-| Choix                              | Pourquoi                                                                                                                                                                                                                    |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Monorepo + types partagés**      | Le front et l'API utilisent les mêmes types (`@work/types`) : un changement de contrat casse la compilation des deux côtés au lieu de casser en production.                                                                 |
-| **MongoDB**                        | Documents imbriqués naturels pour les CV (sections variables), les historiques de candidature et les profils ; index texte pour la recherche d'offres.                                                                      |
-| **Agent déterministe**             | Le score et les missions sont des fonctions pures : explicables, testables, reproductibles et gratuits à exécuter. Le modèle de langage n'est qu'un complément optionnel (explications, assistant).                         |
-| **Redis + BullMQ**                 | Tâches différées (digests, rappels d'événements) hors du cycle requête/réponse, et partage de l'état Socket.io entre instances.                                                                                             |
-| **next-intl**                      | Messages ICU (pluriels arabes à 6 formes), rendu serveur et client avec les mêmes fichiers.                                                                                                                                 |
-| **Identité visuelle « Registre »** | Palette inspirée de l'Algérie (bleu Casbah, rouge tampon, cèdre, chaux), typographies IBM Plex Sans / Archivo, interface sobre sans animations décoratives. Jetons de design centralisés dans `apps/web/styles/tokens.css`. |
+| Choix                            | Pourquoi                                                                                                                                                                                                                                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Monorepo + types partagés**    | Le front et l'API utilisent les mêmes types (`@work/types`) : un changement de contrat casse la compilation des deux côtés au lieu de casser en production.                                                                                                                                                        |
+| **MongoDB**                      | Documents imbriqués naturels pour les CV (sections variables), les historiques de candidature et les profils ; index texte pour la recherche d'offres.                                                                                                                                                             |
+| **Agent déterministe**           | Le score et les missions sont des fonctions pures : explicables, testables, reproductibles et gratuits à exécuter. Le modèle de langage n'est qu'un complément optionnel (explications, assistant).                                                                                                                |
+| **Redis + BullMQ**               | Tâches différées (digests, rappels d'événements) hors du cycle requête/réponse, et partage de l'état Socket.io entre instances.                                                                                                                                                                                    |
+| **next-intl**                    | Messages ICU (pluriels arabes à 6 formes), rendu serveur et client avec les mêmes fichiers.                                                                                                                                                                                                                        |
+| **Identité visuelle « plaque »** | En Algérie, le code de wilaya se lit sur chaque plaque d'immatriculation. Il devient ici le repère visuel : mur de plaques sur l'accueil, plaque sur chaque offre et sur le score. Jaune de plaque, noir, blanc ; police Barlow, dessinée d'après les panneaux routiers. Jetons dans `apps/web/styles/tokens.css`. |

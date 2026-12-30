@@ -1,0 +1,17 @@
+name: Keep awake
+
+# Free hosting pauses what nobody uses: MongoDB Atlas stops a cluster after 30
+# idle days. One request a day keeps the demo reachable.
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      # A real query, so the database sees the visit. The API may need a minute to start.
+      - run: curl --fail --silent --show-error --max-time 120 --retry 3 --retry-all-errors --output /dev/null "https://work-api-10n5.onrender.com/api/v1/jobs?limit=1"

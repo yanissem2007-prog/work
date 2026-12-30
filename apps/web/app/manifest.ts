@@ -2,19 +2,15 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'WORK — Where careers take shape',
+    name: 'WORK',
     short_name: 'WORK',
-    description: 'The professional network reimagined. Jobs, communities, AI assistant, and CV builder.',
+    description: 'Jobs by wilaya, a CV builder and a plan to land the role.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#0a0a0a',
-    theme_color: '#0a0a0a',
+    background_color: '#ffcb05',
+    theme_color: '#ffcb05',
     orientation: 'portrait-primary',
-    icons: [
-      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-    ],
+    icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml' }],
     categories: ['social', 'productivity', 'business']
   };
 }

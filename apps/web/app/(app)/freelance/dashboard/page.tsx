@@ -120,7 +120,7 @@ export default function SellerDashboardPage() {
                   className="rounded-xl border border-border p-3 text-center"
                 >
                   <p className="font-display text-xl tracking-tighter tabular-nums">{c}</p>
-                  <p className="text-2xs uppercase tracking-caps text-muted">{t(`orderStatus.${s}`)}</p>
+                  <p className="text-2xs text-muted">{t(`orderStatus.${s}`)}</p>
                 </motion.div>
               );
             })}
@@ -231,7 +231,7 @@ function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: str
         <Icon size={14} />
       </div>
       <div>
-        <p className="text-2xs uppercase tracking-caps text-muted">{label}</p>
+        <p className="text-2xs text-muted">{label}</p>
         <p className="font-display text-xl tracking-tighter tabular-nums" style={{ color: tone }}>
           {value}
         </p>

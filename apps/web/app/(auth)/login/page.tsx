@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
+import { isAxiosError } from 'axios';
 import { Mail, Lock, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
@@ -15,6 +16,7 @@ import { apiErrorMessage } from '@/lib/errors';
 
 export default function LoginPage() {
   const t = useTranslations('auth');
+  const te = useTranslations('errors');
   const router = useRouter();
   const search = useSearchParams();
   const next = search.get('next') ?? '/home';
@@ -52,7 +54,7 @@ export default function LoginPage() {
         router.push(next);
       }
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('login.invalidCredentials')));
+      toast.error(apiErrorMessage(e, isAxiosError(e) && !e.response ? te('network') : t('login.invalidCredentials')));
     } finally {
       setLoading(false);
     }
@@ -65,7 +67,7 @@ export default function LoginPage() {
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className="w-full max-w-md"
     >
-      <div className="panel rounded-3xl p-7 sm:p-9">
+      <div>
         <h1 className="font-display text-3xl tracking-tighter">{t('login.title')}</h1>
         <p className="mt-2 text-sm text-muted">{t('login.subtitle')}</p>
 
@@ -97,7 +99,7 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <div className="mt-6 flex items-center gap-3 text-2xs uppercase tracking-caps text-muted">
+        <div className="mt-6 flex items-center gap-3 text-2xs text-muted">
           <span className="flex-1 h-px bg-border" /> {t('or')} <span className="flex-1 h-px bg-border" />
         </div>
         <div className="mt-4">

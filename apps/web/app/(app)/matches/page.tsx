@@ -46,12 +46,12 @@ export default function MatchesPage() {
     <div className="space-y-8">
       <header className="grid lg:grid-cols-[1fr_240px] gap-6 items-end">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-2xs uppercase tracking-caps px-3 py-1 rounded-pill bg-accent/10 text-accent">
+          <div className="inline-flex items-center gap-1.5 text-2xs px-3 py-1 rounded-pill bg-accent/10 text-accent">
             <Sparkles size={11} /> {t('eyebrow')}
           </div>
           <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-tightest">
             {t.rich('heading', {
-              accent: (chunks) => <span className="text-accent italic">{chunks}</span>
+              accent: (chunks) => <span>{chunks}</span>
             })}
           </h1>
           <p className="mt-3 text-muted max-w-xl">{t('subtitle')}</p>
@@ -64,9 +64,9 @@ export default function MatchesPage() {
       {/* Stats strip */}
       {data.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
-          <Stat icon={TrendingUp} label={t('stats.average')} value={`${avg}%`} tone="var(--accent)" />
-          <Stat icon={Sparkles} label={t('stats.topTier')} value={`${topTier}`} tone="var(--success)" />
-          <Stat icon={Briefcase} label={t('stats.ranked')} value={`${data.length}`} tone="var(--stamp)" />
+          <Stat icon={TrendingUp} label={t('stats.average')} value={`${avg}%`} />
+          <Stat icon={Sparkles} label={t('stats.topTier')} value={`${topTier}`} />
+          <Stat icon={Briefcase} label={t('stats.ranked')} value={`${data.length}`} />
         </div>
       )}
 
@@ -102,7 +102,7 @@ export default function MatchesPage() {
         </Card>
       )}
 
-      <div className="grid lg:grid-cols-[1fr_300px] gap-6">
+      <div className={cn('grid gap-6', topGaps.length > 0 && 'lg:grid-cols-[1fr_300px]')}>
         <div className="space-y-3">
           {filtered.map((m, i) => (
             <MatchCard key={m.jobId} item={m} index={i} />
@@ -155,17 +155,13 @@ export default function MatchesPage() {
   );
 }
 
-function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: string; tone: string }) {
+function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
     <Card variant="panel" className="flex items-center gap-3">
-      <div className="size-9 rounded-xl grid place-items-center" style={{ background: 'var(--accent)' }}>
-        <Icon size={14} />
-      </div>
+      <Icon size={20} className="shrink-0 text-muted" />
       <div>
-        <p className="text-2xs uppercase tracking-caps text-muted">{label}</p>
-        <p className="font-display tracking-tighter tabular-nums" style={{ color: tone }}>
-          {value}
-        </p>
+        <p className="text-2xs text-muted">{label}</p>
+        <p className="font-display text-2xl tabular-nums">{value}</p>
       </div>
     </Card>
   );

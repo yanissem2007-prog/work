@@ -66,7 +66,7 @@ export function MinimalTemplate({ cv }: PreviewProps) {
         return (
           <section key={s.id} className="mb-5">
             <h2
-              className="text-[10px] uppercase tracking-[0.18em] text-neutral-500 font-medium mb-2"
+              className="text-[10px] text-neutral-500 font-medium mb-2"
               style={{ borderBottom: `2px solid ${cv.accent}`, paddingBottom: 4 }}
             >
               {heading(s)}
@@ -111,7 +111,7 @@ export function EditorialTemplate({ cv }: PreviewProps) {
         <aside className="space-y-6">
           {side.map((s) => (
             <section key={s.id}>
-              <h3 className="text-[10px] uppercase tracking-caps text-neutral-500 font-bold mb-2">{heading(s)}</h3>
+              <h3 className="text-[10px] text-neutral-500 font-bold mb-2">{heading(s)}</h3>
               <SectionBody section={s} dense />
             </section>
           ))}
@@ -170,7 +170,7 @@ export function MonoTemplate({ cv }: PreviewProps) {
         if (s.type === 'personal') return null;
         return (
           <section key={s.id} className="mb-6 grid grid-cols-[110px_1fr] gap-4">
-            <h2 className="text-[10px] uppercase tracking-[0.2em] text-neutral-500 pt-1">{heading(s)}</h2>
+            <h2 className="text-[10px] text-neutral-500 pt-1">{heading(s)}</h2>
             <div>
               <SectionBody section={s} />
             </div>

@@ -20,10 +20,3 @@ export function whyKey(m: AgentMission): string {
 export function missionHref(m: AgentMission, askText?: string): string {
   return askText ? `/ai?ask=${encodeURIComponent(askText)}` : m.href;
 }
-
-/** SVG stroke values that fill a circle of radius `r` to `score`%. */
-export function ringStroke(score: number, r: number): { dasharray: number; dashoffset: number } {
-  const circumference = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(100, score));
-  return { dasharray: circumference, dashoffset: circumference * (1 - clamped / 100) };
-}

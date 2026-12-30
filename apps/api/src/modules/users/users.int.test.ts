@@ -13,7 +13,10 @@ describe('GET /api/v1/users/:handle', () => {
 
     const res = await request(h.app).get('/api/v1/users/amine_p1');
     expect(res.status).toBe(200);
-    expect(res.body.data.passwordHash).toBeUndefined();
+    for (const secret of ['passwordHash', 'oauth', 'email', 'loginCount', 'lastLoginAt', 'status']) {
+      expect(res.body.data).not.toHaveProperty(secret);
+    }
+    expect(res.body.data.id).toBe(res.body.data._id);
     expect(res.body.data.oauth).toBeUndefined();
     expect(res.body.data.profile).toBeNull();
     expect(res.body.data.counts).toEqual({ followers: 1, following: 0 });

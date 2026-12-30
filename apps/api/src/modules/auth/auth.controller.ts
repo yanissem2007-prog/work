@@ -73,7 +73,7 @@ export const authController = {
 
   async me(req: Request, res: Response) {
     const user = await UserModel.findById(req.user!.sub).select('-passwordHash -oauth').lean();
-    return ok(res, user);
+    return ok(res, user && { ...user, id: String(user._id) });
   },
 
   async verifyEmail(req: Request, res: Response) {

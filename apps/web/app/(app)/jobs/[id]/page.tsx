@@ -26,7 +26,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
 import { useSalaryFormatter } from '@/components/jobs/JobCard';
 import { ApplyDrawer } from '@/components/jobs/ApplyDrawer';
-import { MatchRing } from '@/components/match/MatchRing';
+import { Plate } from '@/components/brand/Plate';
 import { formatRelative } from '@/lib/utils';
 
 export default function JobDetailPage() {
@@ -126,8 +126,10 @@ export default function JobDetailPage() {
 
           {matchScore && (
             <div className="hidden sm:flex flex-col items-center gap-1 shrink-0">
-              <MatchRing value={matchScore.match} size={96} />
-              <p className="text-2xs uppercase tracking-caps text-muted">{t('yourMatch')}</p>
+              <Plate size="lg" tone="ink">
+                {matchScore.match}%
+              </Plate>
+              <p className="text-2xs text-muted">{t('yourMatch')}</p>
             </div>
           )}
 
