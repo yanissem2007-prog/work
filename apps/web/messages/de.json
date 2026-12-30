@@ -162,7 +162,9 @@
       "resendFailed": "Erneutes Senden fehlgeschlagen"
     },
     "oauth": {
-      "signingIn": "Du wirst angemeldet…"
+      "signingIn": "Du wirst angemeldet…",
+      "failed": "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.",
+      "unavailable": "Diese Anmeldung ist noch nicht aktiviert. Bitte nutze deine E-Mail."
     }
   },
   "onboarding": {

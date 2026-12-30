@@ -162,7 +162,9 @@
       "resendFailed": "Impossible de renvoyer le code"
     },
     "oauth": {
-      "signingIn": "Connexion en cours…"
+      "signingIn": "Connexion en cours…",
+      "failed": "La connexion n'a pas abouti. Réessaie.",
+      "unavailable": "Cette connexion n'est pas encore activée. Utilise ton e-mail."
     }
   },
   "onboarding": {

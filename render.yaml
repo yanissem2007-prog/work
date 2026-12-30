@@ -28,7 +28,7 @@ services:
         sync: false
       - key: OPENAI_API_KEY # gsk_...             (Groq)
         sync: false
-      - key: OAUTH_CALLBACK_BASE # https://<this-api>.onrender.com/api/v1/auth/oauth
+      - key: OAUTH_CALLBACK_BASE # leave blank (the site's own domain is used)
         sync: false
       - key: RESEND_API_KEY # re_...   (email delivery; optional)
         sync: false

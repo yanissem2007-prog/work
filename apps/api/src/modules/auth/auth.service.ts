@@ -173,6 +173,10 @@ export const authService = {
       if (p.provider === 'google') match.set('oauth.google', { id: p.providerId, email: p.email });
       else match.set('oauth.github', { id: p.providerId, username: p.username });
       if (!match.emailVerified) {
+        // Nobody proved they owned this address until now, so whoever chose the
+        // password may not be its owner. Drop it and end the open sessions.
+        match.passwordHash = undefined;
+        await this.revokeAll(String(match._id));
         match.emailVerified = true;
         match.emailVerifiedAt = new Date();
         match.status = 'active';

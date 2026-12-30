@@ -162,7 +162,9 @@
       "resendFailed": "No se pudo reenviar"
     },
     "oauth": {
-      "signingIn": "Iniciando sesión…"
+      "signingIn": "Iniciando sesión…",
+      "failed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+      "unavailable": "Este acceso aún no está activado. Usa tu correo."
     }
   },
   "onboarding": {

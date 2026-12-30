@@ -28,11 +28,13 @@ const Env = z.object({
   JWT_REFRESH_SECRET: z.string().min(16),
   JWT_ACCESS_TTL: z.string().default('15m'),
   JWT_REFRESH_TTL: z.string().default('7d'),
-  GOOGLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_SECRET: z.string().optional(),
-  GITHUB_CLIENT_ID: z.string().optional(),
-  GITHUB_CLIENT_SECRET: z.string().optional(),
-  OAUTH_CALLBACK_BASE: z.string().default('http://localhost:4000/api/v1/auth/oauth'),
+  // Trimmed: these are pasted by hand and a stray space breaks sign-in.
+  GOOGLE_CLIENT_ID: z.string().trim().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().trim().optional(),
+  GITHUB_CLIENT_ID: z.string().trim().optional(),
+  GITHUB_CLIENT_SECRET: z.string().trim().optional(),
+  // Leave blank: the callback then goes through the website's own domain.
+  OAUTH_CALLBACK_BASE: z.string().trim().optional(),
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
@@ -52,3 +54,18 @@ const Env = z.object({
 });
 
 export const env = Env.parse(process.env);
+
+/** Public address of the website (the first allowed origin). */
+export const SITE_ORIGIN = env.CORS_ORIGIN.split(',')[0].trim().replace(/\/$/, '');
+
+/**
+ * Where Google and GitHub send people back. Through the website, which forwards
+ * /api/v1 here, so the cookies set on the way are first-party.
+ */
+export const OAUTH_CALLBACK_BASE = env.OAUTH_CALLBACK_BASE || `${SITE_ORIGIN}/api/v1/auth/oauth`;
+
+/** Social sign-ins that have both halves of their credentials. */
+export const OAUTH_PROVIDERS = {
+  google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+  github: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET)
+};

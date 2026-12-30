@@ -114,7 +114,7 @@ Le backend doit autoriser le domaine du frontend, sinon le navigateur bloque tou
    CORS_ORIGIN = https://work-xxxx.vercel.app
    ```
    (le domaine Vercel exact de l'étape 4 ; sans `/` final). Plusieurs domaines = séparés par virgule.
-3. (Optionnel OAuth) `OAUTH_CALLBACK_BASE = https://<votre-site>.vercel.app/api/v1/auth/oauth`.
+3. `OAUTH_CALLBACK_BASE` : à laisser vide, l'adresse du site est utilisée.
 4. **Save** → Render redéploie tout seul.
 
 ---
@@ -157,7 +157,7 @@ NEXT_PUBLIC_SOCKET_URL=https://work-api.onrender.com
   > Obligatoire en prod si tu veux l'upload : le disque de Vercel est en **lecture seule**, l'écriture locale ne marche qu'en dev.
 - **Emails** (vérif/reset) : compte **Resend** (gratuit, https://resend.com) → crée une clé API → ajoute `RESEND_API_KEY` **sur Render**. Sans domaine vérifié, mets `MAIL_FROM="WORK <onboarding@resend.dev>"`. Sans clé, les emails ne partent pas (log d'erreur, pas de crash).
 - **Suivi d'erreurs** (Sentry) : projet gratuit sur https://sentry.io → `SENTRY_DSN` sur Render **et** `NEXT_PUBLIC_SENTRY_DSN` sur Vercel. Sans, Sentry est désactivé (no-op).
-- **Login Google/GitHub** : créer les OAuth apps → `GOOGLE_*` / `GITHUB_*` sur Render.
+- **Login Google/GitHub** : créer une application chez chacun, puis `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` et `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` sur Render. Adresses de retour à déclarer : `https://<site>/api/v1/auth/oauth/google/callback` et `https://<site>/api/v1/auth/oauth/github/callback`.
 
 ## Peupler la base en prod (recommandé)
 

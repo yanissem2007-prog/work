@@ -1,4 +1,4 @@
-import { Router, type Response } from 'express';
+import { Router, type RequestHandler, type Response } from 'express';
 import { authController } from './auth.controller';
 import { authRequired } from '../../middleware/auth';
 import { accountKey, limitPerMinute } from '../../middleware/rateLimit';
@@ -6,7 +6,8 @@ import { ok } from '../../utils/response';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { initOAuth } from './auth.oauth';
 import { authService } from './auth.service';
-import { env } from '../../config/env';
+import { OAUTH_PROVIDERS, SITE_ORIGIN } from '../../config/env';
+import { logger } from '../../config/logger';
 import { otpRouter } from '../otp/otp.routes';
 import { REFRESH_COOKIE, refreshCookieOpts } from '../../config/cookies';
 
@@ -37,9 +38,7 @@ authRouter.post('/change-password', authRequired, tight, asyncHandler(authContro
 
 // ─── OAuth ───
 /** Which social sign-ins are configured, so the site only offers those. */
-authRouter.get('/providers', (_req, res) =>
-  ok(res, { google: !!env.GOOGLE_CLIENT_ID, github: !!env.GITHUB_CLIENT_ID })
-);
+authRouter.get('/providers', (_req, res) => ok(res, OAUTH_PROVIDERS));
 
 interface OAuthUser {
   id: string;
@@ -56,24 +55,38 @@ const oauthRedirect = async (res: Response, user: unknown) => {
   if (!isOAuthUser(user)) throw new Error('OAuth callback reached without an authenticated user');
   const { accessToken, refreshToken } = await authService.issueTokens(user.id, user.role);
   res.cookie(REFRESH_COOKIE, refreshToken, refreshCookieOpts);
-  const target = `${env.CORS_ORIGIN.split(',')[0]}/oauth/callback#token=${accessToken}`;
+  const target = `${SITE_ORIGIN}/oauth/callback#token=${accessToken}`;
   res.redirect(target);
 };
 
-if (env.GOOGLE_CLIENT_ID) {
-  authRouter.get('/oauth/google', passport.authenticate('google', { session: false, scope: ['profile', 'email'] }));
-  authRouter.get(
-    '/oauth/google/callback',
-    passport.authenticate('google', { session: false, failureRedirect: '/login?oauth=failed' }),
-    asyncHandler(async (req, res) => oauthRedirect(res, req.user))
-  );
-}
+type Provider = keyof typeof OAUTH_PROVIDERS;
+const SCOPES: Record<Provider, string[]> = { google: ['profile', 'email'], github: ['user:email'] };
 
-if (env.GITHUB_CLIENT_ID) {
-  authRouter.get('/oauth/github', passport.authenticate('github', { session: false, scope: ['user:email'] }));
-  authRouter.get(
-    '/oauth/github/callback',
-    passport.authenticate('github', { session: false, failureRedirect: '/login?oauth=failed' }),
-    asyncHandler(async (req, res) => oauthRedirect(res, req.user))
-  );
+/** People follow these links in their browser, so every outcome ends on a page, never on JSON. */
+const backToLogin = (res: Response, reason: 'failed' | 'unavailable') =>
+  res.redirect(`${SITE_ORIGIN}/login?oauth=${reason}`);
+
+const oauthCallback =
+  (provider: Provider): RequestHandler =>
+  (req, res, next) =>
+    passport.authenticate(provider, { session: false }, (err: unknown, user: unknown) => {
+      if (err) logger.error(err, `${provider} sign-in failed`);
+      if (err || !user) return backToLogin(res, 'failed');
+      return oauthRedirect(res, user).catch((e) => {
+        logger.error(e, `${provider} session failed`);
+        backToLogin(res, 'failed');
+      });
+    })(req, res, next);
+
+for (const provider of Object.keys(OAUTH_PROVIDERS) as Provider[]) {
+  if (OAUTH_PROVIDERS[provider]) {
+    authRouter.get(
+      `/oauth/${provider}`,
+      normal,
+      passport.authenticate(provider, { session: false, scope: SCOPES[provider] })
+    );
+    authRouter.get(`/oauth/${provider}/callback`, normal, oauthCallback(provider));
+  } else {
+    authRouter.get(`/oauth/${provider}`, (_req, res) => backToLogin(res, 'unavailable'));
+  }
 }

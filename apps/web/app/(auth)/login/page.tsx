@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -32,6 +32,12 @@ export default function LoginPage() {
 
   // Toggle OTP on/off via env. In dev it's off by default → instant login.
   const otpEnabled = process.env.NEXT_PUBLIC_OTP_LOGIN === 'true';
+
+  // Back from a social sign-in that did not go through.
+  const oauth = search.get('oauth');
+  useEffect(() => {
+    if (oauth === 'failed' || oauth === 'unavailable') toast.error(t(`oauth.${oauth}`), { id: 'oauth' });
+  }, [oauth, t]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

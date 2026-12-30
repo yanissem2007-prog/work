@@ -25,7 +25,7 @@ function OAuthInner() {
       .get('/auth/me')
       .then(({ data }) => {
         setUser(data.data);
-        router.replace('/feed');
+        router.replace('/home');
       })
       .catch(() => router.replace('/login?oauth=failed'));
   }, [router, setUser, setToken]);

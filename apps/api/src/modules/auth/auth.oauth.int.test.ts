@@ -107,7 +107,7 @@ describe('OAuth callbacks', () => {
     swapStrategy('github', async () => null);
     const res = await request(h.app).get('/api/v1/auth/oauth/github/callback?error=access_denied');
     expect(res.status).toBe(302);
-    expect(res.headers.location).toBe('/login?oauth=failed');
+    expect(res.headers.location).toBe('http://localhost:3000/login?oauth=failed');
   });
 
   it('completes a GitHub callback', async () => {
@@ -131,7 +131,7 @@ describe('Google profile handling', () => {
     const { err, user } = await runVerify('google', {
       id: 'g-42',
       displayName: 'Imane Benali',
-      emails: [{ value: 'imane.benali@gmail.com' }],
+      emails: [{ value: 'imane.benali@gmail.com', verified: true }],
       photos: [{ value: 'https://lh3.googleusercontent.com/imane.png' }]
     });
     expect(err).toBeNull();
@@ -148,26 +148,27 @@ describe('Google profile handling', () => {
     const { user } = await runVerify('google', {
       id: 'g-99',
       displayName: 'Amine oran',
-      emails: [{ value: 'uoran@work.dz' }]
+      emails: [{ value: 'uoran@work.dz', verified: true }]
     });
     expect(String(user._id)).toBe(reg.id);
     const stored = await UserModel.findById(reg.id).lean();
     expect(stored?.oauth?.google?.id).toBe('g-99');
     expect(stored?.emailVerified).toBe(true);
     expect(stored?.status).toBe('active');
-    expect(stored?.passwordHash).toBeTruthy();
+    // The address was never confirmed, so its password may be someone else's.
+    expect(stored?.passwordHash).toBeUndefined();
   });
 
   it('finds the user again by provider id even if the email changed', async () => {
     const first = await runVerify('google', {
       id: 'g-7',
       displayName: 'Sofiane',
-      emails: [{ value: 'sofiane@gmail.com' }]
+      emails: [{ value: 'sofiane@gmail.com', verified: true }]
     });
     const second = await runVerify('google', {
       id: 'g-7',
       displayName: 'Sofiane',
-      emails: [{ value: 'sofiane.new@gmail.com' }]
+      emails: [{ value: 'sofiane.new@gmail.com', verified: true }]
     });
     expect(String(second.user._id)).toBe(String(first.user._id));
     expect(await UserModel.countDocuments()).toBe(1);
@@ -175,13 +176,17 @@ describe('Google profile handling', () => {
 
   it('fails when Google returns no email', async () => {
     const { err, user } = await runVerify('google', { id: 'g-0', displayName: 'Anonyme' });
-    expect((err as Error).message).toBe('No email from Google');
+    expect((err as Error).message).toBe('No verified email from Google');
     expect(user).toBeUndefined();
   });
 
   it('passes database errors to passport', async () => {
     const spy = vi.spyOn(authService, 'upsertFromOAuth').mockRejectedValueOnce(new Error('mongo down'));
-    const { err } = await runVerify('google', { id: 'g-5', displayName: 'X', emails: [{ value: 'x@gmail.com' }] });
+    const { err } = await runVerify('google', {
+      id: 'g-5',
+      displayName: 'X',
+      emails: [{ value: 'x@gmail.com', verified: true }]
+    });
     expect((err as Error).message).toBe('mongo down');
     spy.mockRestore();
   });
@@ -190,7 +195,7 @@ describe('Google profile handling', () => {
 describe('GitHub profile handling', () => {
   it('falls back to the noreply address and the username when GitHub hides them', async () => {
     const { user } = await runVerify('github', { id: '5150', username: 'Walid-Dz' });
-    expect(user.email).toBe('walid-dz@users.noreply.github.com');
+    expect(user.email).toBe('5150+walid-dz@users.noreply.github.com');
     expect(user.name).toBe('Walid-Dz');
     expect(user.oauth.github.username).toBe('Walid-Dz');
     expect(user.handle).toMatch(/^walid_dz_[0-9a-f]{4}$/);
@@ -201,7 +206,7 @@ describe('GitHub profile handling', () => {
       id: '6060',
       username: 'rania',
       displayName: 'Rania Meziane',
-      emails: [{ value: 'rania@outlook.dz' }],
+      emails: [{ value: 'rania@outlook.dz', verified: true }],
       photos: [{ value: 'https://avatars.githubusercontent.com/u/6060' }]
     });
     expect(user.email).toBe('rania@outlook.dz');
@@ -219,7 +224,7 @@ describe('GitHub profile handling', () => {
     const { user } = await runVerify('github', {
       id: '77',
       username: 'hocine',
-      emails: [{ value: 'hocine@work.dz' }]
+      emails: [{ value: 'hocine@work.dz', verified: true }]
     });
     expect(String(user._id)).toBe(existing.id);
     expect(user.oauth.github.id).toBe('77');
@@ -230,5 +235,69 @@ describe('GitHub profile handling', () => {
     const { err } = await runVerify('github', { id: '1', username: 'z' });
     expect((err as Error).message).toBe('boom');
     spy.mockRestore();
+  });
+});
+
+describe('protections', () => {
+  const start = async (provider: 'google' | 'github') => {
+    const res = await request(h.app).get(`/api/v1/auth/oauth/${provider}`);
+    const cookie = (res.headers['set-cookie'] as unknown as string[])[0];
+    return { cookie, state: new URL(res.headers.location).searchParams.get('state')! };
+  };
+
+  it.each(['google', 'github'] as const)('ties a %s sign-in to the browser that started it', async (provider) => {
+    const { cookie, state } = await start(provider);
+    expect(cookie).toMatch(/^work_oauth_state=.+HttpOnly/i);
+    expect(cookie).toContain(state);
+
+    const other = await request(h.app).get(`/api/v1/auth/oauth/${provider}/callback?code=x&state=${state}`);
+    expect(other.headers.location).toBe('http://localhost:3000/login?oauth=failed');
+    const forged = await request(h.app)
+      .get(`/api/v1/auth/oauth/${provider}/callback?code=x&state=forged`)
+      .set('Cookie', cookie);
+    expect(forged.headers.location).toBe('http://localhost:3000/login?oauth=failed');
+  });
+
+  it('completes the whole exchange when the state matches', async () => {
+    const strategy = (passport as any)._strategy('google');
+    const exchange = vi
+      .spyOn(strategy._oauth2, 'getOAuthAccessToken')
+      .mockImplementation((...args: any[]) => args.at(-1)(null, 'at', 'rt', {}));
+    const profile = vi
+      .spyOn(strategy, 'userProfile')
+      .mockImplementation((...args: any[]) =>
+        args.at(-1)(null, { id: 'g-full', displayName: 'Lina', emails: [{ value: 'lina@gmail.com', verified: true }] })
+      );
+    const { cookie, state } = await start('google');
+    const res = await request(h.app)
+      .get(`/api/v1/auth/oauth/google/callback?code=x&state=${state}`)
+      .set('Cookie', cookie);
+    expect(res.headers.location).toContain('/oauth/callback#token=');
+    expect(await UserModel.exists({ email: 'lina@gmail.com' })).toBeTruthy();
+    exchange.mockRestore();
+    profile.mockRestore();
+  });
+
+  it('does not open an existing account with an unconfirmed address', async () => {
+    const victim = await h.user('victim');
+    const { user } = await runVerify('github', {
+      id: '666',
+      username: 'mallory',
+      emails: [{ value: 'uvictim@work.dz', verified: false, primary: true }]
+    });
+    expect(String(user._id)).not.toBe(victim.id);
+    expect(user.email).toBe('666+mallory@users.noreply.github.com');
+  });
+
+  it('prefers the primary confirmed address', async () => {
+    const { user } = await runVerify('github', {
+      id: '8',
+      username: 'aya',
+      emails: [
+        { value: 'old@x.dz', verified: true },
+        { value: 'Main@x.dz', verified: true, primary: true }
+      ]
+    });
+    expect(user.email).toBe('main@x.dz');
   });
 });
