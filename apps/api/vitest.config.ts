@@ -14,6 +14,11 @@ export default defineConfig({
     // Tests never reach real providers, even when a local .env holds keys
     // (dotenv does not override variables that are already defined).
     env: {
+      // Required settings, so the suite also runs without a .env (as on CI).
+      MONGODB_URI: 'mongodb://127.0.0.1:27017/unused',
+      JWT_ACCESS_SECRET: 'test-access-secret-0123456789',
+      JWT_REFRESH_SECRET: 'test-refresh-secret-0123456789',
+      REDIS_URL: '',
       OPENAI_API_KEY: '',
       GOOGLE_CLIENT_ID: '',
       GITHUB_CLIENT_ID: '',
