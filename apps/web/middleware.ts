@@ -50,7 +50,7 @@ export function middleware(req: NextRequest) {
   // `localhost` host (cookies ignore the port), so `work_rt` is still readable —
   // accept either. This gate is routing UX only: every API call is still
   // authorized server-side by the bearer token, so a forged hint reveals nothing.
-  const hasSession = req.cookies.has('work_auth') || req.cookies.has('work_rt');
+  const hasSession = !!req.cookies.get('work_auth')?.value || !!req.cookies.get('work_rt')?.value;
 
   // Auth gates
   if (PROTECTED.some((p) => under(pathname, p)) && !hasSession) {

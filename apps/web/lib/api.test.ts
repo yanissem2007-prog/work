@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import axios, { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
-import { api, renewSession } from './api';
+import { api, renewSession, restoreSession } from './api';
 import { useAuthStore } from '@/stores/authStore';
 
 /** Fake transport: answers 401 until the request carries `Bearer fresh`. */
@@ -63,5 +63,33 @@ describe('api client', () => {
     const post = vi.spyOn(axios, 'post');
     expect(await renewSession('stale')).toBe('fresh');
     expect(post).not.toHaveBeenCalled();
+  });
+});
+
+describe('restoreSession', () => {
+  const refused = () => new AxiosError('401', undefined, undefined, null, { status: 401 } as AxiosResponse);
+  beforeEach(() => {
+    api.defaults.adapter = adapter([]);
+    useAuthStore.getState().logout();
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('signs the member back in from the refresh cookie', async () => {
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: { data: { accessToken: 'fresh' } } });
+    expect(await restoreSession()).toBe('restored');
+    expect(useAuthStore.getState().accessToken).toBe('fresh');
+  });
+
+  it('removes what is left of a session the server refuses', async () => {
+    const post = vi.spyOn(axios, 'post').mockRejectedValueOnce(refused()).mockResolvedValueOnce({ data: {} });
+    expect(await restoreSession()).toBe('ended');
+    expect(post.mock.calls[1][0]).toContain('/auth/logout');
+    expect(document.cookie).not.toContain('work_auth=1');
+  });
+
+  it('gives up without signing out when the server cannot be reached', async () => {
+    const post = vi.spyOn(axios, 'post').mockRejectedValue(new AxiosError('Network Error'));
+    expect(await restoreSession()).toBe('unreachable');
+    expect(post).toHaveBeenCalledTimes(1);
   });
 });

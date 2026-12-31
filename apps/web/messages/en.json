@@ -70,7 +70,8 @@
     "login": {
       "title": "Welcome back.",
       "subtitle": "Sign in to continue your career.",
-      "invalidCredentials": "Invalid credentials"
+      "invalidCredentials": "Invalid credentials",
+      "membersOnly": "This page is for members. Sign in or create a free account to open it."
     },
     "register": {
       "steps": {
@@ -910,7 +911,8 @@
       "title": "Lost in <em>space</em>.",
       "body": "That page doesn't exist — yet.",
       "cta": "Take me home"
-    }
+    },
+    "retry": "Try again"
   },
   "agent": {
     "eyebrow": "Career agent",

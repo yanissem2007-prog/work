@@ -20,3 +20,6 @@ export const refreshCookieOpts = {
   path: '/',
   maxAge: 7 * 24 * 60 * 60 * 1000
 };
+
+/** To delete the cookie. Same options without maxAge: Express would renew it otherwise. */
+export const clearRefreshCookieOpts = { ...refreshCookieOpts, maxAge: undefined };

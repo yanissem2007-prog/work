@@ -183,6 +183,10 @@ describe('refresh rotation and logout', () => {
     const out = await request(h.app).post('/api/v1/auth/logout').set('Cookie', cookie);
     expect(out.status).toBe(200);
     expect(refreshCookie(out)).toBe('work_rt=');
+    // An empty cookie is not enough: the site takes any cookie for a session.
+    const header = String(out.headers['set-cookie']);
+    expect(header).toContain('Expires=Thu, 01 Jan 1970');
+    expect(header).not.toContain('Max-Age');
 
     const after = await request(h.app).post('/api/v1/auth/refresh').set('Cookie', cookie);
     expect(after.status).toBe(401);

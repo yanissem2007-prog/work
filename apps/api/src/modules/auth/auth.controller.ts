@@ -5,7 +5,7 @@ import { UserModel } from './auth.model';
 import { ok, created } from '../../utils/response';
 import { HttpError } from '../../middleware/error';
 import { awardXp } from '../gamification/xp.service';
-import { REFRESH_COOKIE, refreshCookieOpts as cookieOpts } from '../../config/cookies';
+import { REFRESH_COOKIE, clearRefreshCookieOpts, refreshCookieOpts as cookieOpts } from '../../config/cookies';
 
 /** Roles a visitor may pick at sign-up; staff roles (admin, moderator) are granted, never self-assigned. */
 const SELF_SERVE_ROLES = ['student', 'recruiter', 'company', 'university'] as const;
@@ -67,7 +67,7 @@ export const authController = {
 
   async logout(req: Request, res: Response) {
     await authService.logout(req.cookies[REFRESH_COOKIE]);
-    res.clearCookie(REFRESH_COOKIE, cookieOpts);
+    res.clearCookie(REFRESH_COOKIE, clearRefreshCookieOpts);
     return ok(res, { ok: true });
   },
 

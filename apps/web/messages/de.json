@@ -70,7 +70,8 @@
     "login": {
       "title": "Willkommen zurück.",
       "subtitle": "Melde dich an, um deine Karriere fortzusetzen.",
-      "invalidCredentials": "Ungültige Anmeldedaten"
+      "invalidCredentials": "Ungültige Anmeldedaten",
+      "membersOnly": "Diese Seite ist für Mitglieder. Melde dich an oder erstelle ein kostenloses Konto."
     },
     "register": {
       "steps": {
@@ -910,7 +911,8 @@
       "title": "Verloren im <em>All</em>.",
       "body": "Diese Seite gibt es nicht – noch nicht.",
       "cta": "Zur Startseite"
-    }
+    },
+    "retry": "Erneut versuchen"
   },
   "agent": {
     "eyebrow": "Karriere-Agent",

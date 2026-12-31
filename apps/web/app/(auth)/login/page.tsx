@@ -78,7 +78,7 @@ export default function LoginPage() {
     >
       <div className="panel rounded-3xl p-7 sm:p-9">
         <h1 className="font-display text-3xl tracking-tighter">{t('login.title')}</h1>
-        <p className="mt-2 text-sm text-muted">{t('login.subtitle')}</p>
+        <p className="mt-2 text-sm text-muted">{t(search.get('next') ? 'login.membersOnly' : 'login.subtitle')}</p>
 
         <form onSubmit={submit} className="mt-7 space-y-3">
           <Input

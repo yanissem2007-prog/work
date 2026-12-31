@@ -47,24 +47,57 @@ export async function renewSession(staleToken: string): Promise<string | null> {
     if (current && current !== staleToken) return current;
     return refresh();
   };
-  // Safari before 15.4 has no Web Locks; a single tab is still covered above.
+  return oneTabAtATime(run);
+}
+
+/** Safari before 15.4 has no Web Locks; there, a single tab is still covered by `refreshing`. */
+async function oneTabAtATime<T>(run: () => Promise<T>): Promise<T> {
   return typeof navigator !== 'undefined' && navigator.locks
     ? await navigator.locks.request('work-session', run)
     : run();
 }
 
+/** A refusal, unlike a sleeping server or a dropped network, means the session is over. */
+const isRefusal = (e: unknown) => isAxiosError(e) && (e.response?.status === 401 || e.response?.status === 403);
+
+async function requestToken(): Promise<string> {
+  const { data } = await axios.post(`${API_URL}/auth/refresh`, {}, { withCredentials: true });
+  const token = data.data.accessToken as string;
+  useAuthStore.getState().setAccessToken(token);
+  return token;
+}
+
+/**
+ * For a browser that has session cookies but no token, such as after its
+ * storage was cleared. Either signs the member back in or removes what is left
+ * of the session, so they are never stuck on empty pages.
+ */
+export async function restoreSession(): Promise<'restored' | 'ended' | 'unreachable'> {
+  try {
+    await oneTabAtATime(async () => {
+      await useAuthStore.persist.rehydrate();
+      if (!useAuthStore.getState().accessToken) await requestToken();
+    });
+    const { data } = await api.get('/auth/me');
+    useAuthStore.getState().setUser(data.data);
+    return 'restored';
+  } catch (e) {
+    if (!isRefusal(e)) return 'unreachable';
+  }
+  try {
+    await axios.post(`${API_URL}/auth/logout`, {}, { withCredentials: true });
+    useAuthStore.getState().logout();
+    return 'ended';
+  } catch {
+    return 'unreachable';
+  }
+}
+
 async function refresh(): Promise<string | null> {
   try {
-    const { data } = await axios.post(`${API_URL}/auth/refresh`, {}, { withCredentials: true });
-    const token = data.data.accessToken as string;
-    useAuthStore.getState().setAccessToken(token);
-    return token;
+    return await requestToken();
   } catch (e) {
-    // Only a refusal ends the session. A sleeping server or a dropped network
-    // says nothing about it, and must not sign anyone out.
-    if (isAxiosError(e) && (e.response?.status === 401 || e.response?.status === 403)) {
-      useAuthStore.getState().logout();
-    }
+    if (isRefusal(e)) useAuthStore.getState().logout();
     return null;
   }
 }
