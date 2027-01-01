@@ -13,22 +13,20 @@ interface GamificationNotif {
   kind?: string;
   event?: string;
   level?: number;
-  badge?: { name?: string; description?: string };
+  badge?: { id: string };
 }
 
 export function XpToaster() {
   const t = useTranslations('ui.xpToaster');
   const tOnboarding = useTranslations('onboarding');
+  const tBadges = useTranslations('badges');
   const socket = useSocket();
   const qc = useQueryClient();
 
   useEffect(() => {
     if (!socket) return;
-    const onXp = (p: { type: string; xp: number; level: number; totalXp: number }) => {
-      toast(tOnboarding('xpGain', { xp: p.xp }), {
-        description: p.type.replaceAll('.', ' · '),
-        duration: 2000
-      });
+    const onXp = (p: { xp: number }) => {
+      toast(tOnboarding('xpGain', { xp: p.xp }), { duration: 2000 });
       qc.invalidateQueries({ queryKey: ['gamification', 'me'] });
     };
     const onNotif = (p: GamificationNotif | null | undefined) => {
@@ -36,8 +34,8 @@ export function XpToaster() {
       if (p.event === 'level-up') {
         toast.success(t('levelUp', { level: p.level ?? 0 }), { duration: 4500 });
       } else if (p.event === 'badge' && p.badge) {
-        toast.success(t('badgeUnlocked', { name: p.badge.name ?? '' }), {
-          description: p.badge.description,
+        toast.success(t('badgeUnlocked', { name: tBadges(`items.${p.badge.id}.name`) }), {
+          description: tBadges(`items.${p.badge.id}.description`),
           duration: 5000
         });
       }
@@ -49,7 +47,7 @@ export function XpToaster() {
       socket.off('xp:awarded', onXp);
       socket.off('notif:push', onNotif);
     };
-  }, [socket, qc, t, tOnboarding]);
+  }, [socket, qc, t, tOnboarding, tBadges]);
 
   return null;
 }

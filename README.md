@@ -1,7 +1,7 @@
 # WORK
 
 Plateforme carrière pour l'Algérie : offres d'emploi, matching candidat ↔ poste, agent carrière, CV, messagerie et communautés.
-Interface en 5 langues (français, arabe avec mise en page de droite à gauche, anglais, espagnol, allemand), salaires en dinars, régions et wilayas algériennes.
+Interface en 3 langues (français, anglais, arabe avec mise en page de droite à gauche), salaires en dinars, régions et wilayas algériennes.
 
 ---
 

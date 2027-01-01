@@ -41,6 +41,7 @@ export interface NotifyInput {
   actorId?: string;
   title?: string;
   body?: string;
+  data?: Record<string, string | number | boolean>;
   target?: { kind: string; id?: string; slug?: string };
   href?: string;
   groupable?: boolean;
@@ -70,7 +71,7 @@ export async function notify(input: NotifyInput): Promise<void> {
       doc = await NotificationModel.findOneAndUpdate(
         { userId: input.userId, groupKey, lastAt: { $gte: since }, archived: false },
         {
-          $set: { lastAt: new Date(), read: false, title: input.title, href: input.href, category },
+          $set: { lastAt: new Date(), read: false, title: input.title, data: input.data, href: input.href, category },
           $inc: { groupCount: 1 },
           $addToSet: input.actorId ? { actorIds: input.actorId } : {}
         },
@@ -87,6 +88,7 @@ export async function notify(input: NotifyInput): Promise<void> {
         actorIds: input.actorId ? [input.actorId] : [],
         title: input.title,
         body: input.body,
+        data: input.data,
         target: input.target,
         groupKey,
         groupCount: 1,

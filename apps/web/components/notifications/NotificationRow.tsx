@@ -19,6 +19,7 @@ import {
   BellRing
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
+import { notificationText } from '@/lib/notificationText';
 import { formatRelative, cn } from '@/lib/utils';
 
 const ICON: Record<string, LucideIcon> = {
@@ -68,6 +69,7 @@ export interface NotificationRowData {
   category: string;
   title?: string;
   body?: string;
+  data?: { job?: string; status?: string; level?: number; badge?: string; reply?: boolean };
   href?: string;
   groupCount: number;
   lastAt: string;
@@ -83,12 +85,11 @@ interface Props {
 }
 
 export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
-  const t = useTranslations('ui.notificationRow');
+  const t = useTranslations();
   const Icon = ICON[notif.type] ?? Bell;
   const tone = CATEGORY_TONE[notif.category] ?? 'var(--accent)';
-  const grouped = notif.groupCount > 1;
   const visibleActors = (notif.actors ?? []).slice(0, 3);
-  const headline = buildHeadline(notif, grouped, visibleActors, t);
+  const { body } = notificationText(notif, t);
 
   const className = cn(
     'group block transition relative',
@@ -97,7 +98,7 @@ export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
 
   const content = (
     <>
-      {!notif.read && <span className="absolute top-3 right-3 size-2 rounded-full bg-accent" />}
+      {!notif.read && <span className="absolute top-3 end-3 size-2 rounded-full bg-accent" />}
 
       <div className="flex items-start gap-3">
         {/* Stacked actor avatars or category icon */}
@@ -117,7 +118,7 @@ export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
           )}
           {visibleActors.length > 0 && (
             <div
-              className="absolute -bottom-1 -right-1 size-5 rounded-full grid place-items-center"
+              className="absolute -bottom-1 -end-1 size-5 rounded-full grid place-items-center"
               style={{ background: tone }}
             >
               <Icon size={10} className="text-white" />
@@ -126,8 +127,10 @@ export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
         </div>
 
         <div className="flex-1 min-w-0">
-          <p className={cn('text-sm leading-snug', !notif.read && 'font-medium')}>{headline}</p>
-          {notif.body && <p className="mt-0.5 text-xs text-muted line-clamp-2">{notif.body}</p>}
+          <p className={cn('text-sm leading-snug', !notif.read && 'font-medium')}>
+            <Headline notif={notif} actor={visibleActors[0]} />
+          </p>
+          {body && <p className="mt-0.5 text-xs text-muted line-clamp-2">{body}</p>}
           <p className="mt-1 text-2xs text-muted">{formatRelative(notif.lastAt)}</p>
         </div>
       </div>
@@ -145,31 +148,19 @@ export function NotificationRow({ notif, onClick, variant = 'row' }: Props) {
   );
 }
 
-function buildHeadline(
-  n: NotificationRowData,
-  grouped: boolean,
-  actors: Actor[],
-  t: ReturnType<typeof useTranslations<'ui.notificationRow'>>
-): React.ReactNode {
-  const firstName = n.actor?.name ?? actors[0]?.name ?? t('someone');
-  const verb = n.title ?? n.type.replaceAll('_', ' ');
-
-  if (!grouped) {
-    return (
-      <>
-        <span className="font-medium">{firstName}</span> {verb}
-      </>
-    );
-  }
-  const others = n.groupCount - 1;
+/** "Sara liked your post", "Sara and 2 others liked your post", or a plain sentence when nobody did it. */
+function Headline({ notif, actor }: { notif: NotificationRowData; actor?: Actor }) {
+  const t = useTranslations();
+  const { byActor, text } = notificationText(notif, t);
+  if (!byActor) return text;
+  const name = notif.actor?.name ?? actor?.name ?? t('ui.notificationRow.someone');
+  const bold = (chunks: React.ReactNode) => <span className="font-medium">{chunks}</span>;
   return (
     <>
-      {t.rich('grouped', {
-        name: firstName,
-        count: others,
-        b: (chunks) => <span className="font-medium">{chunks}</span>
-      })}{' '}
-      {verb}
+      {notif.groupCount > 1
+        ? t.rich('ui.notificationRow.grouped', { name, count: notif.groupCount - 1, b: bold })
+        : bold(name)}{' '}
+      {text}
     </>
   );
 }

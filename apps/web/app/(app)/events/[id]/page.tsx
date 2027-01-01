@@ -30,7 +30,7 @@ import { Textarea } from '@/components/ui/Input';
 import { CountdownDisplay } from '@/components/events/CountdownDisplay';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useAuthStore } from '@/stores/authStore';
-import { formatRelative, cn } from '@/lib/utils';
+import { formatRelative, cn, uiLocale } from '@/lib/utils';
 import { apiErrorMessage } from '@/lib/errors';
 
 interface Event {
@@ -174,7 +174,7 @@ export default function EventDetailPage() {
           <div className="mt-4 flex items-center gap-3 flex-wrap text-sm text-fg-soft">
             <span className="flex items-center gap-1.5">
               <Calendar size={13} />{' '}
-              {new Date(event.startsAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+              {new Date(event.startsAt).toLocaleString(uiLocale(), { dateStyle: 'medium', timeStyle: 'short' })}
             </span>
             <span className="flex items-center gap-1.5">
               {event.online ? (

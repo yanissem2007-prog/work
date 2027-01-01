@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { Stars } from '@/components/freelance/Stars';
-import { formatRelative } from '@/lib/utils';
+import { formatRelative, uiLocale } from '@/lib/utils';
 import { GIG_STATUSES, ORDER_STATUSES, PACKAGE_TIERS, isOneOf } from '@/components/freelance/labels';
 
 interface Analytics {
@@ -91,11 +91,11 @@ export default function SellerDashboardPage() {
         <Stat
           icon={DollarSign}
           label={t('dashboard.revenue')}
-          value={t('price', { price: (a.revenue ?? 0).toLocaleString() })}
+          value={t('price', { price: (a.revenue ?? 0).toLocaleString(uiLocale()) })}
           tone="var(--success)"
         />
         <Stat icon={ShoppingBag} label={t('dashboard.orders')} value={String(a.orders)} tone="var(--accent)" />
-        <Stat icon={Eye} label={t('dashboard.views')} value={a.views.toLocaleString()} tone="var(--accent)" />
+        <Stat icon={Eye} label={t('dashboard.views')} value={a.views.toLocaleString(uiLocale())} tone="var(--accent)" />
         <Stat
           icon={Star}
           label={t('dashboard.avgRating')}

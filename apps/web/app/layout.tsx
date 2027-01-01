@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getMessages } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { LOCALE_META, LOCALES, DEFAULT_LOCALE, type Locale } from '@/i18n/config';
 import { OG_LOCALE } from '@/i18n/seo';
 import '@/styles/globals.css';
@@ -23,33 +23,37 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://work.app';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
-  title: { default: 'WORK — Where careers take shape', template: '%s · WORK' },
-  description:
-    'Find a job or an internship in Algeria, grow your network, prepare with AI and build your CV, all in one place.',
-  applicationName: 'WORK',
-  keywords: ['jobs', 'careers', 'recruitment', 'community', 'AI', 'CV builder', 'students', 'recruiters'],
-  referrer: 'origin-when-cross-origin',
-  formatDetection: { telephone: false, email: false, address: false },
-  openGraph: {
-    type: 'website',
-    siteName: 'WORK',
-    url: SITE,
-    title: 'WORK — Where careers take shape',
-    description: 'Jobs, network, communities, AI and CV in one place. Built in Algeria, ready for the world.',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'WORK' }],
-    alternateLocale: LOCALES.filter((l) => l !== DEFAULT_LOCALE).map((l) => OG_LOCALE[l])
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'WORK — Where careers take shape',
-    description: 'Jobs, network, communities, AI and CV in one place. Built in Algeria, ready for the world.',
-    images: ['/og.png']
-  },
-  icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('site.meta');
+  const title = t('title');
+  const description = t('description');
+  return {
+    metadataBase: new URL(SITE),
+    title: { default: title, template: '%s · WORK' },
+    description,
+    applicationName: 'WORK',
+    keywords: ['jobs', 'careers', 'recruitment', 'community', 'AI', 'CV builder', 'students', 'recruiters'],
+    referrer: 'origin-when-cross-origin',
+    formatDetection: { telephone: false, email: false, address: false },
+    openGraph: {
+      type: 'website',
+      siteName: 'WORK',
+      url: SITE,
+      title,
+      description,
+      images: [{ url: '/og.png', width: 1200, height: 630, alt: 'WORK' }],
+      alternateLocale: LOCALES.filter((l) => l !== DEFAULT_LOCALE).map((l) => OG_LOCALE[l])
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/og.png']
+    },
+    icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } }
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [

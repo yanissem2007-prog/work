@@ -5,11 +5,20 @@ import { MotionConfig } from 'framer-motion';
 import { useState } from 'react';
 import { SocketProvider } from './SocketProvider';
 import { Toaster } from 'sonner';
+import { useTranslations } from 'next-intl';
 
 /** Toasts follow the site's theme, not the computer's. */
 function ThemedToaster() {
+  const t = useTranslations('notifications');
   const { resolvedTheme } = useTheme();
-  return <Toaster theme={resolvedTheme === 'dark' ? 'dark' : 'light'} richColors position="bottom-right" />;
+  return (
+    <Toaster
+      containerAriaLabel={t('title')}
+      theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
+      richColors
+      position="bottom-right"
+    />
+  );
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {

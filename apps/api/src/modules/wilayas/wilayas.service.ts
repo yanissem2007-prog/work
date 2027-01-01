@@ -86,7 +86,7 @@ export const wilayaService = {
         await notify({
           userId: String(userId),
           type: 'job_match',
-          // Names only: the reader may use any of the five languages.
+          // Names only: the reader may use any of the three languages.
           title: [job.title, company?.name].filter(Boolean).join(' · '),
           body: `${job.wilaya} ${wilayaName(job.wilaya)}`,
           target: { kind: 'job', id: String(job._id) },

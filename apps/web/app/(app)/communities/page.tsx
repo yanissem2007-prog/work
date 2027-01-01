@@ -17,7 +17,7 @@ import { toast } from 'sonner';
 import type { Community, CommunityCategory } from '@work/types';
 import { COMMUNITY_CATEGORIES } from '@/lib/communityCategories';
 import { apiErrorMessage } from '@/lib/errors';
-import { cn } from '@/lib/utils';
+import { cn, uiLocale } from '@/lib/utils';
 
 export default function CommunitiesPage() {
   const t = useTranslations('communities');
@@ -164,7 +164,7 @@ function CommunityCard({ c, cta, onJoin }: { c: Community; cta: string; onJoin?:
         {c.category && <p className="mt-2 text-sm text-muted">{t(`categories.${c.category}`)}</p>}
         <div className="mt-3 flex items-center justify-between">
           <Badge variant="soft" dot dotColor="var(--accent)">
-            <Users2 size={11} /> {c.membersCount.toLocaleString()}
+            <Users2 size={11} /> {c.membersCount.toLocaleString(uiLocale())}
           </Badge>
           {onJoin ? (
             <Button size="sm" variant="accent" onClick={onJoin}>

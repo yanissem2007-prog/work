@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Users2, MapPin, Globe2, Calendar } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { useCountdown } from '@/hooks/useCountdown';
+import { uiLocale } from '@/lib/utils';
 
 export interface EventCardData {
   _id: string;
@@ -79,7 +80,7 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
           <div className="absolute inset-x-0 bottom-0 p-4">
             <p className="text-white/80 text-2xs flex items-center gap-1.5">
               <Calendar size={11} />
-              {new Date(event.startsAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+              {new Date(event.startsAt).toLocaleString(uiLocale(), { dateStyle: 'medium', timeStyle: 'short' })}
             </p>
             <p className="mt-1 font-display text-lg tracking-tight text-white leading-tight line-clamp-2">
               {event.title}
@@ -117,8 +118,8 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
               )}
             </span>
             <span className="flex items-center gap-1">
-              <Users2 size={11} /> {event.counts.going.toLocaleString()}
-              {event.capacity ? ` / ${event.capacity.toLocaleString()}` : ''}
+              <Users2 size={11} /> {event.counts.going.toLocaleString(uiLocale())}
+              {event.capacity ? ` / ${event.capacity.toLocaleString(uiLocale())}` : ''}
             </span>
           </div>
 

@@ -36,15 +36,14 @@ const TONE = {
 } as const;
 
 interface Props {
-  name: string;
-  description: string;
+  id: string;
   icon: string;
   rarity: keyof typeof TONE;
   owned: boolean;
 }
 
 /** One achievement in the badge grid; locked badges are dashed and greyed out. */
-export function BadgeTile({ name, description, icon, rarity, owned }: Props) {
+export function BadgeTile({ id, icon, rarity, owned }: Props) {
   const t = useTranslations('badges');
   const Icon = ICONS[icon] ?? Sparkles;
   const tone = TONE[rarity];
@@ -64,8 +63,8 @@ export function BadgeTile({ name, description, icon, rarity, owned }: Props) {
       >
         <Icon size={20} className={owned ? 'text-white' : 'text-muted'} />
       </div>
-      <p className="mt-3 text-sm font-medium">{name}</p>
-      <p className="mt-0.5 text-2xs text-muted line-clamp-2 min-h-[1.6em]">{description}</p>
+      <p className="mt-3 text-sm font-medium">{t(`items.${id}.name`)}</p>
+      <p className="mt-0.5 text-2xs text-muted line-clamp-2 min-h-[1.6em]">{t(`items.${id}.description`)}</p>
       <p className="mt-2 text-[10px] uppercase tracking-caps" style={{ color: owned ? tone : 'var(--muted)' }}>
         {t(`rarity.${rarity}`)}
       </p>

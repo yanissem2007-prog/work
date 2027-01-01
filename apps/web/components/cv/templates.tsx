@@ -1,7 +1,7 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import type { Cv, CvSection } from '@work/types';
-import { cn } from '@/lib/utils';
+import { cn, uiLocale } from '@/lib/utils';
 
 type Personal = {
   name?: string;
@@ -36,7 +36,7 @@ function fmtDate(d?: string) {
   if (!d) return '';
   const dt = new Date(d);
   if (Number.isNaN(dt.getTime())) return d;
-  return dt.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+  return dt.toLocaleDateString(uiLocale(), { month: 'short', year: 'numeric' });
 }
 
 function Photo({ src, className }: { src?: string; className?: string }) {

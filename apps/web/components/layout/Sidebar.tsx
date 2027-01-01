@@ -24,7 +24,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { Logo } from '@/components/brand/Logo';
-import { cn } from '@/lib/utils';
+import { cn, uiLocale } from '@/lib/utils';
 import { useOnboardingStore } from '@/stores/onboardingStore';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
@@ -123,7 +123,9 @@ export function Sidebar() {
             <div className="mt-1.5 h-1 bg-surface-2 rounded-sm overflow-hidden">
               <div className="h-full bg-accent" style={{ width: `${Math.round(me.data.level.progress * 100)}%` }} />
             </div>
-            <p className="mt-1 text-xs text-muted tabular-nums">{me.data.profile.totalXp.toLocaleString()} XP</p>
+            <p className="mt-1 text-xs text-muted tabular-nums">
+              {me.data.profile.totalXp.toLocaleString(uiLocale())} XP
+            </p>
           </Link>
         )}
       </div>

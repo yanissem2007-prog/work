@@ -28,7 +28,7 @@ import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { PostCard } from '@/components/feed/PostCard';
 import { useAuthStore } from '@/stores/authStore';
-import { cn, formatRelative } from '@/lib/utils';
+import { cn, formatRelative, uiLocale } from '@/lib/utils';
 
 type Tab = 'posts' | 'about' | 'experience' | 'education' | 'portfolio';
 
@@ -397,7 +397,7 @@ function Empty({ icon: Icon, text }: { icon: LucideIcon; text: string }) {
 }
 
 function fmt(d?: string) {
-  return d ? new Date(d).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '—';
+  return d ? new Date(d).toLocaleDateString(uiLocale(), { month: 'short', year: 'numeric' }) : '—';
 }
 
 function ProfileSkeleton() {

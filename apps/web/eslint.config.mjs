@@ -23,7 +23,7 @@ const config = [
       ],
       // Surfaced as a warning so it blocks nothing today, but stays visible.
       '@typescript-eslint/no-explicit-any': 'warn',
-      // Off by design: the UI renders French, Arabic and Spanish copy that is
+      // Off by design: the UI renders French and Arabic copy that is
       // full of apostrophes. React already escapes text nodes safely, so the
       // rule would only force `&apos;` noise through every translated string.
       'react/no-unescaped-entities': 'off'

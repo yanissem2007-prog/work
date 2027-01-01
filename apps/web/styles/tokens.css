@@ -289,7 +289,7 @@ body {
 }
 
 /* Arabic gets a real typeface rather than a system fallback — the page ships
-   in five locales and the identity has to survive in all of them. */
+   in three locales and the identity has to survive in all of them. */
 :root:lang(ar) {
   --font-sans: var(--font-arabic), var(--font-geist), ui-sans-serif, sans-serif;
   --font-display: var(--font-arabic), var(--font-geist), ui-sans-serif, sans-serif;

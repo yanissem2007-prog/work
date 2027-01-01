@@ -11,6 +11,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Avatar } from '@/components/ui/Avatar';
 import { BadgeTile } from '@/components/gamification/BadgeTile';
 import { LevelBar } from '@/components/gamification/LevelBar';
+import { uiLocale } from '@/lib/utils';
 
 interface MeResponse {
   profile: {
@@ -163,7 +164,7 @@ export default function StatsPage() {
                 <Zap size={14} className="text-accent shrink-0" />
                 <p className="flex-1 text-sm truncate capitalize">{e.type.replaceAll('.', ' · ')}</p>
                 <span className="text-xs font-medium tabular-nums text-accent">{t('xpGain', { xp: e.xp })}</span>
-                <span className="text-2xs text-muted">{new Date(e.createdAt).toLocaleDateString()}</span>
+                <span className="text-2xs text-muted">{new Date(e.createdAt).toLocaleDateString(uiLocale())}</span>
               </motion.div>
             ))}
           </div>

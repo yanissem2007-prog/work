@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
-import { formatRelative } from '@/lib/utils';
+import { formatRelative, uiLocale } from '@/lib/utils';
 
 interface Props {
   open: boolean;
@@ -111,10 +111,10 @@ export function GithubConnectModal({ open, onOpenChange, projectId }: Props) {
 
               <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted">
                 <span className="flex items-center gap-1">
-                  <Star size={11} className="text-warning" /> {meta.stars.toLocaleString()}
+                  <Star size={11} className="text-warning" /> {meta.stars.toLocaleString(uiLocale())}
                 </span>
                 <span className="flex items-center gap-1">
-                  <GitFork size={11} /> {meta.forks.toLocaleString()}
+                  <GitFork size={11} /> {meta.forks.toLocaleString(uiLocale())}
                 </span>
                 {meta.language && <span>· {meta.language}</span>}
                 <span className="flex items-center gap-1">

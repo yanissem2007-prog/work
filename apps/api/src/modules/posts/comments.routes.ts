@@ -82,6 +82,7 @@ commentsRouter.post(
         actorId: req.user!.sub,
         target: { kind: 'post', id: postId },
         title: 'replied to your comment',
+        data: { reply: true },
         body: content.slice(0, 100),
         href: `/p/${postId}`
       });

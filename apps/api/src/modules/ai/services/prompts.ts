@@ -3,9 +3,7 @@ import type { UserDoc } from '../../auth/auth.model';
 const LANG_LABEL: Record<string, string> = {
   en: 'English',
   fr: 'French',
-  ar: 'Arabic',
-  es: 'Spanish',
-  de: 'German'
+  ar: 'Arabic'
 };
 
 export const SYSTEM_PROMPT = (user: Partial<Omit<UserDoc, '_id'>>, locale?: string) => {

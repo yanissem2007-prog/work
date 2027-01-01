@@ -3,7 +3,7 @@ import { HttpError } from '../../../middleware/error';
 import { logger } from '../../../config/logger';
 import { MODEL, isAIEnabled, openai } from './openai';
 
-export const LANGUAGES = { en: 'English', fr: 'French', ar: 'Arabic', es: 'Spanish', de: 'German' } as const;
+export const LANGUAGES = { en: 'English', fr: 'French', ar: 'Arabic' } as const;
 export type Language = keyof typeof LANGUAGES;
 export const LanguageDto = z.enum(Object.keys(LANGUAGES) as [Language, ...Language[]]).default('en');
 

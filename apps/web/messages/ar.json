@@ -736,7 +736,6 @@
     "languageHint": "اكتشفنا لغة متصفحك. يمكنك تغييرها في أي وقت.",
     "subtitle": "أدِر ملفك الشخصي وحسابك وتفضيلاتك.",
     "changeLanguage": "تغيير اللغة",
-    "languageAutoDetected": "تم اكتشافها تلقائيًا من متصفحك.",
     "couldNotSave": "تعذّر الحفظ",
     "couldNotUpdate": "تعذّر التحديث",
     "tabs": {
@@ -1545,6 +1544,56 @@
       "rare": "نادر",
       "epic": "ملحمي",
       "legendary": "أسطوري"
+    },
+    "items": {
+      "first-step": {
+        "name": "الخطوة الأولى",
+        "description": "انضم إلى WORK."
+      },
+      "cv-creator": {
+        "name": "مهندس السيرة الذاتية",
+        "description": "أنشأ أول سيرة ذاتية."
+      },
+      "apply-10": {
+        "name": "في رحلة البحث",
+        "description": "قدّم 10 طلبات توظيف."
+      },
+      "apply-50": {
+        "name": "عدّاء الماراثون",
+        "description": "قدّم 50 طلب توظيف."
+      },
+      "first-post": {
+        "name": "الصوت الأول",
+        "description": "نشر أول منشور."
+      },
+      "community-100": {
+        "name": "ركن المجتمع",
+        "description": "أرسل 100 رسالة في القنوات."
+      },
+      "founder": {
+        "name": "مؤسس",
+        "description": "أنشأ مجتمعًا."
+      },
+      "streak-7": {
+        "name": "متّقد",
+        "description": "7 أيام متتالية."
+      },
+      "streak-30": {
+        "name": "لا يُوقَف",
+        "description": "30 يومًا متتاليًا."
+      },
+      "level-10": {
+        "name": "عشرة على عشرة",
+        "description": "بلغ المستوى 10."
+      },
+      "level-25": {
+        "name": "ربع قرن",
+        "description": "بلغ المستوى 25."
+      },
+      "social-50": {
+        "name": "صانع العلاقات",
+        "description": "كوّن 50 علاقة."
+      }
     }
   },
   "events": {
@@ -1954,7 +2003,18 @@
     },
     "notificationRow": {
       "someone": "شخص ما",
-      "grouped": "<b>{name}</b> و<b>{count, plural, zero {لا أحد آخر} one {شخص آخر} two {شخصان آخران} few {# أشخاص آخرين} many {# شخصًا آخر} other {# شخص آخر}}</b>"
+      "grouped": "<b>{name}</b> و<b>{count, plural, zero {لا أحد آخر} one {شخص آخر} two {شخصان آخران} few {# أشخاص آخرين} many {# شخصًا آخر} other {# شخص آخر}}</b>",
+      "text": {
+        "like": "أعجبه منشورك",
+        "comment": "علّق على منشورك",
+        "reply": "ردّ على تعليقك",
+        "follow": "بدأ بمتابعتك",
+        "friend_request": "أرسل إليك طلب صداقة",
+        "job_application": "تقدّم إلى عرض {job}",
+        "application_status": "انتقل طلبك إلى مرحلة «{status}»",
+        "level_up": "بلغت المستوى {level}",
+        "badge_unlocked": "شارة جديدة: {name}"
+      }
     },
     "timelineNode": {
       "markDone": "وضع علامة كمنجز",
@@ -2001,6 +2061,10 @@
       "privacy": "الخصوصية",
       "terms": "الشروط",
       "security": "الأمان"
+    },
+    "meta": {
+      "title": "WORK — حيث تتشكّل المسارات المهنية",
+      "description": "اعثر على وظيفة أو تدريب في الجزائر، ووسّع شبكتك، واستعد بالذكاء الاصطناعي، وأنشئ سيرتك الذاتية في مكان واحد."
     }
   },
   "landing": {

@@ -40,6 +40,8 @@ const NotificationSchema = new Schema(
     actorIds: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     title: String,
     body: String,
+    /** What the sentence is about (job, status, level…): the site writes it in the reader's language. */
+    data: Schema.Types.Mixed,
 
     target: {
       kind: { type: String },

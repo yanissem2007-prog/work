@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest';
 import en from '@/messages/en.json';
 import fr from '@/messages/fr.json';
 import ar from '@/messages/ar.json';
-import es from '@/messages/es.json';
-import de from '@/messages/de.json';
 import { AUDIENCES, COMMUNITY_TOPICS, EXAMPLE_JOB, FOOTER_LINKS, MAIN_LINKS, MILESTONES } from './landing.data';
 
-const all = { en, fr, ar, es, de };
+const all = { en, fr, ar };
 
 /** Every path to a text, e.g. "landing.hero.title". */
 const paths = (value: unknown, prefix = ''): string[] =>
@@ -34,7 +32,7 @@ describe('landing page', () => {
   });
 });
 
-it('ships the same texts in all five languages', () => {
+it('ships the same texts in all three languages', () => {
   const reference = paths(en).sort();
   for (const [locale, messages] of Object.entries(all)) {
     expect({ locale, paths: paths(messages).sort() }).toEqual({ locale, paths: reference });

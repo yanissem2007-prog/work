@@ -26,7 +26,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
 import { TrendingBar } from '@/components/trending/TrendingBar';
-import { formatRelative, cn } from '@/lib/utils';
+import { formatRelative, cn, uiLocale } from '@/lib/utils';
 
 interface Overview {
   generatedAt: string;
@@ -194,7 +194,7 @@ function Stat({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: str
       <div className="min-w-0">
         <p className="text-2xs uppercase tracking-caps text-muted truncate">{label}</p>
         <p className="font-display text-2xl tracking-tighter tabular-nums" style={{ color: tone }}>
-          {value.toLocaleString()}
+          {value.toLocaleString(uiLocale())}
         </p>
       </div>
     </div>

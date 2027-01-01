@@ -26,7 +26,5 @@ export function buildHreflangAlternates(path: string, currentLocale: Locale): Me
 export const OG_LOCALE: Record<Locale, string> = {
   en: 'en_US',
   fr: 'fr_FR',
-  ar: 'ar_AR',
-  es: 'es_ES',
-  de: 'de_DE'
+  ar: 'ar_AR'
 };

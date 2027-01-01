@@ -2,6 +2,7 @@
 import { motion } from 'framer-motion';
 import { Zap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { uiLocale } from '@/lib/utils';
 
 interface Props {
   level: number;
@@ -26,7 +27,9 @@ export function LevelBar({ level, xpInLevel, xpForNext, progress, totalXp, compa
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2">
             <span className="font-display text-xl tracking-tighter tabular-nums">{t('level', { level })}</span>
-            <span className="text-2xs text-muted tabular-nums">{t('totalXp', { xp: totalXp.toLocaleString() })}</span>
+            <span className="text-2xs text-muted tabular-nums">
+              {t('totalXp', { xp: totalXp.toLocaleString(uiLocale()) })}
+            </span>
           </div>
           <div className="mt-1.5 h-1.5 bg-surface-2 rounded-full overflow-hidden">
             <motion.div

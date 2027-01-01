@@ -274,6 +274,7 @@ jobRouter.post(
       actorId: req.user!.sub,
       target: { kind: 'job', id: String(job._id) },
       title: `applied to ${job.title}`,
+      data: { job: job.title },
       href: `/jobs/manage`
     });
     return created(res, app);
@@ -328,6 +329,7 @@ jobRouter.patch(
       actorId: req.user!.sub,
       target: { kind: 'job', id: String(app.jobId) },
       title: `Application moved to ${status}`,
+      data: { status },
       body: note,
       href: '/jobs/applications'
     });

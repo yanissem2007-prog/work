@@ -3,8 +3,8 @@ import { twMerge } from 'tailwind-merge';
 
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
-/** Active UI locale: the root layout sets <html lang>; falls back to the runtime default. */
-const uiLocale = (): string | undefined =>
+/** Active UI locale, for dates and numbers: the root layout sets <html lang>; falls back to the runtime default. */
+export const uiLocale = (): string | undefined =>
   typeof document !== 'undefined' && document.documentElement.lang ? document.documentElement.lang : undefined;
 
 const RELATIVE_STEPS: Array<[limit: number, unit: Intl.RelativeTimeFormatUnit, size: number]> = [

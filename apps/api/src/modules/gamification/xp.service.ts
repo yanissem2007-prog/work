@@ -110,6 +110,7 @@ export async function awardXp(
         type: 'level_up',
         category: 'system',
         title: `Level ${level} reached`,
+        data: { level },
         read: false
       });
       io?.to(`user:${userId}`).emit('notif:push', { kind: 'gamification', event: 'level-up', level });
@@ -122,6 +123,7 @@ export async function awardXp(
         category: 'system',
         title: `Badge unlocked: ${def?.name ?? id}`,
         body: def?.description,
+        data: { badge: id },
         read: false
       });
       io?.to(`user:${userId}`).emit('notif:push', { kind: 'gamification', event: 'badge', badge: def });

@@ -736,7 +736,6 @@
     "languageHint": "Nous avons détecté la langue de votre navigateur. Modifiez-la à tout moment.",
     "subtitle": "Gérez votre profil, votre compte et vos préférences.",
     "changeLanguage": "Changer de langue",
-    "languageAutoDetected": "Détectée automatiquement depuis votre navigateur.",
     "couldNotSave": "Enregistrement impossible",
     "couldNotUpdate": "Mise à jour impossible",
     "tabs": {
@@ -1545,6 +1544,56 @@
       "rare": "Rare",
       "epic": "Épique",
       "legendary": "Légendaire"
+    },
+    "items": {
+      "first-step": {
+        "name": "Premier pas",
+        "description": "A rejoint WORK."
+      },
+      "cv-creator": {
+        "name": "Architecte du CV",
+        "description": "Premier CV créé."
+      },
+      "apply-10": {
+        "name": "En chasse",
+        "description": "10 candidatures envoyées."
+      },
+      "apply-50": {
+        "name": "Marathonien de l’emploi",
+        "description": "50 candidatures envoyées."
+      },
+      "first-post": {
+        "name": "Première voix",
+        "description": "Première publication dans le fil."
+      },
+      "community-100": {
+        "name": "Pilier de communauté",
+        "description": "100 messages envoyés dans les salons."
+      },
+      "founder": {
+        "name": "Fondateur",
+        "description": "Communauté créée."
+      },
+      "streak-7": {
+        "name": "En feu",
+        "description": "7 jours d’affilée."
+      },
+      "streak-30": {
+        "name": "Inarrêtable",
+        "description": "30 jours d’affilée."
+      },
+      "level-10": {
+        "name": "Dix sur dix",
+        "description": "Niveau 10 atteint."
+      },
+      "level-25": {
+        "name": "Quart de siècle",
+        "description": "Niveau 25 atteint."
+      },
+      "social-50": {
+        "name": "Réseauteur",
+        "description": "50 relations créées."
+      }
     }
   },
   "events": {
@@ -1954,7 +2003,18 @@
     },
     "notificationRow": {
       "someone": "Quelqu’un",
-      "grouped": "<b>{name}</b> et <b>{count, plural, one {# autre personne} other {# autres personnes}}</b>"
+      "grouped": "<b>{name}</b> et <b>{count, plural, one {# autre personne} other {# autres personnes}}</b>",
+      "text": {
+        "like": "{many, select, yes {ont aimé votre publication} other {a aimé votre publication}}",
+        "comment": "{many, select, yes {ont commenté votre publication} other {a commenté votre publication}}",
+        "reply": "{many, select, yes {ont répondu à votre commentaire} other {a répondu à votre commentaire}}",
+        "follow": "{many, select, yes {vous suivent maintenant} other {vous suit maintenant}}",
+        "friend_request": "{many, select, yes {vous ont envoyé une demande d’ami} other {vous a envoyé une demande d’ami}}",
+        "job_application": "a postulé à l’offre {job}",
+        "application_status": "Votre candidature est passée à l’étape « {status} »",
+        "level_up": "Niveau {level} atteint",
+        "badge_unlocked": "Badge débloqué : {name}"
+      }
     },
     "timelineNode": {
       "markDone": "Marquer comme fait",
@@ -2001,6 +2061,10 @@
       "privacy": "Confidentialité",
       "terms": "Conditions",
       "security": "Sécurité"
+    },
+    "meta": {
+      "title": "WORK — Là où les carrières prennent forme",
+      "description": "Trouvez un emploi ou un stage en Algérie, développez votre réseau, préparez-vous avec l’IA et créez votre CV, au même endroit."
     }
   },
   "landing": {

@@ -736,7 +736,6 @@
     "languageHint": "We detected your browser language. Change it any time.",
     "subtitle": "Manage your profile, account and preferences.",
     "changeLanguage": "Change language",
-    "languageAutoDetected": "Auto-detected from your browser.",
     "couldNotSave": "Could not save",
     "couldNotUpdate": "Could not update",
     "tabs": {
@@ -1545,6 +1544,56 @@
       "rare": "Rare",
       "epic": "Epic",
       "legendary": "Legendary"
+    },
+    "items": {
+      "first-step": {
+        "name": "First Step",
+        "description": "Joined WORK."
+      },
+      "cv-creator": {
+        "name": "CV Architect",
+        "description": "Created a first CV."
+      },
+      "apply-10": {
+        "name": "On the Hunt",
+        "description": "Applied to 10 jobs."
+      },
+      "apply-50": {
+        "name": "Job Marathoner",
+        "description": "Applied to 50 jobs."
+      },
+      "first-post": {
+        "name": "First Voice",
+        "description": "Posted to the feed."
+      },
+      "community-100": {
+        "name": "Community Contributor",
+        "description": "100 channel messages sent."
+      },
+      "founder": {
+        "name": "Founder",
+        "description": "Created a community."
+      },
+      "streak-7": {
+        "name": "On Fire",
+        "description": "7-day streak."
+      },
+      "streak-30": {
+        "name": "Unstoppable",
+        "description": "30-day streak."
+      },
+      "level-10": {
+        "name": "Ten of Ten",
+        "description": "Reached level 10."
+      },
+      "level-25": {
+        "name": "Quarter Century",
+        "description": "Reached level 25."
+      },
+      "social-50": {
+        "name": "Networker",
+        "description": "Made 50 connections."
+      }
     }
   },
   "events": {
@@ -1954,7 +2003,18 @@
     },
     "notificationRow": {
       "someone": "Someone",
-      "grouped": "<b>{name}</b> and <b>{count, plural, one {# other} other {# others}}</b>"
+      "grouped": "<b>{name}</b> and <b>{count, plural, one {# other} other {# others}}</b>",
+      "text": {
+        "like": "liked your post",
+        "comment": "commented on your post",
+        "reply": "replied to your comment",
+        "follow": "started following you",
+        "friend_request": "sent you a friend request",
+        "job_application": "applied to {job}",
+        "application_status": "Your application moved to “{status}”",
+        "level_up": "Level {level} reached",
+        "badge_unlocked": "Badge unlocked: {name}"
+      }
     },
     "timelineNode": {
       "markDone": "Mark done",
@@ -2001,6 +2061,10 @@
       "privacy": "Privacy",
       "terms": "Terms",
       "security": "Security"
+    },
+    "meta": {
+      "title": "WORK — Where careers take shape",
+      "description": "Find a job or an internship in Algeria, grow your network, prepare with AI and build your CV, all in one place."
     }
   },
   "landing": {
