@@ -7,7 +7,7 @@ test('landing page renders the hero and Algerian identity', async ({ page }) => 
   await expect(page.locator('h1').first()).toBeVisible();
 
   // Openings come from the database.
-  await expect(page.getByText('Yassir').first()).toBeVisible();
+  await expect(page.getByText('Rihla').first()).toBeVisible();
 
   // Every link of the page leads somewhere.
   await expect(page.locator('a[href="#"]')).toHaveCount(0);

@@ -59,7 +59,7 @@ const ROWS: Row[] = [
 export const DEMO_JOBS = ROWS.map(([title, company, location, region, experienceLevel, min, max, skills]) => ({
   title,
   company,
-  type: experienceLevel === 'intern' ? 'internship' : 'full-time',
+  type: experienceLevel === 'intern' ? ('internship' as const) : ('full-time' as const),
   experienceLevel,
   remote: false,
   location,

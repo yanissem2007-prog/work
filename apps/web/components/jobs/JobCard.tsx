@@ -1,9 +1,10 @@
 'use client';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Bookmark, MapPin, Globe2, Building2, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Bookmark, MapPin, Globe2, Building2, Sparkles } from 'lucide-react';
 import type { Job } from '@work/types';
 import { useSaveJob } from '@/hooks/useSaveJob';
+import { CompanyMark } from '@/components/jobs/CompanyMark';
 import { Badge } from '@/components/ui/Badge';
 import { cn, formatRelative } from '@/lib/utils';
 import { REGIONS } from './JobFilters';
@@ -41,7 +42,7 @@ export function JobCard({ job, saved: initSaved, matchScore }: Props) {
               </Link>
               <p className="text-sm text-muted flex items-center gap-1.5 truncate">
                 {job.company?.name}
-                {job.company?.verified && <CheckCircle2 size={12} className="text-accent" />}
+                <CompanyMark company={job.company} />
               </p>
             </div>
             <button

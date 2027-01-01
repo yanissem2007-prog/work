@@ -12,7 +12,6 @@ import {
   Globe,
   Users2,
   Calendar,
-  CheckCircle2,
   Star,
   MessageSquarePlus,
   ThumbsUp,
@@ -20,6 +19,7 @@ import {
   Briefcase
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { CompanyMark } from '@/components/jobs/CompanyMark';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -48,6 +48,7 @@ interface Company {
   followersCount?: number;
   jobsCount?: number;
   verified?: boolean;
+  demo?: boolean;
   jobs?: Job[];
 }
 
@@ -149,7 +150,7 @@ export default function CompanyPage() {
           <div className="mt-4">
             <h1 className="font-display text-3xl tracking-tighter flex items-center gap-2">
               {c.name}
-              {c.verified && <CheckCircle2 size={16} className="text-accent" />}
+              <CompanyMark company={c} size={18} />
             </h1>
             <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
               {c.industry && <span>{c.industry}</span>}

@@ -581,7 +581,9 @@
       "note": "Message (optional)",
       "send": "Send to the candidate",
       "saved": "The candidate has been told"
-    }
+    },
+    "demo": "Example",
+    "verified": "Verified company"
   },
   "communities": {
     "title": "Communities",
@@ -1442,7 +1444,7 @@
       "interview": "Interview"
     },
     "yourGoal": "Your goal",
-    "goalPlaceholder": "e.g. \"Land a frontend developer role at Yassir within 3 months\"",
+    "goalPlaceholder": "e.g. \"Land a frontend developer role within 3 months\"",
     "horizon": "Horizon",
     "weeks": "{count, plural, one {# week} other {# weeks}}",
     "building": "Building…",
@@ -1794,7 +1796,7 @@
       "community": "Community",
       "noAdminCommunities": "You're not an admin of any community yet.",
       "titleLabel": "Title",
-      "titlePlaceholder": "WORK x Yassir — 48h Hackathon",
+      "titlePlaceholder": "48h Hackathon",
       "typeLabel": "Type",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "What's the event about? Schedule? Who should attend?",

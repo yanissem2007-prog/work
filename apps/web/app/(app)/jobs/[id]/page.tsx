@@ -23,6 +23,7 @@ import {
 import type { Application, Job } from '@work/types';
 import { api } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
+import { CompanyMark } from '@/components/jobs/CompanyMark';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
@@ -112,7 +113,7 @@ export default function JobDetailPage() {
               <Link href={`/companies/${job.company?.slug}`} className="text-sm hover:underline">
                 {job.company?.name}
               </Link>
-              {job.company?.verified && <CheckCircle2 size={12} className="text-accent" />}
+              <CompanyMark company={job.company} />
               <Badge variant="success" dot>
                 {t('applicants', { count: job.applicantsCount ?? 0 })}
               </Badge>

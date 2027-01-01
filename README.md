@@ -206,7 +206,7 @@ npm run dev
 ```
 
 - Web : http://localhost:3000 — API : http://localhost:4000/api/v1
-- Comptes de démonstration (mot de passe `password123`) : `demo@work.app` (candidat), `yanis@work.app` (recruteur chez Yassir), `meriem@work.app` (recruteuse chez Djezzy).
+- Comptes de démonstration (mot de passe `password123`) : `demo@work.app` (candidat), `yanis@work.app` (recruteur chez Rihla), `meriem@work.app` (recruteuse chez Atlas Télécom). Ces entreprises sont inventées et affichées comme « Exemple ».
 
 > **Windows + OneDrive** : OneDrive peut corrompre `node_modules` et `.next`. Le script `predev` vide `.next` à chaque démarrage ; le plus sûr reste de placer le dépôt hors d'OneDrive (ex. `C:\dev\work`).
 

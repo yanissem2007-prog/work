@@ -581,7 +581,9 @@
       "note": "رسالة (اختياري)",
       "send": "إرسال إلى المترشح",
       "saved": "تم إعلام المترشح"
-    }
+    },
+    "demo": "مثال",
+    "verified": "شركة موثّقة"
   },
   "communities": {
     "title": "المجتمعات",
@@ -1442,7 +1444,7 @@
       "interview": "المقابلات"
     },
     "yourGoal": "هدفك",
-    "goalPlaceholder": "مثال: «الحصول على وظيفة مطوّر واجهات أمامية في Yassir خلال 3 أشهر»",
+    "goalPlaceholder": "مثال: «الحصول على وظيفة مطوّر واجهات أمامية خلال 3 أشهر»",
     "horizon": "المدة",
     "weeks": "{count, plural, zero {# أسبوع} one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}",
     "building": "جارٍ الإعداد…",
@@ -1794,7 +1796,7 @@
       "community": "المجتمع",
       "noAdminCommunities": "لست مشرفًا على أي مجتمع بعد.",
       "titleLabel": "العنوان",
-      "titlePlaceholder": "WORK x Yassir — هاكاثون 48 ساعة",
+      "titlePlaceholder": "هاكاثون 48 ساعة",
       "typeLabel": "النوع",
       "descriptionLabel": "الوصف",
       "descriptionPlaceholder": "ما موضوع الفعالية؟ ما البرنامج؟ من الجمهور المستهدف؟",

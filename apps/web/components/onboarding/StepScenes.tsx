@@ -110,12 +110,12 @@ export function JobsScene() {
       <motion.div {...fadeUp(0.1)} {...float(6)} className="absolute left-6 top-10 panel rounded-2xl p-4 w-56">
         <Briefcase size={14} className="text-accent mb-2" />
         <p className="text-xs font-medium">{t('roles.seniorEngineer')}</p>
-        <p className="text-2xs text-muted">Yassir · Alger · 130k DA</p>
+        <p className="text-2xs text-muted">Rihla · Alger · 130k DA</p>
         <span className="mt-2 inline-block text-[10px] text-accent">✦ {t('match', { percent: 96 })}</span>
       </motion.div>
       <motion.div {...fadeUp(0.3)} {...float(7, 0.5)} className="absolute right-8 top-16 panel rounded-2xl p-4 w-48">
         <p className="text-xs font-medium">{t('roles.foundingEngineer')}</p>
-        <p className="text-2xs text-muted">Sonatrach · Hassi Messaoud</p>
+        <p className="text-2xs text-muted">Hoggar Énergie · Hassi Messaoud</p>
       </motion.div>
       <motion.div
         {...fadeUp(0.5)}
@@ -214,7 +214,7 @@ export function MessagingScene() {
   return (
     <Scene accent="var(--warning)">
       <motion.div {...fadeUp(0.1)} {...float(7)} className="absolute left-6 top-10 panel rounded-2xl px-3 py-2 w-52">
-        <p className="text-2xs text-muted">Meriem · {t('roles.hrManager')} · Djezzy</p>
+        <p className="text-2xs text-muted">Meriem · {t('roles.hrManager')} · Atlas Télécom</p>
         <p className="text-xs mt-1">{t('recruiterMessage')}</p>
       </motion.div>
       <motion.div

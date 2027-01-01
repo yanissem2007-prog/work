@@ -79,6 +79,8 @@ export interface Company {
   followersCount?: number;
   jobsCount?: number;
   verified?: boolean;
+  /** Invented for the demonstration. */
+  demo?: boolean;
 }
 
 export interface Job {

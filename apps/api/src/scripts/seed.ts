@@ -5,12 +5,15 @@
  * Run from repo root:   npm run seed
  * Or from apps/api:      npm run seed
  *
+ * Every company is invented and marked as an example.
  * Login afterwards with:  demo@work.app  /  password123
  */
 import bcrypt from 'bcryptjs';
 import { logger } from '../config/logger';
 import { wilayaFromLocation, wilayaName } from '@work/types/wilayas';
 import { plateService } from '../modules/plates/plates.service';
+import { INVENTED_COMPANIES } from './demo-names';
+import { DEMO_PASSWORD } from './seed-guard';
 import { DEMO_COMPANIES, DEMO_JOBS } from './seed.jobs';
 
 import { UserModel } from '../modules/auth/auth.model';
@@ -19,8 +22,6 @@ import { FollowModel } from '../modules/posts/interactions.model';
 import { CompanyModel } from '../modules/jobs/company.model';
 import { JobModel } from '../modules/jobs/jobs.model';
 import { CommunityModel, MembershipModel } from '../modules/communities/communities.model';
-
-const PASSWORD = 'password123';
 
 const PEOPLE = [
   {
@@ -44,8 +45,8 @@ const PEOPLE = [
     name: 'Yanis Berrouba',
     email: 'yanis@work.app',
     role: 'recruiter',
-    companyName: 'Yassir',
-    headline: 'Talent Acquisition · Yassir',
+    companyName: 'Rihla',
+    headline: 'Talent Acquisition · Rihla',
     skills: ['Recrutement', 'Tech']
   },
   {
@@ -53,8 +54,8 @@ const PEOPLE = [
     name: 'Meriem Tahar',
     email: 'meriem@work.app',
     role: 'recruiter',
-    companyName: 'Djezzy',
-    headline: 'Responsable RH · Djezzy',
+    companyName: 'Atlas Télécom',
+    headline: 'Responsable RH · Atlas Télécom',
     skills: ['Recrutement']
   },
   {
@@ -97,27 +98,20 @@ const POSTS = [
   'On recrute 2 ingénieurs backend à Alger. Écrivez-moi si les paiements et la fiabilité vous parlent.',
   "J'ai refait mon portfolio ce week-end avec Next.js. Ça valait le coup.",
   'Votre réseau compte autant que votre CV. Partagez en commentaire ce que vous avez livré cette semaine.',
-  "Stage de fin d'études validé chez Sonatrach. Je partage mes notes de préparation si ça aide.",
+  "Stage de fin d'études validé. Je partage mes notes de préparation si ça aide.",
   'Les container queries CSS ont changé ma façon de construire des composants responsive.',
   "La scène tech algérienne bouge vite. Qui construit quelque chose d'intéressant en ce moment ?",
   "Conseil design : jouez sur les contrastes d'échelle plutôt que sur la décoration.",
   "Retour d'expérience : trois candidatures ciblées valent mieux que trente envoyées au hasard."
 ];
 
-const COMPANIES = [
-  { slug: 'yassir', name: 'Yassir', industry: 'Mobilité & paiement', size: '1k-5k', location: 'Alger' },
-  { slug: 'djezzy', name: 'Djezzy', industry: 'Télécommunications', size: '1k-5k', location: 'Alger' },
-  { slug: 'sonatrach', name: 'Sonatrach', industry: 'Énergie', size: '5k+', location: 'Alger' },
-  { slug: 'ooredoo', name: 'Ooredoo Algérie', industry: 'Télécommunications', size: '1k-5k', location: 'Alger' },
-  { slug: 'temtem-one', name: 'Temtem One', industry: 'Logiciel', size: '51-200', location: 'Alger' },
-  { slug: 'chargily', name: 'Chargily', industry: 'Fintech', size: '11-50', location: 'Alger' }
-];
+const COMPANIES = INVENTED_COMPANIES.map(({ was: _was, ...company }) => ({ ...company, location: 'Alger' }));
 
 // Monthly gross salaries in DZD, in line with the Algerian market.
 const JOBS = [
   {
     title: 'Développeur Full-Stack',
-    company: 'yassir',
+    company: 'rihla',
     type: 'full-time',
     experienceLevel: 'senior',
     remote: false,
@@ -129,7 +123,7 @@ const JOBS = [
   },
   {
     title: 'Ingénieur Data',
-    company: 'djezzy',
+    company: 'atlas-telecom',
     type: 'full-time',
     experienceLevel: 'mid',
     remote: false,
@@ -141,7 +135,7 @@ const JOBS = [
   },
   {
     title: 'Ingénieur DevOps',
-    company: 'sonatrach',
+    company: 'hoggar-energie',
     type: 'full-time',
     experienceLevel: 'senior',
     remote: false,
@@ -153,7 +147,7 @@ const JOBS = [
   },
   {
     title: 'Développeur Mobile',
-    company: 'ooredoo',
+    company: 'zirid-mobile',
     type: 'full-time',
     experienceLevel: 'mid',
     remote: false,
@@ -165,7 +159,7 @@ const JOBS = [
   },
   {
     title: 'Designer Produit',
-    company: 'temtem-one',
+    company: 'imedghassen',
     type: 'full-time',
     experienceLevel: 'mid',
     remote: true,
@@ -177,7 +171,7 @@ const JOBS = [
   },
   {
     title: 'Stage Développeur Frontend',
-    company: 'chargily',
+    company: 'sarraf',
     type: 'internship',
     experienceLevel: 'intern',
     remote: false,
@@ -187,7 +181,7 @@ const JOBS = [
     salaryMax: 45000,
     skills: ['React', 'TypeScript']
   }
-];
+] as const;
 
 const COMMUNITIES = [
   {
@@ -214,7 +208,10 @@ const COMMUNITIES = [
 ];
 
 /** Inserts the Algerian demo data set. Expects an open Mongoose connection. */
-export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
+export async function runSeed({
+  reset = false,
+  password = DEMO_PASSWORD
+}: { reset?: boolean; password?: string } = {}) {
   logger.info('seeding…');
 
   if (reset) {
@@ -230,7 +227,7 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
     logger.info('collections reset');
   }
 
-  const passwordHash = await bcrypt.hash(PASSWORD, 12);
+  const passwordHash = await bcrypt.hash(password, 12);
 
   // Users (upsert by email)
   const users: Record<string, InstanceType<typeof UserModel>> = {};
@@ -238,7 +235,7 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
     const u = await UserModel.findOneAndUpdate(
       { email: p.email },
       { $set: { ...p, passwordHash, status: 'active', emailVerified: true } },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     );
     users[p.handle] = u;
     // Headlines end with a town ("Développeur mobile · Sétif").
@@ -267,8 +264,8 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
   for (const c of [...COMPANIES, ...DEMO_COMPANIES]) {
     const co = await CompanyModel.findOneAndUpdate(
       { slug: c.slug },
-      { $set: { ...c, ownerId: users.yanis._id, verified: true } },
-      { new: true, upsert: true }
+      { $set: { ...c, ownerId: users.yanis._id, verified: false, demo: true } },
+      { returnDocument: 'after', upsert: true }
     );
     companies[c.slug] = co;
   }
@@ -282,6 +279,7 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
     if (exists) continue;
     await JobModel.create({
       ...j,
+      skills: [...j.skills],
       companyId: co._id,
       recruiterId: users.yanis._id,
       description: `Nous recherchons un(e) ${j.title}. Vous livrerez des fonctionnalités de bout en bout au sein d'une équipe à taille humaine, avec de vraies responsabilités. Bonne maîtrise attendue de : ${j.skills.join(', ')}.`,
@@ -330,7 +328,7 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
         },
         $setOnInsert: { membersCount: 0 }
       },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     );
     // members: demo (owner) + a few others
     const members = [users.demo, users.sara, users.omar, users.aicha];
@@ -355,6 +353,6 @@ export async function runSeed({ reset = false }: { reset?: boolean } = {}) {
 
   logger.info('────────────────────────────────────────');
   logger.info('✅ Seed complete.');
-  logger.info('   Login:  demo@work.app  /  password123');
+  logger.info(`   Login:  demo@work.app${password === DEMO_PASSWORD ? `  /  ${DEMO_PASSWORD}` : ''}`);
   logger.info('────────────────────────────────────────');
 }

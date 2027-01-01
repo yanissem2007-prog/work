@@ -19,7 +19,9 @@ const CompanySchema = new Schema(
     members: [{ type: Schema.Types.ObjectId, ref: 'User' }],
     followersCount: { type: Number, default: 0 },
     jobsCount: { type: Number, default: 0 },
-    verified: { type: Boolean, default: false }
+    verified: { type: Boolean, default: false },
+    /** Invented for the demonstration: shown as an example everywhere. */
+    demo: Boolean
   },
   { timestamps: true }
 );

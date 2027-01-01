@@ -249,7 +249,7 @@ export const matchService = {
     const jobs = await JobModel.find({ _id: { $in: ranked.map((r) => r.jobId) } }).lean();
     const byJob = new Map(jobs.map((j) => [String(j._id), j]));
     const companies = await CompanyModel.find({ _id: { $in: jobs.map((j) => j.companyId) } })
-      .select('name slug logo verified')
+      .select('name slug logo verified demo')
       .lean();
     const byCompany = new Map(companies.map((c) => [String(c._id), c]));
 

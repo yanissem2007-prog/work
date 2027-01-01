@@ -131,7 +131,7 @@ const SORTS: Record<JobQueryInput['sort'], Record<string, SortOrder>> = {
 /** Attaches the company to each job in one query. */
 export async function withCompany<T extends { companyId: unknown }>(jobs: T[]) {
   const companies = await CompanyModel.find({ _id: { $in: jobs.map((j) => j.companyId) } })
-    .select('name slug logo verified location')
+    .select('name slug logo verified demo location')
     .lean();
   const byId = new Map(companies.map((c) => [String(c._id), c]));
   return jobs.map((j) => ({ ...j, company: byId.get(String(j.companyId)) }));

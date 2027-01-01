@@ -47,7 +47,7 @@ test('a recruiter publishes a job that candidates can find', async ({ page }) =>
   await page.goto('/jobs/new');
 
   const title = `Développeur Backend Node.js ${Date.now().toString(36)}`;
-  await page.getByRole('button', { name: /Yassir/ }).click();
+  await page.getByRole('button', { name: /Rihla/ }).click();
   await page.getByLabel(/job title/i).fill(title);
   await page
     .getByPlaceholder(/what does this role do/i)

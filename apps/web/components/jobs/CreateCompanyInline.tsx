@@ -78,7 +78,7 @@ export function CreateCompanyInline({ defaultName = '', onCreated }: Props) {
             aria-label={t('title')}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Yassir"
+            placeholder="Atelier Numidia"
             maxLength={80}
           />
         </div>

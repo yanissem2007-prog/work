@@ -164,11 +164,13 @@ NEXT_PUBLIC_SOCKET_URL=https://work-api.onrender.com
 La base Atlas est vide au lancement → feed/jobs/communautés paraissent morts. Une fois `MONGODB_URI` en place, seed des données de démo réalistes :
 
 ```bash
-# en local, avec le MONGODB_URI de prod dans ton .env
-npm run seed
+# en local, avec le MONGODB_URI de prod et un SEED_PASSWORD d'au moins 12 caractères dans ton .env
+npm run seed -w @work/api -- --remote
 ```
 
-Connexion ensuite : **demo@work.app / password123**. (`npm run seed:reset` repart de zéro.)
+Connexion ensuite : **demo@work.app** avec ton `SEED_PASSWORD`. Le mot de passe du README et `seed:reset` sont refusés sur une base en ligne.
+
+Base remplie avec une version plus ancienne : `npm run demo:label` retire le badge « vérifiée » des entreprises de démonstration, les marque « Exemple » et remplace les noms d'entreprises réelles.
 
 Si la base contenait déjà des offres **avant** cette version, lance une fois `npm run migrate:skills` (remplit `skillsNorm`, utilisé par le matching insensible à la casse). Idempotent. Inutile sur une base seedée après coup.
 

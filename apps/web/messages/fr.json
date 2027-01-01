@@ -581,7 +581,9 @@
       "note": "Message (facultatif)",
       "send": "Envoyer au candidat",
       "saved": "Le candidat est prévenu"
-    }
+    },
+    "demo": "Exemple",
+    "verified": "Entreprise vérifiée"
   },
   "communities": {
     "title": "Communautés",
@@ -1442,7 +1444,7 @@
       "interview": "Entretien"
     },
     "yourGoal": "Votre objectif",
-    "goalPlaceholder": "ex. « Décrocher un poste de développeur frontend chez Yassir d'ici 3 mois »",
+    "goalPlaceholder": "ex. « Décrocher un poste de développeur frontend d'ici 3 mois »",
     "horizon": "Horizon",
     "weeks": "{count, plural, one {# semaine} other {# semaines}}",
     "building": "Création…",
@@ -1794,7 +1796,7 @@
       "community": "Communauté",
       "noAdminCommunities": "Vous n’êtes administrateur d’aucune communauté pour le moment.",
       "titleLabel": "Titre",
-      "titlePlaceholder": "WORK x Yassir — Hackathon 48 h",
+      "titlePlaceholder": "Hackathon 48 h",
       "typeLabel": "Type",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "De quoi parle l’événement ? Programme ? Public visé ?",
