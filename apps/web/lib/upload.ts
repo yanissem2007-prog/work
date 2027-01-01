@@ -1,5 +1,8 @@
 import { useAuthStore } from '@/stores/authStore';
 import { api } from './api';
+import { serverErrorText } from './errors';
+
+const REFUSALS: Record<number, string> = { 413: 'FILE_TOO_LARGE', 415: 'FILE_TYPE', 503: 'STORAGE_OFF' };
 
 /**
  * Sends a file straight to storage with a short-lived signature from the API,
@@ -29,7 +32,7 @@ export async function uploadImage(file: File): Promise<string> {
     headers: { Authorization: `Bearer ${useAuthStore.getState().accessToken ?? ''}` },
     body
   });
-  const reply = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-  if (!res.ok || !reply.url) throw new Error(reply.error ?? '');
+  const reply = (await res.json().catch(() => ({}))) as { url?: string };
+  if (!res.ok || !reply.url) throw new Error(serverErrorText(REFUSALS[res.status] ?? ''));
   return reply.url;
 }

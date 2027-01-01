@@ -72,7 +72,7 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
 
           {/* Type + live state */}
           <div className="absolute top-3 left-3 flex items-center gap-1.5">
-            <Badge variant="soft" className="capitalize backdrop-blur" dot dotColor={tone}>
+            <Badge variant="soft" className="backdrop-blur" dot dotColor={tone}>
               {typeLabel}
             </Badge>
             {c.status === 'live' && (

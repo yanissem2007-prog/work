@@ -22,13 +22,16 @@ Interface en 3 langues (français, anglais, arabe avec mise en page de droite à
 
 ## Fonctionnalités
 
-| Parcours                     | Ce que fait l'utilisateur                                                                                                                                                    |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Candidat**                 | Crée son profil, construit et publie son CV, reçoit des offres classées par compatibilité, postule et suit ses candidatures.                                                 |
-| **Agent carrière**           | Calcule un score de préparation (0–100) et propose les missions qui l'augmentent le plus (compléter le profil, combler une compétence manquante, relancer une candidature…). |
-| **Recruteur**                | Crée sa page entreprise, publie des offres, gère les candidatures (statuts, historique).                                                                                     |
-| **Réseau**                   | Fil d'actualité, abonnements, messagerie temps réel, communautés avec salons et rôles (propriétaire, admin, modérateur, membre).                                             |
-| **Coach / feuille de route** | Plan d'apprentissage semaine par semaine vers un objectif de poste.                                                                                                          |
+| Parcours                     | Ce que fait l'utilisateur                                                                                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Candidat**                 | Crée son profil, construit et publie son CV, reçoit des offres classées par compatibilité, postule et suit ses candidatures.                                                     |
+| **Agent carrière**           | Calcule un score de préparation (0–100) et propose les missions qui l'augmentent le plus (compléter le profil, combler une compétence manquante, relancer une candidature…).     |
+| **Recruteur**                | Crée sa page entreprise, demande sa vérification, invite son équipe, publie des offres, planifie les entretiens et suit les candidatures (statuts, historique, statistiques).    |
+| **Université**               | Tient la page de son établissement, annonce des salons de l'emploi en son nom et ouvre des communautés pour ses étudiants.                                                       |
+| **Studio IA**                | Relit un CV, rédige une lettre, prépare un entretien, mesure l'écart de compétences et décrypte une annonce. Sans clé configurée, l'outil le dit au lieu d'inventer une réponse. |
+| **CV**                       | Plusieurs CV en français, anglais ou arabe (de droite à gauche), avec historique des versions et export PDF.                                                                     |
+| **Réseau**                   | Fil d'actualité, abonnements, messagerie temps réel, communautés avec salons et rôles (propriétaire, admin, modérateur, membre).                                                 |
+| **Coach / feuille de route** | Plan d'apprentissage semaine par semaine vers un objectif de poste.                                                                                                              |
 
 Les modules secondaires (événements, marketplace freelance, idées de projets, tendances) restent accessibles par URL mais ne sont pas mis en avant dans la navigation : le périmètre principal est le parcours « trouver un poste et s'y préparer ».
 
@@ -174,17 +177,19 @@ Le résultat contient le détail par critère, les compétences couvertes/manqua
 - **Validation** : schémas Zod sur toutes les entrées ; listes blanches sur les `PATCH` pour empêcher l'assignation de masse (propriétaire, badge vérifié, compteurs) ; identifiants malformés → 400.
 - **Session première partie** : le navigateur appelle l'API sur le domaine du site (`/api/v1`, relayé par `next.config.mjs`). Le cookie n'est donc pas tiers : Safari le conserve, et `SameSite=Lax` empêche les autres sites de l'envoyer. Les onglets renouvellent la session à tour de rôle, et une panne réseau ne déconnecte personne.
 - **Protection** : Helmet, CORS restreint à l'origine du site, uploads signés côté serveur (dossier validé). Limitation de débit par compte à la connexion, par personne ensuite, par adresse pour les visiteurs.
+- **IA** : la clé reste sur le serveur, chaque membre a un quota quotidien (`AI_DAILY_LIMIT`) et choisit si l'IA peut lire son profil et si ses conversations sont gardées.
+- **Données de démonstration** : `npm run seed` refuse d'effacer une base en ligne et d'y créer des comptes avec le mot de passe public.
 - **Secrets** : uniquement en variables d'environnement (`.env` ignoré par git, modèle dans `.env.example`), validés au démarrage.
 
 ---
 
 ## Qualité et tests
 
-| Niveau      | Outil                                   | Portée                                                                                                      |
-| ----------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Unitaires   | Vitest                                  | Algorithmes (readiness, missions, matching), utilitaires, stores, hooks, client HTTP                        |
-| Intégration | Vitest + Supertest + MongoDB en mémoire | Chaque route de l'API : succès, 400, 401, 403, 404, règles de propriété                                     |
-| End-to-end  | Playwright                              | Inscription, connexion + candidature, publication d'offre par un recruteur, redirection des pages protégées |
+| Niveau      | Outil                                   | Portée                                                                                                                             |
+| ----------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Unitaires   | Vitest                                  | Algorithmes (readiness, missions, matching), utilitaires, stores, hooks, client HTTP                                               |
+| Intégration | Vitest + Supertest + MongoDB en mémoire | Chaque route de l'API : succès, 400, 401, 403, 404, règles de propriété                                                            |
+| End-to-end  | Playwright                              | Inscription, connexion + candidature, offre et entretien côté recruteur, CV, communautés, Studio IA, université, langues, sessions |
 
 - Couverture minimale imposée : **80 %** des lignes (`npm run test:coverage` échoue en dessous).
 - Les tests E2E démarrent leur propre API sur une base MongoDB en mémoire avec les données de démonstration : aucun service externe n'est nécessaire.
@@ -195,7 +200,7 @@ Le résultat contient le détail par critère, les compétences couvertes/manqua
 
 ## Installation locale
 
-Prérequis : Node.js ≥ 20, Docker (pour MongoDB ; Redis est facultatif).
+Prérequis : Node.js ≥ 20.19, Docker (pour MongoDB ; Redis est facultatif).
 
 ```bash
 cp .env.example .env
@@ -214,17 +219,18 @@ npm run dev
 
 ## Scripts
 
-| Commande                                | Rôle                                                              |
-| --------------------------------------- | ----------------------------------------------------------------- |
-| `npm run dev`                           | API + web en parallèle                                            |
-| `npm run build`                         | Build de production (web + API)                                   |
-| `npm run typecheck`                     | Vérification TypeScript de tout le monorepo                       |
-| `npm run lint` / `npm run format:check` | ESLint / Prettier                                                 |
-| `npm run test`                          | Tests unitaires et d'intégration                                  |
-| `npm run test:coverage`                 | Idem avec rapport de couverture et seuil de 80 %                  |
-| `npm run test:e2e`                      | Tests Playwright (démarre API + web automatiquement)              |
-| `npm run seed` / `npm run seed:reset`   | Données de démonstration (entreprises, offres, profils algériens) |
-| `npm run migrate:skills`                | Remplit `skillsNorm` sur les offres créées avant son introduction |
+| Commande                                | Rôle                                                                    |
+| --------------------------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`                           | API + web en parallèle                                                  |
+| `npm run build`                         | Build de production (web + API)                                         |
+| `npm run typecheck`                     | Vérification TypeScript de tout le monorepo                             |
+| `npm run lint` / `npm run format:check` | ESLint / Prettier                                                       |
+| `npm run test`                          | Tests unitaires et d'intégration                                        |
+| `npm run test:coverage`                 | Idem avec rapport de couverture et seuil de 80 %                        |
+| `npm run test:e2e`                      | Tests Playwright (démarre API + web automatiquement)                    |
+| `npm run seed` / `npm run seed:reset`   | Données de démonstration (entreprises, offres, profils algériens)       |
+| `npm run migrate:skills`                | Remplit `skillsNorm` sur les offres créées avant son introduction       |
+| `npm run demo:label`                    | Marque « Exemple » les entreprises d'une ancienne base de démonstration |
 
 ---
 

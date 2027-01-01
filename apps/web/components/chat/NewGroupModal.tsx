@@ -112,7 +112,9 @@ export function NewGroupModal({ open, onOpenChange, onCreated }: Props) {
                     <Avatar src={u.avatar} name={u.name} size="sm" />
                     <div className="flex-1 text-left">
                       <p className="text-sm font-medium">{u.name}</p>
-                      <p className="text-2xs text-muted">@{u.handle}</p>
+                      <p className="text-2xs text-muted">
+                        <bdi>@{u.handle}</bdi>
+                      </p>
                     </div>
                     <span
                       className={cn(

@@ -71,7 +71,9 @@ export function CompanyTeam({ slug, members, isOwner, selfId }: Props) {
             <Avatar src={m.avatar} name={m.name} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{m.name}</p>
-              <p className="truncate text-sm text-muted">@{m.handle}</p>
+              <p className="truncate text-sm text-muted">
+                <bdi>@{m.handle}</bdi>
+              </p>
             </div>
             {m.owner && <Badge variant="soft">{t('owner')}</Badge>}
             {!m.owner && (isOwner || m.id === selfId) && (

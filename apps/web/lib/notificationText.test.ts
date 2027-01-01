@@ -8,15 +8,15 @@ const text = (n: object) => notificationText({ type: 'system', groupCount: 1, ..
 
 describe('notificationText', () => {
   it('writes what people did, in the plural when grouped', () => {
-    expect(text({ type: 'like' })).toMatchObject({ byActor: true, text: 'a aimé votre publication' });
-    expect(text({ type: 'like', groupCount: 3 }).text).toBe('ont aimé votre publication');
-    expect(text({ type: 'comment', data: { reply: true } }).text).toBe('a répondu à votre commentaire');
+    expect(text({ type: 'like' })).toMatchObject({ byActor: true, text: 'a aimé ta publication' });
+    expect(text({ type: 'like', groupCount: 3 }).text).toBe('ont aimé ta publication');
+    expect(text({ type: 'comment', data: { reply: true } }).text).toBe('a répondu à ton commentaire');
   });
 
   it('does not name anyone for a status, a level or a badge', () => {
     expect(text({ type: 'application_status', data: { status: 'interview' } })).toMatchObject({
       byActor: false,
-      text: 'Votre candidature est passée à l’étape « Entretien »'
+      text: 'Ta candidature est passée à l’étape « Entretien »'
     });
     expect(text({ type: 'level_up', data: { level: 4 } }).text).toBe('Niveau 4 atteint');
     expect(text({ type: 'badge_unlocked', body: 'x', data: { badge: 'cv-creator' } }).body).toBe('Premier CV créé.');

@@ -23,7 +23,7 @@
     "notifications": "Notifications",
     "sectionCareer": "Carrière",
     "sectionNetwork": "Réseau",
-    "sectionYou": "Vous",
+    "sectionYou": "Toi",
     "level": "Niveau {level}",
     "replayTour": "Revoir la visite",
     "moderation": "Signalements"
@@ -48,7 +48,7 @@
     "more": "Plus",
     "yes": "Oui",
     "no": "Non",
-    "actionFailed": "L’action n’a pas abouti. Réessayez."
+    "actionFailed": "L’action n’a pas abouti. Réessaie."
   },
   "auth": {
     "signIn": "Se connecter",
@@ -62,52 +62,52 @@
     "forgotPassword": "Mot de passe oublié ?",
     "noAccount": "Nouveau ici ?",
     "createAccount": "Créer un compte",
-    "haveAccount": "Vous avez déjà un compte ?",
+    "haveAccount": "Tu as déjà un compte ?",
     "or": "ou",
     "enterApp": "Entrer dans WORK",
     "backToSignIn": "Retour à la connexion",
-    "checkInbox": "Consultez votre boîte de réception.",
+    "checkInbox": "Consulte ta boîte de réception.",
     "login": {
       "title": "Bon retour.",
-      "subtitle": "Connectez-vous pour poursuivre votre parcours professionnel.",
+      "subtitle": "Connecte-toi pour poursuivre ton parcours professionnel.",
       "invalidCredentials": "Identifiants invalides",
-      "membersOnly": "Cette page est réservée aux membres. Connectez-vous ou créez un compte gratuit pour l’ouvrir."
+      "membersOnly": "Cette page est réservée aux membres. Connecte-toi ou crée un compte gratuit pour l’ouvrir."
     },
     "register": {
       "steps": {
-        "you": "Vous",
+        "you": "Toi",
         "account": "Compte",
         "details": "Détails",
         "done": "Terminé"
       },
       "stepOf": "Étape {current} / {total}",
       "welcomeTitle": "Bienvenue sur <brand>WORK</brand>.",
-      "welcomeSubtitle": "Indiquez votre profil. Nous adapterons l’expérience.",
+      "welcomeSubtitle": "Indique ton profil. Nous adapterons l’expérience.",
       "roles": {
         "student": {
           "label": "Étudiant",
-          "desc": "Trouvez des stages, créez votre CV, apprenez."
+          "desc": "Trouve des stages, crée ton CV, apprends."
         },
         "recruiter": {
           "label": "Recruteur",
-          "desc": "Recrutez les meilleurs talents, rapidement."
+          "desc": "Recrute les meilleurs talents, rapidement."
         },
         "company": {
           "label": "Entreprise",
-          "desc": "Gérez vos offres et votre page de marque."
+          "desc": "Gère tes offres et ta page de marque."
         },
         "university": {
           "label": "Université",
-          "desc": "Certifiez vos étudiants, partagez vos formations."
+          "desc": "Accompagne tes étudiants, annonce tes événements."
         }
       },
-      "accountTitle": "Créez votre compte",
-      "accountSubtitle": "Utilisez votre vrai nom — votre réseau pourra vous trouver.",
+      "accountTitle": "Crée ton compte",
+      "accountSubtitle": "Utilise ton vrai nom — ton réseau pourra te trouver.",
       "passwordHint": "Au moins 8 caractères.",
       "detailsTitle": "Quelques derniers détails",
-      "detailsStudent": "Dites-nous où vous étudiez.",
-      "detailsCompany": "Quelle entreprise représentez-vous ?",
-      "detailsUniversity": "Quel établissement inscrivez-vous ?",
+      "detailsStudent": "Dis-nous où tu étudies.",
+      "detailsCompany": "Quelle entreprise représentes-tu ?",
+      "detailsUniversity": "Quel établissement inscris-tu ?",
       "universityOptional": "Université (facultatif)",
       "yearOfStudy": "Année d’études",
       "companyName": "Nom de l’entreprise",
@@ -126,26 +126,26 @@
       "passwordMin": "Au moins 8 caractères"
     },
     "forgot": {
-      "subtitle": "Saisissez votre e-mail et nous vous enverrons un lien de réinitialisation.",
+      "subtitle": "Saisis ton e-mail et nous t’enverrons un lien de réinitialisation.",
       "send": "Envoyer le lien",
       "sentBody": "Si <strong>{email}</strong> est associé à un compte, un lien de réinitialisation est en route. Il expire dans 30 minutes."
     },
     "reset": {
       "title": "Définir un nouveau mot de passe",
-      "subtitle": "Choisissez un mot de passe robuste et facile à retenir.",
+      "subtitle": "Choisis un mot de passe robuste et facile à retenir.",
       "newPassword": "Nouveau mot de passe",
       "confirmPassword": "Confirmer le mot de passe",
       "submit": "Réinitialiser le mot de passe",
       "mismatch": "Les mots de passe ne correspondent pas",
-      "success": "Mot de passe réinitialisé. Veuillez vous connecter.",
+      "success": "Mot de passe réinitialisé. Connecte-toi.",
       "invalidLink": "Lien invalide ou expiré"
     },
     "verifyEmail": {
-      "verifying": "Vérification de votre e-mail…",
+      "verifying": "Vérification de ton e-mail…",
       "successTitle": "E-mail vérifié.",
-      "successBody": "Votre compte est entièrement activé. Bienvenue à bord.",
+      "successBody": "Ton compte est entièrement activé. Bienvenue à bord.",
       "failTitle": "Lien invalide ou expiré.",
-      "failBody": "Connectez-vous et demandez un nouvel e-mail de vérification."
+      "failBody": "Connecte-toi et demande un nouvel e-mail de vérification."
     },
     "otp": {
       "eyebrow": "Vérification sécurisée",
@@ -157,7 +157,7 @@
       "resend": "Renvoyer",
       "resendIn": "Renvoyer dans {seconds} s",
       "submit": "Vérifier et continuer",
-      "warning": "Ne partagez jamais ce code. L’équipe WORK ne vous le demandera jamais.",
+      "warning": "Ne partage jamais ce code. L’équipe WORK ne te le demandera jamais.",
       "noSession": "Aucune session de vérification active.",
       "wrongCode": "Code incorrect",
       "failed": "Échec de la vérification",
@@ -174,15 +174,15 @@
     "welcome": {
       "eyebrow": "Séquence de démarrage",
       "title": "Bienvenue sur WORK.",
-      "body": "Vous entrez dans le système d'exploitation de votre carrière.",
-      "guide": "Bonjour. Je suis WORK AI. Je vais tout vous montrer en moins de 2 minutes."
+      "body": "Tu entres dans le système d'exploitation de ta carrière.",
+      "guide": "Bonjour. Je suis WORK AI. Je vais tout te montrer en moins de 2 minutes."
     },
     "skip": "Passer",
     "navigate": "naviguer",
     "launch": "Lancer dans WORK",
     "missions": "Premières missions",
-    "completeProfile": "Compléter votre profil",
-    "buildCv": "Créer votre premier CV",
+    "completeProfile": "Compléter ton profil",
+    "buildCv": "Créer ton premier CV",
     "joinCommunity": "Rejoindre une communauté",
     "postFeed": "Publier dans le fil",
     "generateRoadmap": "Générer une roadmap IA",
@@ -194,68 +194,68 @@
     "previous": "Précédent",
     "xp": "{xp} XP",
     "xpGain": "+{xp} XP",
-    "earnAll": "Gagnez <strong>{xp}</strong> XP en les terminant toutes.",
+    "earnAll": "Gagne <strong>{xp}</strong> XP en les terminant toutes.",
     "steps": {
       "welcome": {
         "eyebrow": "Séquence de démarrage",
         "title": "Bienvenue sur <accent>WORK</accent>.",
-        "body": "Vous entrez dans le système d'exploitation de votre carrière. Emplois, communautés, IA, gamification — tout au même endroit.",
-        "guide": "Bonjour. Je suis WORK AI. Je vais tout vous montrer en moins de 2 minutes."
+        "body": "Tu entres dans le système d'exploitation de ta carrière. Emplois, communautés, IA, gamification — tout au même endroit.",
+        "guide": "Bonjour. Je suis WORK AI. Je vais tout te montrer en moins de 2 minutes."
       },
       "identity": {
         "eyebrow": "Identité",
-        "title": "Créez votre <accent>identité</accent>.",
+        "title": "Crée ton <accent>identité</accent>.",
         "body": "Profil, avatar, bio, compétences, portfolio, CV — les recruteurs voient tout.",
-        "guide": "Un profil complet aide les recruteurs à vous repérer."
+        "guide": "Un profil complet aide les recruteurs à te repérer."
       },
       "jobs": {
         "eyebrow": "Opportunités",
-        "title": "Découvrez les <accent>offres</accent> qui vous choisissent.",
-        "body": "Parcourez les offres en ligne. L'IA vous propose des correspondances et explique pourquoi chacune vous convient.",
-        "guide": "Arrêtez de faire défiler les sites d'emploi. Laissez les offres venir à vous."
+        "title": "Découvre les <accent>offres</accent> qui te choisissent.",
+        "body": "Parcours les offres en ligne. L'IA te propose des correspondances et explique pourquoi chacune te convient.",
+        "guide": "Arrête de faire défiler les sites d'emploi. Laisse les offres venir à toi."
       },
       "social": {
         "eyebrow": "Réseau",
         "title": "L'univers <accent>social</accent>.",
-        "body": "Publiez, aimez, commentez, republiez, enregistrez. Suivez celles et ceux qui construisent l'avenir.",
-        "guide": "Un réseau se construit dans la durée. Semez avant d'en avoir besoin."
+        "body": "Publie, aime, commente, republie, enregistre. Suis celles et ceux qui construisent l'avenir.",
+        "guide": "Un réseau se construit dans la durée. Sème avant d'en avoir besoin."
       },
       "communities": {
         "eyebrow": "Communautés",
-        "title": "Trouvez votre <accent>tribu</accent>.",
+        "title": "Trouve ta <accent>tribu</accent>.",
         "body": "Des espaces façon Discord avec salons, événements et modération — pour ingénieurs, designers, étudiants et fondateurs.",
-        "guide": "Les meilleures opportunités se trouvent dans la bonne communauté. Rejoignez-en deux aujourd'hui."
+        "guide": "Les meilleures opportunités se trouvent dans la bonne communauté. Rejoins-en deux aujourd'hui."
       },
       "ai": {
         "eyebrow": "IA",
-        "title": "Votre <accent>copilote</accent> IA.",
+        "title": "Ton <accent>copilote</accent> IA.",
         "body": "Créateur de CV, générateur de roadmap, idées de projets, coach de carrière. Toujours disponible. Toujours sur mesure.",
-        "guide": "Appuyez sur ⌘I n'importe où — je suis à une touche de vous."
+        "guide": "Appuie sur ⌘I n'importe où — je suis à une touche de toi."
       },
       "messaging": {
         "eyebrow": "Messagerie",
-        "title": "Parlez à <accent>tout le monde</accent>.",
+        "title": "Parle à <accent>tout le monde</accent>.",
         "body": "Messages privés, discussions de groupe, boîte recruteurs. Réactions, pièces jointes, présence, saisie — tout en temps réel.",
-        "guide": "Contactez directement les recruteurs — fini les candidatures envoyées dans le vide."
+        "guide": "Contacte directement les recruteurs — fini les candidatures envoyées dans le vide."
       },
       "gamification": {
         "eyebrow": "Progression",
-        "title": "Gagnez des <accent>XP</accent>. Débloquez des badges.",
-        "body": "Chaque action fait progresser votre niveau et votre série — un signal visible qui s'accumule.",
-        "guide": "Vous êtes déjà à <strong><num>{xp}</num> XP</strong> — continuez."
+        "title": "Gagne des <accent>XP</accent>. Débloque des badges.",
+        "body": "Chaque action fait progresser ton niveau et ta série — un signal visible qui s'accumule.",
+        "guide": "Tu es déjà à <strong><num>{xp}</num> XP</strong> — continue."
       },
       "mission": {
         "eyebrow": "Première mission",
-        "title": "Votre <accent>première mission</accent> commence maintenant.",
+        "title": "Ta <accent>première mission</accent> commence maintenant.",
         "body": "Six actions rapides pour débloquer la plateforme. Chacune rapporte de l'XP. Chacune fait la différence.",
-        "guide": "Dix minutes. Votre futur vous remerciera."
+        "guide": "Dix minutes. Ton futur te remerciera."
       }
     },
     "scenes": {
       "systemOnline": "Système en ligne",
-      "yourName": "Votre nom",
+      "yourName": "Ton nom",
       "identityHeadline": "Ingénieur senior · Alger",
-      "cvScore": "Score IA de votre CV : <b>{score}</b>",
+      "cvScore": "Score IA de ton CV : <b>{score}</b>",
       "portfolioAttached": "Portfolio joint",
       "match": "{percent} % de correspondance",
       "liveRoles": "Offres en ligne",
@@ -264,9 +264,9 @@
       "newFollowers": "{count, plural, one {+# nouvel abonné} other {+# nouveaux abonnés}}",
       "communityMeta": "salons · membres",
       "aiPrompt": "Propose-moi 5 offres adaptées à mes compétences.",
-      "aiReply": "12 trouvées — les 3 premières correspondent à 92 % à votre profil.",
+      "aiReply": "12 trouvées — les 3 premières correspondent à 92 % à ton profil.",
       "recruiterMessage": "Bonjour Sara — disponible cette semaine ?",
-      "you": "Vous",
+      "you": "Toi",
       "replyThursday": "Jeudi à 15 h ?",
       "online": "En ligne",
       "stepComplete": "+{xp} XP — Étape terminée",
@@ -288,7 +288,7 @@
       "membersShort": "{count} membres",
       "recruiterPortfolio": "Bonjour Sara — j'adore votre portfolio. Disponible cette semaine ?",
       "replyYes": "Oui ! Jeudi à 15 h ?",
-      "recruitersViewed": "{count, plural, one {# recruteur a consulté votre profil} other {# recruteurs ont consulté votre profil}}",
+      "recruitersViewed": "{count, plural, one {# recruteur a consulté ton profil} other {# recruteurs ont consulté ton profil}}",
       "cvPrompt": "Réécris mon CV pour un poste de Senior PM.",
       "cvReply": "{count} points reformulés avec des résultats mesurables.",
       "founderMeta": "Fondateur · Atlas · {hours} h",
@@ -298,20 +298,20 @@
   },
   "feed": {
     "title": "Fil",
-    "compose": "Partagez quelque chose avec votre réseau…",
+    "compose": "Partage quelque chose avec ton réseau…",
     "post": "Publier",
     "trending": "Tendances",
-    "forYou": "Pour vous",
+    "forYou": "Pour toi",
     "following": "Abonnements",
     "newPosts": "{count, plural, =1 {1 nouvelle publication} other {# nouvelles publications}}",
-    "caughtUp": "{count, plural, =1 {Vous êtes à jour · 1 publication} other {Vous êtes à jour · # publications}}",
+    "caughtUp": "{count, plural, =1 {Tu es à jour · 1 publication} other {Tu es à jour · # publications}}",
     "trendingSubtitle": "Ce dont tout le monde parle",
-    "suggested": "Suggestions pour vous",
+    "suggested": "Suggestions pour toi",
     "composer": {
-      "posted": "Publié sur votre réseau",
-      "publishFailed": "Impossible de publier votre post",
+      "posted": "Publié sur ton réseau",
+      "publishFailed": "Impossible de publier ton post",
       "uploadFailed": "Échec de l'envoi",
-      "you": "Vous",
+      "you": "Toi",
       "removeMedia": "Retirer le média",
       "addMedia": "Ajouter une photo ou une vidéo",
       "visibilityPublic": "Tout le monde",
@@ -323,7 +323,7 @@
       "bookmarkAdded": "Ajouté aux favoris",
       "bookmarkRemoved": "Retiré des favoris",
       "bookmarkFailed": "Impossible de mettre à jour les favoris",
-      "reposted": "Republié sur votre réseau",
+      "reposted": "Republié sur ton réseau",
       "repostFailed": "Impossible de republier",
       "shareTitle": "{name} sur WORK",
       "linkCopied": "Lien copié dans le presse-papiers",
@@ -343,8 +343,8 @@
       "deleteTitle": "Supprimer cette publication ?",
       "deleteHint": "Elle disparaît pour tout le monde.",
       "reasons": {
-        "following": "Parce que vous suivez cette personne",
-        "skills": "Proche de vos compétences",
+        "following": "Parce que tu suis cette personne",
+        "skills": "Proche de tes compétences",
         "discussed": "On en discute beaucoup",
         "recent": "Publication récente"
       }
@@ -374,8 +374,8 @@
     "tagsTitle": "Hashtags du mois",
     "postCount": "{count, plural, one {# publication} other {# publications}}",
     "emptyTitle": "Rien ici pour le moment",
-    "emptyHint": "Écrivez la première publication.",
-    "emptyFollowing": "Suivez quelques personnes pour voir leurs publications ici."
+    "emptyHint": "Écris la première publication.",
+    "emptyFollowing": "Suis quelques personnes pour voir leurs publications ici."
   },
   "jobs": {
     "title": "Emplois",
@@ -397,13 +397,13 @@
     "loadingEllipsis": "Chargement…",
     "remoteCount": "{count, plural, other {# à distance}}",
     "emptyFiltered": "Aucune offre ne correspond à ces filtres.",
-    "emptyFilteredHint": "Essayez de retirer quelques filtres ou d’élargir votre recherche.",
+    "emptyFilteredHint": "Essaie de retirer quelques filtres ou d’élargir ta recherche.",
     "endOfResults": "Fin des résultats · {count, plural, one {# offre} other {# offres}}",
     "notFound": "Offre introuvable.",
     "backToJobs": "Retour aux offres",
     "applicants": "{count, plural, =0 {Aucun candidat} one {# candidat} other {# candidats}}",
     "posted": "Publiée {time}",
-    "yourMatch": "Votre compatibilité",
+    "yourMatch": "Ta compatibilité",
     "manage": "Gérer",
     "externalLink": "Lien externe",
     "aboutRole": "À propos du poste",
@@ -453,10 +453,10 @@
     },
     "applyForm": {
       "title": "Postuler · {title}",
-      "you": "Vous",
+      "you": "Toi",
       "position": "Poste",
       "cv": "CV",
-      "uploadCv": "Téléversez votre CV",
+      "uploadCv": "Téléverse ton CV",
       "cvHint": "PDF, DOC, DOCX · 10 Mo max.",
       "coverLetter": "Lettre de motivation (facultatif)",
       "coverLetterPlaceholder": "Pourquoi {company} ?",
@@ -470,7 +470,7 @@
       "tooBig": "Le fichier dépasse 10 Mo."
     },
     "form": {
-      "subtitle": "Touchez des professionnels qualifiés partout en Algérie.",
+      "subtitle": "Touche des professionnels qualifiés partout en Algérie.",
       "company": "Entreprise",
       "jobTitle": "Intitulé du poste",
       "jobTitlePlaceholder": "Ingénieur produit senior",
@@ -481,9 +481,9 @@
       "salaryRange": "Fourchette de salaire mensuel (DZD)",
       "min": "Min.",
       "max": "Max.",
-      "skillPlaceholder": "Saisissez une compétence, puis Entrée",
+      "skillPlaceholder": "Saisis une compétence, puis Entrée",
       "publish": "Publier l’offre",
-      "missingFields": "Renseignez l’entreprise, l’intitulé et au moins une courte description",
+      "missingFields": "Renseigne l’entreprise, l’intitulé et au moins une courte description",
       "posted": "Offre publiée",
       "postFailed": "Impossible de publier l’offre",
       "description": "Description",
@@ -499,20 +499,20 @@
       "saved": "Offre mise à jour",
       "duplicate": "Cette offre est déjà ouverte. Modifie-la ou ferme-la d’abord."
     },
-    "manageTitle": "Vos offres",
-    "manageSubtitle": "Gérez vos annonces et examinez les candidatures.",
+    "manageTitle": "Tes offres",
+    "manageSubtitle": "Gère tes annonces et examine les candidatures.",
     "newJob": "Nouvelle offre",
     "manageEmpty": "Aucune offre pour le moment.",
-    "manageEmptyHint": "Publiez votre premier poste et commencez à recruter.",
+    "manageEmptyHint": "Publie ton premier poste et commence à recruter.",
     "views": "{count, plural, one {# vue} other {# vues}}",
     "view": "Voir",
     "noApplicants": "Aucun candidat pour le moment.",
     "messageApplicant": "Envoyer un message au candidat",
     "savedTitle": "Offres enregistrées",
-    "savedSubtitle": "Les postes que vous avez mis de côté.",
+    "savedSubtitle": "Les postes que tu as mis de côté.",
     "savedEmpty": "Rien d’enregistré pour le moment.",
     "browseJobs": "Parcourir les offres →",
-    "applicationsSubtitle": "Suivez chaque poste auquel vous avez postulé.",
+    "applicationsSubtitle": "Suis chaque poste auquel tu as postulé.",
     "applicationsEmpty": "Aucune candidature pour le moment.",
     "jobFallback": "Offre",
     "appliedAgo": "Candidature {time}",
@@ -523,7 +523,7 @@
     "onsite": "Sur place",
     "loadFailed": "Impossible de charger les offres.",
     "retry": "Réessayer",
-    "deadline": "Postulez avant le {date}",
+    "deadline": "Postule avant le {date}",
     "closed": "Candidatures closes",
     "responsibilities": "Missions",
     "similar": "Offres similaires",
@@ -538,7 +538,7 @@
     "history": "Historique",
     "withdraw": "Retirer ma candidature",
     "withdrawTitle": "Retirer cette candidature ?",
-    "withdrawHint": "Le recruteur le verra, et vous ne pourrez plus postuler à cette offre.",
+    "withdrawHint": "Le recruteur le verra, et tu ne pourras plus postuler à cette offre.",
     "alerts": {
       "title": "Alertes emploi",
       "create": "M’alerter des nouvelles offres",
@@ -588,21 +588,21 @@
   "communities": {
     "title": "Communautés",
     "discover": "Découvrir",
-    "yourCommunities": "Vos communautés",
+    "yourCommunities": "Tes communautés",
     "create": "Créer une communauté",
     "join": "Rejoindre",
     "members": "{count, plural, =1 {1 membre} other {# membres}}",
-    "subtitle": "Trouvez les vôtres. Construisez ensemble.",
+    "subtitle": "Trouve les tiens, construis avec eux.",
     "open": "Ouvrir",
     "search": "Rechercher des communautés…",
     "defaultDescription": "Une communauté.",
     "notFound": "Introuvable.",
     "joinCommunity": "Rejoindre la communauté",
-    "pickChannel": "Choisissez un canal",
+    "pickChannel": "Choisis un canal",
     "createModal": {
       "createFailed": "Impossible de créer la communauté",
       "title": "Créer une communauté",
-      "description": "Créez un espace pour votre communauté. Trois canaux de départ sont ajoutés pour vous.",
+      "description": "Crée un espace pour ta communauté. Trois canaux de départ sont ajoutés pour toi.",
       "nameLabel": "Nom",
       "namePlaceholder": "Les passionnés du frontend",
       "slugLabel": "Identifiant d'URL",
@@ -645,10 +645,10 @@
       "welcome": "Bienvenue dans #{name}",
       "start": "C'est le début du canal.",
       "readOnly": "Canal en lecture seule",
-      "muted": "Vous êtes en sourdine",
+      "muted": "Tu es en sourdine",
       "uploadFailed": "Échec de l'envoi",
       "sendFailed": "Échec de l'envoi du message",
-      "cannotSend": "Vous ne pouvez pas envoyer de messages ici.",
+      "cannotSend": "Tu ne peux pas envoyer de messages ici.",
       "removeAttachment": "Retirer la pièce jointe",
       "attach": "Joindre des fichiers",
       "placeholder": "Écrire dans #{name}",
@@ -686,7 +686,7 @@
     },
     "joinFailed": "Impossible de rejoindre",
     "loadFailed": "Impossible de charger les communautés",
-    "noneFound": "Rien d’autre ici. Vous pouvez créer une communauté.",
+    "noneFound": "Rien d’autre ici. Tu peux créer une communauté.",
     "inviteOnly": "Sur invitation uniquement",
     "roleNames": {
       "owner": "Propriétaire",
@@ -712,22 +712,22 @@
   },
   "ai": {
     "title": "WORK AI",
-    "subtitle": "Votre copilote de carrière",
-    "ask": "Demandez n'importe quoi à WORK AI…",
+    "subtitle": "Ton copilote de carrière",
+    "ask": "Demande n'importe quoi à WORK AI…",
     "thinking": "Réflexion en cours…",
     "newChat": "Nouvelle discussion",
     "stop": "Arrêter",
     "send": "Envoyer",
-    "disclaimer": "WORK AI peut faire des erreurs. Vérifiez les informations importantes.",
+    "disclaimer": "WORK AI peut faire des erreurs. Vérifie les informations importantes.",
     "streamError": "Une erreur est survenue. Réessaie.",
     "openFullPage": "Ouvrir en pleine page",
     "close": "Fermer",
     "openAssistant": "Ouvrir WORK AI",
     "askAi": "Demander à l'IA",
-    "you": "Vous",
-    "panelEmptyTitle": "Demandez-moi <accent>n'importe quoi</accent>.",
+    "you": "Toi",
+    "panelEmptyTitle": "Demande-moi <accent>n'importe quoi</accent>.",
     "panelEmptyBody": "Je peux chercher dans les offres et, si tu l’acceptes, lire ton profil.",
-    "pageEmptyTitle": "Que puis-je vous aider à <accent>construire</accent> ?",
+    "pageEmptyTitle": "Que puis-je t'aider à <accent>construire</accent> ?",
     "pageEmptyBody": "Pose ta question sur ta carrière. Je peux chercher dans les offres et, si tu l’acceptes, lire ton profil.",
     "quick": {
       "matchJobs": {
@@ -771,7 +771,7 @@
       "rewriteSuggestions": "Suggestions de réécriture",
       "recommendedSkills": "Compétences recommandées",
       "practiceQuestion": "Question d'entraînement",
-      "profileSnapshot": "Aperçu de votre profil",
+      "profileSnapshot": "Aperçu de ton profil",
       "latestCv": "Dernier CV · {title}"
     },
     "scripted": "Réponse préparée : le modèle d’IA n’est pas connecté.",
@@ -788,8 +788,8 @@
   "settings": {
     "title": "Paramètres",
     "language": "Langue",
-    "languageHint": "Nous avons détecté la langue de votre navigateur. Modifiez-la à tout moment.",
-    "subtitle": "Gérez votre profil, votre compte et vos préférences.",
+    "languageHint": "Nous avons détecté la langue de ton navigateur. Modifie-la à tout moment.",
+    "subtitle": "Gère ton profil, ton compte et tes préférences.",
     "changeLanguage": "Changer de langue",
     "couldNotSave": "Enregistrement impossible",
     "couldNotUpdate": "Mise à jour impossible",
@@ -804,21 +804,21 @@
       "ai": "IA"
     },
     "profile": {
-      "desc": "Voici comment vous apparaissez sur WORK.",
+      "desc": "Voici comment tu apparais sur WORK.",
       "saveChanges": "Enregistrer les modifications",
       "saved": "Profil enregistré",
       "imageUploaded": "Image importée",
       "uploadFailed": "Échec de l’import",
       "changeBanner": "Changer la bannière",
       "changePhoto": "Changer la photo",
-      "you": "Vous",
+      "you": "Toi",
       "fullName": "Nom complet",
       "headline": "Titre",
       "headlinePlaceholder": "ex. Ingénieur frontend senior",
       "location": "Localisation",
       "locationPlaceholder": "ex. Alger, Algérie",
       "bio": "Bio",
-      "bioPlaceholder": "Dites aux autres qui vous êtes…",
+      "bioPlaceholder": "Dis aux autres qui tu es…",
       "skills": "Compétences",
       "addSkill": "Ajouter une compétence…",
       "removeSkill": "Retirer {skill}",
@@ -826,14 +826,14 @@
       "hiring": "Recrute"
     },
     "connections": {
-      "desc": "Liens affichés sur votre profil public.",
+      "desc": "Liens affichés sur ton profil public.",
       "save": "Enregistrer les liens",
       "saved": "Liens enregistrés",
       "website": "Site web",
       "invalid": "Chaque lien doit commencer par https://"
     },
     "account": {
-      "desc": "Les informations de votre compte.",
+      "desc": "Les informations de ton compte.",
       "email": "E-mail",
       "username": "Nom d’utilisateur",
       "role": "Rôle",
@@ -841,7 +841,7 @@
       "logOut": "Se déconnecter"
     },
     "security": {
-      "desc": "Changez votre mot de passe. Vos autres appareils seront déconnectés.",
+      "desc": "Change ton mot de passe. Tes autres appareils seront déconnectés.",
       "current": "Mot de passe actuel",
       "new": "Nouveau mot de passe",
       "confirm": "Confirmer le nouveau mot de passe",
@@ -854,15 +854,15 @@
       "changeFailed": "Impossible de modifier le mot de passe"
     },
     "appearance": {
-      "desc": "L’apparence de WORK pour vous.",
+      "desc": "L’apparence de WORK pour toi.",
       "theme": "Thème",
-      "themeHint": "Choisissez une interface claire ou sombre.",
+      "themeHint": "Choisis une interface claire ou sombre.",
       "light": "Clair",
       "dark": "Sombre",
       "languageHint": "Langue de l’interface."
     },
     "notifications": {
-      "desc": "Choisissez ce qui vous parvient.",
+      "desc": "Choisis ce qui te parvient.",
       "save": "Enregistrer",
       "saved": "Préférences enregistrées",
       "pauseAll": "Tout suspendre",
@@ -883,7 +883,7 @@
         "system": "Système"
       },
       "types": {
-        "like": "J’aime sur vos publications",
+        "like": "J’aime sur tes publications",
         "comment": "Commentaires",
         "follow": "Nouveaux abonnés",
         "friend_request": "Demandes de connexion",
@@ -913,7 +913,7 @@
         "company": "Entreprise",
         "start": "Début",
         "end": "Fin",
-        "endHint": "Laissez vide si en cours",
+        "endHint": "Laisse vide si en cours",
         "location": "Lieu",
         "description": "Description",
         "school": "Établissement",
@@ -957,7 +957,7 @@
   },
   "notifications": {
     "title": "Notifications",
-    "empty": "Vous êtes à jour.",
+    "empty": "Tu es à jour.",
     "markAllRead": "Tout marquer comme lu",
     "archiveAll": "Tout archiver",
     "markRead": "Marquer comme lu",
@@ -965,7 +965,7 @@
     "nothingHere": "Rien pour l’instant.",
     "viewAll": "Voir toutes les notifications →",
     "unreadCount": "{count, plural, one {# non lue} other {# non lues}}",
-    "allCaughtUp": "Vous êtes à jour",
+    "allCaughtUp": "Tu es à jour",
     "settings": "Paramètres",
     "unreadOnly": "Non lues uniquement",
     "emptyHint": "Les nouvelles activités apparaîtront ici en temps réel.",
@@ -980,12 +980,12 @@
     }
   },
   "errors": {
-    "generic": "Une erreur est survenue. Réessayez.",
-    "network": "Erreur réseau. Vérifiez votre connexion.",
+    "generic": "Une erreur est survenue. Réessaie.",
+    "network": "Erreur réseau. Vérifie ta connexion.",
     "page": {
       "eyebrow": "Erreur",
       "title": "Quelque chose s’est cassé.",
-      "body": "Un problème est survenu de notre côté. Réessayez ou revenez à l’accueil.",
+      "body": "Un problème est survenu de notre côté. Réessaie ou reviens à l’accueil.",
       "retry": "Réessayer",
       "home": "Accueil"
     },
@@ -994,7 +994,53 @@
       "body": "Cette page n’existe pas — pas encore.",
       "cta": "Retour à l’accueil"
     },
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "server": {
+      "badCredentials": "E-mail ou mot de passe incorrect.",
+      "wrongPassword": "Ton mot de passe actuel est incorrect.",
+      "accountTaken": "Cet e-mail ou ce pseudo est déjà utilisé.",
+      "addressTaken": "Cette adresse est déjà prise. Choisis-en une autre.",
+      "alreadyApplied": "Tu as déjà postulé à cette offre.",
+      "alreadyReviewed": "Tu as déjà donné ton avis.",
+      "applicationClosed": "Cette candidature n'a pas été retenue.",
+      "candidateWithdrew": "Le candidat a retiré sa candidature.",
+      "salaryRange": "Le salaire minimum dépasse le maximum.",
+      "deadlinePast": "La date limite est déjà passée.",
+      "oneFilter": "Choisis au moins un filtre.",
+      "transferFirst": "Confie la communauté à quelqu'un avant de partir.",
+      "FORBIDDEN": "Tu n'as pas le droit de faire cette action.",
+      "NOT_FOUND": "Cet élément n'existe plus.",
+      "VALIDATION": "Une information manque ou n'est pas valide.",
+      "CONFLICT": "Cela existe ou a déjà été fait.",
+      "UNAUTHORIZED": "Connecte-toi pour continuer.",
+      "SUSPENDED": "Ce compte est suspendu.",
+      "INVALID_TOKEN": "Ce lien n'est plus valable. Demande-en un nouveau.",
+      "INVALID": "Ce n'est pas correct. Vérifie et réessaie.",
+      "EXPIRED": "Ce code a expiré. Demande-en un nouveau.",
+      "LOCKED": "Trop d'essais. Demande un nouveau code.",
+      "COOLDOWN": "Patiente un instant avant de demander un autre code.",
+      "RATE_LIMIT": "Trop de demandes. Réessaie plus tard.",
+      "RATE_LIMITED": "Trop de demandes. Réessaie dans une minute.",
+      "TEAM_FULL": "L'équipe est complète.",
+      "WATCH_LIMIT": "Tu suis déjà le nombre maximum de wilayas.",
+      "NO_SUCH_MEMBER": "Personne n'a ce pseudo.",
+      "READ_ONLY": "Seule l'équipe peut écrire dans ce canal.",
+      "PRIVATE": "Il faut une invitation pour rejoindre cette communauté.",
+      "NOT_MEMBER": "Rejoins d'abord la communauté.",
+      "MUTED": "Tu es en sourdine ici pour le moment.",
+      "BANNED": "Tu n'as plus accès à cette communauté.",
+      "SELF": "Tu ne peux pas faire cela avec ton propre compte.",
+      "NOT_REVIEWABLE": "Tu pourras donner ton avis une fois la commande terminée.",
+      "NOT_OPEN": "Cet événement n'est plus ouvert.",
+      "BAD_DATES": "L'événement doit finir après son début.",
+      "BAD_REPO": "Ce n'est pas un dépôt GitHub.",
+      "AI_UNAVAILABLE": "L'IA n'est pas connectée pour le moment.",
+      "AI_FAILED": "L'IA n'a pas donné de réponse exploitable. Réessaie.",
+      "AI_DAILY_LIMIT": "Tu as utilisé toutes tes demandes IA du jour.",
+      "FILE_TOO_LARGE": "Ce fichier dépasse 5 Mo.",
+      "FILE_TYPE": "Utilise une image JPG, PNG, WebP ou GIF.",
+      "STORAGE_OFF": "Le stockage d'images n'est pas encore connecté."
+    }
   },
   "agent": {
     "eyebrow": "Agent carrière",
@@ -1141,12 +1187,12 @@
       "newGroup": "Nouveau groupe",
       "search": "Rechercher des conversations…",
       "empty": "Aucune conversation pour le moment.",
-      "sayHi": "Dites bonjour 👋"
+      "sayHi": "Dis bonjour 👋"
     },
     "newGroup": {
       "createFailed": "Impossible de créer le groupe",
       "title": "Nouveau groupe",
-      "nameTitle": "Nommez votre groupe",
+      "nameTitle": "Nomme ton groupe",
       "selected": "{count, plural, =0 {Aucun sélectionné} one {# sélectionné} other {# sélectionnés}}",
       "search": "Rechercher des amis…",
       "empty": "Pas encore d'amis.",
@@ -1162,7 +1208,7 @@
       "call": "Appeler",
       "video": "Appel vidéo",
       "info": "Infos de la conversation",
-      "start": "C'est le début de votre conversation."
+      "start": "C'est le début de ta conversation."
     },
     "message": {
       "file": "Fichier",
@@ -1173,13 +1219,13 @@
       "failed": "L’action a échoué"
     },
     "empty": {
-      "title": "Vos messages",
-      "subtitle": "Choisissez une conversation ou créez un nouveau groupe."
+      "title": "Tes messages",
+      "subtitle": "Choisis une conversation ou crée un nouveau groupe."
     }
   },
   "search": {
     "eyebrow": "Recherche universelle",
-    "title": "Trouvez <em>tout</em> sur WORK.",
+    "title": "Trouve <em>tout</em> sur WORK.",
     "placeholder": "Ingénieur frontend senior en télétravail",
     "aiModeOn": "Mode IA activé",
     "aiModeOff": "Mode IA désactivé",
@@ -1197,13 +1243,13 @@
       "gigs": "Missions"
     },
     "noResults": "Aucun résultat pour « {query} ».",
-    "noResultsHint": "Essayez le mode IA pour les requêtes en langage naturel.",
+    "noResultsHint": "Essaie le mode IA pour les requêtes en langage naturel.",
     "resultCount": "{count, plural, one {# résultat} other {# résultats}}",
     "overlay": {
       "placeholder": "Rechercher des emplois, personnes, entreprises, communautés, publications…",
       "aiSearch": "Recherche IA",
       "searching": "Recherche…",
-      "emptyHint": "Tapez pour rechercher · ⌘K ouvre ou ferme cette fenêtre",
+      "emptyHint": "Tape pour rechercher · ⌘K ouvre ou ferme cette fenêtre",
       "navigate": "naviguer",
       "open": "ouvrir",
       "toggle": "afficher/masquer"
@@ -1213,8 +1259,8 @@
     "homeLink": "Accueil WORK",
     "openSearch": "Ouvrir la recherche",
     "searchPlaceholder": "Rechercher des personnes, emplois, communautés…",
-    "yourProfile": "Votre profil",
-    "you": "Vous",
+    "yourProfile": "Ton profil",
+    "you": "Toi",
     "user": "Utilisateur",
     "ai": "IA",
     "getPro": "Passer à Pro"
@@ -1242,7 +1288,7 @@
     "reviewsCount": "{count, plural, =0 {Aucun avis} one {# avis} other {# avis}}",
     "recommendPct": "{pct} % recommandent",
     "stars": "Étoiles",
-    "reviewsEmpty": "Soyez le premier à partager votre expérience.",
+    "reviewsEmpty": "Partage ton expérience en premier.",
     "manage": {
       "title": "Espace entreprise",
       "spaces": "Tes entreprises",
@@ -1312,7 +1358,7 @@
     },
     "form": {
       "backTo": "Retour à {name}",
-      "eyebrow": "Partagez votre expérience",
+      "eyebrow": "Partage ton expérience",
       "title": "Évaluer cette entreprise",
       "subtitle": "Des avis sincères aident étudiants et recruteurs à prendre de meilleures décisions.",
       "overallRating": "Note globale",
@@ -1331,16 +1377,16 @@
       "advicePlaceholder": "Conseils à la direction (facultatif)",
       "recommend": "Je recommanderais cette entreprise à un ami",
       "anonymous": "Publier anonymement",
-      "anonymousHint": "Votre identité ne sera pas affichée, mais WORK conserve un enregistrement interne à des fins de modération.",
+      "anonymousHint": "Ton identité ne sera pas affichée, mais WORK conserve un enregistrement interne à des fins de modération.",
       "publish": "Publier l’avis",
-      "titleRequired": "Ajoutez un titre",
+      "titleRequired": "Ajoute un titre",
       "published": "Avis publié",
-      "failed": "Impossible de publier votre avis"
+      "failed": "Impossible de publier ton avis"
     }
   },
   "matches": {
     "eyebrow": "Matching d’offres par IA",
-    "heading": "Des postes <accent>choisis pour vous</accent>.",
+    "heading": "Des postes <accent>choisis pour toi</accent>.",
     "subtitle": "Notées selon tes compétences, ton expérience, le lieu, la date et tes candidatures passées.",
     "refresh": "Actualiser",
     "stats": {
@@ -1354,13 +1400,13 @@
       "remote": "À distance"
     },
     "empty": "Aucune correspondance pour le moment.",
-    "emptyHint": "Ajoutez des compétences à votre profil pour obtenir des recommandations.",
+    "emptyHint": "Ajoute des compétences à ton profil pour obtenir des recommandations.",
     "skillGaps": "Compétences manquantes",
-    "skillGapsHint": "Ces compétences reviennent le plus souvent dans les postes qui ne vous correspondent pas encore. Ajoutez-les à votre profil ou à votre CV pour obtenir plus de correspondances.",
+    "skillGapsHint": "Ces compétences reviennent le plus souvent dans les postes qui ne te correspondent pas encore. Ajoute-les à ton profil ou à ton CV pour obtenir plus de correspondances.",
     "quickWins": "Actions rapides",
-    "quickWin1": "Ajoutez 3 réalisations chiffrées à votre CV.",
-    "quickWin2": "Activez « Ouvert aux opportunités » sur votre profil.",
-    "quickWin3": "Postulez aujourd’hui à vos 3 meilleures correspondances.",
+    "quickWin1": "Ajoute 3 réalisations chiffrées à ton CV.",
+    "quickWin2": "Active « Ouvert aux opportunités » sur ton profil.",
+    "quickWin3": "Postule aujourd’hui à tes 3 meilleures correspondances.",
     "breakdown": {
       "skills": "Compétences",
       "experience": "Expérience",
@@ -1392,28 +1438,28 @@
   },
   "bookmarks": {
     "title": "Favoris",
-    "subtitle": "Les publications que vous avez gardées pour plus tard.",
+    "subtitle": "Les publications que tu as gardées pour plus tard.",
     "empty": "Rien d’enregistré pour le moment",
-    "emptyHint": "Touchez l’icône de favori sur une publication pour l’enregistrer ici."
+    "emptyHint": "Touche l’icône de favori sur une publication pour l’enregistrer ici."
   },
   "home": {
-    "pickedForYou": "Sélectionné pour vous",
+    "pickedForYou": "Sélectionné pour toi",
     "remote": "Télétravail",
     "peopleToFollow": "Personnes à suivre",
-    "basedOnNetwork": "Selon votre réseau",
-    "communitiesForYou": "Communautés pour vous",
-    "trendingInSpace": "Tendances dans votre domaine",
+    "basedOnNetwork": "Selon ton réseau",
+    "communitiesForYou": "Communautés pour toi",
+    "trendingInSpace": "Tendances dans ton domaine",
     "members": "{count, plural, one {# membre} other {# membres}}",
     "join": "Rejoindre",
     "course": "Formation",
     "generateRoadmap": "Générer une roadmap"
   },
   "coach": {
-    "goalTooShort": "Dites-moi ce que vous voulez accomplir",
+    "goalTooShort": "Dis-moi ce que tu veux accomplir",
     "badge": "Coach carrière IA personnel",
-    "title": "Votre avantage, <accent>accéléré</accent>.",
-    "intro": "Dites-moi votre objectif. Je construis un plan semaine par semaine, puis je fais le point avec vous pour vous accompagner.",
-    "pickFocus": "Choisissez un axe",
+    "title": "Ton avantage, <accent>accéléré</accent>.",
+    "intro": "Dis-moi ton objectif. Je construis un plan semaine par semaine, puis je fais le point avec toi pour t'accompagner.",
+    "pickFocus": "Choisis un axe",
     "foci": {
       "career": {
         "label": "Évolution de carrière",
@@ -1443,7 +1489,7 @@
       "tech": "Tech",
       "interview": "Entretien"
     },
-    "yourGoal": "Votre objectif",
+    "yourGoal": "Ton objectif",
     "goalPlaceholder": "ex. « Décrocher un poste de développeur frontend d'ici 3 mois »",
     "horizon": "Horizon",
     "weeks": "{count, plural, one {# semaine} other {# semaines}}",
@@ -1467,17 +1513,17 @@
     },
     "weeklyCheckIn": "Point hebdomadaire",
     "winPlaceholder": "Une réussite cette semaine",
-    "blockPlaceholder": "Qu'est-ce qui vous a bloqué ?",
+    "blockPlaceholder": "Qu'est-ce qui t'a bloqué ?",
     "nextPlaceholder": "Prochaine étape prévue",
     "sendCheckIn": "Envoyer et obtenir un conseil",
     "coachLabel": "Coach"
   },
   "roadmap": {
-    "goalTooShort": "Dites-moi ce que vous voulez devenir",
+    "goalTooShort": "Dis-moi ce que tu veux devenir",
     "badge": "Générateur de roadmap IA",
-    "titleLead": "Dites-moi où vous voulez aller.",
+    "titleLead": "Dis-moi où tu veux aller.",
     "titleAccent": "Je trace l'itinéraire.",
-    "intro": "Obtenez une roadmap par phases avec des étapes mesurables, des projets et des ressources — adaptée à votre niveau et à votre temps.",
+    "intro": "Obtiens une roadmap par phases avec des étapes mesurables, des projets et des ressources — adaptée à ton niveau et à ton temps.",
     "prompts": {
       "fullStack": "Je veux devenir développeur Full Stack",
       "productDesigner": "Je veux devenir Product Designer senior",
@@ -1493,7 +1539,7 @@
     "hoursPerWeek": "Heures / semaine",
     "hoursValue": "{hours} h",
     "generate": "Générer la roadmap",
-    "yourRoadmaps": "Vos roadmaps",
+    "yourRoadmaps": "Tes roadmaps",
     "savedCount": "{count, plural, one {# enregistrée} other {# enregistrées}}",
     "complete": "Terminée",
     "allRoadmaps": "Toutes les roadmaps",
@@ -1513,7 +1559,7 @@
     },
     "count": "{count, plural, one {# ami} other {# amis}}",
     "countUnknown": "— amis",
-    "emptyFriends": "Pas encore d'amis. Essayez l'onglet Découvrir.",
+    "emptyFriends": "Pas encore d'amis. Essaie l'onglet Découvrir.",
     "emptyRequests": "Aucune demande en attente.",
     "accept": "Accepter",
     "decline": "Refuser",
@@ -1560,8 +1606,8 @@
     "dashboard": {
       "subtitle": "Un CV qui s'écrit presque tout seul.",
       "newCv": "Nouveau CV",
-      "emptyTitle": "Créez votre premier CV en quelques minutes.",
-      "emptySubtitle": "Choisissez un modèle. L'IA rédige les points clés. Exportez en PDF.",
+      "emptyTitle": "Crée ton premier CV en quelques minutes.",
+      "emptySubtitle": "Choisis un modèle. L'IA rédige les points clés. Exporte en PDF.",
       "createFirst": "Créer mon CV",
       "edited": "Modifié : {time}",
       "duplicate": "Dupliquer",
@@ -1626,7 +1672,7 @@
       "start": "Début",
       "end": "Fin",
       "currentlyWorking": "J'occupe actuellement ce poste",
-      "experiencePlaceholder": "Qu'avez-vous accompli ? Chiffrez vos résultats.",
+      "experiencePlaceholder": "Qu'as-tu accompli ? Chiffre tes résultats.",
       "aiBullets": "Points clés par l'IA",
       "remove": "Retirer",
       "addExperience": "Ajouter une expérience",
@@ -1647,7 +1693,7 @@
       "phone": "Téléphone",
       "location": "Localisation",
       "website": "Site web",
-      "skillPlaceholder": "Saisissez une compétence, puis Entrée",
+      "skillPlaceholder": "Saisis une compétence, puis Entrée",
       "aiSkills": "Compétences suggérées par l'IA",
       "language": "Langue",
       "languageLevel": "Niveau",
@@ -1768,12 +1814,12 @@
     "list": {
       "eyebrow": "Événements & hackathons",
       "title": "Là où les carrières <accent>se jouent en direct</accent>.",
-      "subtitle": "Hackathons, ateliers, conférences et meetups organisés par des communautés et des universités. Inscrivez-vous en un clic, recevez des rappels, ne manquez rien.",
-      "yourEvents": "Vos événements",
+      "subtitle": "Hackathons, ateliers, conférences et meetups organisés par des communautés et des universités. Inscris-toi en un clic, reçois des rappels, ne manque rien.",
+      "yourEvents": "Tes événements",
       "upcomingCount": "{count, plural, one {# à venir} other {# à venir}}",
       "browse": "Parcourir",
       "emptyTitle": "Rien pour le moment.",
-      "emptyBody": "Essayez une autre période ou soyez le premier à organiser."
+      "emptyBody": "Essaie une autre période ou organise le premier."
     },
     "countdown": {
       "ended": "Terminé",
@@ -1793,11 +1839,11 @@
     },
     "create": {
       "title": "Créer un événement",
-      "subtitle": "Hackathons, ateliers, conférences — rassemblez votre communauté.",
+      "subtitle": "Hackathons, ateliers, conférences — rassemble ta communauté.",
       "hostCommunity": "Une communauté",
-      "hostYou": "Vous",
+      "hostYou": "Toi",
       "community": "Communauté",
-      "noAdminCommunities": "Vous n’êtes administrateur d’aucune communauté pour le moment.",
+      "noAdminCommunities": "Tu n’es administrateur d’aucune communauté pour le moment.",
       "titleLabel": "Titre",
       "titlePlaceholder": "Hackathon 48 h",
       "typeLabel": "Type",
@@ -1817,10 +1863,10 @@
       "removePrize": "Supprimer le prix",
       "addPrize": "Ajouter un prix",
       "tags": "Tags",
-      "tagPlaceholder": "Saisissez un tag, puis Entrée",
+      "tagPlaceholder": "Saisis un tag, puis Entrée",
       "publish": "Publier l’événement",
       "requiredFields": "Le titre, le début et la fin sont obligatoires",
-      "pickCommunity": "Choisissez une communauté organisatrice",
+      "pickCommunity": "Choisis une communauté organisatrice",
       "save": "Enregistrer",
       "badDates": "L'événement doit finir après son début."
     },
@@ -1841,8 +1887,8 @@
       "rsvp": "Inscription",
       "cancelledNotice": "Cet événement a été annulé.",
       "myStatus": {
-        "going": "Vous participez",
-        "maybe": "Vous participerez peut-être",
+        "going": "Tu participes",
+        "maybe": "Tu participeras peut-être",
         "waitlist": "Sur liste d’attente"
       },
       "changeToMaybe": "Passer à « peut-être »",
@@ -1859,12 +1905,12 @@
       },
       "attendingCount": "{count, plural, one {# participant} other {# participants}}",
       "organizerTools": "Outils de l’organisateur",
-      "managing": "Vous gérez cet événement.",
+      "managing": "Tu gères cet événement.",
       "editEvent": "Modifier l’événement"
     },
     "announcements": {
       "title": "Annonces",
-      "placeholder": "Partagez une mise à jour avec tous les participants…",
+      "placeholder": "Partage une mise à jour avec tous les participants…",
       "publishToAll": "Publier à tous les participants",
       "publishToFeed": "Publier dans le fil",
       "empty": "Aucune annonce pour le moment.",
@@ -1874,15 +1920,15 @@
   },
   "projects": {
     "eyebrow": "Idées de projets IA",
-    "title": "Construisez le projet qui <accent>décroche le poste</accent>.",
-    "subtitle": "Indiquez votre objectif de carrière, choisissez les types souhaités et obtenez des idées réalisables adaptées à vos compétences.",
-    "goalLabel": "Votre objectif de carrière (facultatif)",
+    "title": "Construis le projet qui <accent>décroche le poste</accent>.",
+    "subtitle": "Indique ton objectif de carrière, choisis les types souhaités et obtiens des idées réalisables adaptées à tes compétences.",
+    "goalLabel": "Ton objectif de carrière (facultatif)",
     "goalPlaceholder": "ex. « Ingénieur frontend senior en design systems »",
     "filterKinds": "Filtrer par type (facultatif)",
     "generating": "Génération…",
     "generate": "Générer des idées",
     "ideasGenerated": "Idées générées",
-    "empty": "Aucune idée pour le moment — générez votre première série.",
+    "empty": "Aucune idée pour le moment — génère ta première série.",
     "estimatedWeeks": "~{count, plural, one {# semaine} other {# semaines}}",
     "build": "Réaliser",
     "markBuilt": "Marquer comme réalisé",
@@ -1912,7 +1958,7 @@
     },
     "github": {
       "title": "Connecter un dépôt GitHub",
-      "description": "Collez une URL ou propriétaire/dépôt pour remplir automatiquement la stack, les sujets et le lien de démo.",
+      "description": "Colle une URL ou propriétaire/dépôt pour remplir automatiquement la stack, les sujets et le lien de démo.",
       "placeholder": "vercel/next.js  ou  https://github.com/…",
       "preview": "Aperçu",
       "loadFailed": "Impossible de charger le dépôt",
@@ -1921,12 +1967,12 @@
       "updated": "Mis à jour {time}",
       "readmeExcerpt": "Extrait du README",
       "attach": "Associer au projet",
-      "tip": "Astuce : définissez <code>GITHUB_TOKEN</code> sur l’API pour lever la limite de requêtes publique."
+      "tip": "Astuce : définis <code>GITHUB_TOKEN</code> sur l’API pour lever la limite de requêtes publique."
     }
   },
   "stats": {
-    "eyebrow": "Vos statistiques",
-    "title": "Gardez votre <accent>série en vie</accent>.",
+    "eyebrow": "Tes statistiques",
+    "title": "Garde ta <accent>série en vie</accent>.",
     "streakDays": "{count, plural, one {# jour} other {# jours}}",
     "currentStreak": "Série actuelle · record {best}",
     "badgesUnlocked": "Badges débloqués",
@@ -1934,7 +1980,7 @@
     "badgesProgress": "{owned} obtenus · {remaining} restants",
     "recentActivity": "Activité récente",
     "eventsCount": "{count, plural, one {# événement} other {# événements}}",
-    "noActivity": "Aucune activité pour le moment — continuez.",
+    "noActivity": "Aucune activité pour le moment — continue.",
     "xpGain": "+{xp} XP",
     "leaderboard": "Classement",
     "topCount": "Top {count}",
@@ -2006,9 +2052,9 @@
     },
     "browse": {
       "eyebrow": "Marketplace freelance",
-      "title": "Recrutez des <accent>talents</accent> · vendez vos compétences.",
+      "title": "Recrute des <accent>talents</accent> · vends tes compétences.",
       "subtitle": "Des étudiants freelances en design, code, montage, rédaction et marketing.",
-      "searchPlaceholder": "De quoi avez-vous besoin ?",
+      "searchPlaceholder": "De quoi as-tu besoin ?",
       "becomeSeller": "Devenir vendeur",
       "dashboard": "Tableau de bord",
       "categories": "Catégories",
@@ -2020,7 +2066,7 @@
         "delivery": "Plus rapides"
       },
       "emptyTitle": "Aucun service pour l’instant.",
-      "emptyHint": "Essayez une autre catégorie — ou soyez le premier à en proposer un."
+      "emptyHint": "Essaie une autre catégorie — ou propose le premier service."
     },
     "card": {
       "daysShort": "{days} j",
@@ -2045,7 +2091,7 @@
       "descriptionPlaceholder": "Qu’obtient l’acheteur ? Quels résultats ? Qu’est-ce qui est inclus ou non ?",
       "coverLabel": "URL de l’image de couverture (facultatif)",
       "skills": "Compétences",
-      "skillPlaceholder": "Saisissez une compétence, puis Entrée",
+      "skillPlaceholder": "Saisis une compétence, puis Entrée",
       "removeSkill": "Retirer {skill}",
       "packages": "Offres",
       "packageTitle": "Titre de l’offre",
@@ -2058,8 +2104,8 @@
       "removeFeature": "Retirer l’élément",
       "addFeature": "Ajouter un élément",
       "publish": "Publier le service",
-      "tooShort": "Ajoutez un titre et une description plus longs.",
-      "publishFailed": "Impossible de publier votre service",
+      "tooShort": "Ajoute un titre et une description plus longs.",
+      "publishFailed": "Impossible de publier ton service",
       "starter": {
         "basic": "Essentiel",
         "standard": "Offre complète",
@@ -2068,17 +2114,17 @@
     },
     "dashboard": {
       "title": "Tableau de bord vendeur",
-      "subtitle": "Vos services, commandes et revenus.",
+      "subtitle": "Tes services, commandes et revenus.",
       "newService": "Nouveau service",
       "revenue": "Revenus",
       "orders": "Commandes",
       "views": "Vues",
       "avgRating": "Note moyenne",
       "funnel": "Suivi des commandes",
-      "yourServices": "Vos services",
+      "yourServices": "Tes services",
       "servicesCount": "{published} publiés · {total} au total",
       "noServices": "Aucun service pour l’instant.",
-      "createFirst": "Créez votre premier service →",
+      "createFirst": "Crée ton premier service →",
       "viewsCount": "{count, plural, one {# vue} other {# vues}}",
       "fromPrice": "À partir de <price>{amount} DA</price>",
       "recentOrders": "Commandes récentes",
@@ -2088,7 +2134,7 @@
     },
     "orders": {
       "title": "Commandes",
-      "subtitle": "Suivez tout ce que vous avez acheté ou vendu.",
+      "subtitle": "Suis tout ce que tu as acheté ou vendu.",
       "roles": {
         "buyer": "En tant qu’acheteur",
         "seller": "En tant que vendeur"
@@ -2102,28 +2148,28 @@
       "completeFailed": "Impossible de terminer la commande",
       "reviewTitle": "Laisser un avis",
       "rating": "Note",
-      "reviewPlaceholder": "Racontez aux autres acheteurs comment ça s’est passé…",
+      "reviewPlaceholder": "Raconte aux autres acheteurs comment ça s’est passé…",
       "submitReview": "Envoyer l’avis",
       "reviewSubmitted": "Avis envoyé",
-      "reviewFailed": "Impossible d’envoyer votre avis"
+      "reviewFailed": "Impossible d’envoyer ton avis"
     },
     "gig": {
       "back": "Retour à la marketplace",
       "about": "À propos de ce service",
       "reviews": "Avis",
       "reviewsTotal": "{count} au total",
-      "noReviews": "Aucun avis pour l’instant — soyez le premier.",
+      "noReviews": "Aucun avis pour l’instant — donne le premier.",
       "orderPlaced": "Commande passée — discussion ouverte avec le vendeur",
-      "orderFailed": "Impossible de passer votre commande",
+      "orderFailed": "Impossible de passer ta commande",
       "ownGig": "Les vendeurs ne peuvent pas commander leur propre service.",
       "clarifications": "Besoin de précisions d’abord ?",
       "messageSeller": "Écrire au vendeur",
       "contact": "Contacter",
-      "placeOrder": "Passer votre commande",
+      "placeOrder": "Passer ta commande",
       "package": "Offre",
       "packageMeta": "{days, plural, one {Livraison en # jour} other {Livraison en # jours}} · {revisions, plural, one {# révision} other {# révisions}}",
       "brief": "Brief (facultatif)",
-      "briefPlaceholder": "Décrivez vos objectifs, références, délais…",
+      "briefPlaceholder": "Décris tes objectifs, références, délais…",
       "confirm": "Confirmer la commande",
       "chatHint": "Une discussion avec le vendeur s’ouvre automatiquement."
     }
@@ -2153,13 +2199,13 @@
       "someone": "Quelqu’un",
       "grouped": "<b>{name}</b> et <b>{count, plural, one {# autre personne} other {# autres personnes}}</b>",
       "text": {
-        "like": "{many, select, yes {ont aimé votre publication} other {a aimé votre publication}}",
-        "comment": "{many, select, yes {ont commenté votre publication} other {a commenté votre publication}}",
-        "reply": "{many, select, yes {ont répondu à votre commentaire} other {a répondu à votre commentaire}}",
-        "follow": "{many, select, yes {vous suivent maintenant} other {vous suit maintenant}}",
-        "friend_request": "{many, select, yes {vous ont envoyé une demande d’ami} other {vous a envoyé une demande d’ami}}",
+        "like": "{many, select, yes {ont aimé ta publication} other {a aimé ta publication}}",
+        "comment": "{many, select, yes {ont commenté ta publication} other {a commenté ta publication}}",
+        "reply": "{many, select, yes {ont répondu à ton commentaire} other {a répondu à ton commentaire}}",
+        "follow": "{many, select, yes {te suivent maintenant} other {te suit maintenant}}",
+        "friend_request": "{many, select, yes {t'ont envoyé une demande d’ami} other {t'a envoyé une demande d’ami}}",
         "job_application": "a postulé à l’offre {job}",
-        "application_status": "Votre candidature est passée à l’étape « {status} »",
+        "application_status": "Ta candidature est passée à l’étape « {status} »",
         "level_up": "Niveau {level} atteint",
         "badge_unlocked": "Badge débloqué : {name}",
         "interview": "Entretien le {date}",
@@ -2181,7 +2227,7 @@
       }
     },
     "cvTemplate": {
-      "yourName": "Votre nom"
+      "yourName": "Ton nom"
     }
   },
   "site": {
@@ -2217,7 +2263,7 @@
     },
     "meta": {
       "title": "WORK — Là où les carrières prennent forme",
-      "description": "Trouvez un emploi ou un stage en Algérie, développez votre réseau, préparez-vous avec l’IA et créez votre CV, au même endroit."
+      "description": "Trouve un emploi ou un stage en Algérie, développe ton réseau, prépare-toi avec l’IA et crée ton CV, au même endroit."
     }
   },
   "landing": {
@@ -2488,7 +2534,7 @@
   },
   "moderation": {
     "title": "Signalements",
-    "subtitle": "Lisez chaque signalement, puis gardez ou retirez le contenu.",
+    "subtitle": "Lis chaque signalement, puis garde ou retire le contenu.",
     "empty": "Aucun signalement en attente.",
     "gone": "Ce contenu n’existe plus.",
     "dismiss": "Garder",
@@ -2534,10 +2580,10 @@
     }
   },
   "studio": {
-    "unavailable": "L’IA n’est pas connectée pour le moment. Votre texte reste ici, réessayez plus tard.",
-    "tooMany": "Trop de demandes. Attendez une minute.",
-    "failed": "L’IA n’a pas donné de réponse exploitable. Réessayez.",
-    "disclaimer": "Rédigé par un modèle d’IA, qui peut se tromper. Relisez avant de l’utiliser.",
+    "unavailable": "L’IA n’est pas connectée pour le moment. Ton texte reste ici, réessaie plus tard.",
+    "tooMany": "Trop de demandes. Attends une minute.",
+    "failed": "L’IA n’a pas donné de réponse exploitable. Réessaie.",
+    "disclaimer": "Rédigé par un modèle d’IA, qui peut se tromper. Relis avant de l’utiliser.",
     "nav": {
       "label": "Studio IA",
       "chat": "Coach carrière",
@@ -2549,17 +2595,17 @@
       "skills": "Compétences"
     },
     "cv": {
-      "title": "Faites relire votre CV avant un recruteur",
+      "title": "Fais relire ton CV avant un recruteur",
       "intro": "Une note sur six critères et les changements à faire en premier. La note ATS est une estimation, pas une garantie.",
       "upload": "Choisir un PDF",
       "pickCv": "Ou un de mes CV WORK",
       "text": "Texte du CV",
-      "privacy": "Le PDF est lu sur votre appareil. Seul ce texte est envoyé à l’IA : retirez ce que vous ne voulez pas partager.",
+      "privacy": "Le PDF est lu sur ton appareil. Seul ce texte est envoyé à l’IA : retire ce que tu ne veux pas partager.",
       "role": "Poste visé (facultatif)",
       "rolePlaceholder": "Comptable junior",
       "submit": "Analyser mon CV",
       "tooBig": "Le fichier dépasse 10 Mo.",
-      "noText": "Aucun texte dans ce fichier. Si c’est un scan, collez le texte.",
+      "noText": "Aucun texte dans ce fichier. Si c’est un scan, colle le texte.",
       "unreadable": "Ce fichier est illisible.",
       "criteria": {
         "structure": "Structure",
@@ -2574,8 +2620,8 @@
       "missing": "Ce qui manque"
     },
     "letter": {
-      "title": "Une lettre pour cette offre, à partir de votre profil",
-      "intro": "L’IA n’utilise que l’offre et votre profil. Complétez-le pour une meilleure lettre.",
+      "title": "Une lettre pour cette offre, à partir de ton profil",
+      "intro": "L’IA n’utilise que l’offre et ton profil. Complète-le pour une meilleure lettre.",
       "job": "Chercher l’offre",
       "noJob": "Aucune offre ouverte ne correspond.",
       "changeJob": "Changer d’offre",
@@ -2587,18 +2633,18 @@
         "direct": "Direct"
       },
       "notes": "À mentionner (facultatif)",
-      "notesHint": "Un projet, votre disponibilité, pourquoi cette entreprise.",
+      "notesHint": "Un projet, ta disponibilité, pourquoi cette entreprise.",
       "submit": "Rédiger la lettre",
       "rewrite": "Écrire une autre version",
-      "result": "Votre lettre, à modifier librement",
+      "result": "Ta lettre, à modifier librement",
       "use": "L’utiliser pour postuler",
       "copy": "Copier",
       "copied": "Lettre copiée",
-      "copyFailed": "Copie impossible. Sélectionnez le texte."
+      "copyFailed": "Copie impossible. Sélectionne le texte."
     },
     "interview": {
-      "title": "Entraînez-vous avant le vrai entretien",
-      "intro": "Cinq questions pour votre poste. Répondez par écrit et recevez un retour sur chacune.",
+      "title": "Entraîne-toi avant le vrai entretien",
+      "intro": "Cinq questions pour ton poste. Réponds par écrit et reçois un retour sur chacune.",
       "role": "Poste",
       "rolePlaceholder": "Développeur web",
       "kind": "Questions",
@@ -2616,7 +2662,7 @@
       },
       "start": "Commencer",
       "progress": "Question {n} sur {total}",
-      "answer": "Votre réponse",
+      "answer": "Ta réponse",
       "submit": "Recevoir un retour",
       "score": "Cette réponse",
       "example": "Voir une réponse plus solide",

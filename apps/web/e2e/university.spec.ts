@@ -24,6 +24,8 @@ test('a university joins, announces a career fair and is found by students', asy
   await page.goto('/home');
   await expect(page.getByRole('heading', { name: university })).toBeVisible();
   await page.getByRole('link', { name: /announce an event/i }).click();
+  await expect(page).toHaveURL(/events\/new/);
+  await page.reload();
   await page.getByLabel(/title/i).fill(`Career fair ${id}`);
   await page.getByLabel(/starts/i).fill(day(7, '09:00'));
   await page.getByLabel(/ends/i).fill(day(7, '17:00'));

@@ -16,8 +16,36 @@ export function aiErrorKey(e: unknown): 'unavailable' | 'dailyLimit' | 'tooMany'
   return 'failed';
 }
 
-/** Server-provided error message from an API failure, or the fallback when absent. */
+/** Refusals that share a code but deserve their own sentence, by the API's message. */
+const BY_MESSAGE: Record<string, string> = {
+  'Invalid credentials': 'badCredentials',
+  'Current password is incorrect': 'wrongPassword',
+  'Email or handle taken': 'accountTaken',
+  'Slug taken': 'addressTaken',
+  'Already applied': 'alreadyApplied',
+  'Already reviewed': 'alreadyReviewed',
+  'This application was rejected': 'applicationClosed',
+  'The candidate withdrew': 'candidateWithdrew',
+  'The minimum salary is above the maximum': 'salaryRange',
+  'The deadline is in the past': 'deadlinePast',
+  'Choose at least one filter': 'oneFilter',
+  'Transfer ownership before leaving': 'transferFirst'
+};
+
+let serverTexts: Record<string, string> | undefined;
+
+/** Gives the errors of the API their words in the reader's language (`errors.server`). */
+export function setServerErrorTexts(texts: Record<string, string>) {
+  serverTexts = texts;
+}
+
+/** A known error in the reader's language, or nothing when it is not one. */
+export const serverErrorText = (key: string): string => serverTexts?.[key] ?? '';
+
+/** Why the API refused, in the reader's language when it is a known case, or the fallback. */
 export function apiErrorMessage(e: unknown, fallback: string): string {
-  if (!isAxiosError<ApiErrorBody>(e)) return fallback;
-  return e.response?.data?.error?.message ?? fallback;
+  const error = isAxiosError<ApiErrorBody>(e) ? e.response?.data?.error : undefined;
+  if (!error?.message) return fallback;
+  if (!serverTexts) return error.message;
+  return serverTexts[BY_MESSAGE[error.message]] ?? serverTexts[error.code ?? ''] ?? fallback;
 }

@@ -6,6 +6,7 @@ import { LOCALE_META, LOCALES, DEFAULT_LOCALE, type Locale } from '@/i18n/config
 import { OG_LOCALE } from '@/i18n/seo';
 import '@/styles/globals.css';
 import { Providers } from '@/providers/Providers';
+import { ServerErrorTexts } from '@/components/providers/ServerErrorTexts';
 import { SkipNav } from '@/components/a11y/SkipNav';
 import { RouteProgress } from '@/components/effects/RouteProgress';
 
@@ -80,6 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="antialiased font-sans selection:bg-accent/30 selection:text-fg">
         <SkipNav />
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <ServerErrorTexts />
           <Providers>
             <RouteProgress />
             <div id="main">{children}</div>

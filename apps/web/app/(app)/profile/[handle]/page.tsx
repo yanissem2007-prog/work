@@ -81,6 +81,7 @@ export default function ProfilePage() {
   if (!user) return <p className="text-muted">{t('notFound')}</p>;
 
   const isMe = me?.id === user.id;
+  const displayName = (isInstitution && user.universityName) || user.name;
   const profile = user.profile ?? {};
 
   return (
@@ -110,7 +111,7 @@ export default function ProfilePage() {
           <div className="-mt-12 sm:-mt-14 flex items-end justify-between">
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
               <div className="rounded-full ring-4 ring-bg">
-                <Avatar src={user.avatar} name={user.name} size="xl" />
+                <Avatar src={user.avatar} name={displayName} size="xl" />
               </div>
             </motion.div>
             <div className="flex gap-2 mt-2">
@@ -145,11 +146,11 @@ export default function ProfilePage() {
 
           <div className="mt-3">
             <h1 className="font-display text-2xl tracking-tighter flex items-center gap-1.5">
-              {(isInstitution && user.universityName) || user.name}
+              {displayName}
               {user.emailVerified && <CheckCircle2 size={16} className="text-accent" />}
             </h1>
             <p className="text-sm text-muted">
-              @{user.handle} · {user.headline ?? t('defaultHeadline')}
+              <bdi>@{user.handle}</bdi> · {user.headline ?? t('defaultHeadline')}
             </p>
             <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted">
               {user.location && (

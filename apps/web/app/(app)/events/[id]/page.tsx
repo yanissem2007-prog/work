@@ -157,7 +157,7 @@ export default function EventDetailPage() {
 
         <div className="px-6 sm:px-8 pb-7 -mt-16 relative">
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <Badge variant="soft" className="capitalize backdrop-blur">
+            <Badge variant="soft" className="backdrop-blur">
               {typeLabel}
             </Badge>
             {c.status === 'live' && (
@@ -326,7 +326,7 @@ export default function EventDetailPage() {
               <>
                 <div className="flex items-center gap-2 mb-3">
                   <CheckCircle2 size={14} className="text-success" />
-                  <p className="text-sm font-medium capitalize">{t(`detail.myStatus.${myStatus}`)}</p>
+                  <p className="text-sm font-medium">{t(`detail.myStatus.${myStatus}`)}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button
@@ -389,7 +389,7 @@ export default function EventDetailPage() {
               </div>
               <div>
                 <p className="text-sm font-medium">{hostName(event)}</p>
-                <p className="text-2xs text-muted capitalize">{hostTypeLabel}</p>
+                <p className="text-2xs text-muted">{hostTypeLabel}</p>
               </div>
             </Link>
           </Card>

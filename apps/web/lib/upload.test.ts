@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuthStore } from '@/stores/authStore';
 import { api } from './api';
+import { setServerErrorTexts } from './errors';
 import { uploadFile, uploadImage } from './upload';
 
 const file = new File(['cv'], 'cv.pdf', { type: 'application/pdf' });
@@ -44,8 +45,9 @@ describe('uploadImage', () => {
     expect(fetchMock.mock.calls[0][1].headers).toEqual({ Authorization: 'Bearer token' });
   });
 
-  it('passes on the reason of a refusal', async () => {
-    fetchMock.mockResolvedValue(reply(415, { error: 'Images only' }));
-    await expect(uploadImage(file)).rejects.toThrow('Images only');
+  it('gives the reason of a refusal in the language of the reader', async () => {
+    setServerErrorTexts({ FILE_TYPE: 'Utilise une image.' });
+    fetchMock.mockResolvedValue(reply(415, { error: 'Unsupported file type' }));
+    await expect(uploadImage(file)).rejects.toThrow('Utilise une image.');
   });
 });

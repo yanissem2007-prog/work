@@ -132,7 +132,7 @@ export function PostCard({ post }: Props) {
             <span className="truncate">{post.author.name}</span>
           </Link>
           <p className="text-xs text-muted truncate">
-            <span>@{post.author.handle}</span>
+            <bdi>@{post.author.handle}</bdi>
             {post.author.headline && <span className="text-muted-2"> · {post.author.headline}</span>}
             {' · '}
             <time dateTime={new Date(post.createdAt).toISOString()} title={formatFull(post.createdAt)}>

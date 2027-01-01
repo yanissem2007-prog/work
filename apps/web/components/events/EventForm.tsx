@@ -54,10 +54,13 @@ export function EventForm({ event }: { event?: EditableEvent }) {
   const t = useTranslations('events');
   const te = useTranslations('errors');
   const institution = useAuthStore((s) => (s.user?.role === 'university' ? s.user.universityName : undefined));
-  const [hostType, setHostType] = useState<HostType>(institution ? 'university' : 'community');
+  // The account is read after the first render: nothing is preselected from it in the state.
+  const [pickedHost, setHostType] = useState<HostType>();
+  const hostType = pickedHost ?? (institution ? 'university' : 'community');
   const [hostSlug, setHostSlug] = useState('');
   const [title, setTitle] = useState(event?.title ?? '');
-  const [type, setType] = useState<EventType>((event?.type as EventType) ?? (institution ? 'career-fair' : 'workshop'));
+  const [pickedType, setType] = useState(event?.type as EventType | undefined);
+  const type = pickedType ?? (institution ? 'career-fair' : 'workshop');
   const [description, setDescription] = useState(event?.description ?? '');
   const [banner, setBanner] = useState(event?.banner ?? '');
   const [online, setOnline] = useState(event?.online ?? true);
@@ -218,7 +221,7 @@ export function EventForm({ event }: { event?: EditableEvent }) {
                 key={option}
                 onClick={() => setType(option)}
                 className={cn(
-                  'rounded-pill px-3 py-1 text-xs border capitalize transition',
+                  'rounded-pill px-3 py-1 text-xs border transition',
                   type === option
                     ? 'border-accent bg-accent/10 text-accent'
                     : 'border-border bg-surface hover:border-border-strong'
