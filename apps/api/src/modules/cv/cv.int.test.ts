@@ -91,13 +91,33 @@ describe('CV CRUD', () => {
 
     const dup = await request(h.app).post(`/api/v1/cv/${cv._id}/duplicate`).set(h.auth(u.token));
     expect(dup.status).toBe(201);
-    expect(dup.body.data.title).toBe('CV Sonatrach — Copy');
+    expect(dup.body.data.title).toBe('CV Sonatrach (2)');
     expect(dup.body.data.sections).toHaveLength(cv.sections.length);
     const originalIds = new Set(cv.sections.map((s) => s.id));
     expect(dup.body.data.sections.some((s: any) => originalIds.has(s.id))).toBe(false);
 
     expect((await request(h.app).delete(`/api/v1/cv/${cv._id}`).set(h.auth(u.token))).status).toBe(200);
     expect((await request(h.app).get(`/api/v1/cv/${cv._id}`).set(h.auth(u.token))).status).toBe(404);
+  });
+
+  it('keeps one version per editing session and can go back and forth', async () => {
+    const u = await h.user('v1');
+    const other = await h.user('v2');
+    const cv = await newCv(u.token, { title: 'Avant', language: 'fr' });
+    const path = `/api/v1/cv/${cv._id}`;
+    const edit = (body: object) => request(h.app).patch(path).set(h.auth(u.token)).send(body);
+    const versions = async () => (await request(h.app).get(`${path}/versions`).set(h.auth(u.token))).body.data;
+    await edit({ title: 'Pendant', language: 'ar' });
+    await edit({ title: 'Après' });
+    const [first, ...rest] = await versions();
+    expect(first.title).toBe('Avant');
+    expect(rest).toEqual([]);
+
+    const restore = (token: string) => request(h.app).post(`${path}/versions/${first._id}/restore`).set(h.auth(token));
+    expect((await restore(other.token)).status).toBe(404);
+    expect((await request(h.app).get(`${path}/versions`).set(h.auth(other.token))).status).toBe(404);
+    expect((await restore(u.token)).body.data).toMatchObject({ title: 'Avant', language: 'fr' });
+    expect((await versions()).map((v: { title: string }) => v.title)).toEqual(['Après', 'Avant']);
   });
 
   it('answers 404 for an unknown id and 400 for a malformed one', async () => {

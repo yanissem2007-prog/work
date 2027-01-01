@@ -16,6 +16,8 @@ export const SECTION_TYPES = [
 ] as const;
 export type SectionType = (typeof SECTION_TYPES)[number];
 
+export const LANGUAGE_CODES = ['en', 'fr', 'ar'] as const;
+
 const SectionSchema = new Schema(
   {
     id: { type: String, required: true },
@@ -34,6 +36,8 @@ const CvSchema = new Schema(
     title: { type: String, default: 'Untitled CV' },
     template: { type: String, enum: TEMPLATES, default: 'minimal' },
     accent: { type: String, default: '#5b3df5' },
+    /** Language the CV is written in. Missing on older ones: they follow the reader's. */
+    language: { type: String, enum: LANGUAGE_CODES },
     sections: { type: [SectionSchema], default: [] },
     publicSlug: { type: String, unique: true, sparse: true },
     pdfUrl: String,
@@ -44,3 +48,19 @@ const CvSchema = new Schema(
 CvSchema.index({ userId: 1, lastEditedAt: -1 });
 
 export const CvModel = model('Cv', CvSchema);
+
+/** What a CV looked like before a series of edits. */
+const CvVersionSchema = new Schema(
+  {
+    cvId: { type: Schema.Types.ObjectId, ref: 'Cv', required: true },
+    title: String,
+    template: { type: String, enum: TEMPLATES },
+    accent: String,
+    language: { type: String, enum: LANGUAGE_CODES },
+    sections: { type: [SectionSchema], default: [] }
+  },
+  { timestamps: { createdAt: true, updatedAt: false } }
+);
+CvVersionSchema.index({ cvId: 1, createdAt: -1 });
+
+export const CvVersionModel = model('CvVersion', CvVersionSchema);

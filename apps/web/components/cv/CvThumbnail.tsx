@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { Cv } from '@work/types';
-import { TEMPLATES_MAP } from './templates';
+import { CvDocument } from './CvDocument';
 
 /** A4 at 96 dpi. */
 const PAGE = { width: 794, height: 1123 };
@@ -10,7 +10,6 @@ const PAGE = { width: 794, height: 1123 };
 export function CvThumbnail({ cv }: { cv: Cv }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [scale, setScale] = useState(0);
-  const Template = TEMPLATES_MAP[cv.template];
 
   useEffect(() => {
     if (!ref.current) return;
@@ -29,7 +28,7 @@ export function CvThumbnail({ cv }: { cv: Cv }) {
         className="absolute left-0 top-0 block origin-top-left text-start"
         style={{ width: PAGE.width, height: PAGE.height, transform: `scale(${scale})` }}
       >
-        <Template cv={cv} />
+        <CvDocument cv={cv} />
       </span>
     </span>
   );

@@ -1,6 +1,6 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Plus, Copy, Trash2, ExternalLink, Sparkles } from 'lucide-react';
@@ -32,6 +32,7 @@ export default function CvDashboardPage() {
   const ts = useTranslations('cv.sectionTypes');
   const te = useTranslations('cv.editor');
   const router = useRouter();
+  const language = useLocale();
   const qc = useQueryClient();
 
   const { data: cvs = [], isLoading } = useQuery<Cv[]>({
@@ -44,6 +45,7 @@ export default function CvDashboardPage() {
       (
         await api.post('/cv', {
           title: t('untitled'),
+          language,
           titles: Object.fromEntries(SECTION_TYPES.map((type) => [type, ts(type)]))
         })
       ).data.data as Cv,
@@ -52,7 +54,8 @@ export default function CvDashboardPage() {
   });
 
   const duplicate = useMutation({
-    mutationFn: async (id: string) => api.post(`/cv/${id}/duplicate`),
+    mutationFn: (cv: Cv) => api.post(`/cv/${cv._id}/duplicate`, { title: t('copyOf', { title: cv.title }) }),
+    onError: () => toast.error(tc('actionFailed')),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['cvs'] })
   });
 
@@ -124,7 +127,7 @@ export default function CvDashboardPage() {
               </div>
 
               <div className="px-4 pb-4 flex gap-2">
-                <Button size="xs" variant="panel" onClick={() => duplicate.mutate(cv._id)}>
+                <Button size="xs" variant="panel" onClick={() => duplicate.mutate(cv)}>
                   <Copy size={11} /> {t('duplicate')}
                 </Button>
                 {cv.publicSlug && (

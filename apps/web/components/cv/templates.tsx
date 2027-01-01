@@ -1,7 +1,8 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { Fragment } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import type { Cv, CvSection } from '@work/types';
-import { cn, uiLocale } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 type Personal = {
   name?: string;
@@ -32,17 +33,27 @@ function personal(s?: CvSection): Personal {
   return (s?.items?.[0] as Personal) ?? {};
 }
 
-function fmtDate(d?: string) {
+function fmtDate(d: string | undefined, locale: string) {
   if (!d) return '';
   const dt = new Date(d);
   if (Number.isNaN(dt.getTime())) return d;
-  return dt.toLocaleDateString(uiLocale(), { month: 'short', year: 'numeric' });
+  return dt.toLocaleDateString(locale, { month: 'short', year: 'numeric' });
 }
 
 function Photo({ src, className }: { src?: string; className?: string }) {
   if (!src) return null;
   // eslint-disable-next-line @next/next/no-img-element -- printed as is, from the member's own storage
   return <img src={src} alt="" className={cn('size-24 shrink-0 rounded-full object-cover', className)} />;
+}
+
+/** Each detail keeps its own direction: a phone number stays readable in an Arabic CV. */
+function Contact({ items, separator = ' · ' }: { items: (string | undefined)[]; separator?: string }) {
+  return items.filter(Boolean).map((item, i) => (
+    <Fragment key={i}>
+      {i > 0 && separator}
+      <bdi>{item}</bdi>
+    </Fragment>
+  ));
 }
 
 /** What gets printed: sections switched on that hold something. */
@@ -75,7 +86,7 @@ export function MinimalTemplate({ cv }: PreviewProps) {
           <h1 className="text-3xl tracking-tight font-semibold">{p.name || t('yourName')}</h1>
           <p className="text-base text-neutral-600 mt-1">{p.headline}</p>
           <p className="text-xs text-neutral-500 mt-2">
-            {[p.email, p.phone, p.location, p.website].filter(Boolean).join(' · ')}
+            <Contact items={[p.email, p.phone, p.location, p.website]} />
           </p>
         </div>
         <Photo src={p.photo} />
@@ -120,7 +131,7 @@ export function EditorialTemplate({ cv }: PreviewProps) {
       <div className="grid grid-cols-[1fr_180px] gap-8 p-10">
         <div>
           <p className="text-xs text-neutral-500 mb-6">
-            {[p.email, p.phone, p.location, p.website].filter(Boolean).join(' · ')}
+            <Contact items={[p.email, p.phone, p.location, p.website]} />
           </p>
           {main.map((s) => (
             <section key={s.id} className="mb-6">
@@ -155,12 +166,14 @@ export function BrutalistTemplate({ cv }: PreviewProps) {
       <header className="border-4 border-black p-4 mb-6">
         <h1 className="text-3xl font-black uppercase tracking-tighter">{p.name || t('yourName')}</h1>
         <p className="text-sm uppercase mt-1">{p.headline}</p>
-        <p className="text-[10px] mt-2">{[p.email, p.phone, p.location].filter(Boolean).join(' / ')}</p>
+        <p className="text-[10px] mt-2">
+          <Contact items={[p.email, p.phone, p.location]} separator=" / " />
+        </p>
       </header>
       {visible.map((s) => {
         if (s.type === 'personal') return null;
         return (
-          <section key={s.id} className="mb-5 border-l-4 pl-3" style={{ borderColor: cv.accent }}>
+          <section key={s.id} className="mb-5 border-s-4 ps-3" style={{ borderColor: cv.accent }}>
             <h2 className="text-xs font-black uppercase tracking-tight mb-1">— {heading(s)}</h2>
             <SectionBody section={s} mono />
           </section>
@@ -182,11 +195,27 @@ export function MonoTemplate({ cv }: PreviewProps) {
           <h1 className="text-2xl font-medium tracking-tight">{p.name}</h1>
           <p className="text-sm text-neutral-500 mt-0.5">{p.headline}</p>
         </div>
-        <div className="text-right text-xs text-neutral-500 leading-tight">
-          {p.email && <p>{p.email}</p>}
-          {p.phone && <p>{p.phone}</p>}
-          {p.location && <p>{p.location}</p>}
-          {p.website && <p>{p.website}</p>}
+        <div className="text-end text-xs text-neutral-500 leading-tight">
+          {p.email && (
+            <p>
+              <bdi>{p.email}</bdi>
+            </p>
+          )}
+          {p.phone && (
+            <p>
+              <bdi>{p.phone}</bdi>
+            </p>
+          )}
+          {p.location && (
+            <p>
+              <bdi>{p.location}</bdi>
+            </p>
+          )}
+          {p.website && (
+            <p>
+              <bdi>{p.website}</bdi>
+            </p>
+          )}
         </div>
       </header>
       {visible.map((s) => {
@@ -217,7 +246,9 @@ export function AtsTemplate({ cv }: PreviewProps) {
     >
       <h1 className="text-xl font-bold">{p.name || t('yourName')}</h1>
       <p>{p.headline}</p>
-      <p className="mb-5">{[p.email, p.phone, p.location, p.website].filter(Boolean).join(' | ')}</p>
+      <p className="mb-5">
+        <Contact items={[p.email, p.phone, p.location, p.website]} separator=" | " />
+      </p>
       {visible
         .filter((s) => s.type !== 'personal')
         .map((s) => (
@@ -239,6 +270,7 @@ const skillName = (it: SkillItem) => (typeof it === 'string' ? it : (it.name ?? 
 /* ─── Body renderer ─── */
 function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: boolean; mono?: boolean }) {
   const tProfile = useTranslations('profile');
+  const locale = useLocale();
   switch (s.type) {
     case 'summary':
       return <p className="text-sm">{s.content || '—'}</p>;
@@ -253,7 +285,7 @@ function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: 
                   {it.role || '—'} <span className="text-neutral-500">· {it.company}</span>
                 </p>
                 <p className="text-[10px] text-neutral-500 shrink-0">
-                  {fmtDate(it.start)} – {it.current ? tProfile('present') : fmtDate(it.end)}
+                  {fmtDate(it.start, locale)} – {it.current ? tProfile('present') : fmtDate(it.end, locale)}
                 </p>
               </div>
               {it.location && <p className="text-[10px] text-neutral-500">{it.location}</p>}
@@ -273,7 +305,7 @@ function SectionBody({ section: s, dense, mono }: { section: CvSection; dense?: 
               <div className="flex items-baseline justify-between gap-4">
                 <p className={mono ? 'font-bold uppercase' : 'font-medium'}>{it.school}</p>
                 <p className="text-[10px] text-neutral-500">
-                  {fmtDate(it.start)} – {fmtDate(it.end)}
+                  {fmtDate(it.start, locale)} – {fmtDate(it.end, locale)}
                 </p>
               </div>
               <p className="text-[10px] text-neutral-600">{[it.degree, it.field].filter(Boolean).join(' · ')}</p>

@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import crypto from 'crypto';
-import { CvModel, TEMPLATES, SECTION_TYPES, type SectionType } from './cv.model';
+import { CvModel, CvVersionModel, LANGUAGE_CODES, TEMPLATES, SECTION_TYPES, type SectionType } from './cv.model';
+import { keepVersionOnceInAWhile, listVersions, restoreVersion } from './versions';
 import { UserModel } from '../auth/auth.model';
 import { ProfileModel } from '../users/profile.model';
+import { metered } from '../ai/usage';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
@@ -35,6 +37,7 @@ const CreateDto = z.object({
   title: z.string().min(1).max(120).optional(),
   template: z.enum(TEMPLATES).optional(),
   accent: Accent.optional(),
+  language: z.enum(LANGUAGE_CODES).optional(),
   /** Section headings in the member's language. */
   titles: TitlesDto
 });
@@ -43,10 +46,19 @@ const UpdateDto = z.object({
   title: z.string().min(1).max(120).optional(),
   template: z.enum(TEMPLATES).optional(),
   accent: Accent.optional(),
+  language: z.enum(LANGUAGE_CODES).optional(),
   sections: z.array(SectionDto).optional()
 });
 
+const DuplicateDto = z.object({ title: z.string().trim().min(1).max(140).optional() });
+
 type Titles = z.infer<typeof TitlesDto>;
+
+async function ownCv(id: string, userId: string) {
+  const cv = await CvModel.findOne({ _id: id, userId }).lean();
+  if (!cv) throw new HttpError(404, 'NOT_FOUND', 'CV');
+  return cv;
+}
 
 /** First draft of a CV, filled with what the member already wrote in their profile. */
 async function firstSections(userId: string, titles: Titles) {
@@ -125,9 +137,7 @@ cvRouter.get(
   '/:id',
   authRequired,
   asyncHandler(async (req, res) => {
-    const cv = await CvModel.findOne({ _id: req.params.id, userId: req.user!.sub }).lean();
-    if (!cv) throw new HttpError(404, 'NOT_FOUND', 'CV');
-    return ok(res, cv);
+    return ok(res, await ownCv(req.params.id, req.user!.sub));
   })
 );
 
@@ -141,6 +151,7 @@ cvRouter.post(
       title: data.title ?? 'Untitled CV',
       template: data.template ?? 'minimal',
       accent: data.accent,
+      language: data.language,
       sections: await firstSections(req.user!.sub, data.titles)
     });
     void awardXp(req.user!.sub, 'cv.create');
@@ -153,6 +164,7 @@ cvRouter.patch(
   authRequired,
   asyncHandler(async (req, res) => {
     const data = UpdateDto.parse(req.body);
+    await keepVersionOnceInAWhile(await ownCv(req.params.id, req.user!.sub));
     const cv = await CvModel.findOneAndUpdate(
       { _id: req.params.id, userId: req.user!.sub },
       { $set: { ...data, lastEditedAt: new Date() } },
@@ -167,13 +179,14 @@ cvRouter.post(
   '/:id/duplicate',
   authRequired,
   asyncHandler(async (req, res) => {
-    const original = await CvModel.findOne({ _id: req.params.id, userId: req.user!.sub }).lean();
-    if (!original) throw new HttpError(404, 'NOT_FOUND', 'CV');
+    const { title } = DuplicateDto.parse(req.body ?? {});
+    const original = await ownCv(req.params.id, req.user!.sub);
     const dup = await CvModel.create({
       userId: req.user!.sub,
-      title: `${original.title} — Copy`,
+      title: title ?? `${original.title} (2)`,
       template: original.template,
       accent: original.accent,
+      language: original.language,
       sections: (original.sections ?? []).map((s) => ({ ...s, id: crypto.randomUUID() }))
     });
     return created(res, dup);
@@ -184,8 +197,28 @@ cvRouter.delete(
   '/:id',
   authRequired,
   asyncHandler(async (req, res) => {
-    await CvModel.deleteOne({ _id: req.params.id, userId: req.user!.sub });
+    const { deletedCount } = await CvModel.deleteOne({ _id: req.params.id, userId: req.user!.sub });
+    if (deletedCount) await CvVersionModel.deleteMany({ cvId: req.params.id });
     return ok(res, { ok: true });
+  })
+);
+
+cvRouter.get(
+  '/:id/versions',
+  authRequired,
+  asyncHandler(async (req, res) => {
+    const cv = await ownCv(req.params.id, req.user!.sub);
+    return ok(res, await listVersions(cv._id));
+  })
+);
+
+cvRouter.post(
+  '/:id/versions/:versionId/restore',
+  authRequired,
+  asyncHandler(async (req, res) => {
+    const restored = await restoreVersion(await ownCv(req.params.id, req.user!.sub), req.params.versionId);
+    if (!restored) throw new HttpError(404, 'NOT_FOUND', 'Version');
+    return ok(res, restored);
   })
 );
 
@@ -218,7 +251,9 @@ cvRouter.delete(
 cvRouter.get(
   '/public/:slug',
   asyncHandler(async (req, res) => {
-    const cv = await CvModel.findOne({ publicSlug: req.params.slug }).select('title template accent sections').lean();
+    const cv = await CvModel.findOne({ publicSlug: req.params.slug })
+      .select('title template accent language sections')
+      .lean();
     if (!cv) throw new HttpError(404, 'NOT_FOUND', 'CV');
     return ok(res, cv);
   })
@@ -234,6 +269,7 @@ cvRouter.post(
   '/ai/suggest',
   authRequired,
   limitPerMinute(10),
+  metered,
   asyncHandler(async (req, res) => {
     const { kind, context, language } = AiDto.parse(req.body);
     return ok(res, { suggestion: await cvHelp(kind, context, language) });

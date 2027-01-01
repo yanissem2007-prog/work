@@ -27,6 +27,8 @@ export interface Cv {
   title: string;
   template: CvTemplate;
   accent: string;
+  /** Language the CV is written in; missing on older ones. */
+  language?: 'en' | 'fr' | 'ar';
   sections: CvSection[];
   publicSlug?: string;
   pdfUrl?: string;

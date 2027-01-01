@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { Reorder, AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, Check, Cloud, Plus, Printer, Share2, GripVertical, Loader2 } from 'lucide-react';
@@ -11,7 +11,11 @@ import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { SectionEditor } from '@/components/cv/SectionEditor';
-import { TEMPLATES_MAP } from '@/components/cv/templates';
+import { CvDocument } from '@/components/cv/CvDocument';
+import { VersionHistory } from '@/components/cv/VersionHistory';
+import { Select } from '@/components/ui/Select';
+import { LOCALES, LOCALE_META, type Locale } from '@/i18n/config';
+import { retitle, sectionTitles } from '@/lib/cvLanguage';
 import { cn } from '@/lib/utils';
 import { CvThumbnail } from '@/components/cv/CvThumbnail';
 
@@ -28,6 +32,7 @@ export default function CvEditorPage() {
   const tpub = useTranslations('cv.public');
   const { id } = useParams();
   const router = useRouter();
+  const locale = useLocale();
 
   const { data: initial, isLoading } = useQuery<Cv>({
     queryKey: ['cv', id],
@@ -55,6 +60,7 @@ export default function CvEditorPage() {
           title: cv.title,
           template: cv.template,
           accent: cv.accent,
+          language: cv.language,
           sections: cv.sections
         });
         setSaveState('saved');
@@ -70,6 +76,19 @@ export default function CvEditorPage() {
     if (!cv) return;
     dirtyRef.current = true;
     setCv({ ...cv, [key]: value });
+  }
+
+  async function changeLanguage(language: NonNullable<Cv['language']>) {
+    const titles = await sectionTitles();
+    dirtyRef.current = true;
+    setCv((c) => c && { ...c, language, sections: retitle(c.sections, titles, language) });
+  }
+
+  function showRestored(restored: Cv) {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    dirtyRef.current = false;
+    setSaveState('idle');
+    setCv(restored);
   }
 
   function patchSection(id: string, next: CvSection) {
@@ -144,7 +163,7 @@ export default function CvEditorPage() {
       </div>
     );
 
-  const Template = TEMPLATES_MAP[cv.template];
+  const language = cv.language ?? (locale as Locale);
   const addable = ADDABLE.filter((type) => !cv.sections.some((s) => s.type === type));
 
   return (
@@ -182,6 +201,7 @@ export default function CvEditorPage() {
           )}
         </div>
 
+        <VersionHistory cvId={cv._id} onRestored={showRestored} />
         {cv.publicSlug && (
           <Button size="sm" variant="ghost" onClick={stopSharing}>
             {t('stopSharing')}
@@ -218,6 +238,19 @@ export default function CvEditorPage() {
         >
           {/* Template / accent */}
           <section className="panel rounded-2xl p-4">
+            <div className="mb-4">
+              <Select
+                label={t('language')}
+                value={language}
+                onChange={(e) => void changeLanguage(e.target.value as Locale)}
+              >
+                {LOCALES.map((l) => (
+                  <option key={l} value={l}>
+                    {LOCALE_META[l].label}
+                  </option>
+                ))}
+              </Select>
+            </div>
             <p className="text-eyebrow mb-3">{t('template')}</p>
             <div className="grid grid-cols-3 gap-3">
               {TEMPLATES.map((tpl) => {
@@ -271,6 +304,7 @@ export default function CvEditorPage() {
               >
                 <SectionEditor
                   section={s}
+                  language={language}
                   onChange={(next) => patchSection(s.id, next)}
                   onRemove={() => removeSection(s.id)}
                   dragHandle={
@@ -323,7 +357,7 @@ export default function CvEditorPage() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                <Template cv={cv} />
+                <CvDocument cv={cv} />
               </motion.div>
             </AnimatePresence>
           </motion.div>

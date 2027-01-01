@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { isAxiosError } from 'axios';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 import { GripVertical, EyeOff, Eye, Trash2, Plus, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -12,6 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Select } from '@/components/ui/Select';
 import { PhotoField } from './PhotoField';
 import { api } from '@/lib/api';
+import { aiErrorKey } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 
 type CvItemFields = {
@@ -51,17 +51,18 @@ const itemFields = (section: CvSection) => (section.items ?? []) as CvItemFields
 
 interface Props {
   section: CvSection;
+  /** The CV's language, for what the AI writes in it. */
+  language: string;
   onChange: (next: CvSection) => void;
   onRemove: () => void;
   dragHandle?: React.ReactNode;
 }
 
-export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props) {
+export function SectionEditor({ section, language, onChange, onRemove, dragHandle }: Props) {
   const t = useTranslations('cv.sectionEditor');
   const ts = useTranslations('cv.sectionTypes');
   const tst = useTranslations('studio');
   const tp = useTranslations('profile');
-  const locale = useLocale();
   const [open, setOpen] = useState(true);
   const [aiBusy, setAiBusy] = useState(false);
 
@@ -84,7 +85,7 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
   ) {
     setAiBusy(true);
     try {
-      const { data } = await api.post('/cv/ai/suggest', { kind, context: payload ?? {}, language: locale });
+      const { data } = await api.post('/cv/ai/suggest', { kind, context: payload ?? {}, language });
       const value = data.data.suggestion as string;
       if (kind === 'summary') onChange({ ...section, content: value });
       else if (kind === 'skills-suggest') {
@@ -95,7 +96,7 @@ export function SectionEditor({ section, onChange, onRemove, dragHandle }: Props
         onChange({ ...section, items: skills.map((name) => ({ name })) });
       } else if (target) patchItem(target.itemIndex, { [target.field]: value });
     } catch (e) {
-      toast.error(isAxiosError(e) && e.response?.status === 503 ? tst('unavailable') : t('aiFailed'));
+      toast.error(tst(aiErrorKey(e)));
     } finally {
       setAiBusy(false);
     }
