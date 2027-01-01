@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Sparkles, RotateCcw, TrendingUp, Briefcase, Lightbulb } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -17,6 +17,7 @@ type Filter = 'all' | 'remote' | 'top';
 
 export default function MatchesPage() {
   const t = useTranslations('matches');
+  const language = useLocale();
   const [filter, setFilter] = useState<Filter>('all');
   const {
     data = [],
@@ -24,8 +25,8 @@ export default function MatchesPage() {
     refetch,
     isFetching
   } = useQuery<MatchItem[]>({
-    queryKey: ['matches'],
-    queryFn: async () => (await api.get('/match/for-me', { params: { limit: 18 } })).data.data
+    queryKey: ['matches', language],
+    queryFn: async () => (await api.get('/match/for-me', { params: { limit: 18, language } })).data.data
   });
 
   const filtered = data.filter((m) => {

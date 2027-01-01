@@ -41,6 +41,8 @@ const Env = z.object({
   OPENAI_API_KEY: z.string().optional(),
   // Override to use any OpenAI-compatible provider (Groq, OpenRouter, …).
   OPENAI_BASE_URL: z.string().optional(),
+  // AI requests each member may make per day (UTC).
+  AI_DAILY_LIMIT: z.coerce.number().int().min(1).default(60),
   // Error tracking. Leave blank → Sentry stays disabled (no-op).
   SENTRY_DSN: z.string().optional(),
   MAILTRAP_HOST: z.string().default('sandbox.smtp.mailtrap.io'),

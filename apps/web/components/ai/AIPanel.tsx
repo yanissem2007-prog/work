@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuthStore } from '@/stores/authStore';
-import { useAIChat } from '@/hooks/useAIChat';
+import { useSavedChat } from '@/hooks/useSavedChat';
 import { ToolResult } from './ToolResult';
 import { cn } from '@/lib/utils';
 
@@ -36,7 +36,7 @@ interface Props {
 export function AIPanel({ open, onOpenChange }: Props) {
   const t = useTranslations('ai');
   const user = useAuthStore((s) => s.user);
-  const { messages, streaming, send, stop, clear } = useAIChat();
+  const { messages, streaming, send, stop, clear } = useSavedChat();
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -49,6 +49,7 @@ export function AIPanel({ open, onOpenChange }: Props) {
   }, [input]);
 
   useEffect(() => {
+    if (!messages.length) return;
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, streaming]);
 
@@ -147,7 +148,7 @@ export function AIPanel({ open, onOpenChange }: Props) {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.05 * i }}
                         onClick={() => send(t(`quick.${q.id}.prompt`))}
-                        className="text-left panel rounded-2xl p-3 hover:bg-surface-2 transition group"
+                        className="text-start panel rounded-2xl p-3 hover:bg-surface-2 transition group"
                       >
                         <q.icon size={14} className="text-accent mb-2" />
                         <p className="text-xs font-medium">{t(`quick.${q.id}.label`)}</p>

@@ -69,19 +69,12 @@ describe('projects routes', () => {
     expect((await request(h.app).post('/api/v1/projects/suggest').send({})).status).toBe(401);
   });
 
-  it('suggests stub ideas without an API key, filtered by kind, and stores them', async () => {
+  it('says so without a model instead of inventing ideas', async () => {
     const { token, id } = await h.user('pr1');
-    const res = await request(h.app)
-      .post('/api/v1/projects/suggest')
-      .set(h.auth(token))
-      .send({ kinds: ['portfolio'], count: 3 });
-    expect(res.status).toBe(201);
-    expect(res.body.data).toHaveLength(2);
-    expect(
-      res.body.data.every((i: { kind: string; status: string }) => i.kind === 'portfolio' && i.status === 'suggested')
-    ).toBe(true);
-    expect(res.body.data[0].color).toBe('oklch(72% 0.2 264)');
-    expect(await ProjectIdeaModel.countDocuments({ userId: id })).toBe(2);
+    const res = await request(h.app).post('/api/v1/projects/suggest').set(h.auth(token)).send({});
+    expect(res.status).toBe(503);
+    expect(res.body.error.code).toBe('AI_UNAVAILABLE');
+    expect(await ProjectIdeaModel.countDocuments({ userId: id })).toBe(0);
 
     const invalid = await request(h.app).post('/api/v1/projects/suggest').set(h.auth(token)).send({ count: 99 });
     expect(invalid.status).toBe(400);
@@ -254,7 +247,8 @@ describe('projects.service.generateIdeas', () => {
       userId: id,
       goal: 'Land a job at Yassir',
       kinds: ['startup', 'github'],
-      count: 3
+      count: 3,
+      language: 'fr'
     });
     expect(ideas.map((i) => i.title)).toEqual([
       'Tutoring marketplace for Bac students',
@@ -268,13 +262,11 @@ describe('projects.service.generateIdeas', () => {
     expect(prompt).toContain('"startup" | "github"');
   });
 
-  it('falls back to the stub batch when the model returns invalid JSON', async () => {
+  it('reports an unusable answer', async () => {
     const { id } = await h.user('pr9');
     ai.enabled = true;
     ai.create.mockResolvedValue({ choices: [{ message: { content: '{"ideas": []}' } }] });
     const { generateIdeas } = await import('./projects.service');
-    const ideas = await generateIdeas({ userId: id });
-    expect(ideas).toHaveLength(6);
-    expect(ideas[0].title).toBe('A multiplayer whiteboard with conflict-free sync');
+    await expect(generateIdeas({ userId: id, language: 'en' })).rejects.toMatchObject({ code: 'AI_FAILED' });
   });
 });

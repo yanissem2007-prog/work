@@ -5,6 +5,8 @@ import { asyncHandler } from '../../utils/asyncHandler';
 import { ok } from '../../utils/response';
 import { LANGUAGES, type Language } from './services/generate';
 import { isAIEnabled } from './services/openai';
+import { analyzeJob, skillGap } from './skills.service';
+import { metered } from './usage';
 import {
   INTERVIEW_KINDS,
   INTERVIEW_LEVELS,
@@ -31,6 +33,7 @@ const AnalysisDto = z.object({
 });
 studioRouter.post(
   '/cv-analysis',
+  metered,
   asyncHandler(async (req, res) => ok(res, await analyzeCv(AnalysisDto.parse(req.body))))
 );
 
@@ -42,6 +45,7 @@ const LetterDto = z.object({
 });
 studioRouter.post(
   '/cover-letter',
+  metered,
   asyncHandler(async (req, res) =>
     ok(res, await writeCoverLetter({ ...LetterDto.parse(req.body), userId: req.user!.sub }))
   )
@@ -56,6 +60,7 @@ const QuestionsDto = z.object({
 });
 studioRouter.post(
   '/interview/questions',
+  metered,
   asyncHandler(async (req, res) => ok(res, await interviewQuestions(QuestionsDto.parse(req.body))))
 );
 
@@ -67,5 +72,23 @@ const AnswerDto = z.object({
 });
 studioRouter.post(
   '/interview/feedback',
+  metered,
   asyncHandler(async (req, res) => ok(res, await reviewAnswer(AnswerDto.parse(req.body))))
+);
+
+const SkillGapDto = z.object({ role, language });
+studioRouter.post(
+  '/skill-gap',
+  metered,
+  asyncHandler(async (req, res) => ok(res, await skillGap({ ...SkillGapDto.parse(req.body), userId: req.user!.sub })))
+);
+
+const JobTextDto = z.object({
+  text: z.string().trim().min(120, 'This job description is too short').max(15_000),
+  language
+});
+studioRouter.post(
+  '/job-analysis',
+  metered,
+  asyncHandler(async (req, res) => ok(res, await analyzeJob({ ...JobTextDto.parse(req.body), userId: req.user!.sub })))
 );

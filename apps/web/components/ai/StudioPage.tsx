@@ -1,6 +1,8 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useAiUsage } from '@/hooks/useAiUsage';
 import { api } from '@/lib/api';
 
 interface Props {
@@ -12,6 +14,7 @@ interface Props {
 /** Frame of an AI tool. Says plainly when no model is connected instead of showing sample output. */
 export function StudioPage({ title, intro, children }: Props) {
   const t = useTranslations('studio');
+  const { data: usage } = useAiUsage();
   const { data } = useQuery<{ enabled: boolean }>({
     queryKey: ['ai-status'],
     staleTime: 5 * 60_000,
@@ -30,7 +33,12 @@ export function StudioPage({ title, intro, children }: Props) {
         </p>
       )}
       {children}
-      <p className="text-sm text-muted">{t('disclaimer')}</p>
+      <p className="text-sm text-muted">
+        {t('disclaimer')} {usage && t('usage', usage)}{' '}
+        <Link href="/settings?tab=ai" className="text-accent underline-offset-4 hover:underline">
+          {t('settings')}
+        </Link>
+      </p>
     </div>
   );
 }

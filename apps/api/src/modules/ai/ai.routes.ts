@@ -9,6 +9,11 @@ import { env } from '../../config/env';
 import { streamChat } from './services/ai.service';
 import { runTool } from './tools';
 import { studioRouter } from './studio.routes';
+import { conversationRouter } from './conversations.routes';
+import { aiAccess } from './access';
+import { metered, usageSummary, usageToday } from './usage';
+import { requirePermission } from '../../middleware/rbac';
+import { ProfileModel } from '../users/profile.model';
 
 // Per-user throttle on the AI endpoints. The model calls cost money / burn the
 // free Groq quota, so one user must not be able to hammer them. Keyed by user
@@ -44,6 +49,39 @@ export const aiRouter = Router();
 
 // ─── AI Studio: CV review, cover letter, interview practice ───
 aiRouter.use('/studio', authRequired, aiLimit, studioRouter);
+aiRouter.use('/conversations', authRequired, conversationRouter);
+
+// ─── What the AI may use, and what it cost ───
+aiRouter.get(
+  '/settings',
+  authRequired,
+  asyncHandler(async (req, res) => ok(res, await aiAccess(req.user!.sub)))
+);
+
+const SettingsDto = z.object({ readProfile: z.boolean(), saveChats: z.boolean() });
+
+aiRouter.put(
+  '/settings',
+  authRequired,
+  asyncHandler(async (req, res) => {
+    const ai = SettingsDto.parse(req.body);
+    await ProfileModel.updateOne({ userId: req.user!.sub }, { $set: { ai } }, { upsert: true });
+    return ok(res, ai);
+  })
+);
+
+aiRouter.get(
+  '/usage',
+  authRequired,
+  asyncHandler(async (req, res) => ok(res, await usageToday(req.user!.sub)))
+);
+
+aiRouter.get(
+  '/usage/summary',
+  authRequired,
+  requirePermission('post.moderate'),
+  asyncHandler(async (_req, res) => ok(res, await usageSummary(14)))
+);
 
 /**
  * Streaming chat over Server-Sent Events.
@@ -53,6 +91,7 @@ aiRouter.post(
   '/chat',
   authRequired,
   aiLimit,
+  metered,
   asyncHandler(async (req, res) => {
     const { messages } = ChatDto.parse(req.body);
     const locale = (

@@ -294,3 +294,10 @@ body {
   --font-sans: var(--font-arabic), var(--font-geist), ui-sans-serif, sans-serif;
   --font-display: var(--font-arabic), var(--font-geist), ui-sans-serif, sans-serif;
 }
+
+/* A CV has its own language: Arabic letters must join, and need their typeface, on a French site too. */
+.cv-doc[lang='ar'],
+.cv-doc[lang='ar'] * {
+  letter-spacing: 0 !important;
+  font-family: var(--font-arabic), var(--font-geist), sans-serif !important;
+}

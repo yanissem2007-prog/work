@@ -8,6 +8,9 @@ import { ApplicationModel } from '../jobs/jobs.model';
 import { openai, MODEL, isAIEnabled } from '../ai/services/openai';
 import { distanceKm, wilayaFromLocation } from '@work/types/wilayas';
 import { canonicalSkill, skillSpellings } from '../jobs/skills';
+import { aiAccess } from '../ai/access';
+import { LANGUAGES, type Language } from '../ai/services/generate';
+import { recordTokens } from '../ai/usage';
 import { logger } from '../../config/logger';
 import { vectorRerank } from './vector';
 
@@ -172,7 +175,7 @@ export const matchService = {
     };
   },
 
-  async explainTopWithAI(userId: string, results: MatchResult[]): Promise<MatchResult[]> {
+  async explainTopWithAI(userId: string, results: MatchResult[], language: Language = 'en'): Promise<MatchResult[]> {
     if (!isAIEnabled() || results.length === 0) return results;
     const client = openai()!;
     const user = await UserModel.findById(userId).select('name role headline skills').lean();
@@ -192,7 +195,7 @@ export const matchService = {
           {
             role: 'system',
             content: `You explain why a job is a good match. Return JSON { "explanations": { "<jobId>": string } }.
-            Keep each under 30 words, second person, specific. Focus on what aligns AND one quick win.`
+            Write in ${LANGUAGES[language]}. Keep each under 30 words, second person, specific. Focus on what aligns AND one quick win.`
           },
           {
             role: 'user',
@@ -200,6 +203,7 @@ export const matchService = {
           }
         ]
       });
+      await recordTokens(resp.usage, userId);
       const out = JSON.parse(resp.choices[0]?.message?.content ?? '{}');
       const map: Record<string, string> = out.explanations ?? {};
       return results.map((r) => ({ ...r, aiExplanation: map[r.jobId] }));
@@ -209,8 +213,8 @@ export const matchService = {
     }
   },
 
-  async topForUser(userId: string, limit = 12) {
-    const ctx = await this.buildContextForUser(userId);
+  async topForUser(userId: string, limit = 12, language: Language = 'en') {
+    const [ctx, { readProfile }] = await Promise.all([this.buildContextForUser(userId), aiAccess(userId)]);
 
     // Candidate pool: open jobs, prefer matching skills, fall back to recent.
     const filter: Record<string, unknown> = visibleJobs();
@@ -222,7 +226,7 @@ export const matchService = {
     let scored = pool.map((j) => this.score(ctx, j));
 
     // Blend in vector similarity (cosine) when AI is enabled. Up to +12 pts.
-    if (process.env.USE_VECTOR_SEARCH !== 'false') {
+    if (readProfile && process.env.USE_VECTOR_SEARCH !== 'false') {
       const sims = await vectorRerank(
         userId,
         scored.slice(0, 50).map((r) => r.jobId)
@@ -239,7 +243,7 @@ export const matchService = {
 
     scored = scored.sort((a, b) => b.match - a.match).slice(0, limit);
 
-    const ranked = await this.explainTopWithAI(userId, scored);
+    const ranked = readProfile ? await this.explainTopWithAI(userId, scored, language) : scored;
 
     // Hydrate companies
     const jobs = await JobModel.find({ _id: { $in: ranked.map((r) => r.jobId) } }).lean();

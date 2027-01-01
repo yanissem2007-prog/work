@@ -724,9 +724,9 @@
     "askAi": "Ask AI",
     "you": "You",
     "panelEmptyTitle": "Ask me <accent>anything</accent>.",
-    "panelEmptyBody": "I can see your profile, open jobs, and your applications.",
+    "panelEmptyBody": "I can search open jobs and, if you allow it, read your profile.",
     "pageEmptyTitle": "What can I help you <accent>build</accent>?",
-    "pageEmptyBody": "Ask anything career-related. I can see your profile, your applications, and open jobs.",
+    "pageEmptyBody": "Ask anything about your career. I can search open jobs and, if you allow it, read your profile.",
     "quick": {
       "matchJobs": {
         "label": "Match me with jobs",
@@ -772,7 +772,16 @@
       "profileSnapshot": "Your profile snapshot",
       "latestCv": "Latest CV · {title}"
     },
-    "scripted": "Ready-made reply: the AI model is not connected."
+    "scripted": "Ready-made reply: the AI model is not connected.",
+    "dailyLimit": "You used all your AI requests for today. They come back tomorrow.",
+    "tooMany": "Too many requests. Wait a few minutes.",
+    "history": {
+      "title": "History",
+      "hint": "Only you can see your conversations.",
+      "empty": "No conversation yet.",
+      "delete": "Delete “{title}”",
+      "saveFailed": "This conversation could not be saved."
+    }
   },
   "settings": {
     "title": "Settings",
@@ -789,7 +798,8 @@
       "security": "Security",
       "appearance": "Appearance",
       "notifications": "Notifications",
-      "career": "Career"
+      "career": "Career",
+      "ai": "AI"
     },
     "profile": {
       "desc": "This is how you appear across WORK.",
@@ -925,6 +935,22 @@
       "salary": "Lowest monthly salary, DZD",
       "salaryHint": "Recruiters never see this number.",
       "save": "Save preferences"
+    },
+    "ai": {
+      "title": "AI and your data",
+      "hint": "What you write in an AI tool is sent to the model that answers.",
+      "readProfile": {
+        "label": "Let the AI read my profile",
+        "hint": "Headline, skills, experience and education. Turned off, answers are less personal."
+      },
+      "saveChats": {
+        "label": "Keep my conversations",
+        "hint": "To find them again under History. The last 50 are kept."
+      },
+      "usage": "{used} of {limit} requests used today",
+      "erase": "Delete all my conversations",
+      "confirmErase": "Delete all your AI conversations? This cannot be undone.",
+      "erased": "Conversations deleted"
     }
   },
   "notifications": {
@@ -1538,7 +1564,8 @@
       "duplicate": "Duplicate",
       "open": "Open",
       "confirmDelete": "Delete this CV?",
-      "untitled": "My CV"
+      "untitled": "My CV",
+      "copyOf": "{title} (copy)"
     },
     "public": {
       "notFound": "CV not found.",
@@ -1568,7 +1595,8 @@
       "preview": "Preview",
       "shareFailed": "The link could not be copied",
       "stopSharing": "Stop sharing",
-      "unshared": "The public link no longer works"
+      "unshared": "The public link no longer works",
+      "language": "CV language"
     },
     "sectionTypes": {
       "personal": "Personal",
@@ -1628,6 +1656,13 @@
       "addPhoto": "Add a photo",
       "changePhoto": "Change photo",
       "photoFailed": "The photo could not be uploaded"
+    },
+    "versions": {
+      "title": "Earlier versions",
+      "hint": "Going back keeps the current CV as a version too.",
+      "empty": "No earlier version yet. One is kept each time you come back to edit.",
+      "restore": "Go back to this one",
+      "restored": "Version restored"
     }
   },
   "map": {
@@ -2479,6 +2514,16 @@
       "reason": "Reason, required to refuse",
       "approve": "Verify",
       "refuse": "Refuse"
+    },
+    "ai": {
+      "title": "AI usage",
+      "hint": "Last 14 days. The provider bills tokens, read and written.",
+      "empty": "No AI request yet.",
+      "day": "Day",
+      "requests": "Requests",
+      "members": "Members",
+      "tokensIn": "Tokens read",
+      "tokensOut": "Tokens written"
     }
   },
   "studio": {
@@ -2491,8 +2536,10 @@
       "chat": "Career coach",
       "cv": "CV review",
       "letter": "Cover letter",
-      "interview": "Interview practice",
-      "roadmap": "Learning plan"
+      "interview": "Interview",
+      "roadmap": "Learning plan",
+      "job": "Read a job",
+      "skills": "Skills"
     },
     "cv": {
       "title": "Have your CV read before a recruiter does",
@@ -2570,6 +2617,43 @@
       "finish": "See the result",
       "done": "Average: {score}/100",
       "restart": "Practise another role"
+    },
+    "dailyLimit": "You used all your AI requests for today. They come back tomorrow.",
+    "usage": "{used} of {limit} requests used today.",
+    "settings": "What the AI may use",
+    "job": {
+      "title": "Understand a job before you apply",
+      "intro": "Paste any job description, even from another site. See what is required, what is optional, and what to ask.",
+      "text": "Job description",
+      "textHint": "At least 120 characters. Or find a WORK job below.",
+      "jobMissing": "This job no longer exists.",
+      "submit": "Explain this job",
+      "mustHave": "Required",
+      "known": "{known} of {total} are in your profile.",
+      "notCompared": "Not compared with your profile: you turned that off.",
+      "have": "In your profile:",
+      "haveNot": "Not in your profile:",
+      "niceToHave": "A plus",
+      "duties": "What you would do",
+      "warnings": "Check this",
+      "questions": "Ask the recruiter"
+    },
+    "skills": {
+      "title": "What is missing for the job you want",
+      "intro": "Your profile compared with the role, and with what open jobs on WORK ask for.",
+      "role": "Job you want",
+      "rolePlaceholder": "Web developer",
+      "submit": "Compare",
+      "gaps": "To learn, most important first",
+      "priority": {
+        "high": "First",
+        "medium": "Then",
+        "low": "Later"
+      },
+      "plan": "Make a learning plan",
+      "strengths": "You already have",
+      "demand": "What jobs ask for",
+      "demandHint": "{count, plural, =0 {No open job matches this role on WORK yet.} one {Counted in # open job on WORK.} other {Counted in # open jobs on WORK.}}"
     }
   }
 }

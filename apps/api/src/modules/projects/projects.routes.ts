@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { webUrl } from '../../utils/webUrl';
 import { rateLimit } from 'express-rate-limit';
 import { clientKey } from '../../middleware/rateLimit';
+import { LanguageDto } from '../ai/services/generate';
+import { metered } from '../ai/usage';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
@@ -22,13 +24,15 @@ export const projectsRouter = Router();
 const SuggestDto = z.object({
   goal: z.string().max(280).optional(),
   kinds: z.array(z.enum(PROJECT_KINDS)).optional(),
-  count: z.number().int().min(3).max(8).optional()
+  count: z.number().int().min(3).max(8).optional(),
+  language: LanguageDto
 });
 
 projectsRouter.post(
   '/suggest',
   authRequired,
   tight,
+  metered,
   asyncHandler(async (req, res) => {
     const data = SuggestDto.parse(req.body ?? {});
     const ideas = await generateIdeas({ userId: req.user!.sub, ...data });

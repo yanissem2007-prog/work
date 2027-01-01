@@ -32,9 +32,12 @@ describe('openai client factory', () => {
 
   it('reads the model name from AI_MODEL', async () => {
     const previous = process.env.AI_MODEL;
-    process.env.AI_MODEL = 'llama-3.3-70b-versatile';
+    process.env.AI_MODEL = 'qwen/qwen3.8-27b';
     const { MODEL } = await import('./openai');
-    expect(MODEL).toBe('llama-3.3-70b-versatile');
+    expect(MODEL).toBe('qwen/qwen3.8-27b');
+    vi.resetModules();
+    process.env.AI_MODEL = 'llama-3.3-70b-versatile';
+    expect((await import('./openai')).MODEL).toBe('openai/gpt-oss-120b');
     if (previous === undefined) delete process.env.AI_MODEL;
     else process.env.AI_MODEL = previous;
   });

@@ -12,6 +12,8 @@ async function main() {
   process.env.MONGODB_URI = mongo.getUri('work-e2e');
   process.env.JWT_ACCESS_SECRET ??= 'e2e-access-secret-0123456789';
   process.env.JWT_REFRESH_SECRET ??= 'e2e-refresh-secret-0123456789';
+  // Never the developer's own key: answers would vary, and cost.
+  process.env.OPENAI_API_KEY = '';
   process.env.CORS_ORIGIN ??= 'http://localhost:3000';
 
   // Imported after env is set: config is validated at import time.

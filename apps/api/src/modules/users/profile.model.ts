@@ -63,6 +63,11 @@ const ProfileSchema = new Schema(
       wilayas: [String],
       salaryMin: Number
     },
+    /** What the member lets the AI do. */
+    ai: {
+      readProfile: { type: Boolean, default: true },
+      saveChats: { type: Boolean, default: true }
+    },
     openToWork: { type: Boolean, default: false },
     hiring: { type: Boolean, default: false }
   },

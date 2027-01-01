@@ -5,6 +5,7 @@ import { CompanyModel } from '../jobs/company.model';
 import { visibleJobs } from '../jobs/jobs.query';
 import { JobModel } from '../jobs/jobs.model';
 import { ProfileModel } from '../users/profile.model';
+import { aiAccess } from './access';
 import { data, generate, type Language } from './services/generate';
 
 const score = z.coerce
@@ -12,7 +13,7 @@ const score = z.coerce
   .min(0)
   .max(100)
   .transform((n) => Math.round(n));
-const lines = (max: number) =>
+export const lines = (max: number) =>
   z
     .array(z.string().min(1))
     .max(max * 2)
@@ -71,7 +72,9 @@ Give 3 to 8 actions, the most useful first.`
 
 export const TONES = ['formal', 'warm', 'direct'] as const;
 
-async function candidateSheet(userId: string) {
+/** What the AI is told about a member, or nothing if they keep their profile to themselves. */
+export async function candidateSheet(userId: string) {
+  if (!(await aiAccess(userId)).readProfile) return 'The candidate does not share their profile.';
   const [user, profile] = await Promise.all([
     UserModel.findById(userId).select('name headline bio location skills universityName').lean(),
     ProfileModel.findOne({ userId }).select('experience education').lean()

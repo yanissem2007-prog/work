@@ -28,5 +28,5 @@ export function useJobAlerts(enabled = true) {
     mutationFn: async (id: string): Promise<JobAlert[]> => (await api.delete(`/jobs/alerts/${id}`)).data.data,
     onSuccess
   });
-  return { alerts: list.data ?? [], create, remove };
+  return { alerts: list.data ?? [], isLoaded: list.isSuccess, create, remove };
 }

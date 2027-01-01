@@ -6,7 +6,8 @@ import { Sparkles, Send, Square, RotateCcw, Briefcase, FileText, Award, Building
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuthStore } from '@/stores/authStore';
-import { useAIChat } from '@/hooks/useAIChat';
+import { useSavedChat } from '@/hooks/useSavedChat';
+import { ChatHistory } from '@/components/ai/ChatHistory';
 import { ToolResult } from '@/components/ai/ToolResult';
 import { cn } from '@/lib/utils';
 
@@ -23,7 +24,7 @@ const SUGGESTIONS = [
 export default function AIPage() {
   const t = useTranslations('ai');
   const user = useAuthStore((s) => s.user);
-  const { messages, streaming, send, stop, clear } = useAIChat();
+  const { messages, streaming, send, stop, clear, open, forget } = useSavedChat();
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -47,6 +48,7 @@ export default function AIPage() {
   }, [input]);
 
   useEffect(() => {
+    if (!messages.length) return;
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, streaming]);
 
@@ -58,7 +60,7 @@ export default function AIPage() {
   }
 
   return (
-    <div className="app-canvas !mt-0 !h-[calc(100dvh-13rem)] lg:!h-[calc(100dvh-8.5rem)] flex flex-col">
+    <div className="app-canvas !mt-0 !h-[calc(100dvh-17rem)] lg:!h-[calc(100dvh-12rem)] flex flex-col">
       <header className="h-16 px-4 sm:px-6 border-b border-border flex items-center gap-3 backdrop-blur-md bg-bg/70">
         <div className="size-9 rounded-xl bg-accent grid place-items-center">
           <Sparkles size={16} className="text-accent-fg" />
@@ -67,6 +69,7 @@ export default function AIPage() {
           <p className="font-display tracking-tighter">WORK AI</p>
           <p className="text-2xs text-muted">{streaming ? t('thinking') : t('subtitle')}</p>
         </div>
+        <ChatHistory onOpen={open} onDeleted={forget} />
         {messages.length > 0 && (
           <Button variant="panel" size="sm" onClick={clear}>
             <RotateCcw size={13} /> {t('newChat')}
@@ -97,7 +100,7 @@ export default function AIPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.05 * i, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                   onClick={() => send(t(`suggestions.${s.id}.prompt`))}
-                  className="group panel rounded-2xl p-4 text-left hover:bg-bg-elev/60 transition"
+                  className="group panel rounded-2xl p-4 text-start hover:bg-bg-elev/60 transition"
                 >
                   <div className="flex items-center gap-3">
                     <div className="size-10 rounded-xl bg-surface-2 grid place-items-center">
@@ -109,7 +112,7 @@ export default function AIPage() {
                     </div>
                     <ArrowRight
                       size={14}
-                      className="text-muted group-hover:text-fg group-hover:translate-x-0.5 transition"
+                      className="text-muted group-hover:text-fg group-hover:translate-x-0.5 transition rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
                     />
                   </div>
                 </motion.button>

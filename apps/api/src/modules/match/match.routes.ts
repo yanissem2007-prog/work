@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok } from '../../utils/response';
+import { LanguageDto } from '../ai/services/generate';
 import { matchService } from './match.service';
 
 export const matchRouter = Router();
@@ -12,7 +13,7 @@ matchRouter.get(
   authRequired,
   asyncHandler(async (req, res) => {
     const limit = Math.min(24, Number(req.query.limit ?? 12));
-    const items = await matchService.topForUser(req.user!.sub, limit);
+    const items = await matchService.topForUser(req.user!.sub, limit, LanguageDto.parse(req.query.language));
     return ok(res, items);
   })
 );

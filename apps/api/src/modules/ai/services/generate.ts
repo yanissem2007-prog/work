@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { HttpError } from '../../../middleware/error';
 import { logger } from '../../../config/logger';
+import { recordTokens } from '../usage';
 import { MODEL, isAIEnabled, openai } from './openai';
 
 export const LANGUAGES = { en: 'English', fr: 'French', ar: 'Arabic' } as const;
@@ -43,6 +44,7 @@ export async function generate<S extends z.ZodTypeAny>(schema: S, ask: Ask): Pro
           { role: 'user', content: ask.prompt }
         ]
       });
+      await recordTokens(reply.usage);
       return schema.parse(JSON.parse(reply.choices[0]?.message?.content ?? ''));
     } catch (e) {
       logger.error(e, `AI generation failed (attempt ${attempt})`);

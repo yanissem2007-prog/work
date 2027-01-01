@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { openai, MODEL, isAIEnabled } from '../ai/services/openai';
-import { logger } from '../../config/logger';
+import { aiAccess } from '../ai/access';
+import { data, generate, type Language } from '../ai/services/generate';
 import { UserModel } from '../auth/auth.model';
 import { PROJECT_KINDS, PROJECT_DIFFICULTIES, type ProjectKind } from './projects.model';
 
@@ -31,7 +31,7 @@ const TONES: Record<ProjectKind, string> = {
 const SYSTEM = `
 You generate project ideas tailored to a developer's profile.
 Each idea must be specific, buildable, and tied to a clear outcome.
-No generic CRUD apps. Output strict JSON only.
+No generic CRUD apps.
 `.trim();
 
 export async function generateIdeas(input: {
@@ -39,19 +39,19 @@ export async function generateIdeas(input: {
   goal?: string;
   kinds?: ProjectKind[];
   count?: number;
+  language: Language;
 }): Promise<Idea[]> {
   const count = Math.min(8, Math.max(3, input.count ?? 6));
-  if (!isAIEnabled()) return stubBatch(input, count);
-
-  const user = await UserModel.findById(input.userId).select('skills role headline').lean();
+  const { readProfile } = await aiAccess(input.userId);
+  const user = readProfile ? await UserModel.findById(input.userId).select('skills role headline').lean() : null;
   const kinds = input.kinds?.length ? input.kinds : [...PROJECT_KINDS];
 
   const prompt = `
 USER
-- Role: ${user?.role}
-- Headline: ${user?.headline ?? '—'}
-- Skills: ${(user?.skills as string[] | undefined)?.join(', ') ?? '—'}
-- Career goal: ${input.goal ?? '—'}
+- Role: ${user?.role ?? '—'}
+- Headline: ${data(user?.headline ?? '—')}
+- Skills: ${data((user?.skills as string[] | undefined)?.join(', ') ?? '—')}
+- Career goal: ${data(input.goal ?? '—')}
 
 Generate ${count} project ideas across these kinds (mix freely): ${kinds.join(', ')}.
 
@@ -70,105 +70,10 @@ For each idea, return JSON matching:
 }]}
 `.trim();
 
-  try {
-    const client = openai()!;
-    const r = await client.chat.completions.create({
-      model: MODEL,
-      response_format: { type: 'json_object' },
-      temperature: 0.7,
-      messages: [
-        { role: 'system', content: SYSTEM },
-        { role: 'user', content: prompt }
-      ]
-    });
-    const parsed = BatchZ.parse(JSON.parse(r.choices[0]?.message?.content ?? '{}'));
-    return parsed.ideas.map((i) => ({ ...i }));
-  } catch (e) {
-    logger.error(e, 'project ideas generation failed');
-    return stubBatch(input, count);
-  }
+  const { ideas } = await generate(BatchZ, { system: SYSTEM, prompt, language: input.language, temperature: 0.7 });
+  return ideas;
 }
 
 export function toneOf(kind: ProjectKind): string {
   return TONES[kind];
-}
-
-/* ─── Deterministic fallback so the page still works without an API key ─── */
-function stubBatch(input: { goal?: string; kinds?: ProjectKind[] }, count: number): Idea[] {
-  const ideas: Idea[] = [
-    {
-      kind: 'portfolio',
-      title: 'A multiplayer whiteboard with conflict-free sync',
-      summary: 'Real-time canvas where users draw shapes, cursors and chat — built on CRDTs.',
-      why: 'Demonstrates systems-design depth that wins senior interviews.',
-      stack: ['Next.js', 'WebSockets', 'Yjs', 'TypeScript', 'Tailwind'],
-      skills: ['CRDTs', 'Real-time', 'State management'],
-      difficulty: 'hard',
-      estimatedWeeks: 4,
-      deliverables: ['Public deploy', 'Open-source repo', 'Architecture write-up'],
-      nextSteps: ['Sketch data model', 'Spike Yjs awareness', 'Decide persistence layer']
-    },
-    {
-      kind: 'github',
-      title: 'A typesafe REST client codegen from OpenAPI',
-      summary: 'Generate fully-typed fetch clients with React Query bindings from any OpenAPI 3 spec.',
-      why: 'Tooling repos with real DX wins get noticed by recruiters.',
-      stack: ['TypeScript', 'ts-morph', 'pnpm', 'Vitest'],
-      skills: ['Code generation', 'Type-level programming', 'CLI'],
-      difficulty: 'medium',
-      estimatedWeeks: 3,
-      deliverables: ['npm package', '100+ stars target', 'Demo Next.js app'],
-      nextSteps: ['Pick spec format', 'Sketch CLI', 'Define type-output strategy']
-    },
-    {
-      kind: 'startup',
-      title: 'AI study buddy for engineering students',
-      summary: 'Personalized study plan + interactive flashcards + group sessions built on your university materials.',
-      why: 'Validates AI-product instincts in a hot education-tech market.',
-      stack: ['Next.js', 'OpenAI', 'Postgres', 'Stripe'],
-      skills: ['Product design', 'Onboarding', 'LLM integration'],
-      difficulty: 'hard',
-      estimatedWeeks: 6,
-      deliverables: ['Landing page', 'MVP signup flow', '10 user interviews'],
-      nextSteps: ['Talk to 5 students', 'Sketch onboarding', 'Pick course as wedge']
-    },
-    {
-      kind: 'challenge',
-      title: 'Build a tiny git from scratch in 1 week',
-      summary: 'Implement add, commit, log and diff with content-addressed storage.',
-      why: 'Famous portfolio piece for proving systems intuition.',
-      stack: ['Node.js', 'TypeScript', 'fs/crypto'],
-      skills: ['Data structures', 'Hashing', 'CLI'],
-      difficulty: 'medium',
-      estimatedWeeks: 1,
-      deliverables: ['Working CLI', 'README walkthrough'],
-      nextSteps: ['Read git internals chapter', 'Stub init/add', 'Design object store']
-    },
-    {
-      kind: 'realworld',
-      title: 'Open the algerian university job board',
-      summary: 'Aggregate every public engineering scholarship + lab opportunity into one searchable feed.',
-      why: 'Real impact + community traction + immediate portfolio signal.',
-      stack: ['Next.js', 'MongoDB', 'Playwright', 'TanStack Query'],
-      skills: ['Scraping', 'Data pipelines', 'Community building'],
-      difficulty: 'medium',
-      estimatedWeeks: 3,
-      deliverables: ['Live site', 'Daily refreshed listings', 'Open-source scraper'],
-      nextSteps: ['List target universities', 'Spike a single scraper', 'Pick storage']
-    },
-    {
-      kind: 'portfolio',
-      title: 'A theme-aware design tokens playground',
-      summary: 'Live editor for color/space/type tokens that exports CSS/Tailwind/JSON.',
-      why: 'Design-engineering crossover is the highest-paying lane in 2026.',
-      stack: ['React', 'OKLCH', 'Tailwind', 'Vite'],
-      skills: ['Design systems', 'Color theory', 'Tokens'],
-      difficulty: 'medium',
-      estimatedWeeks: 2,
-      deliverables: ['Public deploy', 'Export formats', 'Demo themes'],
-      nextSteps: ['Model token graph', 'Pick export targets', 'Sketch playground UI']
-    }
-  ];
-  const filtered = input.kinds?.length ? ideas.filter((i) => input.kinds!.includes(i.kind)) : ideas;
-  return filtered.slice(0, count);
 }

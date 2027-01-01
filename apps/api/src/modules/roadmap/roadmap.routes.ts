@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { rateLimit } from 'express-rate-limit';
 import { clientKey } from '../../middleware/rateLimit';
 import { LanguageDto } from '../ai/services/generate';
+import { metered } from '../ai/usage';
 import { authRequired } from '../../middleware/auth';
 import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
@@ -29,6 +30,7 @@ roadmapRouter.post(
   '/generate',
   authRequired,
   tight,
+  metered,
   asyncHandler(async (req, res) => {
     const data = GenDto.parse(req.body);
     const rm = await generateRoadmap({ ...data, userId: req.user!.sub });

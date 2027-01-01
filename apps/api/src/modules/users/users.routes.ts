@@ -51,7 +51,10 @@ userRouter.get(
     if (profile?.visibility === 'members' && !req.user) {
       throw new HttpError(401, 'MEMBERS_ONLY', 'Sign in to see this profile');
     }
-    if (profile && req.user?.sub !== String(user._id)) delete profile.preferences;
+    if (profile && req.user?.sub !== String(user._id)) {
+      delete profile.preferences;
+      delete profile.ai;
+    }
     const [followers, following] = await Promise.all([
       FollowModel.countDocuments({ followingId: user._id }),
       FollowModel.countDocuments({ followerId: user._id })

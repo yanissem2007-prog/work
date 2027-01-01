@@ -1,7 +1,7 @@
 'use client';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
@@ -25,6 +25,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
 import { GithubConnectModal } from '@/components/projects/GithubConnectModal';
+import { aiErrorKey } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 
 type Kind = 'portfolio' | 'github' | 'startup' | 'challenge' | 'realworld';
@@ -67,6 +68,8 @@ export default function ProjectsPage() {
   const qc = useQueryClient();
   const t = useTranslations('projects');
   const tc = useTranslations('common');
+  const ts = useTranslations('studio');
+  const language = useLocale();
   const [goal, setGoal] = useState('');
   const [selectedKinds, setSelectedKinds] = useState<Kind[]>([]);
   const [statusFilter, setStatusFilter] = useState<Status | 'all'>('all');
@@ -87,13 +90,15 @@ export default function ProjectsPage() {
       (
         await api.post('/projects/suggest', {
           goal: goal || undefined,
-          kinds: selectedKinds.length ? selectedKinds : undefined
+          kinds: selectedKinds.length ? selectedKinds : undefined,
+          language
         })
       ).data.data,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['project-ideas'] });
       toast.success(t('ideasGenerated'));
-    }
+    },
+    onError: (e) => toast.error(ts(aiErrorKey(e)))
   });
 
   const update = useMutation({

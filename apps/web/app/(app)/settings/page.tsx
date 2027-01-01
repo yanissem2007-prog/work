@@ -26,7 +26,8 @@ import {
   Dribbble,
   ArrowUpRight,
   Briefcase,
-  GraduationCap
+  GraduationCap,
+  Sparkles
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
@@ -39,9 +40,10 @@ import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { cn } from '@/lib/utils';
 import { apiErrorMessage } from '@/lib/errors';
 import { uploadImage } from '@/lib/upload';
+import { AiTab } from '@/components/settings/AiTab';
 import { CareerTab } from '@/components/settings/CareerTab';
 
-type TabId = 'profile' | 'career' | 'connections' | 'account' | 'security' | 'appearance' | 'notifications';
+type TabId = 'profile' | 'career' | 'connections' | 'account' | 'security' | 'appearance' | 'notifications' | 'ai';
 
 const TABS: { id: TabId; icon: typeof UserIcon }[] = [
   { id: 'profile', icon: UserIcon },
@@ -50,7 +52,8 @@ const TABS: { id: TabId; icon: typeof UserIcon }[] = [
   { id: 'account', icon: Briefcase },
   { id: 'security', icon: Shield },
   { id: 'appearance', icon: Sun },
-  { id: 'notifications', icon: Bell }
+  { id: 'notifications', icon: Bell },
+  { id: 'ai', icon: Sparkles }
 ];
 
 export default function SettingsPage() {
@@ -103,6 +106,7 @@ export default function SettingsPage() {
           {tab === 'security' && <SecurityTab />}
           {tab === 'appearance' && <AppearanceTab />}
           {tab === 'notifications' && <NotificationsTab />}
+          {tab === 'ai' && <AiTab />}
         </div>
       </div>
     </div>

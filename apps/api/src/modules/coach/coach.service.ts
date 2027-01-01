@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { z } from 'zod';
+import { aiAccess } from '../ai/access';
 import { data, generate, type Language } from '../ai/services/generate';
 import { UserModel } from '../auth/auth.model';
 import type { CoachFocus } from './coach.model';
@@ -42,7 +43,10 @@ export async function generatePlan(input: {
   horizonWeeks: number;
   language: Language;
 }): Promise<CoachPlan> {
-  const user = await UserModel.findById(input.userId).select('role headline skills location').lean();
+  const { readProfile } = await aiAccess(input.userId);
+  const user = readProfile
+    ? await UserModel.findById(input.userId).select('role headline skills location').lean()
+    : null;
 
   const prompt = `
 FOCUS: ${FOCUS_PROMPT[input.focus]}

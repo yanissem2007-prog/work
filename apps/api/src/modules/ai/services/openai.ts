@@ -11,8 +11,13 @@ export function openai(): OpenAI | null {
   return _client;
 }
 
-// Set AI_MODEL to match your provider (e.g. Groq: llama-3.3-70b-versatile).
-export const MODEL = process.env.AI_MODEL ?? 'gpt-4o-mini';
+/** Models a provider switched off, and what took their place: an old setting keeps working. */
+const REPLACED: Record<string, string> = { 'llama-3.3-70b-versatile': 'openai/gpt-oss-120b' };
+
+const chosen = process.env.AI_MODEL || 'gpt-4o-mini';
+
+/** Set AI_MODEL to match your provider (e.g. Groq: openai/gpt-oss-120b). */
+export const MODEL = REPLACED[chosen] ?? chosen;
 
 export function isAIEnabled(): boolean {
   const enabled = !!env.OPENAI_API_KEY;

@@ -10,6 +10,8 @@ export interface AIMessage {
   tools?: ToolEvent[];
   /** Written by the site's fixed replies, not by a language model. */
   scripted?: boolean;
+  /** An error shown in place of a reply: not part of the conversation. */
+  failed?: boolean;
 }
 
 export interface ToolEvent {
@@ -22,6 +24,10 @@ type StreamEvent =
   | { type: 'tool'; name: string; result: unknown }
   | { type: 'source'; value: string }
   | { type: 'done' };
+
+/** What the API reads at most (see ChatDto): older messages are left out. */
+const MAX_SENT = 40;
+const MAX_LENGTH = 8000;
 
 interface ChatOptions {
   onDone?: () => void;
@@ -57,11 +63,19 @@ export function useAIChat(options: ChatOptions = {}) {
             Authorization: `Bearer ${useAuthStore.getState().accessToken}`
           },
           body: JSON.stringify({
-            messages: next.slice(0, -1).map(({ role, content }) => ({ role, content }))
+            messages: next
+              .slice(0, -1)
+              .filter((m) => m.content.trim() && !m.failed)
+              .slice(-MAX_SENT)
+              .map(({ role, content }) => ({ role, content: content.slice(0, MAX_LENGTH) }))
           })
         });
 
-        if (!res.ok || !res.body) throw new Error('ai stream failed');
+        if (res.status === 429) {
+          const code = (await res.json().catch(() => null))?.error?.code;
+          throw new Error(code === 'AI_DAILY_LIMIT' ? 'dailyLimit' : 'tooMany');
+        }
+        if (!res.ok || !res.body) throw new Error('streamError');
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -111,11 +125,9 @@ export function useAIChat(options: ChatOptions = {}) {
         }
       } catch (e) {
         if ((e as { name?: unknown }).name !== 'AbortError') {
-          setMessages((prev) => {
-            const arr = [...prev];
-            arr[arr.length - 1] = { role: 'assistant', content: t('streamError') };
-            return arr;
-          });
+          const reason = (e as Error).message;
+          const key = reason === 'dailyLimit' || reason === 'tooMany' ? reason : 'streamError';
+          setMessages((prev) => [...prev.slice(0, -1), { role: 'assistant', content: t(key), failed: true }]);
         }
       } finally {
         setStreaming(false);
@@ -126,7 +138,11 @@ export function useAIChat(options: ChatOptions = {}) {
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);
-  const clear = useCallback(() => setMessages([]), []);
+  const load = useCallback((saved: AIMessage[]) => {
+    abortRef.current?.abort();
+    setMessages(saved);
+  }, []);
+  const clear = useCallback(() => load([]), [load]);
 
-  return { messages, streaming, send, stop, clear };
+  return { messages, streaming, send, stop, clear, load };
 }

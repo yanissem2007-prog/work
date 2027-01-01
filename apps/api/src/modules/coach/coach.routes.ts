@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { metered } from '../ai/usage';
 import { authRequired } from '../../middleware/auth';
 import { limitPerMinute } from '../../middleware/rateLimit';
 import { LanguageDto } from '../ai/services/generate';
@@ -26,6 +27,7 @@ coachRouter.post(
   '/sessions',
   authRequired,
   aiLimit,
+  metered,
   asyncHandler(async (req, res) => {
     const data = StartDto.parse(req.body);
     const plan = await generatePlan({ userId: req.user!.sub, ...data });
@@ -90,6 +92,7 @@ coachRouter.post(
   '/sessions/:id/check-in',
   authRequired,
   aiLimit,
+  metered,
   asyncHandler(async (req, res) => {
     const { language, ...data } = CheckInDto.parse(req.body);
     const s = await CoachSessionModel.findOne({ _id: req.params.id, userId: req.user!.sub });

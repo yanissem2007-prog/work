@@ -68,7 +68,7 @@ export function AlertList() {
   const t = useTranslations('jobs.alerts');
   const te = useTranslations('errors');
   const label = useAlertLabel();
-  const { alerts, remove } = useJobAlerts();
+  const { alerts, isLoaded, remove } = useJobAlerts();
 
   return (
     <section aria-labelledby="alerts-heading">
@@ -76,7 +76,7 @@ export function AlertList() {
         {t('title')}
       </h2>
       {alerts.length === 0 ? (
-        <p className="mt-1 text-sm text-muted">{t('empty')}</p>
+        isLoaded && <p className="mt-1 text-sm text-muted">{t('empty')}</p>
       ) : (
         <ul className="panel mt-3 divide-y divide-border rounded-2xl">
           {alerts.map((alert) => (

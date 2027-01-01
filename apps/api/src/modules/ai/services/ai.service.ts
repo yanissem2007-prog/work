@@ -1,11 +1,13 @@
 import type { Response } from 'express';
-import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
+import type { ChatCompletionChunk, ChatCompletionMessageParam } from 'openai/resources/chat/completions';
 import { openai, MODEL, isAIEnabled } from './openai';
 import { SYSTEM_PROMPT } from './prompts';
 import { tools, runTool } from '../tools';
 import { planLocalReply } from './localAssistant';
 import { UserModel } from '../../auth/auth.model';
 import { logger } from '../../../config/logger';
+import { aiAccess } from '../access';
+import { recordTokens } from '../usage';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -17,6 +19,10 @@ async function streamText(write: (o: unknown) => void, text: string): Promise<vo
     await sleep(16);
   }
 }
+
+/** The last piece of a stream carries the count; Groq puts it in a field of its own. */
+const tokensOf = (part: ChatCompletionChunk) =>
+  part.usage ?? (part as { x_groq?: { usage?: ChatCompletionChunk['usage'] } }).x_groq?.usage;
 
 export interface ChatInput {
   userId: string;
@@ -69,7 +75,9 @@ export async function streamChat(input: ChatInput, res: Response): Promise<void>
 
   const write = (obj: unknown) => res.write(`data: ${JSON.stringify(obj)}\n\n`);
 
-  const user = await UserModel.findById(input.userId).lean();
+  const { readProfile } = await aiAccess(input.userId);
+  const user = readProfile ? await UserModel.findById(input.userId).lean() : null;
+  const allowedTools = readProfile ? tools : tools.filter((tool) => tool.function.name !== 'getMyProfile');
   const baseMessages: ChatCompletionMessageParam[] = [
     { role: 'system', content: SYSTEM_PROMPT(user ?? {}, input.locale) },
     ...input.messages.map((m) => ({ role: m.role, content: m.content }) as ChatCompletionMessageParam)
@@ -103,13 +111,14 @@ export async function streamChat(input: ChatInput, res: Response): Promise<void>
       const stream = await client.chat.completions.create({
         model: MODEL,
         messages: conversation,
-        tools,
+        tools: allowedTools,
         tool_choice: 'auto',
         stream: true,
         temperature: 0.4
       });
 
       for await (const part of stream) {
+        await recordTokens(tokensOf(part));
         const delta = part.choices[0]?.delta;
         if (!delta) continue;
 
@@ -151,6 +160,7 @@ export async function streamChat(input: ChatInput, res: Response): Promise<void>
       for (const tc of toolCalls) {
         let result: unknown;
         try {
+          if (tc.name === 'getMyProfile' && !readProfile) throw new Error('The member keeps their profile private');
           const args = tc.argsBuf ? JSON.parse(tc.argsBuf) : {};
           result = await runTool(tc.name, args, { userId: input.userId });
         } catch (e) {

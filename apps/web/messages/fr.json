@@ -724,9 +724,9 @@
     "askAi": "Demander à l'IA",
     "you": "Vous",
     "panelEmptyTitle": "Demandez-moi <accent>n'importe quoi</accent>.",
-    "panelEmptyBody": "Je vois votre profil, les offres disponibles et vos candidatures.",
+    "panelEmptyBody": "Je peux chercher dans les offres et, si tu l’acceptes, lire ton profil.",
     "pageEmptyTitle": "Que puis-je vous aider à <accent>construire</accent> ?",
-    "pageEmptyBody": "Posez toute question liée à votre carrière. Je vois votre profil, vos candidatures et les offres disponibles.",
+    "pageEmptyBody": "Pose ta question sur ta carrière. Je peux chercher dans les offres et, si tu l’acceptes, lire ton profil.",
     "quick": {
       "matchJobs": {
         "label": "Trouver des offres pour moi",
@@ -772,7 +772,16 @@
       "profileSnapshot": "Aperçu de votre profil",
       "latestCv": "Dernier CV · {title}"
     },
-    "scripted": "Réponse préparée : le modèle d’IA n’est pas connecté."
+    "scripted": "Réponse préparée : le modèle d’IA n’est pas connecté.",
+    "dailyLimit": "Tu as utilisé toutes tes demandes à l’IA pour aujourd’hui. Elles reviennent demain.",
+    "tooMany": "Trop de demandes. Attends quelques minutes.",
+    "history": {
+      "title": "Historique",
+      "hint": "Toi seul peux voir tes conversations.",
+      "empty": "Aucune conversation pour l’instant.",
+      "delete": "Supprimer « {title} »",
+      "saveFailed": "Cette conversation n’a pas pu être enregistrée."
+    }
   },
   "settings": {
     "title": "Paramètres",
@@ -789,7 +798,8 @@
       "security": "Sécurité",
       "appearance": "Apparence",
       "notifications": "Notifications",
-      "career": "Parcours"
+      "career": "Parcours",
+      "ai": "IA"
     },
     "profile": {
       "desc": "Voici comment vous apparaissez sur WORK.",
@@ -925,6 +935,22 @@
       "salary": "Salaire mensuel minimum, DZD",
       "salaryHint": "Les recruteurs ne voient jamais ce montant.",
       "save": "Enregistrer mes critères"
+    },
+    "ai": {
+      "title": "L’IA et tes données",
+      "hint": "Ce que tu écris dans un outil IA est envoyé au modèle qui répond.",
+      "readProfile": {
+        "label": "Laisser l’IA lire mon profil",
+        "hint": "Titre, compétences, expériences et formation. Désactivé, les réponses sont moins personnelles."
+      },
+      "saveChats": {
+        "label": "Garder mes conversations",
+        "hint": "Pour les retrouver dans Historique. Les 50 dernières sont gardées."
+      },
+      "usage": "{used} demandes sur {limit} utilisées aujourd’hui",
+      "erase": "Supprimer toutes mes conversations",
+      "confirmErase": "Supprimer toutes tes conversations avec l’IA ? C’est définitif.",
+      "erased": "Conversations supprimées"
     }
   },
   "notifications": {
@@ -1538,7 +1564,8 @@
       "duplicate": "Dupliquer",
       "open": "Ouvrir",
       "confirmDelete": "Supprimer ce CV ?",
-      "untitled": "Mon CV"
+      "untitled": "Mon CV",
+      "copyOf": "{title} (copie)"
     },
     "public": {
       "notFound": "CV introuvable.",
@@ -1568,7 +1595,8 @@
       "preview": "Aperçu",
       "shareFailed": "Impossible de copier le lien",
       "stopSharing": "Ne plus partager",
-      "unshared": "Le lien public ne fonctionne plus"
+      "unshared": "Le lien public ne fonctionne plus",
+      "language": "Langue du CV"
     },
     "sectionTypes": {
       "personal": "Informations personnelles",
@@ -1628,6 +1656,13 @@
       "addPhoto": "Ajouter une photo",
       "changePhoto": "Changer la photo",
       "photoFailed": "Impossible d’envoyer la photo"
+    },
+    "versions": {
+      "title": "Versions précédentes",
+      "hint": "Revenir en arrière garde aussi le CV actuel comme version.",
+      "empty": "Pas encore de version. Une est gardée à chaque fois que tu reviens modifier.",
+      "restore": "Revenir à celle-ci",
+      "restored": "Version rétablie"
     }
   },
   "map": {
@@ -2479,6 +2514,16 @@
       "reason": "Motif, obligatoire pour refuser",
       "approve": "Vérifier",
       "refuse": "Refuser"
+    },
+    "ai": {
+      "title": "Utilisation de l’IA",
+      "hint": "14 derniers jours. Le fournisseur facture les jetons lus et écrits.",
+      "empty": "Aucune demande à l’IA pour l’instant.",
+      "day": "Jour",
+      "requests": "Demandes",
+      "members": "Membres",
+      "tokensIn": "Jetons lus",
+      "tokensOut": "Jetons écrits"
     }
   },
   "studio": {
@@ -2490,9 +2535,11 @@
       "label": "Studio IA",
       "chat": "Coach carrière",
       "cv": "Analyse de CV",
-      "letter": "Lettre de motivation",
-      "interview": "Simulation d’entretien",
-      "roadmap": "Plan d’apprentissage"
+      "letter": "Lettre",
+      "interview": "Entretien",
+      "roadmap": "Plan d’apprentissage",
+      "job": "Lire une offre",
+      "skills": "Compétences"
     },
     "cv": {
       "title": "Faites relire votre CV avant un recruteur",
@@ -2570,6 +2617,43 @@
       "finish": "Voir le résultat",
       "done": "Moyenne : {score}/100",
       "restart": "S’entraîner pour un autre poste"
+    },
+    "dailyLimit": "Tu as utilisé toutes tes demandes à l’IA pour aujourd’hui. Elles reviennent demain.",
+    "usage": "{used} demandes sur {limit} utilisées aujourd’hui.",
+    "settings": "Ce que l’IA peut utiliser",
+    "job": {
+      "title": "Comprends une offre avant de postuler",
+      "intro": "Colle n’importe quelle offre, même d’un autre site. Tu vois ce qui est exigé, ce qui est en plus, et quoi demander.",
+      "text": "Texte de l’offre",
+      "textHint": "Au moins 120 caractères. Ou cherche une offre WORK ci-dessous.",
+      "jobMissing": "Cette offre n’existe plus.",
+      "submit": "Expliquer l’offre",
+      "mustHave": "Exigé",
+      "known": "{known} sur {total} sont dans ton profil.",
+      "notCompared": "Pas comparé à ton profil : tu l’as désactivé.",
+      "have": "Dans ton profil :",
+      "haveNot": "Absent de ton profil :",
+      "niceToHave": "En plus",
+      "duties": "Ce que tu ferais",
+      "warnings": "À vérifier",
+      "questions": "À demander au recruteur"
+    },
+    "skills": {
+      "title": "Ce qu’il te manque pour le poste que tu vises",
+      "intro": "Ton profil comparé au métier, et à ce que demandent les offres ouvertes sur WORK.",
+      "role": "Poste visé",
+      "rolePlaceholder": "Développeur web",
+      "submit": "Comparer",
+      "gaps": "À apprendre, le plus important d’abord",
+      "priority": {
+        "high": "D’abord",
+        "medium": "Ensuite",
+        "low": "Plus tard"
+      },
+      "plan": "Faire un plan d’apprentissage",
+      "strengths": "Tu as déjà",
+      "demand": "Ce que demandent les offres",
+      "demandHint": "{count, plural, =0 {Aucune offre ouverte pour ce poste sur WORK pour l’instant.} one {Compté dans # offre ouverte sur WORK.} other {Compté dans # offres ouvertes sur WORK.}}"
     }
   }
 }

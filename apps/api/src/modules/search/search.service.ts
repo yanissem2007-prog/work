@@ -7,6 +7,7 @@ import { PostModel } from '../posts/posts.model';
 import { GigModel } from '../freelance/freelance.model';
 import { EventModel } from '../events/events.model';
 import { openai, MODEL, isAIEnabled } from '../ai/services/openai';
+import { recordTokens } from '../ai/usage';
 import { embedText, cosine } from '../ai/services/embeddings';
 import { logger } from '../../config/logger';
 
@@ -331,6 +332,7 @@ export async function extractIntent(q: string): Promise<SearchIntent | undefined
         { role: 'user', content: q }
       ]
     });
+    await recordTokens(r.usage);
     return IntentZ.parse(JSON.parse(r.choices[0]?.message?.content ?? '{}'));
   } catch (e) {
     logger.error(e, 'extractIntent failed');
