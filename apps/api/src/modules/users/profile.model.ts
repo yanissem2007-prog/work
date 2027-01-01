@@ -57,6 +57,12 @@ const ProfileSchema = new Schema(
       website: String,
       dribbble: String
     },
+    /** What the member looks for. Only they see it: a salary floor weakens their hand. */
+    preferences: {
+      remote: { type: Boolean, default: false },
+      wilayas: [String],
+      salaryMin: Number
+    },
     openToWork: { type: Boolean, default: false },
     hiring: { type: Boolean, default: false }
   },

@@ -496,7 +496,8 @@
       "deadline": "Dernier jour pour postuler",
       "removeSkill": "Retirer {skill}",
       "save": "Enregistrer",
-      "saved": "Offre mise à jour"
+      "saved": "Offre mise à jour",
+      "duplicate": "Cette offre est déjà ouverte. Modifie-la ou ferme-la d’abord."
     },
     "manageTitle": "Vos offres",
     "manageSubtitle": "Gérez vos annonces et examinez les candidatures.",
@@ -537,7 +538,17 @@
     "history": "Historique",
     "withdraw": "Retirer ma candidature",
     "withdrawTitle": "Retirer cette candidature ?",
-    "withdrawHint": "Le recruteur le verra, et vous ne pourrez plus postuler à cette offre."
+    "withdrawHint": "Le recruteur le verra, et vous ne pourrez plus postuler à cette offre.",
+    "alerts": {
+      "title": "Alertes emploi",
+      "create": "M’alerter des nouvelles offres",
+      "on": "Alerte activée",
+      "created": "Tu seras prévenu dès qu’une offre correspond à cette recherche",
+      "removed": "Alerte supprimée",
+      "limit": "Tu as déjà 10 alertes. Supprimes-en une d’abord.",
+      "empty": "Aucune alerte. Filtre la page des offres, puis active l’alerte.",
+      "delete": "Supprimer l’alerte {name}"
+    }
   },
   "communities": {
     "title": "Communautés",
@@ -870,6 +881,17 @@
         "issuer": "Délivré par",
         "year": "Année"
       }
+    },
+    "preferences": {
+      "title": "Ce que je cherche",
+      "hint": "Sert à calculer ta compatibilité. Toi seul peux le voir.",
+      "remote": "Je veux travailler à distance",
+      "wilayas": "Wilayas où je travaillerais, en plus de la mienne",
+      "addWilaya": "Ajouter une wilaya",
+      "removeWilaya": "Retirer {name}",
+      "salary": "Salaire mensuel minimum, DZD",
+      "salaryHint": "Les recruteurs ne voient jamais ce montant.",
+      "save": "Enregistrer mes critères"
     }
   },
   "notifications": {
@@ -1223,7 +1245,7 @@
   "matches": {
     "eyebrow": "Matching d’offres par IA",
     "heading": "Des postes <accent>choisis pour vous</accent>.",
-    "subtitle": "Évalués selon vos compétences, votre expérience, votre localisation, la fraîcheur des offres et votre activité passée. Explications fournies par WORK AI.",
+    "subtitle": "Notées selon tes compétences, ton expérience, le lieu, la date et tes candidatures passées.",
     "refresh": "Actualiser",
     "stats": {
       "average": "Compatibilité moyenne",
@@ -1254,7 +1276,23 @@
     "noOverlap": "Aucune en commun",
     "gap": "À acquérir",
     "complete": "Complet",
-    "viewRole": "Voir le poste"
+    "viewRole": "Voir le poste",
+    "why": "Pourquoi {score} %",
+    "toLearn": "Demandé, absent de ton profil",
+    "planLearning": "Planifier leur apprentissage",
+    "haveThem": "Je les ai déjà",
+    "estimate": "Estimation calculée à partir de ton profil. Elle ne prédit pas la décision du recruteur.",
+    "reasons": {
+      "skills": "{matched, number} compétences sur {total, number} dans ton profil",
+      "experience": "Ton niveau d’expérience correspond",
+      "remote": "Faisable de n’importe où",
+      "notRemote": "Pas entièrement en télétravail, contrairement à ton souhait",
+      "near": "{km, plural, =0 {Dans une wilaya qui te convient} other {À # km d’une wilaya qui te convient}}",
+      "far": "À {km, number} km",
+      "recent": "Publiée récemment",
+      "interests": "Proche des offres où tu as postulé",
+      "salaryBelow": "Salaire inférieur aux {expected} DZD souhaités"
+    }
   },
   "bookmarks": {
     "title": "Favoris",

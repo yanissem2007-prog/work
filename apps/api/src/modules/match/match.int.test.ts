@@ -73,7 +73,7 @@ describe('GET /api/v1/match/for-me', () => {
     expect(top.matchedSkills).toEqual(['react', 'typescript']);
     expect(top.missingSkills).toEqual([]);
     expect(top.reasons).toEqual(
-      expect.arrayContaining(['Strong skill overlap (2/2)', 'Remote role', 'Posted recently'])
+      expect.arrayContaining([{ code: 'skills', matched: 2, total: 2 }, { code: 'remote' }, { code: 'recent' }])
     );
     expect(top.job.company.slug).toBe('yassir');
     expect(top.aiExplanation).toBeUndefined();
@@ -149,7 +149,7 @@ describe('GET /api/v1/match/job/:id', () => {
 
     const res = await request(h.app).get(`/api/v1/match/job/${jobs.react}`).set(h.auth(u.token));
     expect(res.body.data.breakdown.interests).toBe(50);
-    expect(res.body.data.reasons).toContain('Aligns with roles you’ve applied to before');
+    expect(res.body.data.reasons).toContainEqual({ code: 'interests' });
   });
 });
 
@@ -205,6 +205,35 @@ describe('matchService', () => {
     expect(matchService.score(ctx(), job({ location: 'Constantine' })).breakdown.location).toBe(70);
   });
 
+  it('recognises a skill under another name or language', async () => {
+    const { matchService } = await import('./match.service');
+    const r = matchService.score(
+      ctx({ skills: new Set(['javascript', 'accounting']) }),
+      job({ skills: ['JS', 'Comptabilité', 'SQL'] })
+    );
+    expect(r.matchedSkills).toEqual(['js', 'comptabilité']);
+    expect(r.missingSkills).toEqual(['sql']);
+  });
+
+  it('follows what the member looks for: remote work, other wilayas, pay', async () => {
+    const { matchService } = await import('./match.service');
+    const wantsRemote = ctx({ prefersRemote: true, wilaya: '16' });
+    const here = job({ location: 'Alger' });
+    expect(matchService.score(wantsRemote, here).breakdown.location).toBe(40);
+    expect(matchService.score(wantsRemote, { ...here, hybrid: true }).breakdown.location).toBe(75);
+    expect(matchService.score(wantsRemote, job({ remote: true })).breakdown.location).toBe(100);
+
+    const wouldMove = ctx({ wilaya: '16', preferredWilayas: ['31'] });
+    expect(matchService.score(wouldMove, job({ location: 'Oran' })).breakdown.location).toBe(100);
+
+    const paid = (extra: Record<string, unknown>) => matchService.score(ctx({ salaryMin: 90_000 }), job(extra));
+    expect(paid({ salaryMin: 50_000, salaryMax: 70_000 }).reasons).toContainEqual({
+      code: 'salaryBelow',
+      expected: 90_000
+    });
+    expect(paid({}).match).toBe(paid({ salaryMax: 70_000 }).match);
+  });
+
   it('penalises experience distance and stale postings', async () => {
     const { matchService } = await import('./match.service');
     expect(
@@ -222,7 +251,15 @@ describe('matchService', () => {
       [[{ start: new Date(now - 6 * 30 * DAY), current: true }], 'entry'],
       [[{ start: new Date(now - 24 * 30 * DAY), end: new Date(now) }], 'mid'],
       [[{ start: new Date(now - 60 * 30 * DAY), current: true }, { company: 'No dates' }], 'senior'],
-      [[{ start: new Date(now - 120 * 30 * DAY), current: true }], 'staff']
+      [[{ start: new Date(now - 120 * 30 * DAY), current: true }], 'staff'],
+      // Two jobs at the same time are two years, not four.
+      [
+        [
+          { start: new Date(now - 24 * 30 * DAY), current: true },
+          { start: new Date(now - 24 * 30 * DAY), current: true }
+        ],
+        'mid'
+      ]
     ];
     for (const [experience, level] of cases) {
       const userId = new mongoose.Types.ObjectId();

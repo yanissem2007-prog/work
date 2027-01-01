@@ -496,7 +496,8 @@
       "deadline": "Last day to apply",
       "removeSkill": "Remove {skill}",
       "save": "Save changes",
-      "saved": "Job updated"
+      "saved": "Job updated",
+      "duplicate": "This job is already open. Edit it or close it first."
     },
     "manageTitle": "Your jobs",
     "manageSubtitle": "Manage postings and review applications.",
@@ -537,7 +538,17 @@
     "history": "History",
     "withdraw": "Withdraw",
     "withdrawTitle": "Withdraw this application?",
-    "withdrawHint": "The recruiter will see it, and you cannot apply again to this job."
+    "withdrawHint": "The recruiter will see it, and you cannot apply again to this job.",
+    "alerts": {
+      "title": "Job alerts",
+      "create": "Alert me about new jobs",
+      "on": "Alert on",
+      "created": "You will be notified when a new job fits this search",
+      "removed": "Alert removed",
+      "limit": "You already have 10 alerts. Delete one first.",
+      "empty": "No alerts yet. Filter the jobs page, then turn the alert on.",
+      "delete": "Delete the alert {name}"
+    }
   },
   "communities": {
     "title": "Communities",
@@ -870,6 +881,17 @@
         "issuer": "Issued by",
         "year": "Year"
       }
+    },
+    "preferences": {
+      "title": "What I am looking for",
+      "hint": "Used for your match score. Only you can see it.",
+      "remote": "I want to work remotely",
+      "wilayas": "Wilayas where I would work, besides mine",
+      "addWilaya": "Add a wilaya",
+      "removeWilaya": "Remove {name}",
+      "salary": "Lowest monthly salary, DZD",
+      "salaryHint": "Recruiters never see this number.",
+      "save": "Save preferences"
     }
   },
   "notifications": {
@@ -1223,7 +1245,7 @@
   "matches": {
     "eyebrow": "AI job matching",
     "heading": "Roles <accent>picked for you</accent>.",
-    "subtitle": "Scored on skills, experience, location, recency, and your past activity. Explanations powered by WORK AI.",
+    "subtitle": "Scored on skills, experience, location, recency and your past applications.",
     "refresh": "Refresh",
     "stats": {
       "average": "Average match",
@@ -1254,7 +1276,23 @@
     "noOverlap": "No overlap",
     "gap": "Gap",
     "complete": "Complete",
-    "viewRole": "View role"
+    "viewRole": "View role",
+    "why": "Why {score}%",
+    "toLearn": "Asked for, not on your profile",
+    "planLearning": "Plan how to learn them",
+    "haveThem": "I already have them",
+    "estimate": "An estimate based on your profile. It does not predict the recruiter’s decision.",
+    "reasons": {
+      "skills": "{matched, number} of {total, number} skills on your profile",
+      "experience": "Your experience level fits",
+      "remote": "Can be done from anywhere",
+      "notRemote": "Not fully remote, which you asked for",
+      "near": "{km, plural, =0 {In a wilaya you chose} other {# km from a wilaya you chose}}",
+      "far": "{km, number} km away",
+      "recent": "Posted recently",
+      "interests": "Close to jobs you applied to",
+      "salaryBelow": "Pays less than the {expected} DZD you expect"
+    }
   },
   "bookmarks": {
     "title": "Bookmarks",

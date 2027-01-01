@@ -7,6 +7,7 @@ import { ProfileModel } from '../users/profile.model';
 import { ApplicationModel } from '../jobs/jobs.model';
 import { openai, MODEL, isAIEnabled } from '../ai/services/openai';
 import { distanceKm, wilayaFromLocation } from '@work/types/wilayas';
+import { canonicalSkill, skillSpellings } from '../jobs/skills';
 import { logger } from '../../config/logger';
 import { vectorRerank } from './vector';
 
@@ -18,11 +19,18 @@ export interface MatchBreakdown {
   interests: number; // 0-100 from communities, follows, applied history
 }
 
+/** Why a job fits or not. The site turns each one into a sentence in the reader's language. */
+export type MatchReason =
+  | { code: 'skills'; matched: number; total: number }
+  | { code: 'experience' | 'remote' | 'recent' | 'interests' | 'notRemote' }
+  | { code: 'near' | 'far'; km: number }
+  | { code: 'salaryBelow'; expected: number };
+
 export interface MatchResult {
   jobId: string;
   match: number; // 0-100 weighted
   breakdown: MatchBreakdown;
-  reasons: string[];
+  reasons: MatchReason[];
   missingSkills: string[];
   matchedSkills: string[];
   aiExplanation?: string;
@@ -36,52 +44,63 @@ const UNKNOWN_DISTANCE = 70;
 /** 100 at home, 90 at 60 km, 50 at 300 km, never below 20: people do move for a job. */
 const distanceScore = (km: number): number => Math.max(20, Math.round(100 - km / 6));
 
-function distanceFromHome(ctx: ScoreContext, jobLocation?: string | null): number | null {
-  const home = ctx.wilaya ?? wilayaFromLocation(ctx.location);
+/** From home, or from the closest wilaya the member would move to. */
+function commute(ctx: ScoreContext, jobLocation?: string | null): number | null {
   const work = wilayaFromLocation(jobLocation);
-  return home && work ? distanceKm(home, work) : null;
+  if (!work) return null;
+  const places = [ctx.wilaya ?? wilayaFromLocation(ctx.location), ...(ctx.preferredWilayas ?? [])];
+  const distances = places.flatMap((place) => (place ? (distanceKm(place, work) ?? []) : []));
+  return distances.length ? Math.min(...distances) : null;
 }
+
+/** The most a job on site, or partly on site, can score for someone who wants to work remotely. */
+const ON_SITE_CAP = 40;
+const HYBRID_CAP = 75;
+
+/** An easy daily trip. */
+const NEAR_KM = 60;
 
 const WEIGHTS = { skills: 0.45, experience: 0.18, location: 0.12, recency: 0.1, interests: 0.15 };
 
 const LEVEL_ORDER: Record<string, number> = Object.fromEntries(EXPERIENCE_LEVELS.map((l, i) => [l, i]));
 
-const norm = (s: string) => s.trim().toLowerCase();
-
 /** A job as returned by `.lean()`; `id` covers callers passing a virtual-only shape. */
 type ScorableJob = Job & { id?: string };
 
 interface ScoreContext {
+  /** Canonical names (see jobs/skills.ts). */
   skills: Set<string>;
   desiredLevel?: string;
   prefersRemote: boolean;
   location?: string;
   /** Where the user lives: their location, else their plate. */
   wilaya?: string | null;
+  preferredWilayas?: string[];
+  /** Monthly, in DZD. */
+  salaryMin?: number | null;
   interestSkills: Set<string>; // weak signal — from past applications + communities
 }
 
 export const matchService = {
   async buildContextForUser(userId: string): Promise<ScoreContext> {
     const [user, profile, apps] = await Promise.all([
-      UserModel.findById(userId).select('skills location plate').lean(),
-      ProfileModel.findOne({ userId }).select('experience openToWork').lean(),
+      UserModel.findById(userId).select('role skills location plate').lean(),
+      ProfileModel.findOne({ userId }).select('experience preferences').lean(),
       ApplicationModel.find({ userId }).limit(40).populate<{ jobId: { skills?: string[] } | null }>('jobId').lean()
     ]);
 
     const profileSkills: string[] = (user?.skills as string[]) ?? [];
     const interest = new Set<string>();
     for (const a of apps) {
-      a.jobId?.skills?.forEach((s) => interest.add(norm(s)));
+      a.jobId?.skills?.forEach((s) => interest.add(canonicalSkill(s)));
     }
 
-    // Infer desired level from latest non-current experience role (or default mid)
-    const desired = guessLevel(profile);
-
     return {
-      skills: new Set(profileSkills.map(norm)),
-      desiredLevel: desired,
-      prefersRemote: false, // could read from settings later
+      skills: new Set(profileSkills.map(canonicalSkill)),
+      desiredLevel: guessLevel(profile?.experience, user?.role),
+      prefersRemote: !!profile?.preferences?.remote,
+      preferredWilayas: profile?.preferences?.wilayas ?? [],
+      salaryMin: profile?.preferences?.salaryMin,
       location: user?.location ?? undefined,
       wilaya: wilayaFromLocation(user?.location) ?? user?.plate?.wilaya,
       interestSkills: interest
@@ -89,11 +108,11 @@ export const matchService = {
   },
 
   score(ctx: ScoreContext, job: ScorableJob): MatchResult {
-    const jobSkills = (job.skills ?? []).map(norm);
+    const jobSkills = [...new Set((job.skills ?? []).map((s) => s.trim().toLowerCase()).filter(Boolean))];
     const matchedSkills: string[] = [];
     const missingSkills: string[] = [];
     for (const s of jobSkills) {
-      if (ctx.skills.has(s)) matchedSkills.push(s);
+      if (ctx.skills.has(canonicalSkill(s))) matchedSkills.push(s);
       else missingSkills.push(s);
     }
 
@@ -108,15 +127,17 @@ export const matchService = {
     const distance = Math.abs(userLvl - jobLvl);
     const experience = Math.max(0, 100 - distance * 18);
 
-    const km = job.remote ? null : distanceFromHome(ctx, job.location);
-    const location = job.remote ? 100 : km === null ? UNKNOWN_DISTANCE : distanceScore(km);
+    const km = job.remote ? null : commute(ctx, job.location);
+    const byDistance = km === null ? UNKNOWN_DISTANCE : distanceScore(km);
+    const cap = ctx.prefersRemote ? (job.hybrid ? HYBRID_CAP : ON_SITE_CAP) : 100;
+    const location = job.remote ? 100 : Math.min(byDistance, cap);
 
     // Recency: posted within last 14 days = 100, falls off over 90 days.
     const ageDays = (Date.now() - new Date(job.createdAt).getTime()) / 86_400_000;
     const recency = Math.max(0, Math.round(100 - Math.max(0, ageDays - 14) * (100 / 76)));
 
     // Interests: overlap with skills user has shown interest in via applications.
-    const interestOverlap = jobSkills.filter((s: string) => ctx.interestSkills.has(s)).length;
+    const interestOverlap = jobSkills.filter((s: string) => ctx.interestSkills.has(canonicalSkill(s))).length;
     const interests = Math.min(100, interestOverlap * 25);
 
     const breakdown: MatchBreakdown = { skills, experience, location, recency, interests };
@@ -128,12 +149,17 @@ export const matchService = {
         breakdown.interests * WEIGHTS.interests
     );
 
-    const reasons: string[] = [];
-    if (skills >= 70) reasons.push(`Strong skill overlap (${overlap}/${denom})`);
-    if (experience >= 80) reasons.push(`Right experience level (${job.experienceLevel})`);
-    if (location === 100) reasons.push('Remote role');
-    if (recency >= 90) reasons.push('Posted recently');
-    if (interestOverlap > 0) reasons.push('Aligns with roles you’ve applied to before');
+    const pay = job.salaryMax ?? job.salaryMin;
+    const reasons: MatchReason[] = [];
+    if (jobSkills.length) reasons.push({ code: 'skills', matched: overlap, total: jobSkills.length });
+    if (experience >= 80) reasons.push({ code: 'experience' });
+    if (job.remote) reasons.push({ code: 'remote' });
+    else if (ctx.prefersRemote) reasons.push({ code: 'notRemote' });
+    if (km !== null) reasons.push({ code: km <= NEAR_KM ? 'near' : 'far', km });
+    if (recency >= 90) reasons.push({ code: 'recent' });
+    if (interestOverlap > 0) reasons.push({ code: 'interests' });
+    // Said, not scored: many employers here leave the pay out or negotiate it.
+    if (ctx.salaryMin && pay && pay < ctx.salaryMin) reasons.push({ code: 'salaryBelow', expected: ctx.salaryMin });
 
     return {
       jobId: String(job._id ?? job.id),
@@ -189,8 +215,7 @@ export const matchService = {
     // Candidate pool: open jobs, prefer matching skills, fall back to recent.
     const filter: Record<string, unknown> = visibleJobs();
     if (ctx.skills.size > 0) {
-      // ctx.skills is lowercased; job skills keep their casing, so match on skillsNorm.
-      filter.skillsNorm = { $in: [...ctx.skills] };
+      filter.skillsNorm = { $in: skillSpellings([...ctx.skills]) };
     }
     const pool = await JobModel.find(filter).sort({ createdAt: -1 }).limit(120).lean();
 
@@ -250,16 +275,32 @@ interface ExperienceSpan {
   current?: boolean | null;
 }
 
-function guessLevel(profile: { experience?: ExperienceSpan[] } | null): string {
-  if (!profile?.experience?.length) return 'mid';
-  const totalMonths = profile.experience.reduce((m: number, e) => {
-    const start = e.start ? new Date(e.start).getTime() : 0;
-    const end = e.current ? Date.now() : e.end ? new Date(e.end).getTime() : 0;
-    if (!start || !end) return m;
-    return m + Math.max(0, (end - start) / (30 * 86_400_000));
-  }, 0);
-  if (totalMonths < 12) return 'entry';
-  if (totalMonths < 36) return 'mid';
-  if (totalMonths < 84) return 'senior';
+const MONTH_MS = 30 * 86_400_000;
+
+/** Months worked, counting once the periods where two jobs overlap. */
+function monthsWorked(experience: ExperienceSpan[]): number {
+  const spans = experience
+    .flatMap((e) => {
+      const start = e.start ? new Date(e.start).getTime() : 0;
+      const end = e.current ? Date.now() : e.end ? new Date(e.end).getTime() : 0;
+      return start && end > start ? [[start, end] as const] : [];
+    })
+    .sort((a, b) => a[0] - b[0]);
+  let total = 0;
+  let covered = 0;
+  for (const [start, end] of spans) {
+    total += Math.max(0, end - Math.max(start, covered));
+    covered = Math.max(covered, end);
+  }
+  return total / MONTH_MS;
+}
+
+/** Without any experience on file, a student is a beginner; for others we cannot tell. */
+function guessLevel(experience: ExperienceSpan[] | undefined, role?: string): string {
+  if (!experience?.length) return role === 'student' ? 'entry' : 'mid';
+  const months = monthsWorked(experience);
+  if (months < 12) return 'entry';
+  if (months < 36) return 'mid';
+  if (months < 84) return 'senior';
   return 'staff';
 }

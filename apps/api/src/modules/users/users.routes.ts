@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { z } from 'zod';
+import { isWilayaCode } from '@work/types/wilayas';
 import { webUrl } from '../../utils/webUrl';
 import { UserModel } from '../auth/auth.model';
 import { LANGUAGE_LEVELS, ProfileModel } from './profile.model';
@@ -50,6 +51,7 @@ userRouter.get(
     if (profile?.visibility === 'members' && !req.user) {
       throw new HttpError(401, 'MEMBERS_ONLY', 'Sign in to see this profile');
     }
+    if (profile && req.user?.sub !== String(user._id)) delete profile.preferences;
     const [followers, following] = await Promise.all([
       FollowModel.countDocuments({ followingId: user._id }),
       FollowModel.countDocuments({ followerId: user._id })
@@ -145,6 +147,13 @@ const UpdateProfileDto = z.object({
     .max(20)
     .optional(),
   visibility: z.enum(['public', 'members']).optional(),
+  preferences: z
+    .object({
+      remote: z.boolean(),
+      wilayas: z.array(z.string().refine(isWilayaCode, 'Unknown wilaya')).max(5),
+      salaryMin: z.number().int().min(0).max(100_000_000).nullable()
+    })
+    .optional(),
   openToWork: z.boolean().optional(),
   hiring: z.boolean().optional()
 });

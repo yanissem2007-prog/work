@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { Sheet } from '@/components/ui/Sheet';
+import { AlertButton } from '@/components/jobs/JobAlerts';
 import { JobCard } from '@/components/jobs/JobCard';
 import { JobFilters, NO_FILTERS, type Filters } from '@/components/jobs/JobFilters';
 import { useAuth } from '@/hooks/useAuth';
@@ -56,6 +57,14 @@ export default function JobsPage() {
     [search, filters]
   );
 
+  const query = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(params).flatMap(([k, v]) => (v === undefined ? [] : [[k, String(v)]]))
+      ) as Record<string, string>,
+    [params]
+  );
+
   useEffect(() => {
     setQ(new URLSearchParams(window.location.search).get('q') ?? '');
     setFilters(filtersFromUrl());
@@ -65,11 +74,9 @@ export default function JobsPage() {
   // Keep the address shareable, without adding a history entry per keystroke.
   useEffect(() => {
     if (!ready) return;
-    const query = new URLSearchParams(
-      Object.entries(params).flatMap(([k, v]) => (v === undefined ? [] : [[k, String(v)]]))
-    ).toString();
-    window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
-  }, [params, ready]);
+    const search = new URLSearchParams(query).toString();
+    window.history.replaceState(null, '', search ? `?${search}` : window.location.pathname);
+  }, [query, ready]);
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isPending, isError, refetch } = useInfiniteQuery<
     { items: Job[]; cursor?: string },
@@ -159,6 +166,7 @@ export default function JobsPage() {
         </div>
 
         <div className="space-y-3 min-w-0">
+          {user && <AlertButton query={query} />}
           {isPending && (
             <div className="grid place-items-center py-10">
               <Spinner />

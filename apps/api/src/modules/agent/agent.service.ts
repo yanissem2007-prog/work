@@ -4,6 +4,7 @@ import { CvModel } from '../cv/cv.model';
 import { ApplicationModel, JobModel } from '../jobs/jobs.model';
 import { CompanyModel } from '../jobs/company.model';
 import { RoadmapModel } from '../roadmap/roadmap.model';
+import { skillSpellings } from '../jobs/skills';
 import { matchService } from '../match/match.service';
 import { HttpError } from '../../middleware/error';
 import { computeReadiness } from './readiness';
@@ -34,12 +35,11 @@ const daysSince = (d?: Date | string | null): number | null =>
 /** Score the open market against the user — deterministic, no LLM call. */
 async function gatherMarket(userId: string): Promise<MarketSignals> {
   const ctx = await matchService.buildContextForUser(userId);
-  const skills = [...ctx.skills];
+  const skills = skillSpellings([...ctx.skills]);
   const byRecent = { createdAt: -1 } as const;
   // Only the fields the scorer reads — descriptions are large and unused here.
-  const scoredFields = 'skills experienceLevel remote location createdAt';
+  const scoredFields = 'skills experienceLevel remote hybrid location salaryMin salaryMax createdAt';
 
-  // ctx.skills is already lowercased, so query the normalised copy.
   let pool = await JobModel.find(skills.length ? { status: 'open', skillsNorm: { $in: skills } } : { status: 'open' })
     .select(scoredFields)
     .sort(byRecent)

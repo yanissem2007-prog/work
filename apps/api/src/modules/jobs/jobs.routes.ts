@@ -1,18 +1,20 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import mongoose from 'mongoose';
+import { fold } from '@work/types/wilayas';
 import {
   JobModel,
   ApplicationModel,
   SavedJobModel,
   JOB_TYPES,
   EXPERIENCE_LEVELS,
-  APPLICATION_STATUSES,
-  normSkills
+  APPLICATION_STATUSES
 } from './jobs.model';
 import { CompanyModel } from './company.model';
 import { JobQuery, jobFacets, listJobs, similarJobs, visibleJobs, withCompany } from './jobs.query';
-import { wilayaService } from '../wilayas/wilayas.service';
+import { skillSpellings } from './skills';
+import { announceJob } from './alerts.service';
+import { alertRouter } from './alerts.routes';
 import { authOptional, authRequired } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -27,6 +29,8 @@ const {
   Types: { ObjectId }
 } = mongoose;
 export const jobRouter = Router();
+
+jobRouter.use('/alerts', alertRouter);
 
 /* ─── List: filters, search, stable cursor (see jobs.query.ts) ─── */
 jobRouter.get(
@@ -79,7 +83,7 @@ jobRouter.get(
   authRequired,
   asyncHandler(async (req, res) => {
     const user = await UserModel.findById(req.user!.sub).select('skills').lean();
-    const skills = normSkills(user?.skills);
+    const skills = skillSpellings(user?.skills);
     const filter = skills.length ? { ...visibleJobs(), skillsNorm: { $in: skills } } : visibleJobs();
     const jobs = await JobModel.find(filter).sort({ createdAt: -1 }).limit(12).lean();
     return ok(res, await withCompany(jobs));
@@ -162,6 +166,17 @@ function assertConsistent(job: {
   }
 }
 
+/** The same opening posted twice clutters every search. Close the first one to post it again. */
+async function assertNotDuplicate(job: z.infer<typeof CreateDto>) {
+  const open = await JobModel.find({ companyId: job.companyId, status: 'open', type: job.type })
+    .select('title location')
+    .lean();
+  const same = (a?: string | null, b?: string | null) => fold(a ?? '').trim() === fold(b ?? '').trim();
+  if (open.some((o) => same(o.title, job.title) && same(o.location, job.location))) {
+    throw new HttpError(409, 'DUPLICATE_JOB', 'This job is already open. Edit it or close it first.');
+  }
+}
+
 jobRouter.post(
   '/',
   authRequired,
@@ -177,9 +192,10 @@ jobRouter.post(
     if (String(company.ownerId) !== req.user!.sub && !company.members?.map(String).includes(req.user!.sub)) {
       throw new HttpError(403, 'FORBIDDEN', 'Not a company member');
     }
+    await assertNotDuplicate(data);
     const job = await JobModel.create({ ...data, recruiterId: req.user!.sub });
     await CompanyModel.updateOne({ _id: company._id }, { $inc: { jobsCount: 1 } });
-    void wilayaService.announce(job._id);
+    void announceJob(job._id);
     getIO()?.emit('job:new', { id: String(job._id), companyId: String(company._id), title: job.title });
     return created(res, job);
   })
@@ -204,7 +220,7 @@ jobRouter.patch(
     job.set(changes);
     assertConsistent(job);
     await job.save();
-    void wilayaService.announce(job._id);
+    void announceJob(job._id);
     return ok(res, job);
   })
 );

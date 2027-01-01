@@ -11,7 +11,7 @@ import { CreateCompanyInline } from '@/components/jobs/CreateCompanyInline';
 import { JobForm, type JobPayload } from '@/components/jobs/JobForm';
 import { Card } from '@/components/ui/Card';
 import { api } from '@/lib/api';
-import { apiErrorMessage } from '@/lib/errors';
+import { apiErrorCode, apiErrorMessage } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 import { RECRUITING_ROLES } from '@/lib/roles';
 
@@ -41,7 +41,7 @@ export default function NewJobPage() {
       void qc.invalidateQueries({ queryKey: ['my-jobs'] });
       router.push(`/jobs/${data.data._id}`);
     } catch (e) {
-      toast.error(apiErrorMessage(e, t('form.postFailed')));
+      toast.error(apiErrorCode(e) === 'DUPLICATE_JOB' ? t('form.duplicate') : apiErrorMessage(e, t('form.postFailed')));
     }
   }
 

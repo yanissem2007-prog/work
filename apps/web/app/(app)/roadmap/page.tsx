@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -31,6 +31,10 @@ export default function RoadmapHubPage() {
   const [level, setLevel] = useState<Level>('beginner');
   const [hours, setHours] = useState(10);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setGoal(new URLSearchParams(window.location.search).get('goal') ?? '');
+  }, []);
 
   const past = useQuery<
     {

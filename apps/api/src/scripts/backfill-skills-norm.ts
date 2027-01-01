@@ -9,7 +9,8 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db';
 import { logger } from '../config/logger';
-import { JobModel, normSkills } from '../modules/jobs/jobs.model';
+import { JobModel } from '../modules/jobs/jobs.model';
+import { normSkills } from '../modules/jobs/skills';
 
 const BATCH = 500;
 

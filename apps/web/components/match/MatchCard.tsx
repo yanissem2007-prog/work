@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Building2, MapPin, Globe2, Sparkles, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { MatchRing } from './MatchRing';
+import { MatchBreakdown, MatchReasons, type MatchScore } from './MatchDetails';
 import { useSalaryFormatter } from '@/components/jobs/JobCard';
 
 interface Job {
@@ -20,14 +21,9 @@ interface Job {
   company?: { name?: string; slug?: string; logo?: string; verified?: boolean };
 }
 
-export interface MatchItem {
-  match: number;
+export interface MatchItem extends MatchScore {
   jobId: string;
-  matchedSkills: string[];
-  missingSkills: string[];
-  reasons: string[];
   aiExplanation?: string;
-  breakdown: { skills: number; experience: number; location: number; recency: number; interests: number };
   job: Job;
 }
 
@@ -87,30 +83,9 @@ export function MatchCard({ item, index = 0 }: { item: MatchItem; index?: number
           </p>
         )}
 
-        {/* Breakdown rail */}
-        <div className="mt-4 grid grid-cols-5 gap-2">
-          {(['skills', 'experience', 'location', 'recency', 'interests'] as const).map((k) => {
-            const v = item.breakdown[k];
-            const tone = v >= 75 ? 'var(--success)' : v >= 55 ? 'var(--accent)' : 'var(--warning)';
-            return (
-              <div key={k}>
-                <div className="h-1 bg-surface-2 rounded overflow-hidden">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${v}%` }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                    className="h-full"
-                    style={{
-                      background: 'var(--accent)',
-                      boxShadow: `0 0 6px ${tone}`
-                    }}
-                  />
-                </div>
-                <p className="mt-1 text-[10px] uppercase tracking-caps text-muted capitalize">{t(`breakdown.${k}`)}</p>
-              </div>
-            );
-          })}
+        <div className="mt-4 space-y-4">
+          <MatchBreakdown breakdown={item.breakdown} />
+          <MatchReasons reasons={item.reasons} />
         </div>
 
         {/* Skills overlap */}

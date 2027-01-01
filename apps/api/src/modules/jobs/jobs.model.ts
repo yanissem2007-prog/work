@@ -1,5 +1,6 @@
 import { Schema, model, type InferSchemaType } from 'mongoose';
 import { fold, getWilaya, wilayaFromLocation } from '@work/types/wilayas';
+import { normSkills } from './skills';
 
 export const JOB_TYPES = ['full-time', 'part-time', 'internship', 'contract'] as const;
 export const EXPERIENCE_LEVELS = ['intern', 'entry', 'mid', 'senior', 'staff', 'principal'] as const;
@@ -46,11 +47,6 @@ JobSchema.index({ title: 'text', description: 'text', skills: 'text' });
 JobSchema.index({ createdAt: -1 });
 JobSchema.index({ status: 1, createdAt: -1 });
 JobSchema.index({ status: 1, wilaya: 1, createdAt: -1 });
-
-/** Canonical form for skill matching: trimmed, lowercased, de-duplicated. */
-export const normSkills = (skills: readonly string[] | null | undefined): string[] => [
-  ...new Set((skills ?? []).map((s) => s.trim().toLowerCase()).filter(Boolean))
-];
 
 type JobText = { title?: string | null; location?: string | null; remote?: boolean | null; skills?: string[] | null };
 

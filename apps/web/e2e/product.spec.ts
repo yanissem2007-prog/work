@@ -79,3 +79,24 @@ test('a member publishes a post and comments on it', async ({ page }) => {
   await page.getByRole('button', { name: 'Send reply' }).first().click();
   await expect(page.getByText('Bravo !')).toBeVisible();
 });
+
+test('a member sets what they look for, understands a match and saves an alert', async ({ page }) => {
+  await page.goto('/settings?tab=career');
+  await page.getByLabel('I want to work remotely').check();
+  await page.getByLabel(/Wilayas where I would work/).selectOption('31');
+  await expect(page.getByRole('button', { name: 'Remove Oran' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save preferences' }).click();
+  await expect(page.getByText(/saved/i).first()).toBeVisible();
+
+  await page.goto('/jobs');
+  await page.locator('main a[href^="/jobs/"]:not([href*="saved"]):not([href*="applications"])').first().click();
+  await expect(page.getByRole('heading', { name: /^Why \d+%/ })).toBeVisible();
+  await expect(page.getByText('An estimate based on your profile.')).toBeVisible();
+
+  await page.goto('/jobs?remote=true');
+  await page.getByRole('button', { name: 'Alert me about new jobs' }).click();
+  await expect(page.getByRole('button', { name: 'Alert on' })).toBeVisible();
+  await page.goto('/jobs/saved');
+  await page.getByRole('button', { name: 'Delete the alert Remote' }).click();
+  await expect(page.getByText('No alerts yet.')).toBeVisible();
+});

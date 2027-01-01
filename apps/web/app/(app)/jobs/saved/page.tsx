@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Bookmark } from 'lucide-react';
 import type { Job } from '@work/types';
 import { api } from '@/lib/api';
+import { AlertList } from '@/components/jobs/JobAlerts';
 import { JobCard } from '@/components/jobs/JobCard';
 import { Card } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
@@ -17,7 +18,7 @@ export default function SavedJobsPage() {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <header>
         <h1 className="font-display text-3xl tracking-tighter">{t('savedTitle')}</h1>
         <p className="text-sm text-muted mt-1">{t('savedSubtitle')}</p>
@@ -43,6 +44,7 @@ export default function SavedJobsPage() {
           <JobCard key={j._id} job={j} saved />
         ))}
       </div>
+      <AlertList />
     </div>
   );
 }

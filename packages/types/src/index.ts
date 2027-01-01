@@ -177,6 +177,8 @@ export interface Profile {
   languages?: Array<{ name: string; level: 'basic' | 'intermediate' | 'fluent' | 'native' }>;
   certifications?: Array<{ name: string; issuer?: string; year?: number; url?: string }>;
   visibility?: 'public' | 'members';
+  /** Only present on one's own profile. */
+  preferences?: { remote: boolean; wilayas: string[]; salaryMin?: number | null };
   portfolio?: Array<{ title: string; url?: string; image?: string; description?: string }>;
   socials?: { twitter?: string; github?: string; linkedin?: string; website?: string; dribbble?: string };
   openToWork?: boolean;

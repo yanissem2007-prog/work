@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { api } from '@/lib/api';
 import { apiErrorMessage } from '@/lib/errors';
 import { LISTS, fromProfile, toProfile, type CareerForm, type ListKey, type Row } from '@/lib/careerForm';
+import { WorkPreferences } from '@/components/settings/WorkPreferences';
 import { useAuthStore } from '@/stores/authStore';
 
 /** Everything on the public profile beyond name and bio, edited as repeatable rows. */
@@ -52,22 +53,25 @@ export function CareerTab() {
   const setRows = (key: ListKey, rows: Row[]) => setForm({ ...form, [key]: rows });
 
   return (
-    <Card variant="panel" className="space-y-10">
-      {(Object.keys(LISTS) as ListKey[]).map((key) => (
-        <RowList key={key} name={key} rows={form[key]} onChange={(rows) => setRows(key, rows)} />
-      ))}
-      <Select
-        label={t('visibility')}
-        value={form.visibility}
-        onChange={(e) => setForm({ ...form, visibility: e.target.value as CareerForm['visibility'] })}
-      >
-        <option value="public">{t('visibilityPublic')}</option>
-        <option value="members">{t('visibilityMembers')}</option>
-      </Select>
-      <Button variant="accent" loading={saving} onClick={save}>
-        {ts('profile.saveChanges')}
-      </Button>
-    </Card>
+    <>
+      <WorkPreferences saved={data?.profile?.preferences} />
+      <Card variant="panel" className="space-y-10">
+        {(Object.keys(LISTS) as ListKey[]).map((key) => (
+          <RowList key={key} name={key} rows={form[key]} onChange={(rows) => setRows(key, rows)} />
+        ))}
+        <Select
+          label={t('visibility')}
+          value={form.visibility}
+          onChange={(e) => setForm({ ...form, visibility: e.target.value as CareerForm['visibility'] })}
+        >
+          <option value="public">{t('visibilityPublic')}</option>
+          <option value="members">{t('visibilityMembers')}</option>
+        </Select>
+        <Button variant="accent" loading={saving} onClick={save}>
+          {ts('profile.saveChanges')}
+        </Button>
+      </Card>
+    </>
   );
 }
 

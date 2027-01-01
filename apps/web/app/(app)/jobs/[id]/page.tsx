@@ -31,6 +31,7 @@ import { ReportDialog } from '@/components/moderation/ReportDialog';
 import { useSaveJob } from '@/hooks/useSaveJob';
 import { ApplyDrawer } from '@/components/jobs/ApplyDrawer';
 import { MatchRing } from '@/components/match/MatchRing';
+import { MatchPanel, type MatchScore } from '@/components/match/MatchDetails';
 import { formatRelative } from '@/lib/utils';
 
 export default function JobDetailPage() {
@@ -49,7 +50,7 @@ export default function JobDetailPage() {
     queryFn: async () => (await api.get(`/jobs/${id}`)).data.data
   });
 
-  const { data: matchScore } = useQuery<{ match: number; matchedSkills: string[]; missingSkills: string[] }>({
+  const { data: matchScore } = useQuery<MatchScore | null>({
     queryKey: ['match', 'job', id],
     enabled: !!user,
     queryFn: async () => (await api.get(`/match/job/${id}`)).data.data
@@ -148,7 +149,7 @@ export default function JobDetailPage() {
             )}
           </div>
 
-          {matchScore && (
+          {matchScore && !isOwner && (
             <div className="hidden sm:flex flex-col items-center gap-1 shrink-0">
               <MatchRing value={matchScore.match} size={96} />
               <p className="text-sm text-muted">{t('yourMatch')}</p>
@@ -199,6 +200,7 @@ export default function JobDetailPage() {
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-6">
         <section className="space-y-6">
+          {matchScore && !isOwner && <MatchPanel score={matchScore} />}
           <div className="panel rounded-2xl p-6">
             <h2 className="font-display text-xl tracking-tighter mb-3">{t('aboutRole')}</h2>
             <p className="whitespace-pre-wrap leading-relaxed text-fg-soft">{job.description}</p>

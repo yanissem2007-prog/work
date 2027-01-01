@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import mongoose, { type SortOrder } from 'mongoose';
 import { fold, isWilayaCode, wilayasWithin } from '@work/types/wilayas';
-import { JobModel, SavedJobModel, normSkills, JOB_TYPES, EXPERIENCE_LEVELS } from './jobs.model';
+import { JobModel, SavedJobModel, JOB_TYPES, EXPERIENCE_LEVELS } from './jobs.model';
 import { CompanyModel } from './company.model';
+import { skillSpellings } from './skills';
 import { HttpError } from '../../middleware/error';
 
 const {
@@ -83,7 +84,7 @@ export async function buildJobFilter(query: JobQueryInput, omit?: keyof JobQuery
     and.push({ $or: workplaces.map((w) => ({ [w]: true })) });
   }
   if (on('region')) and.push({ region: { $in: query.region } });
-  if (on('skills')) and.push({ skillsNorm: { $in: normSkills(query.skills) } });
+  if (on('skills')) and.push({ skillsNorm: { $in: skillSpellings(query.skills) } });
   if (on('company')) and.push({ companyId: new ObjectId(query.company) });
   // A job qualifies when its range reaches the wanted salary.
   if (on('salaryMin') && query.salaryMin) {
@@ -143,7 +144,7 @@ export async function similarJobs(job: {
   wilaya?: string | null;
   experienceLevel?: string;
 }) {
-  const skills = job.skillsNorm ?? [];
+  const skills = skillSpellings(job.skillsNorm);
   const near: Clause[] = [{ skillsNorm: { $in: skills } }];
   if (job.wilaya) near.push({ wilaya: job.wilaya });
   const pool = await JobModel.find({ $and: [visibleJobs(), { _id: { $ne: job._id } }, { $or: near }] })
