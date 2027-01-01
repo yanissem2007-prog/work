@@ -22,6 +22,13 @@ describe('notificationText', () => {
     expect(text({ type: 'badge_unlocked', body: 'x', data: { badge: 'cv-creator' } }).body).toBe('Premier CV créé.');
   });
 
+  it('gives the date of an interview and the fate of a company', () => {
+    const at = '2027-03-04T09:00:00.000Z';
+    expect(text({ type: 'application_status', data: { status: 'interview', interviewAt: at } }).text).toMatch(/2027/);
+    expect(text({ data: { company: 'Atelier', event: 'verified' } }).text).toBe('Atelier est maintenant vérifiée');
+    expect(text({ title: 'Maintenance', data: { company: 'X', event: 'unknown' } }).text).toBe('Maintenance');
+  });
+
   it('keeps the stored title when there is nothing to translate', () => {
     expect(text({ type: 'job_match', title: 'Dev · Oran' }).text).toBe('Dev · Oran');
     expect(text({ type: 'level_up', title: 'Level 2 reached' }).text).toBe('Level 2 reached');

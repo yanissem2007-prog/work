@@ -261,6 +261,30 @@ export const matchService = {
       .filter((x): x is NonNullable<typeof x> => x !== null);
   },
 
+  /**
+   * How well each applicant fits a job, for its recruiter. What a candidate told
+   * only us (salary floor, remote or other wilayas, past applications) is left
+   * out, so that the score cannot give it away.
+   */
+  async applicantFits(job: ScorableJob, userIds: string[]) {
+    const rows = await Promise.all(
+      userIds.map(async (userId) => {
+        const { skills, desiredLevel, location, wilaya } = await this.buildContextForUser(userId);
+        const open = {
+          skills,
+          desiredLevel,
+          location,
+          wilaya,
+          prefersRemote: false,
+          interestSkills: new Set<string>()
+        };
+        const { match, matchedSkills, missingSkills } = this.score(open, job);
+        return [userId, { match, matchedSkills, missingSkills }] as const;
+      })
+    );
+    return new Map(rows);
+  },
+
   async scoreSingle(userId: string, jobId: string) {
     const ctx = await this.buildContextForUser(userId);
     const job = await JobModel.findById(jobId).lean();

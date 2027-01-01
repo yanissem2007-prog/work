@@ -9,17 +9,24 @@ import { asyncHandler } from '../../utils/asyncHandler';
 import { ok, created } from '../../utils/response';
 import { HttpError } from '../../middleware/error';
 import { companyReviewsRouter } from './company.reviews.routes';
+import { companyTeamRouter } from './company.team.routes';
+import { companiesOf } from './team';
 
 export const companyRouter = Router();
 
 companyRouter.use('/:slug/reviews', companyReviewsRouter);
+companyRouter.use('/', companyTeamRouter);
+
+/** Addresses used by the routes themselves. */
+const RESERVED_SLUGS = ['mine', 'verifications'];
 
 const CreateDto = z.object({
   slug: z
     .string()
     .min(2)
     .max(40)
-    .regex(/^[a-z0-9-]+$/),
+    .regex(/^[a-z0-9-]+$/)
+    .refine((slug) => !RESERVED_SLUGS.includes(slug), 'This address is reserved'),
   name: z.string().min(2).max(80),
   description: z.string().max(2000).optional(),
   logo: webUrl.optional(),
@@ -38,7 +45,11 @@ companyRouter.get(
     const q = String(req.query.q ?? '').trim();
     const filter: Record<string, unknown> = {};
     if (q) filter.$text = { $search: q };
-    const items = await CompanyModel.find(filter).sort({ followersCount: -1, jobsCount: -1 }).limit(40).lean();
+    const items = await CompanyModel.find(filter)
+      .select('-members')
+      .sort({ followersCount: -1, jobsCount: -1 })
+      .limit(40)
+      .lean();
     return ok(res, items);
   })
 );
@@ -48,9 +59,7 @@ companyRouter.get(
   authRequired,
   requirePermission('company.manage', 'job.create'),
   asyncHandler(async (req, res) => {
-    const items = await CompanyModel.find({
-      $or: [{ ownerId: req.user!.sub }, { members: req.user!.sub }]
-    }).lean();
+    const items = await companiesOf(req.user!.sub).lean();
     return ok(res, items);
   })
 );
@@ -58,7 +67,7 @@ companyRouter.get(
 companyRouter.get(
   '/:slug',
   asyncHandler(async (req, res) => {
-    const c = await CompanyModel.findOne({ slug: req.params.slug }).lean();
+    const c = await CompanyModel.findOne({ slug: req.params.slug }).select('-members').lean();
     if (!c) throw new HttpError(404, 'NOT_FOUND', 'Company');
     const jobs = await JobModel.find({ companyId: c._id, status: 'open' }).sort({ createdAt: -1 }).limit(20).lean();
     return ok(res, { ...c, jobs });
@@ -88,12 +97,12 @@ companyRouter.patch(
   // Same gate as creation: whoever may create a company may edit their own.
   requirePermission('company.manage', 'job.create'),
   asyncHandler(async (req, res) => {
-    const c = await CompanyModel.findOneAndUpdate(
-      { slug: req.params.slug, ownerId: req.user!.sub },
-      { $set: UpdateDto.parse(req.body) },
-      { new: true, runValidators: true }
-    );
+    const c = await CompanyModel.findOne({ slug: req.params.slug, ownerId: req.user!.sub });
     if (!c) throw new HttpError(404, 'NOT_FOUND', 'Company');
+    c.set(UpdateDto.parse(req.body));
+    // The badge vouches for a name: a new one must be checked again.
+    if (c.isModified('name')) c.verified = false;
+    await c.save();
     return ok(res, c);
   })
 );

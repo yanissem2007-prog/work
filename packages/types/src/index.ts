@@ -110,6 +110,14 @@ export interface Job {
   company?: Company;
 }
 
+export interface Interview {
+  at: string;
+  mode: 'online' | 'onsite' | 'phone';
+  /** Meeting link, address or phone number, depending on the mode. */
+  place: string;
+  note?: string;
+}
+
 export interface Application {
   _id: string;
   jobId: string;
@@ -122,6 +130,10 @@ export interface Application {
   createdAt: string;
   job?: Job;
   applicant?: Pick<User, 'handle' | 'name' | 'avatar' | 'headline' | 'location' | 'skills'>;
+  interview?: Interview;
+  /** The next two are only sent to the recruiter. */
+  shortlisted?: boolean;
+  fit?: { match: number; matchedSkills: string[]; missingSkills: string[] };
 }
 
 export type PostTopic = 'career' | 'technology' | 'education' | 'entrepreneurship';

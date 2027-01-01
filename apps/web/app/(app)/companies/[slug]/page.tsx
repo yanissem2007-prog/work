@@ -29,6 +29,7 @@ import { RatingDistribution } from '@/components/reviews/RatingDistribution';
 import { BreakdownBars } from '@/components/reviews/BreakdownBars';
 import { ReviewCard, type Review } from '@/components/reviews/ReviewCard';
 import { useSalaryFormatter } from '@/components/jobs/JobCard';
+import { useMyCompanies } from '@/hooks/useMyCompanies';
 import { cn } from '@/lib/utils';
 import type { Job } from '@work/types';
 
@@ -83,6 +84,8 @@ export default function CompanyPage() {
     queryFn: async () => (await api.get(`/companies/${slug}/reviews`)).data.data
   });
 
+  const { data: mine = [] } = useMyCompanies();
+  const isTeam = mine.some((m) => m.slug === slug);
   const qc = useQueryClient();
   const follow = useMutation({
     mutationFn: async () => api.post(`/companies/${slug}/follow`),
@@ -126,7 +129,12 @@ export default function CompanyPage() {
                 <Building2 size={28} className="text-muted" />
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              {isTeam && (
+                <Button variant="panel" size="sm" asChild>
+                  <Link href={`/companies/${slug}/manage`}>{tJobs('manage')}</Link>
+                </Button>
+              )}
               <Button variant="panel" size="sm" onClick={() => follow.mutate()}>
                 {tCommon('follow')}
               </Button>

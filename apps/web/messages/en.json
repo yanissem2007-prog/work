@@ -548,6 +548,39 @@
       "limit": "You already have 10 alerts. Delete one first.",
       "empty": "No alerts yet. Filter the jobs page, then turn the alert on.",
       "delete": "Delete the alert {name}"
+    },
+    "recruiting": {
+      "find": "Find by name, skill or place",
+      "allStages": "All stages",
+      "sort": "Order",
+      "sortRecent": "Most recent",
+      "sortFit": "Best fit",
+      "shortlist": "Shortlist",
+      "shortlistOne": "Shortlist {name}",
+      "fit": "fit",
+      "notListed": "{skill}: not listed",
+      "noneMatch": "No applicant matches these filters.",
+      "fitNote": "The fit is an estimate from public profiles. Read the application before you decide."
+    },
+    "interview": {
+      "plan": "Plan an interview",
+      "move": "Change the interview",
+      "cancel": "Cancel the interview",
+      "when": "Date and time",
+      "how": "Format",
+      "modes": {
+        "online": "Online",
+        "onsite": "On site",
+        "phone": "By phone"
+      },
+      "places": {
+        "online": "Meeting link",
+        "onsite": "Address",
+        "phone": "Number to call"
+      },
+      "note": "Message (optional)",
+      "send": "Send to the candidate",
+      "saved": "The candidate has been told"
     }
   },
   "communities": {
@@ -1181,7 +1214,42 @@
     "reviewsCount": "{count, plural, =0 {No reviews} =1 {1 review} other {# reviews}}",
     "recommendPct": "{pct}% recommend",
     "stars": "Stars",
-    "reviewsEmpty": "Be the first to share your experience."
+    "reviewsEmpty": "Be the first to share your experience.",
+    "manage": {
+      "title": "Company space",
+      "spaces": "Your companies",
+      "spaceOf": "{name} space",
+      "publicPage": "Public page",
+      "notYours": "This space belongs to another company.",
+      "insights": "Figures",
+      "totals": {
+        "openJobs": "Open jobs",
+        "views": "Views",
+        "applications": "Applications",
+        "followers": "Followers"
+      },
+      "stages": "Where applications stand",
+      "team": "Team",
+      "teamHint": "Members can edit every job of the company and read its applications.",
+      "owner": "Owner",
+      "leave": "Leave",
+      "removeMember": "Remove",
+      "addMember": "Username of a recruiter",
+      "add": "Add",
+      "errors": {
+        "NO_SUCH_MEMBER": "Nobody has this username.",
+        "NOT_A_RECRUITER": "This account is not a recruiter account.",
+        "TEAM_FULL": "The team is full (20 people)."
+      },
+      "verification": "Verification",
+      "verificationHint": "A moderator compares your commercial register number with your company, then adds the badge. Only moderators see these details.",
+      "isVerified": "Your company is verified. Changing its name removes the badge.",
+      "isPending": "Your request is waiting for a moderator.",
+      "wasRefused": "Refused: {reason}",
+      "registryNumber": "Commercial register number",
+      "contact": "Professional e-mail",
+      "ask": "Ask for verification"
+    }
   },
   "reviews": {
     "anonymousReviewer": "Anonymous reviewer",
@@ -2051,7 +2119,12 @@
         "job_application": "applied to {job}",
         "application_status": "Your application moved to “{status}”",
         "level_up": "Level {level} reached",
-        "badge_unlocked": "Badge unlocked: {name}"
+        "badge_unlocked": "Badge unlocked: {name}",
+        "interview": "Interview on {date}",
+        "interviewCancelled": "Your interview was cancelled",
+        "company_verified": "{company} is now verified",
+        "company_refused": "{company}: verification refused",
+        "company_joined": "You joined the {company} team"
       }
     },
     "timelineNode": {
@@ -2396,6 +2469,16 @@
       "comment": "Comment",
       "user": "Account",
       "job": "Job"
+    },
+    "companies": {
+      "title": "Companies to verify",
+      "hint": "Check the number in the national commercial register before you approve.",
+      "empty": "No request waiting.",
+      "registryNumber": "Commercial register number",
+      "contact": "Professional e-mail",
+      "reason": "Reason, required to refuse",
+      "approve": "Verify",
+      "refuse": "Refuse"
     }
   },
   "studio": {

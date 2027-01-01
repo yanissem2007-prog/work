@@ -19,7 +19,7 @@ import {
   BellRing
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
-import { notificationText } from '@/lib/notificationText';
+import { notificationText, type NotificationData } from '@/lib/notificationText';
 import { formatRelative, cn } from '@/lib/utils';
 
 const ICON: Record<string, LucideIcon> = {
@@ -69,7 +69,7 @@ export interface NotificationRowData {
   category: string;
   title?: string;
   body?: string;
-  data?: { job?: string; status?: string; level?: number; badge?: string; reply?: boolean };
+  data?: NotificationData;
   href?: string;
   groupCount: number;
   lastAt: string;

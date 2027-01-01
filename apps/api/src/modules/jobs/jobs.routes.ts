@@ -2,19 +2,14 @@ import { Router } from 'express';
 import { z } from 'zod';
 import mongoose from 'mongoose';
 import { fold } from '@work/types/wilayas';
-import {
-  JobModel,
-  ApplicationModel,
-  SavedJobModel,
-  JOB_TYPES,
-  EXPERIENCE_LEVELS,
-  APPLICATION_STATUSES
-} from './jobs.model';
+import { JobModel, ApplicationModel, SavedJobModel, JOB_TYPES, EXPERIENCE_LEVELS } from './jobs.model';
 import { CompanyModel } from './company.model';
 import { JobQuery, jobFacets, listJobs, similarJobs, visibleJobs, withCompany } from './jobs.query';
 import { skillSpellings } from './skills';
 import { announceJob } from './alerts.service';
 import { alertRouter } from './alerts.routes';
+import { recruitingRouter } from './recruiting.routes';
+import { managedJobs, teamOf } from './team';
 import { authOptional, authRequired } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/rbac';
 import { asyncHandler } from '../../utils/asyncHandler';
@@ -31,6 +26,7 @@ const {
 export const jobRouter = Router();
 
 jobRouter.use('/alerts', alertRouter);
+jobRouter.use('/', recruitingRouter);
 
 /* ─── List: filters, search, stable cursor (see jobs.query.ts) ─── */
 jobRouter.get(
@@ -68,7 +64,11 @@ jobRouter.get(
   '/applications',
   authRequired,
   asyncHandler(async (req, res) => {
-    const apps = await ApplicationModel.find({ userId: req.user!.sub }).sort({ createdAt: -1 }).lean();
+    // The shortlist belongs to the recruiter.
+    const apps = await ApplicationModel.find({ userId: req.user!.sub })
+      .select('-shortlisted')
+      .sort({ createdAt: -1 })
+      .lean();
     const jobs = await withCompany(await JobModel.find({ _id: { $in: apps.map((a) => a.jobId) } }).lean());
     const byJob = new Map(jobs.map((j) => [String(j._id), j]));
     return ok(
@@ -96,7 +96,9 @@ jobRouter.get(
   authRequired,
   requirePermission('job.create', 'job.manage'),
   asyncHandler(async (req, res) => {
-    const jobs = await JobModel.find({ recruiterId: req.user!.sub }).sort({ createdAt: -1 }).lean();
+    const jobs = await JobModel.find(await managedJobs(req.user!.sub))
+      .sort({ createdAt: -1 })
+      .lean();
     return ok(res, jobs);
   })
 );
@@ -121,7 +123,7 @@ jobRouter.get(
       { new: true }
     ).lean();
     if (!job) throw new HttpError(404, 'NOT_FOUND', 'Job');
-    const company = await CompanyModel.findById(job.companyId).lean();
+    const company = await CompanyModel.findById(job.companyId).select('-members').lean();
     const saved = req.user && !!(await SavedJobModel.exists({ jobId: job._id, userId: req.user.sub }));
     return ok(res, { ...job, company, saved });
   })
@@ -189,7 +191,7 @@ jobRouter.post(
     }
     const company = await CompanyModel.findOne({ _id: data.companyId });
     if (!company) throw new HttpError(404, 'NOT_FOUND', 'Company');
-    if (String(company.ownerId) !== req.user!.sub && !company.members?.map(String).includes(req.user!.sub)) {
+    if (!teamOf(company).includes(req.user!.sub)) {
       throw new HttpError(403, 'FORBIDDEN', 'Not a company member');
     }
     await assertNotDuplicate(data);
@@ -214,7 +216,7 @@ jobRouter.patch(
   requirePermission('job.manage'),
   asyncHandler(async (req, res) => {
     const changes = UpdateDto.parse(req.body);
-    const job = await JobModel.findOne({ _id: req.params.id, recruiterId: req.user!.sub });
+    const job = await JobModel.findOne({ _id: req.params.id, ...(await managedJobs(req.user!.sub)) });
     if (!job) throw new HttpError(404, 'NOT_FOUND', 'Job');
     // save(), not findOneAndUpdate(): the hook recomputes the derived fields.
     job.set(changes);
@@ -231,7 +233,7 @@ jobRouter.delete(
   requirePermission('job.manage'),
   asyncHandler(async (req, res) => {
     const job = await JobModel.findOneAndUpdate(
-      { _id: req.params.id, recruiterId: req.user!.sub },
+      { _id: req.params.id, ...(await managedJobs(req.user!.sub)) },
       { $set: { status: 'closed' } }
     );
     if (!job) throw new HttpError(404, 'NOT_FOUND', 'Job');
@@ -297,62 +299,7 @@ jobRouter.post(
   })
 );
 
-/* ─── Recruiter — applications received ─── */
-jobRouter.get(
-  '/:id/applications',
-  authRequired,
-  requirePermission('application.review'),
-  asyncHandler(async (req, res) => {
-    const job = await JobModel.findOne({ _id: req.params.id, recruiterId: req.user!.sub }).lean();
-    if (!job) throw new HttpError(404, 'NOT_FOUND', 'Job');
-    const apps = await ApplicationModel.find({ jobId: job._id }).sort({ createdAt: -1 }).lean();
-    const users = await UserModel.find({ _id: { $in: apps.map((a) => a.userId) } })
-      .select('handle name avatar headline location skills')
-      .lean();
-    const byId = new Map(users.map((u) => [String(u._id), u]));
-    return ok(
-      res,
-      apps.map((a) => ({ ...a, applicant: byId.get(String(a.userId)) }))
-    );
-  })
-);
-
-const StatusDto = z.object({
-  // Only the candidate can withdraw.
-  status: z.enum(APPLICATION_STATUSES).exclude(['withdrawn']),
-  note: z.string().max(1000).optional()
-});
-
-jobRouter.patch(
-  '/applications/:id/status',
-  authRequired,
-  requirePermission('application.review'),
-  asyncHandler(async (req, res) => {
-    const app = await ApplicationModel.findById(req.params.id);
-    if (!app) throw new HttpError(404, 'NOT_FOUND', 'Application');
-    const job = await JobModel.findById(app.jobId).select('recruiterId').lean();
-    if (String(job?.recruiterId) !== req.user!.sub) throw new HttpError(403, 'FORBIDDEN', 'Not your job');
-
-    const { status, note } = StatusDto.parse(req.body);
-    if (app.status === 'withdrawn') throw new HttpError(409, 'CONFLICT', 'The candidate withdrew');
-    if (app.status === status) return ok(res, app);
-    app.status = status;
-    app.timeline.push({ status, at: new Date(), note, byUserId: new ObjectId(req.user!.sub) });
-    await app.save();
-    void notify({
-      userId: String(app.userId),
-      type: 'application_status',
-      actorId: req.user!.sub,
-      target: { kind: 'job', id: String(app.jobId) },
-      title: `Application moved to ${status}`,
-      data: { status },
-      body: note,
-      href: '/jobs/applications'
-    });
-    return ok(res, app);
-  })
-);
-
+/* ─── Withdraw (candidate) ─── */
 jobRouter.post(
   '/applications/:id/withdraw',
   authRequired,

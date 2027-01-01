@@ -73,6 +73,8 @@ JobSchema.pre('findOneAndUpdate', function () {
   if (Array.isArray(skills)) this.set('skillsNorm', normSkills(skills));
 });
 
+export const INTERVIEW_MODES = ['online', 'onsite', 'phone'] as const;
+
 const ApplicationSchema = new Schema(
   {
     jobId: { type: Schema.Types.ObjectId, ref: 'Job', required: true, index: true },
@@ -89,7 +91,21 @@ const ApplicationSchema = new Schema(
         byUserId: { type: Schema.Types.ObjectId, ref: 'User' }
       }
     ],
-    withdrawnAt: Date
+    withdrawnAt: Date,
+    /** The recruiter's own mark, never sent to the candidate. */
+    shortlisted: { type: Boolean, default: false },
+    interview: {
+      type: new Schema(
+        {
+          at: { type: Date, required: true },
+          mode: { type: String, enum: INTERVIEW_MODES, required: true },
+          /** Meeting link, address or phone number, depending on the mode. */
+          place: { type: String, required: true },
+          note: String
+        },
+        { _id: false }
+      )
+    }
   },
   { timestamps: true }
 );

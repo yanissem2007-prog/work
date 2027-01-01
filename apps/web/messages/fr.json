@@ -548,6 +548,39 @@
       "limit": "Tu as déjà 10 alertes. Supprimes-en une d’abord.",
       "empty": "Aucune alerte. Filtre la page des offres, puis active l’alerte.",
       "delete": "Supprimer l’alerte {name}"
+    },
+    "recruiting": {
+      "find": "Chercher un nom, une compétence, un lieu",
+      "allStages": "Toutes les étapes",
+      "sort": "Ordre",
+      "sortRecent": "Plus récentes",
+      "sortFit": "Meilleure compatibilité",
+      "shortlist": "Présélection",
+      "shortlistOne": "Présélectionner {name}",
+      "fit": "compatible",
+      "notListed": "{skill} : non indiqué",
+      "noneMatch": "Aucun candidat ne correspond à ces filtres.",
+      "fitNote": "La compatibilité est une estimation tirée du profil public. Lis la candidature avant de décider."
+    },
+    "interview": {
+      "plan": "Planifier un entretien",
+      "move": "Modifier l’entretien",
+      "cancel": "Annuler l’entretien",
+      "when": "Date et heure",
+      "how": "Format",
+      "modes": {
+        "online": "En ligne",
+        "onsite": "Sur place",
+        "phone": "Par téléphone"
+      },
+      "places": {
+        "online": "Lien de la réunion",
+        "onsite": "Adresse",
+        "phone": "Numéro à appeler"
+      },
+      "note": "Message (facultatif)",
+      "send": "Envoyer au candidat",
+      "saved": "Le candidat est prévenu"
     }
   },
   "communities": {
@@ -1181,7 +1214,42 @@
     "reviewsCount": "{count, plural, =0 {Aucun avis} one {# avis} other {# avis}}",
     "recommendPct": "{pct} % recommandent",
     "stars": "Étoiles",
-    "reviewsEmpty": "Soyez le premier à partager votre expérience."
+    "reviewsEmpty": "Soyez le premier à partager votre expérience.",
+    "manage": {
+      "title": "Espace entreprise",
+      "spaces": "Tes entreprises",
+      "spaceOf": "Espace {name}",
+      "publicPage": "Page publique",
+      "notYours": "Cet espace appartient à une autre entreprise.",
+      "insights": "Chiffres",
+      "totals": {
+        "openJobs": "Offres ouvertes",
+        "views": "Vues",
+        "applications": "Candidatures",
+        "followers": "Abonnés"
+      },
+      "stages": "Où en sont les candidatures",
+      "team": "Équipe",
+      "teamHint": "Les membres peuvent modifier toutes les offres de l’entreprise et lire ses candidatures.",
+      "owner": "Propriétaire",
+      "leave": "Quitter",
+      "removeMember": "Retirer",
+      "addMember": "Nom d’utilisateur d’un recruteur",
+      "add": "Ajouter",
+      "errors": {
+        "NO_SUCH_MEMBER": "Personne ne porte ce nom d’utilisateur.",
+        "NOT_A_RECRUITER": "Ce compte n’est pas un compte recruteur.",
+        "TEAM_FULL": "L’équipe est complète (20 personnes)."
+      },
+      "verification": "Vérification",
+      "verificationHint": "Un modérateur compare ton numéro de registre de commerce avec ton entreprise, puis ajoute le badge. Seuls les modérateurs voient ces informations.",
+      "isVerified": "Ton entreprise est vérifiée. Changer son nom retire le badge.",
+      "isPending": "Ta demande attend un modérateur.",
+      "wasRefused": "Refusée : {reason}",
+      "registryNumber": "Numéro de registre de commerce",
+      "contact": "E-mail professionnel",
+      "ask": "Demander la vérification"
+    }
   },
   "reviews": {
     "anonymousReviewer": "Auteur anonyme",
@@ -2051,7 +2119,12 @@
         "job_application": "a postulé à l’offre {job}",
         "application_status": "Votre candidature est passée à l’étape « {status} »",
         "level_up": "Niveau {level} atteint",
-        "badge_unlocked": "Badge débloqué : {name}"
+        "badge_unlocked": "Badge débloqué : {name}",
+        "interview": "Entretien le {date}",
+        "interviewCancelled": "Ton entretien est annulé",
+        "company_verified": "{company} est maintenant vérifiée",
+        "company_refused": "{company} : vérification refusée",
+        "company_joined": "Tu as rejoint l’équipe {company}"
       }
     },
     "timelineNode": {
@@ -2396,6 +2469,16 @@
       "comment": "Commentaire",
       "user": "Compte",
       "job": "Offre"
+    },
+    "companies": {
+      "title": "Entreprises à vérifier",
+      "hint": "Contrôle le numéro au registre national du commerce avant d’accepter.",
+      "empty": "Aucune demande en attente.",
+      "registryNumber": "Numéro de registre de commerce",
+      "contact": "E-mail professionnel",
+      "reason": "Motif, obligatoire pour refuser",
+      "approve": "Vérifier",
+      "refuse": "Refuser"
     }
   },
   "studio": {

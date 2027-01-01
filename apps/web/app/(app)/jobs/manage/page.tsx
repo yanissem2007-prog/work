@@ -6,17 +6,16 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { Plus, Eye, Users2, ChevronDown, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
-import { MessageButton } from '@/components/chat/MessageButton';
-import { Select } from '@/components/ui/Select';
+import { Applicants } from '@/components/recruiting/Applicants';
+import { CompanyLinks } from '@/components/recruiting/CompanyLinks';
 import { apiErrorMessage } from '@/lib/errors';
 import { RECRUITING_ROLES } from '@/lib/roles';
-import type { Application, Job, ApplicationStatus } from '@work/types';
+import type { Job } from '@work/types';
 import { useAuth } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Avatar } from '@/components/ui/Avatar';
 import { Spinner } from '@/components/ui/Spinner';
 import { formatRelative, cn } from '@/lib/utils';
 
@@ -42,6 +41,7 @@ export default function ManageJobsPage() {
           </Link>
         </Button>
       </header>
+      <CompanyLinks />
 
       {isLoading && (
         <div className="grid place-items-center py-10">
@@ -134,89 +134,10 @@ function JobRow({ job }: { job: Job }) {
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden border-t border-border"
           >
-            <ApplicantsList jobId={job._id} />
+            <Applicants jobId={job._id} />
           </motion.div>
         )}
       </AnimatePresence>
     </article>
-  );
-}
-
-const STATUS_FLOW: ApplicationStatus[] = ['submitted', 'reviewing', 'interview', 'offer', 'rejected'];
-
-function ApplicantsList({ jobId }: { jobId: string }) {
-  const t = useTranslations('jobs');
-  const tc = useTranslations('common');
-  const qc = useQueryClient();
-  const { data: apps = [], isLoading } = useQuery<Application[]>({
-    queryKey: ['job-applications', jobId],
-    queryFn: async () => (await api.get(`/jobs/${jobId}/applications`)).data.data
-  });
-
-  const updateStatus = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: ApplicationStatus }) =>
-      api.patch(`/jobs/applications/${id}/status`, { status }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['job-applications', jobId] }),
-    onError: (e) => toast.error(apiErrorMessage(e, tc('actionFailed')))
-  });
-
-  if (isLoading)
-    return (
-      <div className="grid place-items-center py-6">
-        <Spinner size={18} />
-      </div>
-    );
-  if (apps.length === 0) return <p className="text-center text-sm text-muted py-6">{t('noApplicants')}</p>;
-
-  return (
-    <div className="divide-y divide-border">
-      {apps.map((a) => (
-        <div key={a._id} className="p-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <Avatar src={a.applicant?.avatar} name={a.applicant?.name ?? '—'} />
-            <div className="min-w-0 flex-1 basis-40">
-              <Link href={`/profile/${a.applicant?.handle}`} className="font-medium hover:underline">
-                {a.applicant?.name}
-              </Link>
-              <p className="truncate text-sm text-muted">{a.applicant?.headline ?? a.applicant?.location}</p>
-            </div>
-            {a.status === 'withdrawn' ? (
-              <Badge variant="soft">{t('applicationStatus.withdrawn')}</Badge>
-            ) : (
-              <Select
-                aria-label={t('applicationStage')}
-                className="w-auto"
-                value={a.status}
-                disabled={updateStatus.isPending}
-                onChange={(e) => updateStatus.mutate({ id: a._id, status: e.target.value as ApplicationStatus })}
-              >
-                {STATUS_FLOW.map((s) => (
-                  <option key={s} value={s}>
-                    {t(`applicationStatus.${s}`)}
-                  </option>
-                ))}
-              </Select>
-            )}
-            <MessageButton userId={a.userId} iconOnly aria-label={t('messageApplicant')} />
-          </div>
-          {a.coverLetter && (
-            <details className="mt-3">
-              <summary className="cursor-pointer text-sm text-accent">{t('readLetter')}</summary>
-              <p className="mt-2 max-w-prose whitespace-pre-wrap leading-relaxed">{a.coverLetter}</p>
-            </details>
-          )}
-          {a.cvUrl && (
-            <a
-              href={a.cvUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-block text-sm text-accent hover:underline"
-            >
-              {t('openCv')}
-            </a>
-          )}
-        </div>
-      ))}
-    </div>
   );
 }

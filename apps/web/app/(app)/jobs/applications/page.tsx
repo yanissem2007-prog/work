@@ -14,6 +14,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Spinner } from '@/components/ui/Spinner';
+import { InterviewDetails } from '@/components/jobs/InterviewDetails';
 import { formatRelative, cn } from '@/lib/utils';
 
 const FLOW: ApplicationStatus[] = ['submitted', 'reviewing', 'interview', 'offer'];
@@ -112,6 +113,12 @@ export default function ApplicationsPage() {
                 </Badge>
               </Link>
             </div>
+
+            {a.interview && !['rejected', 'withdrawn'].includes(a.status) && (
+              <div className="mt-4">
+                <InterviewDetails interview={a.interview} />
+              </div>
+            )}
 
             {/* Progress rail */}
             {a.status !== 'rejected' && a.status !== 'withdrawn' && (

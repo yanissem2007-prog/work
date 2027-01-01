@@ -548,6 +548,39 @@
       "limit": "لديك 10 تنبيهات. احذف واحدا أولا.",
       "empty": "لا توجد تنبيهات. رشّح صفحة الوظائف ثم فعّل التنبيه.",
       "delete": "حذف التنبيه {name}"
+    },
+    "recruiting": {
+      "find": "ابحث بالاسم أو المهارة أو المكان",
+      "allStages": "كل المراحل",
+      "sort": "الترتيب",
+      "sortRecent": "الأحدث",
+      "sortFit": "الأكثر توافقا",
+      "shortlist": "القائمة المختصرة",
+      "shortlistOne": "إضافة {name} إلى القائمة المختصرة",
+      "fit": "توافق",
+      "notListed": "{skill}: غير مذكورة",
+      "noneMatch": "لا يوجد مترشح يوافق هذه المرشحات.",
+      "fitNote": "التوافق تقدير من الملف العام. اقرأ الترشيح قبل أن تقرر."
+    },
+    "interview": {
+      "plan": "تحديد موعد مقابلة",
+      "move": "تعديل المقابلة",
+      "cancel": "إلغاء المقابلة",
+      "when": "التاريخ والوقت",
+      "how": "الطريقة",
+      "modes": {
+        "online": "عبر الإنترنت",
+        "onsite": "حضوريا",
+        "phone": "عبر الهاتف"
+      },
+      "places": {
+        "online": "رابط الاجتماع",
+        "onsite": "العنوان",
+        "phone": "رقم الهاتف"
+      },
+      "note": "رسالة (اختياري)",
+      "send": "إرسال إلى المترشح",
+      "saved": "تم إعلام المترشح"
     }
   },
   "communities": {
@@ -1181,7 +1214,42 @@
     "reviewsCount": "{count, plural, zero {لا توجد تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}",
     "recommendPct": "{pct}% يوصون بها",
     "stars": "النجوم",
-    "reviewsEmpty": "كن أول من يشارك تجربته."
+    "reviewsEmpty": "كن أول من يشارك تجربته.",
+    "manage": {
+      "title": "فضاء الشركة",
+      "spaces": "شركاتك",
+      "spaceOf": "فضاء {name}",
+      "publicPage": "الصفحة العامة",
+      "notYours": "هذا الفضاء يخص شركة أخرى.",
+      "insights": "الأرقام",
+      "totals": {
+        "openJobs": "وظائف مفتوحة",
+        "views": "المشاهدات",
+        "applications": "الترشيحات",
+        "followers": "المتابعون"
+      },
+      "stages": "مراحل الترشيحات",
+      "team": "الفريق",
+      "teamHint": "يمكن للأعضاء تعديل كل وظائف الشركة وقراءة ترشيحاتها.",
+      "owner": "المالك",
+      "leave": "مغادرة",
+      "removeMember": "إزالة",
+      "addMember": "اسم مستخدم صاحب عمل",
+      "add": "إضافة",
+      "errors": {
+        "NO_SUCH_MEMBER": "لا أحد يحمل اسم المستخدم هذا.",
+        "NOT_A_RECRUITER": "هذا الحساب ليس حساب توظيف.",
+        "TEAM_FULL": "الفريق مكتمل (20 شخصا)."
+      },
+      "verification": "التوثيق",
+      "verificationHint": "يقارن مشرف رقم السجل التجاري بشركتك ثم يضيف الشارة. لا يرى هذه المعلومات سوى المشرفين.",
+      "isVerified": "شركتك موثّقة. تغيير اسمها يزيل الشارة.",
+      "isPending": "طلبك في انتظار مشرف.",
+      "wasRefused": "رُفض: {reason}",
+      "registryNumber": "رقم السجل التجاري",
+      "contact": "البريد المهني",
+      "ask": "طلب التوثيق"
+    }
   },
   "reviews": {
     "anonymousReviewer": "مُقيِّم مجهول",
@@ -2051,7 +2119,12 @@
         "job_application": "تقدّم إلى عرض {job}",
         "application_status": "انتقل طلبك إلى مرحلة «{status}»",
         "level_up": "بلغت المستوى {level}",
-        "badge_unlocked": "شارة جديدة: {name}"
+        "badge_unlocked": "شارة جديدة: {name}",
+        "interview": "مقابلة يوم {date}",
+        "interviewCancelled": "أُلغيت مقابلتك",
+        "company_verified": "{company} موثّقة الآن",
+        "company_refused": "{company}: رُفض التوثيق",
+        "company_joined": "انضممت إلى فريق {company}"
       }
     },
     "timelineNode": {
@@ -2396,6 +2469,16 @@
       "comment": "تعليق",
       "user": "حساب",
       "job": "وظيفة"
+    },
+    "companies": {
+      "title": "شركات للتوثيق",
+      "hint": "تحقق من الرقم في السجل التجاري الوطني قبل القبول.",
+      "empty": "لا توجد طلبات معلقة.",
+      "registryNumber": "رقم السجل التجاري",
+      "contact": "البريد المهني",
+      "reason": "السبب، إلزامي عند الرفض",
+      "approve": "توثيق",
+      "refuse": "رفض"
     }
   },
   "studio": {

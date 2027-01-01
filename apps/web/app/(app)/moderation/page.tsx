@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import type { Role } from '@work/types';
+import { VerificationQueue } from '@/components/moderation/VerificationQueue';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAuth } from '@/hooks/useAuth';
@@ -25,7 +26,7 @@ export default function ModerationPage() {
   const t = useTranslations('moderation');
   const tc = useTranslations('common');
   const qc = useQueryClient();
-  useAuth({ required: true, roles: MODERATORS });
+  const { user } = useAuth({ required: true, roles: MODERATORS });
 
   const { data: reports, isError } = useQuery<Report[]>({
     queryKey: ['reports'],
@@ -78,6 +79,7 @@ export default function ModerationPage() {
           </li>
         ))}
       </ul>
+      {user && MODERATORS.includes(user.role) && <VerificationQueue />}
     </div>
   );
 }
