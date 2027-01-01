@@ -28,10 +28,16 @@ export interface EventCardData {
 const TYPE_TONE: Record<string, string> = {
   workshop: 'var(--accent)',
   hackathon: 'var(--blue)',
+  'career-fair': 'var(--success)',
   conference: 'var(--accent)',
   meetup: 'var(--success)',
   webinar: 'var(--warning)'
 };
+
+/** A university signs with its own name, not that of the person who keeps its account. */
+export function hostName({ hostType, host }: Pick<EventCardData, 'hostType' | 'host'>): string | undefined {
+  return (hostType === 'university' && host?.universityName) || host?.name;
+}
 
 export function EventCard({ event, index = 0 }: { event: EventCardData; index?: number }) {
   const t = useTranslations('events');
@@ -132,12 +138,10 @@ export function EventCard({ event, index = 0 }: { event: EventCardData; index?: 
                 className="size-6 rounded grid place-items-center text-2xs font-medium"
                 style={{ background: event.host?.accent ?? 'var(--surface-2)' }}
               >
-                {(event.host?.name ?? '?').slice(0, 1)}
+                {(hostName(event) ?? '?').slice(0, 1)}
               </div>
             )}
-            <span className="text-xs text-muted truncate">
-              {event.host?.name ?? event.host?.universityName ?? t('card.host')}
-            </span>
+            <span className="text-xs text-muted truncate">{hostName(event) ?? t('card.host')}</span>
           </div>
         </div>
       </Link>

@@ -4,18 +4,17 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowRight, Plus, X, Sparkles, Calendar, Building2, User } from 'lucide-react';
+import { ArrowRight, Plus, X, Sparkles, Calendar, Building2, GraduationCap, User } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
 import { apiErrorMessage } from '@/lib/errors';
+import { EVENT_TYPES, type EventType } from '@/lib/eventTypes';
+import { useAuthStore } from '@/stores/authStore';
 
-type Type = 'workshop' | 'hackathon' | 'conference' | 'meetup' | 'webinar';
-type HostType = 'community' | 'user';
-
-const TYPES: Type[] = ['hackathon', 'workshop', 'conference', 'meetup', 'webinar'];
+type HostType = 'community' | 'user' | 'university';
 
 interface MyCommunity {
   _id: string;
@@ -54,10 +53,11 @@ export function EventForm({ event }: { event?: EditableEvent }) {
   const qc = useQueryClient();
   const t = useTranslations('events');
   const te = useTranslations('errors');
-  const [hostType, setHostType] = useState<HostType>('community');
+  const institution = useAuthStore((s) => (s.user?.role === 'university' ? s.user.universityName : undefined));
+  const [hostType, setHostType] = useState<HostType>(institution ? 'university' : 'community');
   const [hostSlug, setHostSlug] = useState('');
   const [title, setTitle] = useState(event?.title ?? '');
-  const [type, setType] = useState<Type>((event?.type as Type) ?? 'workshop');
+  const [type, setType] = useState<EventType>((event?.type as EventType) ?? (institution ? 'career-fair' : 'workshop'));
   const [description, setDescription] = useState(event?.description ?? '');
   const [banner, setBanner] = useState(event?.banner ?? '');
   const [online, setOnline] = useState(event?.online ?? true);
@@ -92,6 +92,10 @@ export function EventForm({ event }: { event?: EditableEvent }) {
   async function submit() {
     if (!title.trim() || !startsAt || !endsAt) {
       toast.error(t('create.requiredFields'));
+      return;
+    }
+    if (new Date(endsAt) <= new Date(startsAt)) {
+      toast.error(t('create.badDates'));
       return;
     }
     if (!event && hostType === 'community' && !hostSlug) {
@@ -142,17 +146,17 @@ export function EventForm({ event }: { event?: EditableEvent }) {
           <div>
             <p className="text-eyebrow mb-2">{t('hostedBy')}</p>
             <div className="grid grid-cols-2 gap-2">
-              {(
-                [
-                  { id: 'community', label: t('create.hostCommunity'), icon: Building2 },
-                  { id: 'user', label: t('create.hostYou'), icon: User }
-                ] as const
-              ).map((h) => (
+              {[
+                { id: 'community' as const, label: t('create.hostCommunity'), icon: Building2 },
+                institution
+                  ? { id: 'university' as const, label: institution, icon: GraduationCap }
+                  : { id: 'user' as const, label: t('create.hostYou'), icon: User }
+              ].map((h) => (
                 <button
                   key={h.id}
                   onClick={() => setHostType(h.id)}
                   className={cn(
-                    'rounded-xl border p-4 text-left flex items-center gap-3 transition',
+                    'rounded-xl border p-4 text-start flex items-center gap-3 transition',
                     hostType === h.id
                       ? 'border-accent bg-surface-2'
                       : 'border-border bg-surface hover:border-border-strong'
@@ -209,7 +213,7 @@ export function EventForm({ event }: { event?: EditableEvent }) {
         <div>
           <p className="text-eyebrow mb-2">{t('create.typeLabel')}</p>
           <div className="flex flex-wrap gap-1.5">
-            {TYPES.map((option) => (
+            {EVENT_TYPES.map((option) => (
               <button
                 key={option}
                 onClick={() => setType(option)}

@@ -1534,7 +1534,8 @@
       "experience": "Expérience",
       "education": "Formation",
       "portfolio": "Portfolio",
-      "cv": "CV"
+      "cv": "CV",
+      "institution": "Établissement"
     },
     "empty": {
       "posts": "Aucune publication pour le moment.",
@@ -1748,14 +1749,16 @@
       "workshop": "Ateliers",
       "conference": "Conférences",
       "meetup": "Meetups",
-      "webinar": "Webinaires"
+      "webinar": "Webinaires",
+      "career-fair": "Salons de l'emploi"
     },
     "type": {
       "hackathon": "Hackathon",
       "workshop": "Atelier",
       "conference": "Conférence",
       "meetup": "Meetup",
-      "webinar": "Webinaire"
+      "webinar": "Webinaire",
+      "career-fair": "Salon de l'emploi"
     },
     "scope": {
       "upcoming": "À venir",
@@ -1818,7 +1821,8 @@
       "publish": "Publier l’événement",
       "requiredFields": "Le titre, le début et la fin sont obligatoires",
       "pickCommunity": "Choisissez une communauté organisatrice",
-      "save": "Enregistrer"
+      "save": "Enregistrer",
+      "badDates": "L'événement doit finir après son début."
     },
     "detail": {
       "rsvpSaved": "Inscription enregistrée",
@@ -1865,7 +1869,8 @@
       "publishToFeed": "Publier dans le fil",
       "empty": "Aucune annonce pour le moment.",
       "posted": "Annonce publiée"
-    }
+    },
+    "universities": "Universités"
   },
   "projects": {
     "eyebrow": "Idées de projets IA",
@@ -2657,5 +2662,22 @@
       "demand": "Ce que demandent les offres",
       "demandHint": "{count, plural, =0 {Aucune offre ouverte pour ce poste sur WORK pour l’instant.} one {Compté dans # offre ouverte sur WORK.} other {Compté dans # offres ouvertes sur WORK.}}"
     }
+  },
+  "universities": {
+    "title": "Universités",
+    "subtitle": "Trouve ton établissement, ses événements carrière et ses communautés étudiantes.",
+    "none": "Aucun établissement n'est encore inscrit.",
+    "loadFailed": "Chargement impossible. Réessaie dans un instant.",
+    "field": "Université",
+    "students": "{count, plural, =0 {Aucun étudiant n'a encore indiqué cet établissement.} one {# étudiant inscrit ici} other {# étudiants inscrits ici}}",
+    "members": "{count, plural, one {# membre} other {# membres}}",
+    "events": "Événements à venir",
+    "noEvents": "Aucun événement prévu.",
+    "communities": "Communautés étudiantes",
+    "noCommunities": "Aucune communauté publique pour l'instant.",
+    "homeIntro": "Voici ce que voient tes étudiants. Annonce un salon de l'emploi ou ouvre-leur une communauté.",
+    "newEvent": "Annoncer un événement",
+    "newCommunity": "Ouvrir une communauté",
+    "editPage": "Modifier la page"
   }
 }

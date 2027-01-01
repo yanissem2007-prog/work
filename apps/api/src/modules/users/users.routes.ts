@@ -68,6 +68,7 @@ const UpdateUserDto = z.object({
   headline: z.string().max(160).optional(),
   bio: z.string().max(1000).optional(),
   location: z.string().max(120).optional(),
+  universityName: z.string().trim().max(120).optional(),
   skills: z.array(z.string()).max(40).optional(),
   avatar: z.string().max(500).optional() // absolute URL or relative /uploads path
 });

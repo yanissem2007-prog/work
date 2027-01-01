@@ -26,13 +26,15 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Institution } from '@/components/universities/Institution';
 import { PostCard } from '@/components/feed/PostCard';
 import { useAuthStore } from '@/stores/authStore';
 import { cn, formatRelative, uiLocale } from '@/lib/utils';
 
-type Tab = 'posts' | 'about' | 'experience' | 'education' | 'portfolio';
+type Tab = 'institution' | 'posts' | 'about' | 'experience' | 'education' | 'portfolio';
 
 const TABS: Tab[] = ['posts', 'about', 'experience', 'education', 'portfolio'];
+const INSTITUTION_TABS: Tab[] = ['institution', 'posts', 'about'];
 
 export default function ProfilePage() {
   const t = useTranslations('profile');
@@ -40,7 +42,7 @@ export default function ProfilePage() {
   const { handle } = useParams();
   const me = useAuthStore((s) => s.user);
   const qc = useQueryClient();
-  const [tab, setTab] = useState<Tab>(me ? 'posts' : 'about');
+  const [picked, setTab] = useState<Tab>();
 
   const { data: user, isLoading } = useQuery<
     User & { profile: Profile; counts: { followers: number; following: number } }
@@ -48,6 +50,9 @@ export default function ProfilePage() {
     queryKey: ['profile', handle],
     queryFn: async () => (await api.get(`/users/${handle}`)).data.data
   });
+
+  const isInstitution = user?.role === 'university';
+  const tab = picked ?? (isInstitution ? 'institution' : me ? 'posts' : 'about');
 
   const { data: follow } = useQuery<{ following: boolean }>({
     queryKey: ['is-following', user?.id],
@@ -140,7 +145,7 @@ export default function ProfilePage() {
 
           <div className="mt-3">
             <h1 className="font-display text-2xl tracking-tighter flex items-center gap-1.5">
-              {user.name}
+              {(isInstitution && user.universityName) || user.name}
               {user.emailVerified && <CheckCircle2 size={16} className="text-accent" />}
             </h1>
             <p className="text-sm text-muted">
@@ -157,7 +162,7 @@ export default function ProfilePage() {
                   <Briefcase size={12} /> {user.companyName}
                 </span>
               )}
-              {user.universityName && (
+              {!isInstitution && user.universityName && (
                 <span className="flex items-center gap-1">
                   <GraduationCap size={12} /> {user.universityName}
                 </span>
@@ -210,26 +215,29 @@ export default function ProfilePage() {
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-border overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-        {TABS.filter((id) => me || id !== 'posts').map((id) => {
-          const active = tab === id;
-          return (
-            <button
-              key={id}
-              onClick={() => setTab(id)}
-              className={cn(
-                'relative px-4 py-2.5 text-sm whitespace-nowrap transition',
-                active ? 'text-fg' : 'text-muted hover:text-fg'
-              )}
-            >
-              {t(`tabs.${id}`)}
-              {active && <motion.span layoutId="profile-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-fg" />}
-            </button>
-          );
-        })}
+        {(isInstitution ? INSTITUTION_TABS : TABS)
+          .filter((id) => me || id !== 'posts')
+          .map((id) => {
+            const active = tab === id;
+            return (
+              <button
+                key={id}
+                onClick={() => setTab(id)}
+                className={cn(
+                  'relative px-4 py-2.5 text-sm whitespace-nowrap transition',
+                  active ? 'text-fg' : 'text-muted hover:text-fg'
+                )}
+              >
+                {t(`tabs.${id}`)}
+                {active && <motion.span layoutId="profile-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-fg" />}
+              </button>
+            );
+          })}
       </div>
 
       {/* Tab content */}
       <div>
+        {tab === 'institution' && <Institution handle={user.handle} />}
         {tab === 'posts' && (
           <div className="space-y-3">
             {posts?.length === 0 && <Empty icon={FileText} text={t('empty.posts')} />}

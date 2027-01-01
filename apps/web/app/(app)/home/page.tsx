@@ -10,6 +10,7 @@ import { PulseRing } from '@/components/agent/PulseRing';
 import { DimensionRail } from '@/components/agent/DimensionRail';
 import { MissionRow, NextMove } from '@/components/agent/MissionCard';
 import { HiringPanel, MarketPanel, PipelinePanel } from '@/components/agent/SignalPanels';
+import { UniversityHome } from '@/components/universities/UniversityHome';
 import { weakestDimension } from '@/components/agent/brief';
 
 /**
@@ -19,6 +20,11 @@ import { weakestDimension } from '@/components/agent/brief';
  * The social feed still lives at /feed.
  */
 export default function HomePage() {
+  const user = useAuthStore((s) => s.user);
+  return user?.role === 'university' ? <UniversityHome user={user} /> : <CareerHome />;
+}
+
+function CareerHome() {
   const t = useTranslations('agent');
   const firstName = useAuthStore((s) => s.user?.name?.split(' ')[0] ?? '');
   const { data, isLoading, isError, refetch } = useQuery({

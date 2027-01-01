@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose';
 
-export const EVENT_TYPES = ['workshop', 'hackathon', 'conference', 'meetup', 'webinar'] as const;
+export const EVENT_TYPES = ['workshop', 'hackathon', 'conference', 'meetup', 'webinar', 'career-fair'] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
 export const HOST_TYPES = ['community', 'university', 'user'] as const;

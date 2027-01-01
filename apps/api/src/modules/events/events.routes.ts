@@ -155,11 +155,23 @@ const CreateDto = z.object({
   rules: z.array(z.string()).max(15).optional()
 });
 
+/** Who hosts is settled at creation: an event cannot be moved under another name. */
+const UpdateDto = CreateDto.omit({ hostType: true, hostSlug: true }).partial();
+
+function checkDates(startsAt: string, endsAt: string) {
+  const [start, end] = [Date.parse(startsAt), Date.parse(endsAt)];
+  if (!(end > start)) throw new HttpError(400, 'BAD_DATES', 'The event must end after it starts');
+}
+
 eventRouter.post(
   '/',
   authRequired,
   asyncHandler(async (req, res) => {
     const data = CreateDto.parse(req.body);
+    if (data.hostType === 'university' && req.user!.role !== 'university') {
+      throw new HttpError(403, 'FORBIDDEN', 'Only a university account can host in its name');
+    }
+    checkDates(data.startsAt, data.endsAt);
 
     let hostId: mongoose.Types.ObjectId;
     let hostRef = 'User';
@@ -227,10 +239,11 @@ eventRouter.patch(
     if (!(await canManage(req.params.id, req.user!.sub))) {
       throw new HttpError(403, 'FORBIDDEN', 'Cannot edit');
     }
-    const data = CreateDto.partial().parse(req.body);
+    const data = UpdateDto.parse(req.body);
     const update: Record<string, unknown> = { ...data };
     if (data.startsAt) update.startsAt = new Date(data.startsAt);
     if (data.endsAt) update.endsAt = new Date(data.endsAt);
+    if (data.startsAt && data.endsAt) checkDates(data.startsAt, data.endsAt);
     if (data.rsvpDeadline) update.rsvpDeadline = new Date(data.rsvpDeadline);
     const ev = await EventModel.findByIdAndUpdate(req.params.id, { $set: update }, { returnDocument: 'after' });
     return ok(res, ev);
@@ -422,7 +435,7 @@ interface HostedEvent {
   hostId?: unknown;
 }
 
-async function hydrate<T extends HostedEvent>(events: T[]) {
+export async function hydrate<T extends HostedEvent>(events: T[]) {
   if (!events.length) return [];
   const communityIds = events.filter((e) => e.hostType === 'community').map((e) => e.hostId);
   const userIds = events.filter((e) => e.hostType === 'user' || e.hostType === 'university').map((e) => e.hostId);

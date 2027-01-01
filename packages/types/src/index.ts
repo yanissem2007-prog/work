@@ -59,6 +59,16 @@ export interface User {
   createdAt: string;
 }
 
+export interface University {
+  _id: string;
+  handle: string;
+  name: string;
+  universityName: string;
+  avatar?: string;
+  headline?: string;
+  location?: string;
+}
+
 export type JobType = 'full-time' | 'part-time' | 'internship' | 'contract';
 export type ExperienceLevel = 'intern' | 'entry' | 'mid' | 'senior' | 'staff' | 'principal';
 export type ApplicationStatus = 'submitted' | 'reviewing' | 'interview' | 'offer' | 'rejected' | 'withdrawn';

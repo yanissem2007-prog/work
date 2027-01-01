@@ -4,21 +4,22 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { Calendar, Plus, Sparkles, Code2, Users2, Mic, Briefcase } from 'lucide-react';
+import { Calendar, Plus, Sparkles, Code2, Users2, Mic, Briefcase, GraduationCap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { EventCard, type EventCardData } from '@/components/events/EventCard';
+import type { EventType } from '@/lib/eventTypes';
 import { cn } from '@/lib/utils';
 
-type Type = 'workshop' | 'hackathon' | 'conference' | 'meetup' | 'webinar';
 type Scope = 'upcoming' | 'live' | 'past';
 
-const TYPES: { id: Type; icon: LucideIcon; tone: string }[] = [
+const TYPES: { id: EventType; icon: LucideIcon; tone: string }[] = [
   { id: 'hackathon', icon: Code2, tone: 'var(--blue)' },
   { id: 'workshop', icon: Sparkles, tone: 'var(--accent)' },
+  { id: 'career-fair', icon: GraduationCap, tone: 'var(--success)' },
   { id: 'conference', icon: Briefcase, tone: 'var(--accent)' },
   { id: 'meetup', icon: Users2, tone: 'var(--success)' },
   { id: 'webinar', icon: Mic, tone: 'var(--warning)' }
@@ -29,7 +30,7 @@ const SCOPES: Scope[] = ['upcoming', 'live', 'past'];
 export default function EventsPage() {
   const t = useTranslations('events');
   const [scope, setScope] = useState<Scope>('upcoming');
-  const [types, setTypes] = useState<Type[]>([]);
+  const [types, setTypes] = useState<EventType[]>([]);
 
   const { data: events = [], isLoading } = useQuery<EventCardData[]>({
     queryKey: ['events', scope, types],
@@ -41,7 +42,7 @@ export default function EventsPage() {
     queryFn: async () => (await api.get('/events/mine')).data.data
   });
 
-  function toggleType(type: Type) {
+  function toggleType(type: EventType) {
     setTypes((arr) => (arr.includes(type) ? arr.filter((x) => x !== type) : [...arr, type]));
   }
 
@@ -65,6 +66,11 @@ export default function EventsPage() {
               <Plus size={14} /> {t('hostCta')}
             </Button>
           </Link>
+          <Button variant="panel" size="lg" asChild>
+            <Link href="/universities">
+              <GraduationCap size={14} /> {t('universities')}
+            </Link>
+          </Button>
         </div>
       </motion.section>
 
@@ -86,7 +92,7 @@ export default function EventsPage() {
       {/* Type chips */}
       <section>
         <p className="text-eyebrow mb-3">{t('list.browse')}</p>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {TYPES.map((type, i) => {
             const active = types.includes(type.id);
             return (
@@ -97,7 +103,7 @@ export default function EventsPage() {
                 transition={{ delay: i * 0.04 }}
                 onClick={() => toggleType(type.id)}
                 className={cn(
-                  'rounded-2xl border p-4 text-left transition hover-border',
+                  'rounded-2xl border p-4 text-start transition hover-border',
                   active ? 'border-accent bg-surface-2' : 'border-border bg-bg-elev/40 hover:border-border-strong'
                 )}
               >

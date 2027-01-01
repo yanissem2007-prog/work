@@ -33,6 +33,7 @@ import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
 import { useAuthStore } from '@/stores/authStore';
+import { UniversityInput } from '@/components/universities/UniversityInput';
 import { Button } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { Input, Textarea } from '@/components/ui/Input';
@@ -158,6 +159,7 @@ function ProfileTab() {
     headline: '',
     bio: '',
     location: '',
+    universityName: '',
     avatar: '',
     skills: [] as string[]
   });
@@ -173,6 +175,7 @@ function ProfileTab() {
       headline: data.headline ?? '',
       bio: data.bio ?? '',
       location: data.location ?? '',
+      universityName: data.universityName ?? '',
       avatar: data.avatar ?? '',
       skills: data.skills ?? []
     });
@@ -214,6 +217,7 @@ function ProfileTab() {
         headline: form.headline,
         bio: form.bio,
         location: form.location,
+        universityName: form.universityName,
         skills: form.skills,
         avatar: form.avatar || undefined
       });
@@ -321,6 +325,12 @@ function ProfileTab() {
         value={form.location}
         onChange={(e) => setForm({ ...form, location: e.target.value })}
       />
+      {(storeUser?.role === 'student' || storeUser?.role === 'university') && (
+        <UniversityInput
+          value={form.universityName}
+          onChange={(universityName) => setForm({ ...form, universityName })}
+        />
+      )}
       <Textarea
         label={t('profile.bio')}
         placeholder={t('profile.bioPlaceholder')}

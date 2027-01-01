@@ -21,6 +21,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { hostName } from '@/components/events/EventCard';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -387,7 +388,7 @@ export default function EventDetailPage() {
                 {(event.host?.name ?? '?').slice(0, 1)}
               </div>
               <div>
-                <p className="text-sm font-medium">{event.host?.name ?? event.host?.universityName}</p>
+                <p className="text-sm font-medium">{hostName(event)}</p>
                 <p className="text-2xs text-muted capitalize">{hostTypeLabel}</p>
               </div>
             </Link>

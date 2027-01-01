@@ -1534,7 +1534,8 @@
       "experience": "Experience",
       "education": "Education",
       "portfolio": "Portfolio",
-      "cv": "CV"
+      "cv": "CV",
+      "institution": "Institution"
     },
     "empty": {
       "posts": "No posts yet.",
@@ -1748,14 +1749,16 @@
       "workshop": "Workshops",
       "conference": "Conferences",
       "meetup": "Meetups",
-      "webinar": "Webinars"
+      "webinar": "Webinars",
+      "career-fair": "Career fairs"
     },
     "type": {
       "hackathon": "Hackathon",
       "workshop": "Workshop",
       "conference": "Conference",
       "meetup": "Meetup",
-      "webinar": "Webinar"
+      "webinar": "Webinar",
+      "career-fair": "Career fair"
     },
     "scope": {
       "upcoming": "Upcoming",
@@ -1818,7 +1821,8 @@
       "publish": "Publish event",
       "requiredFields": "Title, start and end are required",
       "pickCommunity": "Pick a community host",
-      "save": "Save changes"
+      "save": "Save changes",
+      "badDates": "The event must end after it starts."
     },
     "detail": {
       "rsvpSaved": "RSVP saved",
@@ -1865,7 +1869,8 @@
       "publishToFeed": "Publish to feed",
       "empty": "No announcements yet.",
       "posted": "Announcement posted"
-    }
+    },
+    "universities": "Universities"
   },
   "projects": {
     "eyebrow": "AI project ideas",
@@ -2657,5 +2662,22 @@
       "demand": "What jobs ask for",
       "demandHint": "{count, plural, =0 {No open job matches this role on WORK yet.} one {Counted in # open job on WORK.} other {Counted in # open jobs on WORK.}}"
     }
+  },
+  "universities": {
+    "title": "Universities",
+    "subtitle": "Find your institution, its career events and its student communities.",
+    "none": "No institution has joined yet.",
+    "loadFailed": "This could not be loaded. Try again in a moment.",
+    "field": "University",
+    "students": "{count, plural, =0 {No student has named this institution yet.} one {# student here} other {# students here}}",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "events": "Coming events",
+    "noEvents": "No event planned.",
+    "communities": "Student communities",
+    "noCommunities": "No public community yet.",
+    "homeIntro": "This is what your students see. Announce a career fair or open a community for them.",
+    "newEvent": "Announce an event",
+    "newCommunity": "Open a community",
+    "editPage": "Edit the page"
   }
 }
