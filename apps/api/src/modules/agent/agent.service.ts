@@ -21,7 +21,7 @@ const STRONG_MATCH = 70;
 const MARKET_POOL = 80;
 /** Best-matched roles inspected for the skill gap. */
 const GAP_SAMPLE = 20;
-const LIVE_STATUSES = ['submitted', 'reviewing', 'interview', 'offer'];
+const LIVE_STATUSES = ['submitted', 'reviewing', 'interview', 'offer'] as const;
 
 export function personaFor(role: string): Persona {
   if (role === 'student') return 'student';

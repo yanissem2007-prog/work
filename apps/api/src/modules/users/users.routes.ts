@@ -77,7 +77,7 @@ userRouter.patch(
   authRequired,
   asyncHandler(async (req, res) => {
     const data = UpdateUserDto.parse(req.body);
-    const updated = await UserModel.findByIdAndUpdate(req.user!.sub, { $set: data }, { new: true })
+    const updated = await UserModel.findByIdAndUpdate(req.user!.sub, { $set: data }, { returnDocument: 'after' })
       .select('-passwordHash -oauth')
       .lean();
     return ok(res, updated);
@@ -169,7 +169,7 @@ userRouter.patch(
     const p = await ProfileModel.findOneAndUpdate(
       { userId: req.user!.sub },
       { $set: data },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     ).lean();
     return ok(res, p);
   })

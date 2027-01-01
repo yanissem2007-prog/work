@@ -33,7 +33,7 @@ export async function announceJob(jobId: Types.ObjectId | string): Promise<void>
     const job = await JobModel.findOneAndUpdate(
       { _id: jobId, status: 'open', announcedAt: null },
       { $set: { announcedAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!job) return;
 

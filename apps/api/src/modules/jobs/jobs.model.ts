@@ -62,9 +62,8 @@ JobSchema.pre('save', function () {
   if (['title', 'skills', 'location', 'remote'].some((path) => this.isModified(path))) this.set(derive(this));
 });
 
-JobSchema.pre('insertMany', function (next, docs: Array<JobText & ReturnType<typeof derive>>) {
-  for (const doc of docs) Object.assign(doc, derive(doc));
-  next();
+JobSchema.pre('insertMany', function (docs: JobText | JobText[]) {
+  for (const doc of [docs].flat()) Object.assign(doc, derive(doc));
 });
 
 JobSchema.pre('findOneAndUpdate', function () {

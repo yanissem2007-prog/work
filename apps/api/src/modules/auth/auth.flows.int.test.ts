@@ -82,7 +82,7 @@ describe('register', () => {
     expect(ok.body.data.user.companyName).toBe('Sonatrach Digital');
   });
 
-  it.each(['admin', 'moderator'])('refuses self-registration as %s', async (role) => {
+  it.each(['admin', 'moderator'] as const)('refuses self-registration as %s', async (role) => {
     captureMail();
     const res = await register(`staff${role}`, { role });
     expect(res.status).toBe(400);

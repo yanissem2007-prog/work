@@ -63,7 +63,11 @@ freelanceRouter.get(
   asyncHandler(async (req, res) => {
     const id = req.params.idOrSlug;
     const filter = ObjectId.isValid(id) ? { _id: new ObjectId(id) } : { slug: id };
-    const gig = await GigModel.findOneAndUpdate(filter, { $inc: { 'stats.views': 1 } }, { new: true }).lean();
+    const gig = await GigModel.findOneAndUpdate(
+      filter,
+      { $inc: { 'stats.views': 1 } },
+      { returnDocument: 'after' }
+    ).lean();
     if (!gig) throw new HttpError(404, 'NOT_FOUND', 'Gig');
     const seller = await UserModel.findById(gig.sellerId).select('handle name avatar headline createdAt skills').lean();
     const reviews = await ReviewModel.find({ gigId: gig._id }).sort({ createdAt: -1 }).limit(20).lean();
@@ -153,7 +157,7 @@ freelanceRouter.patch(
     const gig = await GigModel.findOneAndUpdate(
       { _id: req.params.id, sellerId: req.user!.sub },
       { $set: update },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!gig) throw new HttpError(404, 'NOT_FOUND', 'Gig');
     return ok(res, gig);

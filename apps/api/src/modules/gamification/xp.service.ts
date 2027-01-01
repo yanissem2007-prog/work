@@ -61,7 +61,7 @@ export async function awardXp(
       {
         $inc: { totalXp: rule.xp, [`counts.${countKey(type)}`]: 1 }
       },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     );
 
     // Streak — every awarded event counts as "active today"

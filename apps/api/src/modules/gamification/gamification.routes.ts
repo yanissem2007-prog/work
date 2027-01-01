@@ -15,7 +15,7 @@ gamificationRouter.get(
     const p = await ProfileGameModel.findOneAndUpdate(
       { userId: req.user!.sub },
       { $setOnInsert: { userId: req.user!.sub } },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     ).lean();
     const xpInfo = levelFromXp(p.totalXp);
     const ownedIds = new Set((p.badges ?? []).map((b) => b.id));

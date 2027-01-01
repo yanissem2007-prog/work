@@ -58,7 +58,11 @@ async function createEvent(token: string, overrides: Record<string, unknown> = {
   return res.body.data as { _id: string; slug: string; title: string };
 }
 
-async function communityWith(ownerId: string, slug: string, extra: { userId: string; role: string }[] = []) {
+async function communityWith(
+  ownerId: string,
+  slug: string,
+  extra: { userId: string; role: 'admin' | 'moderator' | 'member' }[] = []
+) {
   const c = await CommunityModel.create({ slug, name: 'GDG Constantine', ownerId });
   await MembershipModel.create({ communityId: c._id, userId: ownerId, role: 'owner' });
   for (const m of extra) await MembershipModel.create({ communityId: c._id, userId: m.userId, role: m.role });

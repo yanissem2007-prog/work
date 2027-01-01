@@ -112,7 +112,7 @@ export const authService = {
     const user = await UserModel.findByIdAndUpdate(
       userId,
       { $set: { emailVerified: true, emailVerifiedAt: new Date(), status: 'active' } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     return user;
   },

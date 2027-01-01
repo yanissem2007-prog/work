@@ -157,7 +157,7 @@ companyReviewsRouter.post(
     const r = await CompanyReviewModel.findOneAndUpdate(
       { companyId: c._id, authorId: req.user!.sub },
       { $set: { ...data, status: 'active', flagged: false } },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     );
     return created(res, r);
   })

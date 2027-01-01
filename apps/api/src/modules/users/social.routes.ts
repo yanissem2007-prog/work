@@ -89,7 +89,7 @@ socialRouter.post(
       {
         $setOnInsert: { requesterId: req.user!.sub, addresseeId: req.params.userId, status: 'pending' }
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
     void notify({
       userId: req.params.userId,
@@ -110,7 +110,7 @@ socialRouter.post(
     const fr = await FriendshipModel.findOneAndUpdate(
       { _id: req.params.id, addresseeId: req.user!.sub, status: 'pending' },
       { $set: { status: 'accepted' } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!fr) throw new HttpError(404, 'NOT_FOUND', 'Friendship');
     void awardXp(String(fr.requesterId), 'friend.add');

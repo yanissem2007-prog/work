@@ -120,7 +120,7 @@ jobRouter.get(
     const job = await JobModel.findOneAndUpdate(
       { _id: req.params.id, status: { $in: ['open', 'closed'] } },
       { $inc: { viewsCount: 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!job) throw new HttpError(404, 'NOT_FOUND', 'Job');
     const company = await CompanyModel.findById(job.companyId).select('-members').lean();
@@ -310,7 +310,7 @@ jobRouter.post(
         $set: { status: 'withdrawn', withdrawnAt: new Date() },
         $push: { timeline: { status: 'withdrawn', at: new Date(), byUserId: new ObjectId(req.user!.sub) } }
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!app) throw new HttpError(404, 'NOT_FOUND', 'Application');
     return ok(res, app);

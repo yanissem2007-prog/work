@@ -75,7 +75,7 @@ export async function notify(input: NotifyInput): Promise<void> {
           $inc: { groupCount: 1 },
           $addToSet: input.actorId ? { actorIds: input.actorId } : {}
         },
-        { new: true }
+        { returnDocument: 'after' }
       );
     }
 

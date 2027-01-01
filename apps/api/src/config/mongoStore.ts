@@ -81,7 +81,7 @@ export const mongoStore: KeyValueStore = {
     const doc = await KeyValueModel.findOneAndUpdate(
       { _id: key },
       { $inc: { value: 1 } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     ).lean();
     return Number(doc?.value);
   },

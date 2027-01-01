@@ -123,7 +123,7 @@ notificationRouter.patch(
     const prefs = await NotificationPrefsModel.findOneAndUpdate(
       { userId: req.user!.sub },
       { $set: update },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     ).lean();
     return ok(res, prefs);
   })
@@ -140,7 +140,7 @@ notificationRouter.patch(
     const n = await NotificationModel.findOneAndUpdate(
       { _id: req.params.id, userId: req.user!.sub },
       { $set: update },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!n) throw new HttpError(404, 'NOT_FOUND', 'Notification');
     return ok(res, n);

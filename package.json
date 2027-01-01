@@ -16,6 +16,7 @@
     "dev:api": "npm run dev -w @work/api",
     "seed": "npm run seed -w @work/api",
     "seed:reset": "npm run seed:reset -w @work/api",
+    "demo:label": "npm run demo:label -w @work/api",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "lint:fix": "npm run lint:fix --workspaces --if-present",

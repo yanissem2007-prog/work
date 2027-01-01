@@ -26,10 +26,14 @@ export const plateService = {
     const register = await RegisterModel.findByIdAndUpdate(
       `${series}-${wilaya}`,
       { $inc: { serial: 1 } },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     ).lean();
     const plate: MemberPlate = { serial: register!.serial!, series, wilaya };
-    const updated = await UserModel.findOneAndUpdate({ _id: userId, plate: null }, { $set: { plate } }, { new: true })
+    const updated = await UserModel.findOneAndUpdate(
+      { _id: userId, plate: null },
+      { $set: { plate } },
+      { returnDocument: 'after' }
+    )
       .select('plate')
       .lean();
     if (updated?.plate) return { plate: updated.plate, issued: true };

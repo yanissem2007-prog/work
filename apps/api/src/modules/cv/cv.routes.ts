@@ -168,7 +168,7 @@ cvRouter.patch(
     const cv = await CvModel.findOneAndUpdate(
       { _id: req.params.id, userId: req.user!.sub },
       { $set: { ...data, lastEditedAt: new Date() } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!cv) throw new HttpError(404, 'NOT_FOUND', 'CV');
     return ok(res, cv);

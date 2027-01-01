@@ -232,7 +232,7 @@ eventRouter.patch(
     if (data.startsAt) update.startsAt = new Date(data.startsAt);
     if (data.endsAt) update.endsAt = new Date(data.endsAt);
     if (data.rsvpDeadline) update.rsvpDeadline = new Date(data.rsvpDeadline);
-    const ev = await EventModel.findByIdAndUpdate(req.params.id, { $set: update }, { new: true });
+    const ev = await EventModel.findByIdAndUpdate(req.params.id, { $set: update }, { returnDocument: 'after' });
     return ok(res, ev);
   })
 );
@@ -247,7 +247,7 @@ eventRouter.post(
     const ev = await EventModel.findByIdAndUpdate(
       req.params.id,
       { $set: { status: 'cancelled' } },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     // Notify attendees
     const rsvps = await RsvpModel.find({ eventId: req.params.id, status: { $in: ['going', 'maybe'] } })

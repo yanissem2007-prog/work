@@ -69,7 +69,7 @@ projectsRouter.patch(
     const idea = await ProjectIdeaModel.findOneAndUpdate(
       { _id: req.params.id, userId: req.user!.sub },
       { $set: data },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!idea) throw new HttpError(404, 'NOT_FOUND', 'Idea');
     return ok(res, idea);

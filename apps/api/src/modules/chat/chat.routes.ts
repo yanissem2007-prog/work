@@ -248,7 +248,7 @@ chatRouter.patch(
     const msg = await MessageModel.findOneAndUpdate(
       { _id: req.params.id, senderId: req.user!.sub },
       { $set: { content: z.string().trim().min(1).max(4000).parse(req.body?.content), edited: true } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!msg) throw new HttpError(404, 'NOT_FOUND', 'Message');
     getIO()
@@ -265,7 +265,7 @@ chatRouter.delete(
     const msg = await MessageModel.findOneAndUpdate(
       { _id: req.params.id, senderId: req.user!.sub },
       { $set: { deletedAt: new Date(), content: '' } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!msg) throw new HttpError(404, 'NOT_FOUND', 'Message');
     getIO()

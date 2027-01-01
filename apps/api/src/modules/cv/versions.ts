@@ -43,6 +43,6 @@ export async function restoreVersion(cv: Cv, versionId: string) {
       $set: { title, template, accent, sections, lastEditedAt: new Date(), ...(language && { language }) },
       ...(!language && { $unset: { language: 1 } })
     },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
 }

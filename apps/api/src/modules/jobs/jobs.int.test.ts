@@ -75,7 +75,7 @@ describe('PATCH /api/v1/companies/:slug', () => {
 });
 
 describe('Job.skillsNorm', () => {
-  const base = { title: 'Frontend Engineer', description: 'Ship the web app.', status: 'open' };
+  const base = { title: 'Frontend Engineer', description: 'Ship the web app.', status: 'open' as const };
   const ids = () => ({ companyId: new mongoose.Types.ObjectId(), recruiterId: new mongoose.Types.ObjectId() });
 
   it('is kept in lowercase on create, insertMany and update — display casing untouched', async () => {

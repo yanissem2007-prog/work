@@ -308,7 +308,7 @@ communityRouter.post(
     const target = await MembershipModel.findOneAndUpdate(
       { communityId: c._id, userId: req.params.userId },
       { $set: { bannedAt: new Date(), bannedReason: reason } },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     );
     if (current && !current.bannedAt) await CommunityModel.updateOne({ _id: c._id }, { $inc: { membersCount: -1 } });
     return ok(res, target);
@@ -337,7 +337,7 @@ communityRouter.post(
     const target = await MembershipModel.findOneAndUpdate(
       { _id: existing._id },
       { $set: { mutedUntil: new Date(Date.now() + minutes * 60_000) } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     return ok(res, target);
   })
